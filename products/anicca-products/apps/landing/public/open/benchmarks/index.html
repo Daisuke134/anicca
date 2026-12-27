@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><head><base href="/open/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anicca Open — Behavior &amp; Society Benchmarks (Artificial Analysis of Human Simulation)</title>
+<meta name="description" content="Unified Micro, Meso, Macro, and Live benchmark ledger for human behavior and society simulation. Measured receipts only, zero synthetic mixing.">
+<style>
+@font-face{font-family:"Newsreader";src:url(/open/fonts/Newsreader-normal.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/open/fonts/InstrumentSans-normal.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+:root{
+ --bg:#fafaf8;--card:#fff;--ink:#1c1917;--ink2:#44403c;--mut:#78716c;--faint:#a8a29e;
+ --line:#e3ded4;--line2:#edeae3;--accent:#c93a1e;--accent-soft:#f7e8e2;
+ --ok:#166534;--ok-bg:#e9f4ec;--warn:#9a6206;--warn-bg:#f7efdb;--blk:#991b1b;--blk-bg:#faecea;
+ --serif:"Newsreader","Hiragino Mincho ProN","YuMincho",Georgia,serif;
+ --sans:"Instrument Sans","Hiragino Kaku Gothic ProN",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.w{max-width:1180px;margin:0 auto;padding:40px 28px 72px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.nav a{color:var(--mut);text-decoration:none}
+.nav a:hover,.nav a.active{color:var(--ink);font-weight:600}
+h1{font-family:var(--serif);font-size:36px;font-weight:560;letter-spacing:-.01em;line-height:1.1;margin:0}
+.sub{color:var(--ink2);font-size:14px;line-height:1.6;margin:10px 0 0;max-width:82ch}
+.seal{display:flex;gap:14px;flex-wrap:wrap;align-items:center;border-bottom:2px solid var(--ink);padding:14px 0 18px;margin-bottom:24px;font-size:12.5px;color:var(--mut)}
+.seal .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px}
+.badge{display:inline-block;padding:2px 8px;border:1px solid var(--line);font-size:11.5px;font-weight:600;border-radius:2px;background:var(--card);color:var(--ink2)}
+.badge.ok{border-color:#bbf7d0;background:var(--ok-bg);color:var(--ok)}
+.badge.warn{border-color:#fde68a;background:var(--warn-bg);color:var(--warn)}
+.badge.blk{border-color:#fecaca;background:var(--blk-bg);color:var(--blk)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:20px 0 28px}
+.kpi{border-top:1px solid var(--line);padding-top:12px}
+.kpi h3{margin:0;font-size:12px;color:var(--mut);font-weight:550}
+.kpi .v{font-family:var(--serif);font-size:32px;font-weight:560;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12px;color:var(--mut)}
+.fig-box{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:18px 0 20px;margin:18px 0 28px}
+.fig-box h2{font-size:16px;margin:0 0 6px}
+.fig-cap{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer;border-radius:2px}
+.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11.5px;border-bottom:1.5px solid var(--ink);padding:9px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line2);padding:10px 8px;vertical-align:top}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--mut);font-size:12px}
+.stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px;border-top:2px solid var(--ink);padding-top:18px}
+.stack-card{border-top:1px solid var(--line);padding-top:10px}
+.stack-card h3{margin:0 0 6px;font-size:14px}
+.stack-card p{margin:0;font-size:12.5px;color:var(--ink2)}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.stack-grid{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<nav class="nav">
+  <a href="/open/">Open Ledger</a>
+  <a href="/open/rankings/">Rankings</a>
+  <a href="/open/benchmarks/" class="active">Benchmarks (Behavior &amp; Society)</a>
+  <a href="/open/rl-environments/">RL Environments &amp; Evals</a>
+  <a href="/open/oogiri/">Oogiri</a>
+  <a href="/open/team/">Team</a>
+</nav>
+
+<h1>Behavior &amp; Society Simulation Index</h1>
+<p class="sub">Anicca's open benchmark ledger connecting <strong>Micro</strong> (1-person cognition &amp; digital twins), <strong>Meso</strong> (2–10 agent coordination, handoffs &amp; honesty), <strong>Macro</strong> (population &amp; society dynamics), and <strong>Live</strong> (zero-contamination real-world outcomes) inside one Harbor-compatible Eval Harness. Measured receipts only; synthetic and real outcomes are strictly separated.</p>
+
+<div class="seal">
+  <span><span class="dot"></span>Harness Lock: Harbor + Promptfoo + Inspect-style Task/Solver/Scorer</span>
+  <span class="badge ok">Data Policy: Synthetic ≠ Real</span>
+  <span class="badge warn" id="holdout-badge">Private Holdout: Building (Target 80%)</span>
+  <span class="badge" id="built-at">Loading ledger...</span>
+</div>
+
+<section class="kpis">
+  <div class="kpi"><h3>Tracked Benchmarks</h3><div class="v" id="k-total">—</div><div class="n">Across Micro, Meso, Macro &amp; Live</div></div>
+  <div class="kpi"><h3>Measured / Audited</h3><div class="v" id="k-ran">—</div><div class="n">Verified receipts in LEADERBOARD.md</div></div>
+  <div class="kpi"><h3>Runnable / Queued</h3><div class="v" id="k-runnable">—</div><div class="n">Harbor &amp; GPU evaluation queue</div></div>
+  <div class="kpi"><h3>Best Live Holdout (presim-v04)</h3><div class="v">57.9%</div><div class="n">Top-20% Hit · MAE 0.5890 · ρ +0.4010 (n=93)</div></div>
+</section>
+
+<section class="fig-box">
+  <h2>Unified Micro → Meso → Macro → Live Eval Harness Architecture</h2>
+  <p class="fig-cap">How Anicca connects external harnesses (Harbor containers, Inspect AI task/solver/scorer, Stirrup cost/latency receipts, Bayesian IRT stitching) into one comparable human-to-society evaluation pipeline.</p>
+  <svg viewBox="0 0 1120 215" width="100%" height="auto" role="img" aria-label="Unified Micro Meso Macro Live Eval Harness diagram">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#1c1917"/></marker></defs>
+    <rect x="4" y="14" width="245" height="126" fill="#fff" stroke="#1c1917" stroke-width="1.4"/>
+    <text x="18" y="38" font-family="Newsreader,serif" font-size="16" font-weight="600" fill="#c93a1e">1. MICRO (1 Person)</text>
+    <text x="18" y="60" font-family="Instrument Sans,sans-serif" font-size="12" fill="#1c1917">Twin-2K-500 · Psych-101 · BehaviorBench</text>
+    <text x="18" y="80" font-family="Instrument Sans,sans-serif" font-size="12" fill="#44403c">Metrics: NLL, W1 distance, σ ratio</text>
+    <text x="18" y="102" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#78716c">Tests individual fidelity &amp; variance</text>
+    <text x="18" y="122" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#166534" font-weight="600">Status: Partial + Runnable</text>
+
+    <line x1="252" y1="77" x2="282" y2="77" stroke="#1c1917" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="288" y="14" width="245" height="126" fill="#fff" stroke="#1c1917" stroke-width="1.4"/>
+    <text x="302" y="38" font-family="Newsreader,serif" font-size="16" font-weight="600" fill="#c93a1e">2. MESO (2–10 Agents)</text>
+    <text x="302" y="60" font-family="Instrument Sans,sans-serif" font-size="12" fill="#1c1917">ManagerBench · SOTOPIA · GovSim</text>
+    <text x="302" y="80" font-family="Instrument Sans,sans-serif" font-size="12" fill="#44403c">Metrics: Honesty, Handoff, Swarms</text>
+    <text x="302" y="102" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#78716c">Harbor F2P/P2P + ATIF trajectories</text>
+    <text x="302" y="122" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#9a6206" font-weight="600">Status: Harbor v0.1 Packaged</text>
+
+    <line x1="536" y1="77" x2="566" y2="77" stroke="#1c1917" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="572" y="14" width="245" height="126" fill="#fff" stroke="#1c1917" stroke-width="1.4"/>
+    <text x="586" y="38" font-family="Newsreader,serif" font-size="16" font-weight="600" fill="#c93a1e">3. MACRO (Society)</text>
+    <text x="586" y="60" font-family="Instrument Sans,sans-serif" font-size="12" fill="#1c1917">SimBench · SocSci210 · SocietyBench</text>
+    <text x="586" y="80" font-family="Instrument Sans,sans-serif" font-size="12" fill="#44403c">Metrics: Pop MAE, Emergence, Heterog.</text>
+    <text x="586" y="102" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#78716c">Cloud sandbox: Managed Agents / Modal</text>
+    <text x="586" y="122" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#166534" font-weight="600">Status: SimBench Pop Ran (n=7,167)</text>
+
+    <line x1="820" y1="77" x2="850" y2="77" stroke="#1c1917" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="856" y="14" width="260" height="126" fill="#f7e8e2" stroke="#c93a1e" stroke-width="1.8"/>
+    <text x="870" y="38" font-family="Newsreader,serif" font-size="16" font-weight="600" fill="#c93a1e">4. LIVE (Real World)</text>
+    <text x="870" y="60" font-family="Instrument Sans,sans-serif" font-size="12" fill="#1c1917">presim-v04 · App decision_id · Ogiri</text>
+    <text x="870" y="80" font-family="Instrument Sans,sans-serif" font-size="12" fill="#44403c">Metrics: Brier, Spearman ρ, Real Uplift</text>
+    <text x="870" y="102" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#78716c">Zero contamination (future-resolving)</text>
+    <text x="870" y="122" font-family="Instrument Sans,sans-serif" font-size="11.5" fill="#9a6206" font-weight="600">Status: X Live Ran · App R-10 Pending</text>
+
+    <rect x="4" y="158" width="1112" height="46" fill="#1c1917"/>
+    <text x="20" y="186" font-family="Instrument Sans,sans-serif" font-size="12.5" fill="#fafaf8" font-weight="600">UNIFIED HARNESS LAYER:  Harbor Containers (oracle=1 / nop=0)  ·  Stirrup Cost/TTFT Receipts  ·  Bayesian IRT Stitching  ·  20% Public / 80% Private Split</text>
+  </svg>
+</section>
+
+<div class="tabs" id="level-tabs">
+  <button class="tab active" data-level="all">All Levels (22)</button>
+  <button class="tab" data-level="micro">Micro — 1 Person</button>
+  <button class="tab" data-level="meso">Meso — Multi-Agent &amp; Handoff</button>
+  <button class="tab" data-level="macro">Macro — Population &amp; Society</button>
+  <button class="tab" data-level="live">Live — Real-World Outcomes</button>
+</div>
+
+<div style="overflow-x:auto">
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Level</th>
+      <th>Benchmark</th>
+      <th>Status</th>
+      <th>Reference SOTA</th>
+      <th>Anicca Measured Best</th>
+    </tr>
+  </thead>
+  <tbody id="bench-body"><tr><td colspan="6" class="muted">Loading verified benchmark receipts...</td></tr></tbody>
+</table>
+</div>
+
+<section class="stack-grid">
+  <div class="stack-card">
+    <h3>Harbor &amp; Inspect AI Compatibility</h3>
+    <p>Every agentic task ships with <code>task.toml</code>, <code>instruction.md</code>, <code>environment/Dockerfile</code>, deterministic <code>tests/test.sh</code>, and <code>solution/solve.sh</code> verified against <code>oracle=1.0</code> and <code>nop=0.0</code>.</p>
+  </div>
+  <div class="stack-card">
+    <h3>Anti-Gaming &amp; IP Split</h3>
+    <p>20% public dev split drives reproducible comparison; 80% private holdout plus future-resolving Live outcomes prevent contamination and overfitting.</p>
+  </div>
+  <div class="stack-card">
+    <h3>Model–Harness Co-Training</h3>
+    <p>Following INTELLECT-4 &amp; Pedagogical RL findings, Harbor rollouts feed directly into SFT/RL post-training while keeping public evaluation strictly isolated.</p>
+  </div>
+</section>
+
+<section style="margin-top:32px;background:#1c1917;color:#fafaf8;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap">
+  <div>
+    <h3 style="margin:0 0 4px;font-family:var(--serif);font-size:21px;font-weight:560;color:#fff">License Harbor RL Environments or Book a Private Eval Audit</h3>
+    <p style="margin:0;font-size:13px;color:#d6d3d1;max-width:66ch">Get a free 5-task ManagerBench failure diagnostic on your model within 48 hours, or license 50–1,000+ verifiable Harbor behavior environments ($5k–$1M+ tiers).</p>
+  </div>
+  <a href="/open/rl-environments/" style="display:inline-block;padding:10px 18px;background:#c93a1e;color:#fff;text-decoration:none;font-weight:600;font-size:13px;border-radius:2px;white-space:nowrap">Explore RL Environments &amp; Pricing →</a>
+</section>
+</div>
+<script>
+function classifyLevel(b){
+  const t=(b.benchmark+" "+b.measures).toLowerCase();
+  if(t.includes("presim")||t.includes("live human-vote")||t.includes("real-outcome")) return "live";
+  if(t.includes("simbench")||t.includes("socsci210")||t.includes("opinionqa")||t.includes("hewitt")||t.includes("1,000-people")) return "macro";
+  if(t.includes("managerbench")||t.includes("uplift")||t.includes("intervention")||t.includes("agentpersonabench")) return "meso";
+  return "micro";
+}
+function badgeClass(s){
+  const u=s.toUpperCase();
+  if(u.includes("BLOCKED")||u.includes("FAIL")) return "blk";
+  if(u.includes("RAN")) return "ok";
+  return "warn";
+}
+let allRows=[];
+function render(level){
+  const rows=level==="all"?allRows:allRows.filter(r=>r._level===level);
+  document.getElementById("bench-body").innerHTML=rows.map(b=>`<tr>
+    <td class="num"><strong>${b.id}</strong></td>
+    <td><span class="badge">${b._level.toUpperCase()}</span></td>
+    <td><strong>${b.benchmark}</strong><div class="muted">${b.measures}</div></td>
+    <td><span class="badge ${badgeClass(b.status)}">${b.status}</span></td>
+    <td>${b.sota}</td>
+    <td>${b.anicca_best}</td>
+  </tr>`).join("");
+}
+fetch("/open/benchmarks/data.json").then(r=>r.json()).then(d=>{
+  document.getElementById("built-at").textContent="Ledger snapshot: "+d.built_at;
+  allRows=d.benchmarks.map(b=>({...b,_level:classifyLevel(b)}));
+  document.getElementById("k-total").textContent=allRows.length;
+  document.getElementById("k-ran").textContent=allRows.filter(b=>b.status.toUpperCase().includes("RAN")).length;
+  document.getElementById("k-runnable").textContent=allRows.filter(b=>b.status.toUpperCase().includes("RUNNABLE")).length;
+  render("all");
+});
+document.getElementById("level-tabs").addEventListener("click",e=>{
+  if(!e.target.matches(".tab")) return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  e.target.classList.add("active");
+  render(e.target.dataset.level);
+});
+</script>
+</body></html>

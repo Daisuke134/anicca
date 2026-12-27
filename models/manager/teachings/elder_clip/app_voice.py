@@ -1,0 +1,89 @@
+"""Speak the elder in the app and in new videos: ``python3 app_voice.py ja|en IN.json OUT``. IN.json is ``{"name": "text"}``.
+
+The founder decided on 2026-12-25: the app and every new video use the first old monk (this file). The small mascot
+(voice.py) is liked too and stays; videos already scheduled with it go out. Japanese is VOICEVOX speaker 53, credited in the app menu as "VOICEVOX:麒ヶ島宗麟"; run its engine
+on port 50021 first. English is cloned with Qwen3-TTS (Apache-2.0) from voices/app-en.flac, a voice designed from a
+written description and not copied from a person. Needs ffmpeg. Existing files in OUT are kept, so a stopped run goes on.
+"""
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+import voice
+
+ENGINE = os.environ.get('VOICEVOX_URL', 'http://127.0.0.1:50021')
+SPEAKER = 53
+# a little warmth and a small room, then even loudness
+ROOM = ('equalizer=f=220:t=q:w=1:g=2,equalizer=f=6500:t=q:w=1:g=-3,aecho=0.9:0.5:28|47:0.10|0.06,'
+        'loudnorm=I=-18:TP=-2')
+# spoken form, where the engine misreads the written form
+SAY = {
+    '仏の教え': 'ほとけの教え', '取る」の間': '取る」のあいだ', '弦': 'げん', '開いているから': 'あいているから',
+    '怒り': 'いかり', '杯': 'さかずき', '何のために': 'なんのために', '何が苦しかった': 'なにが苦しかった',
+    '二口目': 'ふたくちめ', 'ひと口目': 'ひとくちめ', '一滴': 'いってき', '二つを': 'ふたつを', '五つ': 'いつつ',
+    '十回だけ': 'じゅっかいだけ', '今日': 'きょう', '明日': 'あした', '昨日': 'きのう', 'AI': 'エーアイ', '戒は': 'かいは',
+    '十日': 'とおか', 'お腹': 'おなか', '慈しみ': 'いつくしみ', 'ひと言': 'ひとこと', '伏せて': 'ふせて',
+    '林の葉は': 'ハヤシノハワ', '手の中の葉': 'てのなかのは', '射る': 'いる', '射なく': 'いなく', '鐘': 'かね', '着いた': 'ついた',
+    '一歩': 'いっぽ', '……': '、', '「': '', '」': '',
+}
+
+
+def call(path, body=None, **query):
+    data = b'' if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(f'{ENGINE}{path}?{urllib.parse.urlencode(query)}', data=data,
+                                     headers={'Content-Type': 'application/json'})
+    with urllib.request.urlopen(request, timeout=120) as answer:
+        return answer.read()
+
+
+def reading(text):
+    for written in sorted(SAY, key=len, reverse=True):
+        text = text.replace(written, SAY[written])
+    return text
+
+
+def japanese(lines, out):
+    for name, text in lines.items():
+        query = json.loads(call('/audio_query', text=reading(text), speaker=SPEAKER))
+        query.update(speedScale=.92, intonationScale=1.12, pauseLengthScale=1.45, prePhonemeLength=.12,
+                     postPhonemeLength=.35, outputSamplingRate=24000, volumeScale=1.1)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', '-', '-af', ROOM, '-ar', '24000', '-ac', '1',
+                        f'{out}/{name}.wav'], input=call('/synthesis', query, speaker=SPEAKER), check=True)
+        print(name, query['kana'], flush=True)  # read this: a wrong reading shows here
+
+
+def english(lines, out):
+    import soundfile
+    import torch
+    from qwen_tts import Qwen3TTSModel
+
+    model = Qwen3TTSModel.from_pretrained(os.environ.get('ELDER_VOICE_MODEL', 'Qwen/Qwen3-TTS-12Hz-0.6B-Base'),
+                                          device_map='cuda' if torch.cuda.is_available() else 'cpu',
+                                          dtype=torch.bfloat16)
+    prompt = model.create_voice_clone_prompt(ref_audio=f'{voice.HERE}/voices/app-en.flac', ref_text=voice.SAID['en'])
+    names = sorted(lines, key=lambda name: len(lines[name]))
+    for start in range(0, len(names), 6):
+        batch = names[start:start + 6]
+        texts = [voice.spoken(lines[name], 'en') for name in batch]
+        torch.manual_seed(5)
+        sounds, rate = model.generate_voice_clone(text=texts, language=['English'] * len(batch),
+                                                  voice_clone_prompt=prompt,
+                                                  max_new_tokens=max(map(voice.limit, texts)))
+        for name, sound in zip(batch, sounds):
+            soundfile.write(f'{out}/{name}.wav', sound, rate)
+            print(name, flush=True)
+
+
+def main():
+    lang, source, out = sys.argv[1:4]
+    os.makedirs(out, exist_ok=True)
+    with open(source, encoding='utf-8') as f:
+        lines = {k: v for k, v in json.load(f).items() if not os.path.exists(f'{out}/{k}.wav')}
+    {'ja': japanese, 'en': english}[lang](lines, out)
+
+
+if __name__ == '__main__':
+    main()

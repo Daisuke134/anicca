@@ -1,5 +1,5 @@
-# GB-309 proof: production build shows exactly 4 tabs (Home / Interview / Future / Share),
-# no manual goal input, and habits inferred by the Manager from a chat message.
+# GB-309 proof: production build shows exactly 4 tabs (Home / Interview / Practice / Share),
+# and no habit section or manual goal input after chatting.
 appId: ai.anicca.app.ios
 ---
 - launchApp:
@@ -82,9 +82,9 @@ appId: ai.anicca.app.ios
 - assertNotVisible: { id: "v13-tab-3" }
 - takeScreenshot: gb309-02-tabs-interview
 - tapOn: { id: "v13-tab-2" }
-- extendedWaitUntil: { visible: { id: "v13-future-routine" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "v13-practice-date" }, timeout: 10000 }
 - assertNotVisible: { id: "v13-tab-3" }
-- takeScreenshot: gb309-03-tabs-future
+- takeScreenshot: gb309-03-tabs-practice
 - tapOn: { id: "v13-tab-4" }
 - extendedWaitUntil: { visible: { id: "v13-growth-share" }, timeout: 10000 }
 - assertNotVisible: { id: "v13-tab-3" }
@@ -100,10 +100,15 @@ appId: ai.anicca.app.ios
 - extendedWaitUntil: { visible: { id: "v13-chat-reply", text: '(?s).*\S.*' }, timeout: 30000 }
 - takeScreenshot: gb309-05-chat-habit-signal
 - tapOn: { id: "v13-chat-dismiss-keyboard", optional: true }
-# 3. Menu: inferred habits are shown for confirmation only, no manual goal field.
+# 3. Menu: the habit signal must not surface a habit section.
 - tapOn: { id: "v13-menu-button" }
-- extendedWaitUntil: { visible: { id: "v13-menu-habits" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "v13-menu-reminders" }, timeout: 15000 }
+- assertVisible: { id: "v13-menu-close" }
+- assertNotVisible: { id: "v13-menu-habits" }
+- assertNotVisible: { id: "v13-menu-habits-empty" }
+- assertNotVisible: { id: "v13-menu-habit-row" }
 - assertNotVisible: { id: "v13-menu-goal" }
 - assertNotVisible: { id: "v13-menu-goal-save" }
-- extendedWaitUntil: { visible: { id: "v13-menu-habit-row" }, timeout: 45000 }
-- takeScreenshot: gb309-06-inferred-habits
+- takeScreenshot: gb309-06-chat-menu
+- tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-chat-input" }, timeout: 15000 }

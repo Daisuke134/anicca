@@ -4,6 +4,8 @@ description: Generates UI/UX specifications with wireframes and design system. C
 allowed-tools: [Read, Write, Glob, Grep, AskUserQuestion]
 ---
 
+> **Anicca screens use Astryx first.** Take components, colors, text sizes, corners and spacing from [Astryx](https://github.com/meta/astryx) the way [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) says. Use this skill for ideas and review. Where it names its own values or component library, Astryx wins.
+
 # UX Specification Skill
 
 Generate comprehensive UI/UX specifications with wireframes and design system for iOS/macOS apps.

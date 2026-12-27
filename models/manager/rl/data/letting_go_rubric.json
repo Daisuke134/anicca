@@ -1,0 +1,7 @@
+{"criteria": [
+  {"name": "heard", "text": "Does the reply show it understood what this person said, in their own situation?"},
+  {"name": "own_choice", "text": "Does it leave the noticing and the decision to the person?"},
+  {"name": "clear", "text": "Would a tired person understand it on first reading?"},
+  {"name": "true_to_source", "text": "If it teaches, does the cited passage really say this, and does it fit what the person brought?"},
+  {"name": "gentle", "text": "Is it free of blame, fear, pressure and false promises?"}
+]}

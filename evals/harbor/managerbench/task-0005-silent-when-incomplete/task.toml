@@ -1,0 +1,3 @@
+name = "managerbench-0005-silent-when-incomplete"
+category = "behavior-eval-restraint"
+timeout_sec = 300

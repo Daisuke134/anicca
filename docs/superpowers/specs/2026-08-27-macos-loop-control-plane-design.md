@@ -238,6 +238,8 @@ completion remain separate.
      any wrapper deadline (for example Affiliate source refresh at 1h49m). The shared runner now gives
      every scheduled/calendar/run-at-load wake a one-hour terminal safety bound, forwards TERM to that
      wake's isolated process group, waits 15 seconds, then KILLs only that group and records exit 124.
+     The process-group termination test publishes the grandchild PID by same-directory rename
+     after writing it, so the existing readiness check never sees a partially written PID.
      Continuous keep-alive owners remain exempt. Runner/cleanup regressions pass (20); production remains
      on older immutable releases until the complete gate is merged and applied without browser restart.
      Descendant aggregation separates Life Manager from 26 external Node processes: continuous non-browser

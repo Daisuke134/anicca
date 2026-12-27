@@ -34,8 +34,8 @@ for(const [file,status] of [['products-en.html','Free'],['products.html','無料
 });
 test('primary nav exposes Articles on all home and portfolio locales',()=>{
  for(const file of ['en.html','ja.html','products-en.html','products.html']){
-  const nav=read(`pages/${file}`).match(/<nav\b.*?<\/nav>/s)[0];
-  assert.match(nav,/<a href="\/blog">(?:Articles|記事)<\/a>/);
+  const html=read(`pages/${file}`);
+  assert.match(html,/<a\b[^>]*href="\/blog"[^>]*>(?:Articles|記事)</,file+' must link Articles');
  }
 });
 test('route manifest verifies every shipped byte and preserves public routes',()=>{

@@ -18,12 +18,17 @@ final class OnboardingState: ObservableObject {
         var answers: [String: [String]]
         var texts: [String: String]
         var habits: [InferredHabit]?
+        var flow: Int?
+
+        /// 1.13.0 は全面リニューアル。前の版で終えた人も、長老の最初の一分から始める。答えは残す。
+        static let currentFlow = 2
+        var resumedStep: Int { flow == Self.currentFlow ? max(0, step) : 0 }
     }
 
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.storeKey),
            let s = try? JSONDecoder().decode(Snapshot.self, from: data) {
-            step = max(0, s.step)
+            step = s.resumedStep
             points = s.points
             answers = s.answers
             texts = s.texts
@@ -53,7 +58,8 @@ final class OnboardingState: ObservableObject {
     }
 
     private func save() {
-        let s = Snapshot(step: step, points: points, answers: answers, texts: texts, habits: habits)
+        let s = Snapshot(step: step, points: points, answers: answers, texts: texts, habits: habits,
+                         flow: Snapshot.currentFlow)
         if let data = try? JSONEncoder().encode(s) {
             UserDefaults.standard.set(data, forKey: Self.storeKey)
         }
@@ -72,113 +78,290 @@ final class OnboardingState: ObservableObject {
         }
     }
 
-    func advance() {
+    @MainActor func advance() {
+        let count = OnboardingConfig.steps.count
+        guard step < count else { return }
+        let completed = step
         points += 10
         step += 1
+        // The final transition removes OnboardingView before it can observe the change.
+        V13Analytics.onboardingStepCompleted(completed)
+        if step == count { V13Analytics.onboardingCompleted() }
     }
 
-    func requestNotificationPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
-            DispatchQueue.main.async { self.advance() }
+    private var notificationRequestPending = false
+
+    private var isNotificationStep: Bool {
+        let steps = OnboardingConfig.steps
+        guard steps.indices.contains(step), case .notification = steps[step].kind else { return false }
+        return true
+    }
+
+    @MainActor func skipNotificationPermission() {
+        guard isNotificationStep else { return }
+        advance()
+    }
+
+    @MainActor func requestNotificationPermission() {
+        guard isNotificationStep, !notificationRequestPending else { return }
+        notificationRequestPending = true
+        let requestedStep = step
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] granted, _ in
+            DispatchQueue.main.async {
+                guard let self, self.notificationRequestPending else { return }
+                self.notificationRequestPending = false
+                guard self.step == requestedStep, self.isNotificationStep else { return }
+                if granted { ReminderPlanner.scheduleNextDays(name: self.name, goal: self.goal) }
+                self.advance()
+            }
         }
     }
 }
 
 
-/// 許可に加えて本人の利用がある場合だけ、朝夜の時刻を端末内に予約する。
+/// 通知許可とAI同意があれば、本人が選んだ時刻に毎日のひとこと (DailyWords.swift) を予約する。
 /// 反応記録は従来どおり研究データへの同意がある場合だけ DecisionRecorder に渡す。
 enum ReminderPlanner {
     static let idPrefix = "anicca-d"
     static let logKey = "v13.reaction.log"
-    nonisolated private static let windowDays = 5
+    /// アプリを開くたびに作り直す。開かない日が続けば、この日数で自然に止まる。
+    nonisolated private static let windowDays = 14
 
-    // 既存の呼び出し形式は保つが、ロック画面に自由入力を挿入しない。
-    static func morningPool(name _: String, goal _: String) -> [String] {
-        [L10n.t6(ja: "おはよう。ひと息ついてみる？", en: "Good morning. A moment to pause?",
-                 es: "Buenos días. ¿Hacemos una pausa?", fr: "Bonjour. Une petite pause ?",
-                 de: "Guten Morgen. Lust auf eine kurze Pause?", ptBR: "Bom dia. Que tal uma pausa?")]
-    }
+    struct Schedule: Codable, Equatable {
+        var paused = false
+        var lastUse: Date?
+        var proactive: Date?
+        var reserved: [Date] = []
 
-    static func eveningPool(name _: String, goal _: String) -> [String] {
-        [L10n.t6(ja: "今夜、話したくなったらここにいるよ。", en: "I'm here if you'd like to talk tonight.",
-                 es: "Aquí estoy si te apetece hablar esta noche.", fr: "Je suis là si tu veux parler ce soir.",
-                 de: "Wenn du heute Abend reden möchtest, bin ich da.",
-                 ptBR: "Estou aqui se quiser conversar hoje à noite.")]
-    }
-
-    // ChatView と VoiceDuet は送信時にこの日別カウンタを更新する。開封や画面表示は含めない。
-    private static func latestUse(now: Date, calendar: Calendar, defaults: UserDefaults) -> Date? {
-        let day = DateFormatter()
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.timeZone = calendar.timeZone
-        day.dateFormat = "yyyy-MM-dd"
-        let today = calendar.startOfDay(for: now)
-        for offset in 0..<windowDays {
-            guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
-            if defaults.integer(forKey: "v13.chat.quota." + day.string(from: date)) > 0 { return date }
+        private static func key(_ owner: String) -> String {
+            "v13.reminders." + DecisionRecordBuilder.sha256Hex(owner)
         }
-        return nil
-    }
 
-    static func fireDates(now: Date, calendar: Calendar, defaults: UserDefaults,
-                          authorized: Bool, days: Int = windowDays) -> [Date] {
-        // 時刻は保存されないため利用日を1日目と数える。開き直しても期限は動かさない。
-        guard authorized, days > 0,
-              let used = latestUse(now: now, calendar: calendar, defaults: defaults),
-              let cutoff = calendar.date(byAdding: .day, value: windowDays, to: used) else { return [] }
-        var result: [Date] = []
-        for offset in 0..<min(days, windowDays) {
-            guard let date = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
-            for hour in [8, 20] {
-                guard let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: date),
-                      fire > now, fire < cutoff else { continue }
-                result.append(fire)
+        static func load(for owner: String, in defaults: UserDefaults = .standard) -> Schedule {
+            guard let data = defaults.data(forKey: key(owner)) else { return Schedule() }
+            return (try? JSONDecoder().decode(Schedule.self, from: data)) ?? Schedule(paused: true)
+        }
+
+        func save(for owner: String, in defaults: UserDefaults = .standard) {
+            if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key(owner)) }
+        }
+
+        mutating func conversation(at now: Date) {
+            lastUse = now
+            reserved = []
+        }
+
+        mutating func setPaused(_ stop: Bool, at now: Date) {
+            paused = stop
+            if !stop { conversation(at: now) }
+        }
+
+        /// 選んだ時刻に毎日。現地の1日に出すのは選んだ回数まで。話した直後1時間の枠だけは控える。
+        func fireDates(now: Date, calendar: Calendar, authorized: Bool,
+                       minutes: [Int] = DailyWordPlan.defaults(count: 1), days: Int = windowDays) -> [Date] {
+            guard authorized, !paused, days > 0 else { return [] }
+            let quiet = [lastUse, proactive].compactMap { $0 }
+            guard quiet.allSatisfy({ $0 <= now }) else { return [] }
+            // 予約時刻の経過は追加の通知を控えるためだけに使う。配信実績にはしない。
+            let elapsed = reserved.filter { $0 <= now }
+            var result: [Date] = []
+            for offset in 0..<min(days, windowDays) {
+                guard let day = calendar.date(byAdding: .day, value: offset, to: now) else { break }
+                var count = elapsed.filter { calendar.isDate($0, inSameDayAs: day) }.count
+                for minute in minutes where count < minutes.count {
+                    guard let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day),
+                          fire > now, calendar.isDate(day, inSameDayAs: fire),
+                          !quiet.contains(where: { fire.timeIntervalSince($0) < 3600 }) else { continue }
+                    result.append(fire)
+                    count += 1
+                }
             }
+            return result
         }
-        return result
+    }
+
+    @MainActor static var isPaused: Bool {
+        guard let owner = DecisionRecorder.shared.account() else { return true }
+        return Schedule.load(for: owner).paused
+    }
+
+    @MainActor static func recordConversation() {
+        update { $0.conversation(at: Date()) }
+    }
+
+    @MainActor static func recordProactiveMessage() {
+        update { $0.proactive = Date() }
+    }
+
+    @MainActor static func setPaused(_ paused: Bool) {
+        if paused, let owner = DecisionRecorder.shared.account() {
+            UserDefaults.standard.removeObject(forKey: chatReturnKey(owner))
+        }
+        update { $0.setPaused(paused, at: Date()) }
+    }
+
+    @MainActor private static func update(_ change: (inout Schedule) -> Void) {
+        if let owner = DecisionRecorder.shared.account() {
+            var plan = Schedule.load(for: owner)
+            change(&plan)
+            plan.save(for: owner)
+        }
+        // 停止直後にバックグラウンドへ移っても、既知の予約は次のTaskを待たずに取り消す。
+        let activeIDs = activeRequests.map(\.identifier)
+        if !activeIDs.isEmpty {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: activeIDs)
+        }
+        scheduleNextDays()
     }
 
     // MARK: - Notification center
-    static func pendingIDs(in identifiers: [String]) -> [String] {
-        identifiers.filter { $0.hasPrefix(idPrefix) }
+    static func owns(_ id: String) -> Bool {
+        guard id.hasPrefix(idPrefix + "m") || id.hasPrefix(idPrefix + "e") else { return false }
+        return UUID(uuidString: String(id.dropFirst(idPrefix.count + 1))) != nil
     }
 
-    static func request(for fire: Date, calendar: Calendar) -> UNNotificationRequest {
+    static func pendingIDs(in identifiers: [String]) -> [String] {
+        identifiers.filter { owns($0) }
+    }
+
+    static let openChat = Notification.Name("v13.reminder.openChat")
+    /// 本人が押した通知の文。チャットに長老の発言として残し、「どういう意味？」と続けて聞けるようにする。
+    @MainActor static var openedWord: String?
+    @MainActor static var openedID: String?
+
+    /// 通知の識別子に入っているUUIDを、そのままチャットの発言の番号に使う。同じ通知を二度書かないため。
+    static func messageID(_ id: String) -> UUID? {
+        owns(id) ? UUID(uuidString: String(id.dropFirst(idPrefix.count + 1))) : nil
+    }
+
+    /// いまの本人に、いまの同意のもとで予約した通知か。consumeChatReturn と違い、印は使い切らない。
+    @MainActor static func isMine(_ id: String) -> Bool {
+        guard owns(id), let owner = DecisionRecorder.shared.account(),
+              !Schedule.load(for: owner).paused else { return false }
+        return (UserDefaults.standard.stringArray(forKey: chatReturnKey(owner)) ?? [])
+            .contains(ConsentStore.revision() + "." + id)
+    }
+
+    // 研究への参加に関係なく、予約に成功した本人だけが通知から戻れる。
+    private static func chatReturnKey(_ owner: String) -> String {
+        "v13.reminderChat." + DecisionRecordBuilder.sha256Hex(owner)
+    }
+
+    @MainActor static func rememberChatReturn(_ id: String, owner: String) {
+        let key = chatReturnKey(owner)
+        var ids = UserDefaults.standard.stringArray(forKey: key) ?? []
+        ids.append(ConsentStore.revision() + "." + id)
+        UserDefaults.standard.set(Array(ids.suffix(64)), forKey: key)
+    }
+
+    @MainActor static func forgetCancelled(_ requests: [UNNotificationRequest], remaining: [String], owner: String) {
+        // 即時取消の対象には配信済みも含まれる。予定時刻を過ぎたものは残す。
+        let cancelled = requests.compactMap { request -> String? in
+            guard owns(request.identifier), !remaining.contains(request.identifier),
+                  let trigger = request.trigger as? UNCalendarNotificationTrigger,
+                  let fire = trigger.nextTriggerDate(), fire > Date() else { return nil }
+            return ConsentStore.revision() + "." + request.identifier
+        }
+        let key = chatReturnKey(owner)
+        guard !cancelled.isEmpty, var ids = UserDefaults.standard.stringArray(forKey: key) else { return }
+        ids.removeAll { cancelled.contains($0) }
+        UserDefaults.standard.set(ids, forKey: key)
+    }
+
+    @MainActor static func consumeChatReturn(_ id: String) -> Bool {
+        guard owns(id), let owner = DecisionRecorder.shared.account(),
+              !Schedule.load(for: owner).paused else { return false }
+        let key = chatReturnKey(owner)
+        guard var ids = UserDefaults.standard.stringArray(forKey: key),
+              let index = ids.firstIndex(of: ConsentStore.revision() + "." + id) else { return false }
+        ids.remove(at: index)
+        UserDefaults.standard.set(ids, forKey: key)
+        return true
+    }
+
+    static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         components.calendar = calendar
         components.timeZone = calendar.timeZone
-        let morning = components.hour == 8
+        let morning = (components.hour ?? 0) < 12
         let content = UNMutableNotificationContent()
         content.title = L10n.t("アニッチャ", "Anicca")
-        content.body = morning ? morningPool(name: "", goal: "")[0] : eveningPool(name: "", goal: "")[0]
-        content.sound = .default
+        content.body = word.text
+        content.sound = bellSound
+        content.categoryIdentifier = bellCategory
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
         let id = idPrefix + (morning ? "m" : "e") + UUID().uuidString
         return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
     }
 
-    @MainActor private static var observedUse: Date?
+    /// 長老の鐘。
+    static let bellSound = UNNotificationSound(named: UNNotificationSoundName("elder_bell.caf"))
+    static let bellCategory = "ELDER_BELL"
+    enum BellAction: String { case noticed = "ELDER_NOTICED", later = "ELDER_LATER" }
+
+    /// 開かない日が続いた人への声かけ。離れるほど間をあけ、九十日で終わる。開けば予約は作り直される。
+    static func awayRequests(after now: Date, from firstDay: Int, minute: Int, calendar: Calendar) -> [(Date, UNNotificationRequest)] {
+        ElderPath.away.compactMap { away in
+            guard away.day >= firstDay, let line = ElderScript.lines[away.id],
+                  let day = calendar.date(byAdding: .day, value: away.day, to: now),
+                  let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) else { return nil }
+            return (fire, request(for: fire, calendar: calendar, word: word(line, theme: "away")))
+        }
+    }
+
+    private static func word(_ line: ElderLine, theme: String) -> DailyWord {
+        DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
+    }
+
+    /// 通知のボタン。「いま、気づいた」はアプリを開かずに記録し、「あとで」は一時間後にもう一度鳴らす。
+    @MainActor static func answerBell(_ action: BellAction?, id: String, text: String, deliveredAt: Date) async {
+        guard isMine(id), let owner = DecisionRecorder.shared.account() else { return }
+        let calendar = Calendar.current
+        if action == .later {
+            let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text)
+            let again = request(for: Date().addingTimeInterval(3600), calendar: calendar, word: words)
+            if (try? await UNUserNotificationCenter.current().add(again)) != nil { rememberChatReturn(again.identifier, owner: owner) }
+            return
+        }
+        let minute = calendar.component(.hour, from: deliveredAt) * 60 + calendar.component(.minute, from: deliveredAt)
+        ElderRecord.remember { $0.answer(deliveredAt, minute: minute) }
+        guard action == .noticed else { return }
+        ElderRecord.practice { $0.aware = min(999, ($0.aware ?? 0) + 1) }
+        V13Analytics.practiced(.aware)
+        // 開かずに答える人の鐘が、二日で止まらないように作り直す。
+        scheduleNextDays()
+    }
+
+    struct DeliveredWord: Equatable {
+        let id: UUID
+        let text: String
+        let date: Date
+    }
+
+    /// 押されないまま通知センターに残っている自分の通知。古い順で、多くても直近7件。
+    @MainActor static func deliveredWords() async -> [DeliveredWord] {
+        let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
+        return Array(delivered.compactMap { notification -> DeliveredWord? in
+            guard isMine(notification.request.identifier),
+                  let id = messageID(notification.request.identifier) else { return nil }
+            return DeliveredWord(id: id, text: notification.request.content.body, date: notification.date)
+        }.sorted { $0.date < $1.date }.suffix(7))
+    }
+
+    @MainActor private static var activeRequests: [UNNotificationRequest] = []
     @MainActor private static var requestedBatch: (Int, DecisionRecorder.SurveyPermission?)?
     @MainActor private static var replacing = false
 
-    // 初回送信は画面の表示後。利用日が変わった時だけ再予約し、同日の書き込みには反応しない。
-    @MainActor private static let observer = NotificationCenter.default.addObserver(
-        forName: UserDefaults.didChangeNotification, object: UserDefaults.standard, queue: nil
-    ) { _ in
-        Task { @MainActor in
-            let used = latestUse(now: Date(), calendar: .current, defaults: .standard)
-            guard used != observedUse else { return }
-            observedUse = used
-            await replace(days: windowDays)
-        }
-    }
+    // アカウント変更だけでは新しい本人の予約を作らず、チャット表示を待つ。
+    @MainActor private static let observer = AppState.shared.$authStatus.removeDuplicates().dropFirst()
+        .map { _ in 0 }
+        .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).map { _ in windowDays })
+        .sink { scheduleNextDays(days: $0) }
 
     nonisolated static func scheduleNextDays(days: Int = windowDays, name _: String = "", goal _: String = "") {
         Task { @MainActor in
             _ = observer
-            observedUse = latestUse(now: Date(), calendar: .current, defaults: .standard)
             await replace(days: days)
         }
     }
@@ -192,19 +375,68 @@ enum ReminderPlanner {
         let center = UNUserNotificationCenter.current()
         while let (count, permission) = requestedBatch {
             requestedBatch = nil
+            let expectedOwner = DecisionRecorder.shared.account()
+            let revision = ConsentStore.revision()
             let pending = await center.pendingNotificationRequests()
             let ours = pendingIDs(in: pending.map(\.identifier))
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
+            if let owner = expectedOwner, !ours.isEmpty || !activeRequests.isEmpty {
+                let remaining = ours.isEmpty ? pending : await center.pendingNotificationRequests()
+                forgetCancelled(pending + activeRequests, remaining: remaining.map(\.identifier), owner: owner)
+            }
             let settings = await center.notificationSettings()
+            guard requestedBatch == nil, let owner = expectedOwner, owner == DecisionRecorder.shared.account(),
+                  revision == ConsentStore.revision() else { continue }
             let calendar = Calendar.current
-            let dates = fireDates(now: Date(), calendar: calendar, defaults: .standard,
-                                  authorized: settings.authorizationStatus == .authorized, days: count)
-            let requests = dates.map { request(for: $0, calendar: calendar) }
-            DecisionRecorder.shared.bindReminders(requests.map(\.identifier), replacing: ours, permission: permission)
-            for (fire, notification) in zip(dates, requests) {
-                guard requestedBatch == nil else { break }
+            let now = Date()
+            var plan = Schedule.load(for: owner)
+            plan.reserved.removeAll { $0 > now || now.timeIntervalSince($0) > 172_800 }
+            // 本人が時刻を決めていれば、そのまま。決めていなければ、返事のない鐘だけ長老が少し動かす。
+            let chosen = DailyWordPlan.load(for: owner)
+            let person = ChatClient.currentOwner()
+            var memory = ElderMemory.load(for: person)
+            memory.countSilent(plan.reserved, now: now) { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
+            memory.save(for: person)
+            let words = chosen ?? DailyWordPlan(theme: DailyWordTheme(rawValue: ElderPath.theme(for: memory.worry)) ?? .any,
+                                                minutes: ElderPath.shifted(DailyWordPlan.defaults(count: 3), outcomes: memory.bells))
+            let authorized = settings.authorizationStatus == .authorized
+            let bellDays = chosen == nil ? min(count, ElderPath.bellDays) : count
+            let dates = plan.fireDates(now: now, calendar: calendar, authorized: authorized,
+                                       minutes: words.minutes, days: bellDays)
+            plan.save(for: owner)
+            let seed = DailyWordPlan.seed(for: owner)
+            // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
+            let calls: [(Date, UNNotificationRequest)] = authorized && !plan.paused && count > 0
+                ? awayRequests(after: now, from: chosen == nil ? bellDays : 0, minute: words.minutes.first ?? 480, calendar: calendar) : []
+            let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
+                guard !calls.contains(where: { $0.0 == fire }) else { return nil }
+                let minute = calendar.component(.hour, from: fire) * 60 + calendar.component(.minute, from: fire)
+                let noon = chosen == nil && minute != words.minutes.first && minute != words.minutes.last
+                let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
+                let bell = noon ? ElderPath.noonBell(day: day, place: memory.place).flatMap { ElderScript.lines[$0] } : nil
+                return (bell.map { word($0, theme: "bell") } ?? words.word(at: fire, calendar: calendar, seed: seed))
+                    .map { (fire, request(for: fire, calendar: calendar, word: $0)) }
+            }
+            // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。
+            let planned = bells.prefix(55) + calls
+            let requests = planned.map { $0.1 }
+            activeRequests = requests
+            let activeIDs = requests.map(\.identifier)
+            DecisionRecorder.shared.bindReminders(activeIDs, replacing: ours, permission: permission)
+            for (fire, notification) in planned {
+                guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
+                      revision == ConsentStore.revision() else { break }
                 guard fire > Date() else { continue }
-                try? await center.add(notification)
+                do { try await center.add(notification) } catch { continue }
+                guard requestedBatch == nil, DecisionRecorder.shared.account() == owner,
+                      revision == ConsentStore.revision(),
+                      Schedule.load(for: owner) == plan else {
+                    center.removePendingNotificationRequests(withIdentifiers: [notification.identifier])
+                    break
+                }
+                plan.reserved.append(fire)
+                plan.save(for: owner)
+                rememberChatReturn(notification.identifier, owner: owner)
             }
         }
     }
@@ -213,7 +445,7 @@ enum ReminderPlanner {
     static func logDeliveredOnOpen(record: @escaping (String, Date, Bool) -> Void) {
         let center = UNUserNotificationCenter.current()
         center.getDeliveredNotifications { delivered in
-            let ours = delivered.filter { $0.request.identifier.hasPrefix(idPrefix) }
+            let ours = delivered.filter { owns($0.request.identifier) }
             guard !ours.isEmpty else { return }
             var log = UserDefaults.standard.stringArray(forKey: logKey) ?? []
             let iso = ISO8601DateFormatter()

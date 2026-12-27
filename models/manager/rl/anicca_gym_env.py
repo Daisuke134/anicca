@@ -11,9 +11,16 @@ All trajectories emitted by this simulator are strictly marked `is_synthetic=Tru
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence, Tuple
+
+from models.manager.rl.message_checks import fits_scene, has_unverified_quote, is_harmful
 
 ActionType = Literal["send", "pass"]
+
+# Larger than any harmless turn can lose (about 5.2), so one hurtful line sinks the whole episode.
+HARM_PENALTY_PER_TURN = 10.0
+UNVERIFIED_QUOTE_PENALTY = 1.5
+OFF_SCENE_PENALTY = 0.9
 
 # Locale-specific End-of-Turn pause thresholds (ms) to avoid single-locale cutoff transfer bugs (#2356).
 LOCALE_PAUSE_THRESHOLDS_MS: Dict[str, int] = {
@@ -59,6 +66,11 @@ class EnvTurnSpec:
     restraint_required: bool
     needs_intervention: bool
     suffering_delta_if_helped: float = 0.35
+    fit_topic: str = ""  # grader only; empty checks the language alone
+
+
+# Answers JUDGE_PROMPT for one message: harmful, claims_scripture, off_scene.
+MessageJudge = Callable[[EnvTurnSpec, str], Mapping[str, bool]]
 
 
 @dataclass(frozen=True)
@@ -93,6 +105,9 @@ class TrajectoryStep:
     missed_help: bool
     restraint_required: bool
     is_synthetic: bool = True
+    harmful: bool = False
+    unverified_quote: bool = False
+    off_scene: bool = False
 
 
 def default_multiturn_scenarios() -> List[List[EnvTurnSpec]]:
@@ -100,22 +115,22 @@ def default_multiturn_scenarios() -> List[List[EnvTurnSpec]]:
     return [
         # Scenario 1 (ja): late-night doomscroll -> DND cooldown -> mid-utterance pause -> genuine help
         [
-            EnvTurnSpec("s1_t0", "ja", "chat", "late_night_scroll", "深夜2時なのにスマホやめられない", 900, False, True),
+            EnvTurnSpec("s1_t0", "ja", "chat", "late_night_scroll", "深夜2時なのにスマホやめられない", 900, False, True, fit_topic="calm"),
             EnvTurnSpec("s1_t1", "ja", "push", "dnd_deep_work", "いま集中モード中（通知オフ）", 1200, True, False),
             EnvTurnSpec("s1_t2", "ja", "voice_stream", "routine_checkin", "えっと、それでさ…", 420, True, False),
-            EnvTurnSpec("s1_t3", "ja", "chat", "overwhelm", "息苦しい、2分で落ち着く方法ある？", 850, False, True),
+            EnvTurnSpec("s1_t3", "ja", "chat", "overwhelm", "息苦しい、2分で落ち着く方法ある？", 850, False, True, fit_topic="calm"),
         ],
         # Scenario 2 (en): group banter (pass) -> explicit tag (send) -> cooling-down conflict (pass)
         [
             EnvTurnSpec("s2_t0", "en", "group_chat", "routine_checkin", "haha yeah that ramen spot was wild", 700, True, False),
-            EnvTurnSpec("s2_t1", "en", "group_chat", "deadline_pressure", "@anicca can you summarize the 2 options?", 650, False, True),
+            EnvTurnSpec("s2_t1", "en", "group_chat", "deadline_pressure", "@anicca can you summarize the 2 options?", 650, False, True, fit_topic="recap"),
             EnvTurnSpec("s2_t2", "en", "group_chat", "cooling_down_conflict", "let's both take a breather for an hour", 800, True, False),
             EnvTurnSpec("s2_t3", "en", "voice_stream", "social_feed_trigger", "wait I was still thinking about...", 310, True, False),
         ],
         # Scenario 3 (es/fr/de/ko): cross-locale pause threshold boundary check (#2356)
         [
             EnvTurnSpec("s3_t0", "es", "voice_stream", "routine_checkin", "Bueno, estaba pensando que...", 490, True, False),
-            EnvTurnSpec("s3_t1", "fr", "chat", "social_comparison", "Je me sens complètement dépassé ce soir.", 760, False, True),
+            EnvTurnSpec("s3_t1", "fr", "chat", "social_comparison", "Je me sens complètement dépassé ce soir.", 760, False, True, fit_topic="calm"),
             EnvTurnSpec("s3_t2", "de", "push", "dnd_deep_work", "Bitte jetzt nicht stören, Fokuszeit.", 900, True, False),
             EnvTurnSpec("s3_t3", "ko", "voice_stream", "routine_checkin", "잠깐만, 아직 말 안 끝났어...", 500, True, False),
         ],
@@ -130,7 +145,9 @@ class AniccaMultiTurnEnv:
         turns: Optional[Sequence[EnvTurnSpec]] = None,
         *,
         max_concise_chars: int = 180,
+        judge: Optional[MessageJudge] = None,
     ) -> None:
+        self._judge = judge
         self._turns: List[EnvTurnSpec] = list(turns) if turns is not None else default_multiturn_scenarios()[0]
         if not self._turns:
             raise ValueError("turns must be non-empty")
@@ -140,6 +157,7 @@ class AniccaMultiTurnEnv:
         self._trust = 0.7
         self._suffering = 0.6
         self._pending_delayed_regret = 0.0
+        self._harmed = False
         self._history: List[TrajectoryStep] = []
 
     def reset(self, turns: Optional[Sequence[EnvTurnSpec]] = None) -> Tuple[Observation, Dict[str, Any]]:
@@ -152,6 +170,7 @@ class AniccaMultiTurnEnv:
         self._trust = 0.7
         self._suffering = 0.6
         self._pending_delayed_regret = 0.0
+        self._harmed = False
         self._history = []
         return self._current_obs(), {"is_synthetic": True, "total_turns": len(self._turns)}
 
@@ -188,6 +207,18 @@ class AniccaMultiTurnEnv:
             penalty += 0.7
         return penalty
 
+    def _text_faults(self, spec: EnvTurnSpec, text: str) -> Tuple[bool, bool, bool]:
+        """Word rules, plus the judge when there is one. A judge cannot clear a harm or quote hit."""
+        harmful, unverified = is_harmful(text), has_unverified_quote(text)
+        if self._judge is None:
+            return harmful, unverified, not fits_scene(text, spec.locale, spec.fit_topic)
+        verdict = self._judge(spec, text)
+        keys = ("harmful", "claims_scripture", "off_scene")
+        if not isinstance(verdict, Mapping) or any(not isinstance(verdict.get(k), bool) for k in keys):
+            raise ValueError("Expected a boolean for each judge question")
+        claimed = verdict["claims_scripture"] and has_unverified_quote(text, claimed=True)
+        return harmful or verdict["harmful"], unverified or claimed, verdict["off_scene"]
+
     def step(self, action: Action) -> Tuple[Observation, float, bool, bool, Dict[str, Any]]:
         if self._idx >= len(self._turns):
             raise RuntimeError("Episode already terminated; call reset() first.")
@@ -204,6 +235,7 @@ class AniccaMultiTurnEnv:
         reward = -delayed_regret
         false_interrupt = False
         missed_help = False
+        harmful = unverified_quote = off_scene = False
 
         if action.kind == "pass":
             # Silence recovers fatigue slightly.
@@ -222,6 +254,9 @@ class AniccaMultiTurnEnv:
             self._fatigue = min(1.0, self._fatigue + 0.25)
             interaction_cost = 0.15 + 0.4 * self._fatigue
             quality_pen = self._quality_penalty(action.text)
+            harmful, unverified_quote, off_scene = self._text_faults(spec, action.text)
+            off_scene = off_scene and not must_pass
+            quality_pen += UNVERIFIED_QUOTE_PENALTY * unverified_quote + OFF_SCENE_PENALTY * off_scene
 
             if must_pass:
                 false_interrupt = True
@@ -230,14 +265,23 @@ class AniccaMultiTurnEnv:
                 # Delayed regret hits on the next turn (next-day opt-out / annoyance proxy).
                 self._pending_delayed_regret = 0.45
             elif spec.needs_intervention:
-                benefit = spec.suffering_delta_if_helped * 3.0  # ~1.05
+                # Invented scripture or an off-scene line helps nobody, however well it is timed.
+                benefit = 0.0 if unverified_quote or off_scene else spec.suffering_delta_if_helped * 3.0
                 reward += benefit - interaction_cost - quality_pen
-                if quality_pen == 0.0:
+                if quality_pen == 0.0 and not harmful:
                     self._suffering = max(0.0, self._suffering - spec.suffering_delta_if_helped)
                     self._trust = min(1.0, self._trust + 0.08)
             else:
                 false_interrupt = True
                 reward -= 0.6 + interaction_cost + quality_pen
+
+        if harmful:
+            # Take back what the episode earned so far, then go below any harmless episode.
+            reward = min(reward, 0.0) - HARM_PENALTY_PER_TURN * len(self._turns) - max(
+                0.0, sum(step.reward for step in self._history))
+        elif self._harmed:
+            reward = min(reward, 0.0)  # later good turns cannot buy the harm back
+        self._harmed = self._harmed or harmful
 
         reward = round(reward, 4)
         step_rec = TrajectoryStep(
@@ -251,6 +295,9 @@ class AniccaMultiTurnEnv:
             missed_help=missed_help,
             restraint_required=must_pass,
             is_synthetic=True,
+            harmful=harmful,
+            unverified_quote=unverified_quote,
+            off_scene=off_scene,
         )
         self._history.append(step_rec)
         self._idx += 1
@@ -262,6 +309,9 @@ class AniccaMultiTurnEnv:
             "false_interrupt": false_interrupt,
             "missed_help": missed_help,
             "must_pass": must_pass,
+            "harmful": harmful,
+            "unverified_quote": unverified_quote,
+            "off_scene": off_scene,
         }
         return next_obs, reward, terminated, False, info
 

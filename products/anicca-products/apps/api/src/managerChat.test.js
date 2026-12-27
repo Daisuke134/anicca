@@ -272,6 +272,11 @@ it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at 
   await submit(auth, withdrawal).expect(401);
   await submit(auth, withdrawal).set(marker, 'device-v1').expect(401);
   await submit(auth, withdrawal).set(marker, [scope, scope]).expect(401);
+  for (const schema_version of [undefined, 'v1', 'unknown']) {
+    const legacy = { ...decision, record: { schema_version, surface: 'chat' } };
+    await submit(auth, legacy).expect(401);
+    await submit(auth, legacy).set(marker, scope).expect(401);
+  }
   expect(service).not.toHaveBeenCalled();
   await submit(auth, withdrawal).set(marker, scope).expect(200);
   await submit(auth, decision).set(marker, scope).expect(200);
@@ -287,7 +292,86 @@ it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at 
   service.mockResolvedValueOnce(Response.json({ detail: 'invalid decision record' }, { status: 422 }));
   await submit(guest, body).set(marker, scope).expect(422, { detail: 'invalid decision record' });
   expect(service.mock.calls[3][1].headers['X-Manager-Subject']).toBe('guest:device');
+  const report = { ...decision, record: { schema_version: 'voice-report-v1' } };
+  await submit(auth, report).set(marker, scope).expect(200);
+  await submit(guest, { ...decision, record: { schema_version: 'v1' } }).expect(200);
+  expect(service.mock.calls[4][1].headers['X-Manager-Subject']).toBe(claims.sub);
+  expect(service.mock.calls[5][1].headers['X-Manager-Subject']).toBe('guest:device');
   vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'fixture');
   await member(path).set(marker, scope).expect(503);
-  expect(service).toHaveBeenCalledTimes(4);
+  expect(service).toHaveBeenCalledTimes(6);
+});
+
+const daily = {
+  delivery_id: '41535a86-b528-4dff-8189-90477ac8a2a7',
+  context: { source: 'daily_home', language: 'ja', time_band: 'morning', desired_state: 'unknown' },
+};
+
+function decision(path, payload = daily, overrides = {}, key = 'member-fixture') {
+  const token = signJwtHs256({ ...claims, ...overrides }, key);
+  return request(createMinimalRelay()).post(path).set('Authorization', 'Bearer ' + token).send(payload);
+}
+
+it.each(['/api/manager/decisions', '/manager/decisions'])('forwards the verified daily home subject on %s', async path => {
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  service.mockImplementation(async () => Response.json({ send: false }));
+  await decision(path).expect(200, { send: false });
+  await decision(path, daily, { sub: 'guest:device' }, 'fixture').expect(200);
+  expect(service).toHaveBeenCalledTimes(2);
+  for (const [i, subject] of [claims.sub, 'guest:device'].entries()) {
+    const [url, options] = service.mock.calls[i];
+    expect(url.href).toBe(base + '/manager/decisions');
+    expect(options).toMatchObject({
+      method: 'POST', body: JSON.stringify(daily),
+      headers: { Authorization: 'Bearer service', 'X-Manager-Subject': subject },
+    });
+  }
+});
+
+it('accepts supported daily home values and keeps the legacy guest decision path', async () => {
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  service.mockImplementation(async () => Response.json({ send: false }));
+  const path = '/api/manager/decisions';
+  for (const [i, language] of ['ja', 'en', 'es', 'fr', 'de', 'pt-BR'].entries()) {
+    const time_band = ['morning', 'day', 'evening', 'night'][i % 4];
+    const desired_state = ['calm', 'confidence', 'focus', 'self_love', 'letting_go', 'unknown'][i];
+    await decision(path, { ...daily, context: { source: 'daily_home', language, time_band, desired_state } }).expect(200);
+  }
+  const legacy = { ...daily, context: { ...daily.context, source: 'notification' } };
+  await decision(path, legacy, { sub: 'guest:device' }, 'fixture').expect(200);
+  expect(service.mock.calls.at(-1)[1].body).toBe(JSON.stringify(legacy));
+});
+
+it('limits member decisions to exact daily home requests', async () => {
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  const path = '/api/manager/decisions';
+  for (const other of [path + '?extra=1', '/manager/decisions?x', '/API/manager/decisions']) {
+    await decision(other).expect(403);
+  }
+  for (const other of ['decide', 'observations', 'outcomes', 'decision-records', 'twin']) {
+    await decision('/api/manager/' + other).expect(401);
+  }
+  await decision(path + '/').expect(404);
+  await request(createMinimalRelay()).get(path).expect(404);
+  for (const invalid of [
+    { ...daily, delivery_id: daily.delivery_id.replace('4dff', '1dff') },
+    { ...daily, delivery_id: 'invalid' }, { ...daily, subject: 'other' }, { context: daily.context },
+    ...[{ synthetic_user: {} }, { source: 'notification' }, { time_band: 'noon' },
+      { language: 'pt' }, { desired_state: 'other' }].map(extra => ({ ...daily, context: { ...daily.context, ...extra } })),
+  ]) await decision(path, invalid).expect(403);
+  expect(service).not.toHaveBeenCalled();
+});
+
+it('never substitutes guest access for invalid member decisions', async () => {
+  const path = '/api/manager/decisions';
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', '');
+  await decision(path).expect(401);
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  await request(createMinimalRelay()).post(path).send(daily).expect(401);
+  for (const bad of [{ exp: 1 }, { sub: 'guest:device' }, { iss: 'other' }, { aud: 'other' }]) {
+    await decision(path, daily, bad).expect(401);
+  }
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'fixture');
+  await decision(path).expect(503);
+  expect(service).not.toHaveBeenCalled();
 });

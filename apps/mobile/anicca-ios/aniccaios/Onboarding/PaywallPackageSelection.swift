@@ -243,12 +243,18 @@ struct PaywallDisclosure: Hashable {
         self.offering = offering
         self.hasTrial = hasTrial
         self.presentation = presentation
+        let billing = Self.billingPrice(price, currency: currency)
+        self.priceMicros = billing?.micros
+        self.currencyCode = billing?.code
+    }
+
+    static func billingPrice(_ price: Decimal, currency: String?) -> (micros: Int, code: String)? {
         let amount = Self.micros(price)
         let validCurrency: String? = currency.flatMap { code in
             code.utf8.count == 3 && code.utf8.allSatisfy { (65...90).contains($0) }
                 && code != "XXX" && code != "XTS" ? code : nil
         }
-        self.priceMicros = validCurrency == nil ? nil : amount
-        self.currencyCode = amount == nil ? nil : validCurrency
+        guard let amount, let validCurrency else { return nil }
+        return (amount, validCurrency)
     }
 }

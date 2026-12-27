@@ -1,4 +1,3 @@
-// v1.8.2 — Singular SDK 再統合 + RevenueCat→Singular→TikTok SAN
 import UIKit
 import UserNotifications
 import OSLog
@@ -23,25 +22,16 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         NotificationScheduler.shared.registerCategories()
         SubscriptionManager.shared.configure()
 
-        // Widget data sync
-        let struggles = AppState.shared.userProfile.struggles
-        if !struggles.isEmpty {
-            NudgeWidgetDataStore.sync(struggles: struggles)
-        }
-
         // Mixpanelは常に初期化（ファーストパーティAnalytics、IDFAを使用しない）
         AnalyticsManager.shared.configure()
         let analyticsUserID = SubscriptionManager.shared.isConfigured ? Purchases.shared.appUserID : nil
         if let analyticsUserID { AnalyticsManager.shared.identify(userId: analyticsUserID) }
 
+        AnalyticsManager.shared.beginLaunchMeasurement()
+        V13Analytics.recordFirstObservedOpen()
         let launchEnvironment = Task { @MainActor in
             await AnalyticsManager.shared.resolveStoreEnvironment()
-            V13Analytics.recordFirstObservedOpen()
         }
-
-        // Singular SDK: Install attribution + SKAN 管理（ATT なし、IDFV + SKAN 運用）
-        // Purchase は RevenueCat → Singular S2S で自動送信（アプリ側不要）
-        SingularManager.shared.configure(launchOptions: launchOptions)
 
         // ASA Attribution取得 → app_opened トラック（この順序が重要）
         Task {
@@ -133,22 +123,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             NotificationScheduler.shared.recordDeliveredTemplate(
                 NotificationScheduler.shared.templateId(for: content)
             )
-            // V13 の朝夜リマインダー: 研究データへの同意があれば、判断+配信+開いた/閉じたを記録する (anicca#9758)。
-            if response.notification.request.identifier.hasPrefix(ReminderPlanner.idPrefix) {
-                let tappedAt = Date()
-                let delivered = response.notification.date
-                let id = response.notification.request.identifier
-                let generation = AppState.shared.chatGeneration
-                let permission = DecisionRecorder.shared.surveyPermission
-                Task { @MainActor in
-                    guard let permission, await DecisionRecorder.verifiedProduction(),
-                          AppState.shared.chatGeneration == generation,
-                          DecisionRecorder.shared.surveyPermission == permission else { return }
-                    DecisionRecorder.shared.pushReminder(caseId: id, deliveredAt: delivered,
-                        outcome: isDismiss ? "dismissed" : "notification_opened",
-                        outcomeAt: tappedAt, production: true)
-                }
-            }
             DecisionPointRecorder.shared.recordNotificationOutcome(
                 deliveryId: deliveryId,
                 messageId: quoteID,
@@ -165,7 +139,19 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                     appVersion: AppConfig.appVersion,
                     appBuild: AppConfig.appBuild
                 )
-                QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                let id = response.notification.request.identifier
+                if ReminderPlanner.owns(id) {
+                    await ReminderPlanner.answerBell(ReminderPlanner.BellAction(rawValue: response.actionIdentifier), id: id,
+                                                     text: alertBody, deliveredAt: response.notification.date)
+                    if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+                       ReminderPlanner.consumeChatReturn(id) {
+                        ReminderPlanner.openedID = id
+                        ReminderPlanner.openedWord = alertBody
+                        NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
+                    }
+                } else {
+                    QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
+                }
             }
             completionHandler()
         }

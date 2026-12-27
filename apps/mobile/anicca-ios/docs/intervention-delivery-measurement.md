@@ -5,6 +5,28 @@ current V13 app uses to send real, consented intervention data to Manager. The
 **MG-06 Mixpanel** section describes the older pre-V13 screens (feed, quote
 cards, APNs nudges) and is kept because those screens still ship.
 
+## V13 chat delivery in Mixpanel
+
+Record the first observed open at launch, before a returning user can reach
+chat. StoreKit verification must never hold up the UI. While it runs, defer
+only the V13 launch, onboarding and chat measurements in memory (up to 32).
+Use the original session, event ID and occurrence time when sending them.
+Resolve the store from the verified transaction or sandbox evidence. A
+missing result must never count as production or consume the first-open
+marker. Flush before an identity change so a later user cannot inherit
+earlier measurements. Keep the first 32 events across a same-session
+suspension. Extra events retain their current classification. An observed open can
+be an upgrade or reinstall and is distinct from an App Store download.
+
+For a new non-comedy reply, keep the successful attempt's UUID with its
+bubble until the visibility check below passes. Emit it as `attempt_id` on
+the existing `intervention_delivered` event (`source=v13_chat`) exactly once.
+It must match both `chat_attempt_started` and `chat_attempt_finished` with
+`outcome=reply`, including after retry or a later send. Keep the independent
+`chat-` delivery and message IDs equal. Never attach text or research identifiers.
+Silence, failed attempts, unseen replies and restored history produce no delivery.
+This event does not establish consent, reading or benefit.
+
 ## V13 research decision records (anicca#9758, Spec 1 v2)
 
 Code: `aniccaios/V13/DecisionRecorder.swift`. Wire contract: Spec 1 v2
@@ -22,7 +44,7 @@ into real cases (decision + delivery + outcome in the window).
 | --- | --- | --- |
 | `chat` (home tab) | A new non-comedy reply intersects the foreground chat viewport below the header | `shown`, then `responded` when the person writes next |
 | typed chat (signed pass) | Manager returns a matching pass receipt with an empty reply | A `no_send` decision with no delivery ID, display, response or rating |
-| `push` (08:00 / 20:00 local reminders, `ReminderPlanner`) | notification delivered | `notification_delivered`; `notification_opened` / `dismissed` from the tap handler; `app_opened` when the app opens within 30 min |
+| `push` (daily words at the times the person chose, `ReminderPlanner`) | notification delivered | `notification_delivered`; `notification_opened` / `dismissed` from the tap handler; `app_opened` when the app opens within 30 min |
 | goal checklist | No decision | The recorder allows `completed_step`, but the checklist does not send it. |
 
 A network reply ends the request, independently of exposure. Count delivery

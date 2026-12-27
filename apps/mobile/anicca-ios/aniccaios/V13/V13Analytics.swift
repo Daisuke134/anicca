@@ -47,13 +47,12 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.onboardingStepCompleted, properties: ["flow": flow, "step": "ai_consent"])
     }
 
-    /// Includes upgrades and reinstalls. Store downloads are measured separately.
+    static let firstObservedOpenKey = "analytics.v13.firstObservedOpen"
+
+    /// Includes upgrades and reinstalls. Only mark it after resolving the environment.
     static func recordFirstObservedOpen() {
-        let key = "analytics.v13.firstObservedOpen"
-        let defaults = UserDefaults.standard
-        guard !defaults.bool(forKey: key) else { return }
+        guard !UserDefaults.standard.bool(forKey: firstObservedOpenKey) else { return }
         AnalyticsManager.shared.track(.firstObservedOpen, properties: ["flow": flow])
-        defaults.set(true, forKey: key)
     }
 
     enum PaywallStage: String { case entry, compare, reminder, plans }
@@ -64,13 +63,46 @@ enum V13Analytics {
         ])
     }
 
+    static func chatLimit(_ event: AnalyticsEvent, noticeID: UUID) {
+        AnalyticsManager.shared.track(event, properties: [
+            "flow": flow, "surface": "chat", "limit_notice_id": noticeID.uuidString
+        ])
+    }
+
+    /// どの修行をしたかを数える。
+    enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
+    static func practiced(_ practice: Practice) {
+        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice])
+    }
+
+    /// 長老の問いに押した答え（悩み、経験、いる場所、守れた戒の数）。守れなかった戒の名前は送らない。
+    /// 送るものを増やす時は、先にストアの文、プライバシーポリシー、App Store の申告を直す。
+    static func answered(_ question: String, _ answer: String) {
+        AnalyticsManager.shared.track(.elderAnswer, properties: ["flow": flow, "question": question, "answer": answer])
+    }
+
+    /// 「明日の朝、会いに行く」への答え。
+    static func morningVisit(_ result: String) {
+        AnalyticsManager.shared.track(.notificationPermissionResult, properties: ["flow": flow, "source": "first_minute", "result": result])
+    }
+
+    /// 長老がホームで何をすすめたか。`elder_practice` と並べると、すすめた言葉で人が本当に動いた割合がわかる。
+    /// すすめの種類と、声か字かだけを送る。
+    static func offered(_ offer: String) {
+        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": elderVoice])
+    }
+
+    private static var elderVoice: String {
+        !ElderVoice.speaks ? "text_only" : ElderVoice.isEnabled ? "on" : "off"
+    }
+
     static func tabViewed(_ index: Int) {
         let screen: AnalyticsScreenID
         switch index {
-        case 0: screen = .v13Chat
+        case 0: screen = .v13Home
         case 1: screen = .v13Interview
-        case 2: screen = .v13Future
-        case 3: screen = .v13Goals
+        case 2: screen = .v13Practice
+        case 3: screen = .v13Chat
         case 4: screen = .v13Growth
         default: return
         }
@@ -83,7 +115,7 @@ enum V13Analytics {
         let turnID: UUID
         let comedy: Bool
         let retry: Bool
-        private let attemptID = UUID()
+        let attemptID = UUID()
         var properties: [String: MixpanelType] {
             ["turn_id": turnID.uuidString, "attempt_id": attemptID.uuidString,
              "flow": "v13", "is_retry": retry, "surface": comedy ? "comedy" : "chat"]
@@ -108,12 +140,12 @@ enum V13Analytics {
     static func chatClosed() {
         AnalyticsManager.shared.track(.sessionCompleted, properties: ["flow": flow, "surface": "chat"])
     }
-    /// チャットの返答が届いた = v13 の intervention 配信。既存の intervention_delivered 分類に載せる。
-    static func chatReplyDelivered(deliveryId: String) {
+    /// 画面に表示された返信を、成功した送信試行に結び付ける。
+    static func chatReplyDelivered(deliveryId: String, attemptID: UUID) {
         AnalyticsManager.shared.trackInterventionDelivered(
             deliveryId: deliveryId, messageId: deliveryId,
             candidateIDs: nil, assignedProbability: nil,
-            source: "v13_chat", at: Date()
+            source: "v13_chat", at: Date(), attemptID: attemptID
         )
     }
     /// 返答が届いた = 成功。実測レイテンシ(ms)を残し、固まりの実態を計測で可視化する。

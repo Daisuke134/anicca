@@ -3,7 +3,7 @@
   "name": "Anicca Aside — Quiet Behavioral Intervention",
   "version": "0.1.0",
   "description": "Check for a gentle break suggestion based on time on a tab and recent tab switches while the side panel is open.",
-  "minimum_chrome_version": "114",
+  "minimum_chrome_version": "123",
   "permissions": ["sidePanel"],
   "incognito": "not_allowed",
   "icons": {

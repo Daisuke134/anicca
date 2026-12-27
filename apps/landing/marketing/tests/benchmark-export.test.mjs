@@ -31,6 +31,7 @@ for (const lang of ['ja', 'en']) test(lang+' paid comparison opens a localized i
   assert.ok(tools?.includes('<a href="#compare">'+(ja ? '有償比較の見積もり' : 'Get a comparison quote')+'</a>'));
   const section = html.match(/<section id="compare">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
+  assert.ok(section.includes('<a href="/inquiry?offer=comparison">'+(ja ? 'フォームで有償比較の見積もりを依頼する' : 'Request a comparison quote online')+'</a>'));
   const href = section.match(/href="(mailto:[^"]+)"/)?.[1];
   const mail = new URL(href.replaceAll('&amp;', '&'));
   assert.equal(mail.pathname, 'anicca-agent@inkboxmail.com');

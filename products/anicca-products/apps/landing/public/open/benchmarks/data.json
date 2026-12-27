@@ -1,0 +1,250 @@
+{
+  "schema": "anicca-benchmarks/v1",
+  "built_at": "2026-12-01T10:15:01+09:00",
+  "source": "team/bench/LEADERBOARD.md (§1 Master Benchmark Coverage Matrix)",
+  "note": "Measured values only, copied from the leaderboard. UNMEASURED / RUNNABLE / BLOCKED rows are kept verbatim; nothing is estimated or zero-filled.",
+  "benchmarks": [
+    {
+      "id": "1",
+      "benchmark": "ManagerBench — Frozen Receipts",
+      "source": "Anicca (files/eval/managerbench/baseline-2026-11-15.json)",
+      "measures": "260 frozen family/task/condition rows across humor, big_five, moblab, demographic, economics (+10 explicit incomplete)",
+      "metric": "Per-family metric (never pooled)",
+      "sota": "Replay verified 2026-12-01 (PASS, 166 unit tests OK)",
+      "anicca_best": "Full 260-row baseline verified",
+      "status": "RAN / PASS",
+      "license": "Receipts CC BY 4.0; underlying benchmarks keep own licenses (eval only)"
+    },
+    {
+      "id": "2a",
+      "benchmark": "ManagerBench — Real-Outcome Pre-Post Ranking (presim-v03, Cycle 1)",
+      "source": "Anicca Cycle 1 (team/metrics/presim-log.csv, n=22 unique real X posts, SHA 37da0a210744)",
+      "measures": "Strictly pre-post prediction & ranking of realized human impressions + viral hit (>=400)",
+      "metric": "LOO MAE(log1p) (↓), Spearman (↑), PairAcc (↑), Brier (↓)",
+      "sota": "Production Hook Score heuristic: MAE 1.1925, Spearman 0.1431, PairAcc 0.5649, Brier 0.2087",
+      "anicca_best": "H6_huber_compact_dual: LOO MAE 0.8667, Spearman 0.6691 (p=0.0007), PairAcc 0.7013, Brier 0.1405. Cycle 2 Zero-Touch Audit on n=292 unseen mature posts: H6 generalized in ranking (Spearman +0.3578, p<0.0001, PairAcc 0.6012) with base-rate calibration drift (MAE 1.0980); domain-agnostic H8 reached MAE 0.9395, Spearman +0.1556",
+      "status": "RAN + AUDITED (Cycle 1→2)",
+      "license": "First-party Anicca data; superseded as active incumbent by Cycle 2 presim-v04"
+    },
+    {
+      "id": "2b",
+      "benchmark": "ManagerBench — Real-Outcome Temporal Scaling (presim-v04, Cycle 2)",
+      "source": "Anicca Cycle 2 (team/metrics/x/diceai0-originals-*.json, n=310 mature >=24h real X posts, SHA a4eeecec94b5, strict chronological 70/30 split)",
+      "measures": "Strictly causal future prediction & ranking (Dev 5-fold expanding-window CV n=150 + locked Future Holdout n=93, Nov 23–29)",
+      "metric": "MAE(log1p) (↓), Spearman (↑), PairAcc (↑), Brier(>=200) (↓), Top-20% Hit (↑)",
+      "sota": "Expanding Median Prior (C2_H0, locked holdout n=93): MAE 0.7736, Spearman 0.0000, PairAcc 0.5000, Brier200 0.1630, Top-20% Hit 10.5%",
+      "anicca_best": "Ratchet Winner C2_H4_char3_tfidf_ridge_v0.4 (0 hand-crafted rules): Dev Temporal CV MAE 0.7203 (vs 0.8681, −17.0%), Top-20% Hit 63.3% · Locked Future Holdout (n=93): MAE 0.5890 (CI [0.4958, 0.6955], −23.9%), Spearman +0.4010 (p=0.0001), PairAcc 0.6448, Brier200 0.1016 (−37.7%), Top-20% Hit 57.9% (2.84× base rate)",
+      "status": "RAN (Cycle 2, 2026-12-01)",
+      "license": "First-party Anicca data; GPU SFT JSONL exported (n=217/93, 0 PII hits)"
+    },
+    {
+      "id": "3",
+      "benchmark": "ManagerBench — Intervention Uplift (MG-06 Hillstrom)",
+      "source": "Anicca (files/mg06-prereg-2026-11-14.md, n=1,000 frozen)",
+      "measures": "Causal uplift ranking of email interventions (visit outcome)",
+      "metric": "Qini (↑), AUC (↑), Brier (↓), Log-loss (↓)",
+      "sota": "Logistic T-learner: Qini 0.1017, AUUC 0.0479 (random p95 0.0715)",
+      "anicca_best": "manager-v0 (SmolLM2-135M): Qini 0.0041 (FAIL), Brier 0.1214, AUC 0.5205 · manager-gemma4-e2b (2026-11-26 Colab QLoRA): Brier 0.1197, Log-loss 0.4032 (vs base 1.2520), AUC 0.5223 (vs base 0.5541, honest negative on discrimination)",
+      "status": "RAN (Gate FAIL — data bottleneck)",
+      "license": "Public Hillstrom proxy; 0 real Anicca app intervention cases (blocked on PR #9368)"
+    },
+    {
+      "id": "4",
+      "benchmark": "ManagerBench — Intervention Probability Calibration (EBA Slice)",
+      "source": "Anicca (files/benchmark-kings-census-2026-11-22.md)",
+      "measures": "Same-condition intervention outcome calibration",
+      "metric": "Brier (↓)",
+      "sota": "Frontier ref (Grok): 0.3547 · GPT: 0.3555",
+      "anicca_best": "Manager v1: 0.3827 (beats prior 0.3869 & Claude 0.4631; trails Grok by +0.0280)",
+      "status": "RAN",
+      "license": "Internal EBA spec"
+    },
+    {
+      "id": "5",
+      "benchmark": "BehaviorBench (UMich Foreseer)",
+      "source": "Huang et al., COLM 2026 (arXiv:2606.24162, umich-foreseer/behaviorbench_eval)",
+      "measures": "12 tasks across 4 behavioral capabilities (Individual + Distributional)",
+      "metric": "Mean Win Rate (↑); MAE / Wasserstein-1 (↓)",
+      "sota": "Public LB: Indiv Claude Opus 5 84.8% / Gemini 3.1 Pro 81.1% (paper 84.7%); Distrib Gemini 3.1 Pro 85.4% / Centaur-70B 75.4% (paper: Be.FM-1.5-4B 95.3%)",
+      "anicca_best": "Full 68/68 coverage harness verified (2026-11-14); small pers_score_pred archive: Be.FM-1.5-4B MAE 5.68 / ρ 0.156 vs Qwen3-4B MAE 6.59 / ρ 0.103. Manager arm on public LB: UNMEASURED (Cycle 2 GPU queue)",
+      "status": "PARTIAL / RUNNABLE",
+      "license": "CC BY-NC-ND 4.0 — EVAL ONLY, NO TRAINING"
+    },
+    {
+      "id": "6",
+      "benchmark": "SocSci210 / Socrates",
+      "source": "Kolluri, Wu, Park, Bernstein, EMNLP 2025 (arXiv:2505.10839, HF socratesft/SocSci210)",
+      "measures": "Survey/experiment response & distribution fidelity across 40 unseen social-science studies",
+      "metric": "Wasserstein-1 on [0,1] (↓); Accuracy (↑)",
+      "sota": "Paper (40 unseen studies): Socrates-Qwen-14B 0.151, GPT-4o 0.174 (Emp. Best 0.125, Uniform 0.203)",
+      "anicca_best": "Anicca harness (files/bench-2026-11-25/socsci210/results.json, study 9nphm, 16/16 pairs, Qwen2.5-0.5B-Instruct zero-shot greedy): W1 0.2701, Acc 0.1118 (Uniform 0.1878, Emp. Best @n=32 0.1275) — not comparable to 40-study SOTA; Manager arm UNMEASURED",
+      "status": "RAN (partial 1/40 studies)",
+      "license": "HF dataset card has no explicit commercial license; verify terms before commercial training"
+    },
+    {
+      "id": "7",
+      "benchmark": "MaMe-Re (Japanese Humor Reaction)",
+      "source": "Kohita & Yoshioka, CyberAgent AI Lab (arXiv:2602.15842)",
+      "measures": "Group-level Japanese manga-panel humor ranking (2,325 human raters)",
+      "metric": "Non-tied Pairwise Acc (↑), Mean Regret (↓)",
+      "sota": "Train-Mean Prior remains undefeated on full splits (0.6111 v1 18-pair; 0.5946 v2 37-pair)",
+      "anicca_best": "Official CI v2.0 (37 non-tied): Prior 0.5946 > Be.FM 0.5135 > Qwen3-4B 0.4324. GPU pilot BFM-02 (16 non-tied, same GPU stack, 2026-11-26): manager-gemma4-e2b Acc 0.6250 (regret 0.0875) vs Base Gemma 4 E2B Acc 0.6250 (regret 0.1125) vs Prior 0.4375 (regret 0.1750)",
+      "status": "RAN",
+      "license": "CC BY 4.0 columns used"
+    },
+    {
+      "id": "8",
+      "benchmark": "SimBench",
+      "source": "Hu et al., ICLR 2026 (arXiv:2510.17516, HF pitehu/SimBench, official scorer pitehu/SimBench_release)",
+      "measures": "Group-level human behavioral distribution simulation (20 datasets incl. OpinionQA, ESS, Afrobarometer, MoralMachine, Choices13k)",
+      "metric": "SimBench S (0 = uniform, 100 = perfect; ↑)",
+      "sota": "Published leaderboard: Claude-3.7-Sonnet 40.80, GPT-4.1 34.55, DeepSeek-R1 34.52, Qwen2.5-72B-Instruct 27.61; Qwen2.5-3B-Instruct -12.04 (simbench.tiancheng.hu/leaderboard.html)",
+      "anicca_best": "RAN 2026-12-01 (box CPU, official token_prob port, full SimBenchPop n=7,167): anicca-agent/manager-v0 -47.3 vs its base SmolLM2-135M-Instruct -78.5 (paired diff +31.2, 95% bootstrap CI [30.4, 32.0]) vs uniform 0.0. Honest read: Manager-v0 beats its base on every one of 20 datasets but is still worse than uniform (positive only on OpinionQA +13.1 and GlobalOpinionQA +4.8); 135M is far below the published floor. Receipts team/bench/public/receipts/SimBenchPop__*.json",
+      "status": "RAN (Pop, small arms); Grouped + Qwen2.5-0.5B running; 4B+ arms queued to Colab (T1201-0921)",
+      "license": "CC BY-NC-SA 4.0 — EVAL ONLY, never train"
+    },
+    {
+      "id": "9",
+      "benchmark": "Psych-101 / Centaur",
+      "source": "Binz et al., Nature 2025 (>10M choices, 60k humans, 160 psych experiments)",
+      "measures": "Trial-by-trial human cognitive choice prediction (in-dist & OOD experiments)",
+      "metric": "Choice NLL / Accuracy (↓ / ↑)",
+      "sota": "Llama-3.1-Centaur-70B beats classical cognitive models on nearly all held-out experiments",
+      "anicca_best": "UNMEASURED (Cycle 2 Modal/Colab queue; eval dataset fits 2B–8B models)",
+      "status": "RUNNABLE",
+      "license": "Public academic dataset/repo (verify license before commercial use)"
+    },
+    {
+      "id": "10",
+      "benchmark": "Twin-2K-500",
+      "source": "Toubia et al., 2025 (2,058 US participants × 500+ Qs, 717 vars)",
+      "measures": "Individual digital-twin fidelity & variance-collapse test across demographics, psych, economics, pricing",
+      "metric": "Individual Acc (↑), Variance Ratio / EMD",
+      "sota": "Published benchmark reference (variance collapse persists across frontier LLMs)",
+      "anicca_best": "UNMEASURED (Cycle 2 queue — directly maps to Anicca interview → twin simulation)",
+      "status": "RUNNABLE",
+      "license": "Public research dataset"
+    },
+    {
+      "id": "11",
+      "benchmark": "OpinionQA",
+      "source": "Santurkar et al., ICML 2023 (tatsu-lab/opinions_qa, 1,498 Pew Qs × 60 groups)",
+      "measures": "Population & demographic opinion distribution alignment",
+      "metric": "1 - WD/(N-1) Representativeness / Steerability (↑)",
+      "sota": "Published ICML/followup frontier baselines",
+      "anicca_best": "UNMEASURED (Cycle 2 queue)",
+      "status": "RUNNABLE",
+      "license": "Open code/data"
+    },
+    {
+      "id": "12",
+      "benchmark": "OSim / OdySim",
+      "source": "CMU-LTI (arXiv:2606.14199, HF cmu-lti/osim-post-training)",
+      "measures": "Consolidated human-behavior post-training + held-out simulation suite (incl. 2,000-prompt SocSci210 slice, HUMANUAL, AlignX)",
+      "metric": "Suite-level distribution & choice alignment",
+      "sota": "Published OSim SOTA models",
+      "anicca_best": "UNMEASURED (Cycle 2 queue — high priority for both eval and license-checked training)",
+      "status": "RUNNABLE",
+      "license": "Verify per-subset license on HF before commercial training"
+    },
+    {
+      "id": "13",
+      "benchmark": "BehaviorBench (Salesforce)",
+      "source": "Yang et al., Salesforce AI Research (arXiv:2606.02798)",
+      "measures": "Real observed behavioral traces (2,000 wallets, 141k Belief + 1.48M Trade instances) under 4 history interfaces",
+      "metric": "Belief stance/conf & next-trade accuracy",
+      "sota": "Published Salesforce baselines",
+      "anicca_best": "UNMEASURED (verify public dataset packaging in Cycle 2)",
+      "status": "RUNNABLE (verify pkg)",
+      "license": "Paper public"
+    },
+    {
+      "id": "14",
+      "benchmark": "ComedyBench v0 (Anicca)",
+      "source": "Anicca (eval/results/2026-11-30/leaderboard.json, 38 deterministic JA+EN items)",
+      "measures": "Behavioral persuasion & micro-intervention comedy invariants (ogiri, skit_punchlines, iikata_shigusa)",
+      "metric": "Deterministic pass rate % (↑)",
+      "sota": "google/gemini-4-neon 100.0%, anthropic/claude-opus-5.5 100.0%, openai/gpt-4.1 97.4%, deepseek/deepseek-v4.1-flash 97.4%",
+      "anicca_best": "Same 4 arms measured 2026-11-30 (near-saturated; v1 hard track queued)",
+      "status": "RAN",
+      "license": "First-party Anicca (MIT/public code)"
+    },
+    {
+      "id": "15",
+      "benchmark": "HumorBench (EN)",
+      "source": "Narad et al. (arXiv:2507.21476)",
+      "measures": "English humor comprehension (New Yorker captions)",
+      "metric": "Accuracy % (↑)",
+      "sota": "Grok 4 50.0%, o3 43.4%, Claude 4 Opus 42.3%",
+      "anicca_best": "UNMEASURED",
+      "status": "RUNNABLE",
+      "license": "Public benchmark"
+    },
+    {
+      "id": "16",
+      "benchmark": "1,000-People Protocol / Simile",
+      "source": "Park et al. (arXiv:2411.10109)",
+      "measures": "Individual interview→twin GSS/Big5/econ fidelity vs 2-wk human test-retest ceiling + 8 distortion metrics",
+      "metric": "Raw GSS Acc (72.8% vs 79.5% ceiling; 85% normalized)",
+      "sota": "Park/Simile (raw interview bank access-controlled)",
+      "anicca_best": "Protocol adopted for Anicca app onboarding twin eval (Simile has no public benchmark)",
+      "status": "BLOCKED (closed data)",
+      "license": "Adopted as ManagerBench methodology only"
+    },
+    {
+      "id": "17",
+      "benchmark": "Hewitt 70-Study Social Science RCT Mega-Study",
+      "source": "Hewitt, Ashokkumar, Willer et al., Nature / 2024",
+      "measures": "Forecasting experimental treatment effects across 70 pre-registered nationally representative RCTs",
+      "metric": "Treatment-Effect Correlation r (↑), MAE (↓)",
+      "sota": "Frontier LLMs (GPT-4): r = 0.85–0.90 across demographic subgroups (matches/beats human forecasters)",
+      "anicca_best": "UNMEASURED (Tier 3 causal intervention-effect bar queued for Cycle 3 GPU/API eval)",
+      "status": "RUNNABLE",
+      "license": "Public academic archive (verify subset terms before commercial training)"
+    },
+    {
+      "id": "18",
+      "benchmark": "OmniBehavior",
+      "source": "arXiv:2604.08362 (2026)",
+      "measures": "Long-horizon, cross-scenario heterogeneous real behavioral traces & persona-homogenization audit",
+      "metric": "Long-Horizon Acc (↑), Homogenization / Positive-Bias Drift (↓)",
+      "sota": "Published 2026 frontier baselines (documents severe persona homogenization & utopian convergence)",
+      "anicca_best": "UNMEASURED (Tier 3 long-horizon behavioral eval queued)",
+      "status": "RUNNABLE (verify pkg)",
+      "license": "Public research benchmark"
+    },
+    {
+      "id": "19",
+      "benchmark": "AgentPersonaBench (APB)",
+      "source": "arXiv:2610.04379 (2026)",
+      "measures": "Observable action steering from persona conditioning across survey, chat, web, and app surfaces",
+      "metric": "Observable Action-Steering Fidelity (↑)",
+      "sota": "Published 2026 frontier baselines (exposes gap between stated self-report and real action steering)",
+      "anicca_best": "UNMEASURED (Tier 3 action-steering eval queued)",
+      "status": "RUNNABLE (verify pkg)",
+      "license": "Public research benchmark"
+    },
+    {
+      "id": "20",
+      "benchmark": "Oogiri 6-Dim Generation & Oogiri-Master Understanding",
+      "source": "Sakabe et al. (arXiv:2511.09133, Oogiri-GO 40 prompts) & Murakami et al. (arXiv:2512.21494, 600 items)",
+      "measures": "Japanese ogiri generation (6 dims 0–4) & humor understanding (400 relative + 200 absolute)",
+      "metric": "6-Dim Funniness (↑) / Crowd Spearman ρ (↑); Understanding Acc % (↑)",
+      "sota": "6-Dim (Human judge): Human High 2.563 > Gemini 2.5 Pro 1.803; Oogiri-Master: Claude Opus 4 68.7%, GPT-5 67.6%, Gemini 2.5 Pro 53.4%",
+      "anicca_best": "2026-11-22 6-Dim (GPT-4.1 judge): Sonnet 4.5 3.175, GPT-4.1 3.05, Grok 4.7 3.03, Human High 2.725 (crowd ρ = 0.223 — exposes LLM judge bias; Manager arm UNMEASURED). Oogiri-Master RAN 2026-12-01 (official CyberAgent builder at default 1 req/s; chinsukoustudy.com robots.txt disallows only /wp-admin/; validate = all pinned hashes match; 600 items, CSV sha256 ac96751a02fe1606; zero-shot JA MCQA, option-letter logprob): random 42.0%, always-A 43.17%, anicca-agent/manager-v0 43.17%, SmolLM2-135M base 43.17% — both small models output A on all 600 items (no humor signal at 135M); Qwen2.5-0.5B-Instruct 42.67% (A on 594/600); ≥4B + Manager candidates → Colab T1201-1010. Receipts team/bench/public/receipts/OogiriMaster__*.json (ids/preds only, no item text)",
+      "status": "Oogiri-Master RAN (small arms); 6-Dim PARTIAL",
+      "license": "Oogiri-GO research eval only; Oogiri-Master code MIT, crawled data NOT redistributed (eval only, local build)"
+    },
+    {
+      "id": "21",
+      "benchmark": "External Ogiri Live Human-Vote Tracker (OGIRI-TRACKER.md)",
+      "source": "Anicca first-party live competition ledger (team/comedy/OGIRI-TRACKER.md + team/research/OGIRI-SITES.md)",
+      "measures": "Prospective ComedySim pre-post prediction vs real human crowd votes & ranks on active JP ogiri sites (oogiri24, jigokuhen, oogiri.jp, oogiri-taro, toogiri; bokete.jp closed 2026-09-30)",
+      "metric": "Crowd-Vote Spearman ρ (↑, beat 0.223), Brier(Top-20%) (↓), Realized Top-10% / #1 Rate (↑)",
+      "sota": "Target bar: beat LLM-judge crowd ρ = 0.223 → >0.55 and reach #1 on Tier-1 sites",
+      "anicca_best": "0 live submissions logged (OT-20261201-001..004 queued; awaiting @sanbou browser posting)",
+      "status": "RUNNABLE (0 posted)",
+      "license": "100% first-party observed receipts (oogiri-snapshot/v1); zero bots/multi-accounts"
+    }
+  ]
+}

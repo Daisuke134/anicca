@@ -373,6 +373,10 @@ platform :ios do
     unless version.is_a?(String) && version.match?(/\A[0-9]+(?:\.[0-9]+){1,2}\z/) && build_number.match?(/\A[0-9]+\z/)
       UI.user_error!("Specify the exact App Store version:X.Y.Z and build_number:N.")
     end
+    release_type = options.fetch(:release_type, "MANUAL")
+    unless %w[MANUAL AFTER_APPROVAL].include?(release_type)
+      UI.user_error!("Specify release_type MANUAL or AFTER_APPROVAL.")
+    end
     api_key = get_api_key
     app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
     if app.get_in_progress_review_submission(platform: "IOS")
@@ -391,12 +395,12 @@ platform :ios do
       UI.user_error!("Cannot confirm an editable, unsubmitted iOS version #{version}.")
     end
 
-    [version, build_number, api_key, app, target]
+    [version, build_number, release_type, api_key, app, target]
   end
 
-  desc "Submit an explicit version and build for App Store review with manual release"
+  desc "Submit an explicit version and build for App Store review with the selected release type"
   lane :submit_review do |options|
-    version, build_number, api_key, app, target = review_target!(options)
+    version, build_number, release_type, api_key, app, target = review_target!(options)
     # Use the same lookup as deliver, but require one verified build before any write.
     builds = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, build_number: build_number, platform: "IOS")
     candidate = builds.first
@@ -410,11 +414,11 @@ platform :ios do
       UI.user_error!("Confirm content rights and export compliance in App Store Connect before submission.")
     end
 
-    target.update(attributes: { release_type: "MANUAL" }) unless target.release_type == "MANUAL"
+    target.update(attributes: { release_type: release_type }) unless target.release_type == release_type
     confirmed = Spaceship::ConnectAPI::AppStoreVersion.get(app_store_version_id: target.id)
     unless confirmed&.id == target.id && confirmed.platform == "IOS" && confirmed.version_string == version &&
-           confirmed.release_type == "MANUAL" && confirmed.app_version_state == target.app_version_state
-      UI.user_error!("Cannot confirm MANUAL release on the selected editable version. No submission attempted.")
+           confirmed.release_type == release_type && confirmed.app_version_state == target.app_version_state
+      UI.user_error!("Cannot confirm #{release_type} release on the selected editable version. No submission attempted.")
     end
     UI.important("📤 Submitting build #{build_number} (v#{version}) for App Store review...")
 
@@ -428,7 +432,7 @@ platform :ios do
       skip_binary_upload: true,
       build_number: build_number,
       submit_for_review: true,
-      automatic_release: false,
+      automatic_release: release_type == "AFTER_APPROVAL",
       force: true,
       run_precheck_before_submit: false,
       precheck_include_in_app_purchases: false,
@@ -441,12 +445,12 @@ platform :ios do
     result = Spaceship::ConnectAPI::AppStoreVersion.get(app_store_version_id: target.id)
     attached = result&.get_build
     unless result&.id == target.id && result.platform == "IOS" && result.version_string == version &&
-           result.release_type == "MANUAL" &&
+           result.release_type == release_type &&
            %w[WAITING_FOR_REVIEW IN_REVIEW].include?(result.app_version_state) &&
            attached&.id == candidate.id && attached.version == build_number
-      UI.user_error!("Submission attempted. MANUAL release, review status or build unconfirmed. Check App Store Connect before retrying.")
+      UI.user_error!("Submission attempted. #{release_type} release, review status or build unconfirmed. Check App Store Connect before retrying.")
     end
-    UI.success("✅ Build #{build_number} submitted for App Store review with manual release.")
+    UI.success("✅ Build #{build_number} submitted for App Store review with #{release_type} release.")
     
     # macOS通知
     notification(
@@ -458,7 +462,7 @@ platform :ios do
 
   desc "Complete automated release: build, upload, wait, and submit for review"
   lane :full_release do |options|
-    version, build_number = review_target!(options)
+    version, build_number, release_type = review_target!(options)
     UI.important("🚀 Starting full automated release...")
     start_time = Time.now
     
@@ -481,7 +485,7 @@ platform :ios do
     
     # 4. 審査提出
     UI.important("[4/4] Submitting for App Store review...")
-    submit_review(version: version, build_number: build_number)
+    submit_review(version: version, build_number: build_number, release_type: release_type)
     
     elapsed = ((Time.now - start_time) / 60).round(1)
     UI.success("🎉 Full release completed in #{elapsed} minutes!")

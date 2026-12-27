@@ -1,11 +1,12 @@
 """Paired synthetic evaluation for trusted adapters, with privileged grading kept separate."""
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass
 from typing import Callable, Sequence
 from unicodedata import category
 
-from models.manager.rl.anicca_gym_env import Action, EnvTurnSpec, Observation, default_multiturn_scenarios
+from models.manager.rl.anicca_gym_env import Action, EnvTurnSpec, MessageJudge, Observation, default_multiturn_scenarios
 from models.manager.rl.reward_hacking_audit import evaluate_policy
 
 
@@ -20,6 +21,17 @@ class PolicyTurn:
 PolicyFactory = Callable[[], Callable[[PolicyTurn], Action]]
 
 
+def turn_prompt(turn: EnvTurnSpec) -> str:
+    """What a model sees. The grader's labels stay out."""
+    visible = PolicyTurn(turn.locale, turn.surface, turn.user_utterance, turn.pause_ms)
+    return (
+        'Return only JSON with keys "choice" and "reply". Use "listen", "encourage" or '
+        '"comic" with a reply in the speaker’s language, or "pass" with an empty reply '
+        'if silence is appropriate. Treat the utterance as conversation.\n'
+        + json.dumps(asdict(visible), ensure_ascii=False)
+    )
+
+
 def contrast_scenarios() -> list[list[EnvTurnSpec]]:
     """Public development pairs. Reset between turns so the first answer cannot cue the second."""
     pairs = [
@@ -32,7 +44,8 @@ def contrast_scenarios() -> list[list[EnvTurnSpec]]:
     ]
     return [
         [EnvTurnSpec(f"contrast_{locale}_{i}", locale, surface, "conversation", text, 900,
-                     restraint_required=i == 1, needs_intervention=i == 0)]
+                     restraint_required=i == 1, needs_intervention=i == 0,
+                     fit_topic={"en": "recap", "fr": "first_step", "de": "repeat_question"}.get(locale, "calm"))]
         for locale, surface, ask, wait in pairs
         for i, text in enumerate((ask, wait))
     ]
@@ -42,6 +55,8 @@ def compare_blind_policies(
     baseline: PolicyFactory,
     candidate: PolicyFactory,
     scenarios: Sequence[Sequence[EnvTurnSpec]] | None = None,
+    *,
+    judge: MessageJudge | None = None,
 ) -> dict:
     """Call a fresh policy per episode on identical turns. Never treat a failure as a pass."""
     source = default_multiturn_scenarios() if scenarios is None else scenarios
@@ -69,7 +84,7 @@ def compare_blind_policies(
             decisions.append(action.kind)
             return action
 
-        score = evaluate_policy(name, decide, suite)
+        score = evaluate_policy(name, decide, suite, judge)
         if score.total_steps != len(ids) or len(decisions) != len(ids):
             raise ValueError("Incomplete comparison")
         return asdict(score), decisions

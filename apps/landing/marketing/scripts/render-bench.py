@@ -18,12 +18,12 @@ def getdata(lang):
     add('clinging',t('Interventions','介入'), 'ClingingBench v2',
         t('When should Anicca stay quiet?','声をかけるか、そっとしておくか。'),
         t('Correct decisions','判断の正解数'),t('60 English scenarios · CPU','英語60場面・CPU'),
-        '/'+lang+'#clinging-v2','Anicca · ClingingBench v2',
+        '#clinging','Anicca · ClingingBench v2',
         t('Anicca wrote the cases and the reference answers. Sixteen cases overlap the earlier 18-case test. These scores measure agreement with those answers.','自社で作った問題と正解に対する一致数。16問は以前の18問と重複します。'),
         [('MIMESIS-9B',56),('Qwen3-4B',55),('Manager v2',54),('OSim-8B',53),('Halo v3',40),('UserLM-8B',35),('MIMESIS-4B',34)],'sixty')
     add('gpu',d['clinging']['kind'],'ClingingBench v2 · GPU',
         t('Did tuning improve the decision?','追加学習で判断は改善したか。'),d['clinging']['metric'],t('60 English scenarios · NVIDIA L4','英語60場面・NVIDIA L4'),
-        '/'+lang+'#gpu-v4','Anicca · ClingingBench v2',
+        '#gpu','Anicca · ClingingBench v2',
         t('A one-case difference on the same GPU setup. Do not pool this run with the CPU scores.','同じGPU設定での差は1問。CPU試験と合算しません。'),[('Qwen3-4B',55),('Manager v4',54)],'sixty')
     add('turn',t('Humor','笑い'),t('Live timing','発話のタイミング'),t('Can a cohost tell when it is their turn?','配信で自分の出番を見分けられるか。'),
         t('Pairs with both decisions correct','両方正解した組数'),t('24 pairs · 48 synthetic Japanese scenes','日本語の合成会話48件・24組'),
@@ -544,7 +544,7 @@ def home(lang,d):
     h=re.sub('<a class="down" href="#[^"]+">.*?</a>',f'<a class="down" href="#surfaces">{t("From chat to live comedy","チャットから舞台まで")} <span aria-hidden="true">↓</span></a>',h)
     h=h.replace('<section class="band" id="app">','<!--board-start-->'+pathway()+surfaces()+legacy_links(d)+ '<!--board-end--><section class="band" id="app">')
     h=re.sub(r'<h2 id="model">.*?</p><a class="reading-link"',f'''<h2 id="model">{t("How does Anicca choose a reply?","アニッチャはどう返事を選ぶ？")}</h2>
-<p class="lead">{t("Anicca’s iPhone chat calls Manager. In the chat design, Manager compares two replies and silence by estimating how helpful or intrusive each might be. Some earlier chat and comedy flows skip that comparison. We haven’t verified it on every App Store conversation.","iPhoneのアニッチャはManagerに返答を求めます。通常チャットの設計では、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。")}</p>
+<p class="lead">{t("Anicca’s iPhone chat calls Manager. In the next chat build, Manager compares two replies and silence by estimating how helpful or intrusive each might be. Some earlier chat and comedy flows skip that comparison. We haven’t verified it on every App Store conversation.","iPhoneのアニッチャはManagerに返答を求めます。次版の通常チャットでは、Managerが返答案2つと沈黙を比較し、助けになるか、負担にならないかを予測します。旧版や一部のコメディには比較を通らない経路があり、公開版の全会話での動作は確認できていません。")}</p>
 <p class="lead">{t("AniccaWorld lets us study possible reactions. ManagerBench checks predictions against people’s choices or a stated reference. ManagerBench shows the evaluation results. We have yet to measure the effect on distress in the app.","AniccaWorldで反応をシミュレーションし、ManagerBenchで予測と実際の選択や事前に決めた基準を照合します。評価結果はManagerBenchで確認できます。アプリで苦しさが軽くなったかは別に確かめます。")}</p><a class="reading-link"''',h,flags=re.S)
     texts=[t('This is just the app I wanted! It’s so gentle and supportive that I feel much calmer.','こういうアプリがほしかった！優しく寄り添ってくれるので、とても落ち着きます。'),t('Great for changing your behaviors','行動を変えるのにぴったりです'),t('I love that it does more than send reminders. It helps me actually follow through!','ただ通知してくれるだけじゃなくて、やれるように誘導してくれるのがめっちゃいい！')]
     reviews=''
@@ -681,6 +681,7 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <p>{t("We propose a small, paid comparison for one market and one decision. Keep your historical results hidden until we lock the predictions from your current method and two alternatives. We will report the errors, missed cases and when to keep your existing method. Contact us to discuss scope and pricing.","一つの市場と一つの判断に絞った有償比較のご相談を受け付けています。過去の調査結果を伏せたまま、現行方式と候補2方式の予測を確定します。答え合わせの後、誤差と見落とし、現行方式を続けた方がよい条件を報告します。範囲や料金は個別にご相談ください。")}</p>
 <p>{t("If you build a model or choose one for a team, tell us which decision matters, the population you serve and the baseline you use. We welcome corrections and public run reports. Please leave personal or confidential data out of email.","モデルを開発する方、導入を検討する方へ。比べたい判断、対象とする集団、今の比較基準を教えてください。公開済みの評価結果や訂正も受け付けています。個人情報や機密データは送らないでください。")}</p>
 <p>{t("Start with four lines: the decision, the population, your current baseline, and your timeline. The email below is prefilled with those four lines; scope and pricing follow from them.","まずは4行だけ送ってください。比べたい判断、対象とする集団、今の比較基準、希望時期です。下のメールにはその4行が入力済みで、範囲と料金はその内容からご相談します。")}</p>
+<p><a href="/inquiry?offer=comparison">{t("Request a comparison quote online","フォームで有償比較の見積もりを依頼する")}</a></p>
 <p><a href="mailto:{comparison_email}?subject={quote(comparison_subject)}&amp;body={quote(comparison_body)}">{t("Email the four lines (prefilled)","4行をメールする（本文入力済み）")}</a> · {comparison_email}</p>
 <p>{t("If your email app doesn’t open, use the address above and this subject","メールが開かないときは、上の宛先に次の件名でお送りください")}<br><bdi>{e(comparison_subject)}</bdi></p>
 <p><a href="/enterprise#simulation-diagnostic">{t("View paid services","有料サービス一覧")}</a></p></section>

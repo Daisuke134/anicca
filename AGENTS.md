@@ -116,6 +116,7 @@ This repository is the source authority for Life Manager. The canonical remote i
 
 - Team mission, rules, ownership, board and specs live in `docs/team/` (README, RULES, OWNERSHIP, BOARD, WORKFLOW, specs/). Read them before work and append one log line to `docs/team/BOARD.md` after. Top rule: copy the winners; reuse existing repos instead of creating new ones.
 
-### RULE DESIGN-SYSTEM-FIRST (`DESIGN.md` + Mobbin MCP + Pre-Submit Visual/L10n Gate)
-- Before modifying any Web (`aniccaai.com` / `apps/landing/`) or iOS (`apps/mobile/`) UI, read root `DESIGN.md` and reference proven production patterns via Mobbin MCP (e.g., Duolingo tactile buttons & state-driven mascot motion, Finch onboarding).
+### RULE DESIGN-SYSTEM-FIRST (Astryx, every screen, every agent)
+- Every UI or UX change (iPhone app, website, web app, extension, game) uses **[Astryx](https://github.com/meta/astryx)**, Meta's open-source design system. Before you design or edit a screen, read root [`DESIGN.md`](DESIGN.md): it says what to use for each kind of screen, including the ones where Astryx's React components can't run. Anicca's own look is the theme in `design/astryx/theme/`. Don't type colors, text sizes, corners or spacing by hand.
+- Before you open the pull request, run `python3 design/astryx/gate.py`. The same check runs on every pull request and stops UI lines that don't use Astryx, unless the reason is written in the code. Put before and after pictures, light and dark, in the pull request.
 - Every iOS release candidate MUST pass multi-language localization verification (all major locales: `en`, `ja`, `es`, `fr`, `de`, `pt-BR`; zero Japanese leakage in non-Japanese sessions), zero button text overflow, and visual proof (screenshots + screen-recording video) before App Store submission.

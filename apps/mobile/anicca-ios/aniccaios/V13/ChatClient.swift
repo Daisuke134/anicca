@@ -310,6 +310,36 @@ struct ChatClient {
         return nil
     }
 
+    /// The home message is a decision, never a fabricated user message.
+    @MainActor func opening(id: UUID, language: String, timeBand: String, preference: String?,
+                 authorized: @MainActor (_ firstAttempt: Bool) -> Bool) async -> String? {
+        guard let owner = identity() else { return nil }
+        let allowed = ["calm", "confidence", "focus", "self_love", "letting_go"]
+        let context = ["source": "daily_home", "language": language, "time_band": timeBand,
+                       "desired_state": preference.flatMap { allowed.contains($0) ? $0 : nil } ?? "unknown"]
+        var req = URLRequest(url: baseURL.appendingPathComponent("manager/decisions"))
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["delivery_id": id.uuidString, "context": context])
+        var rejected: String?
+        for attempt in 0..<2 {
+            guard let token = await credential(for: owner, refresh: attempt > 0),
+                  !token.isEmpty, token != rejected else { return nil }
+            req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            guard !Task.isCancelled, identity() == owner, authorized(attempt == 0) else { return nil }
+            guard let (data, response) = try? await chatSession.data(for: req),
+                  let status = (response as? HTTPURLResponse)?.statusCode,
+                  !Task.isCancelled, identity() == owner else { return nil }
+            if status == 401 && attempt == 0 { rejected = token; continue }
+            guard status == 200,
+                  let result = try? JSONDecoder().decode(ModelWordDecision.self, from: data),
+                  result.isValid(for: id.uuidString), result.send,
+                  ["teaching", "question"].contains(result.chosen.kind) else { return nil }
+            return result.chosen.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return nil
+    }
+
     /// ロケールを渡して Manager モデルが実行時に生成する UI 文言を取得する (固定翻訳なし)。
     func fetchUICopy(locale: String, intents: [String]) async -> [String: String]? {
         guard let owner = await identity(), !intents.isEmpty else { return nil }
@@ -441,6 +471,26 @@ struct ChatOutbox {
     private var activeComedy: UUID?
     private(set) var failed: [UUID: ChatTurn] = [:]
     var pending: Int { waiting.count }
+
+    mutating func stopWaiting() {
+        waiting.removeAll()
+        activeComedy = nil
+    }
+
+    mutating func consumeStop(_ text: String) -> Bool {
+        guard !waiting.isEmpty else { return false }
+        let punctuation = CharacterSet(charactersIn: ".。!！¡")
+        switch text.trimmingCharacters(in: .whitespacesAndNewlines.union(punctuation)).lowercased() {
+        case "停止", "返事不要", "返信不要", "返信いらない", "返信しないで", "やめて", "ストップ",
+             "stop", "please stop", "no reply", "do not reply", "don't reply", "don’t reply",
+             "para", "no respondas", "arrête", "ne réponds pas",
+             "stopp", "antworte nicht", "pare", "não responda":
+            stopWaiting()
+            return true
+        default:
+            return false
+        }
+    }
 
     mutating func begin(_ turn: ChatTurn) -> Bool {
         if turn.comedy != nil {

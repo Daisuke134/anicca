@@ -58,6 +58,12 @@ export async function scopedUser(req, res, secret) {
     return null;
   }
   const member = await verifyApiMember(req, secret);
+  // Device-only legacy records lack the consent checks required for an account.
+  if (member && req.method === 'POST' && req.path === '/decision-records'
+      && !['v2', 'voice-report-v1'].includes(req.body?.record?.schema_version)) {
+    res.status(401).json({ error: 'Account-scoped record required' });
+    return null;
+  }
   if (member) return member;
   // The general API key must never substitute for a route-specific setting.
   const user = await requireAuth(req, res);

@@ -260,7 +260,7 @@ struct ChatView: View {
         let proof: ChatDecisionReceipt?
         let priorTurns: Int
     }
-    @State private var unseen: [UUID: PendingExposure] = [:]
+    @State private var unseen: [UUID: (attemptID: UUID, exposure: PendingExposure)] = [:]
     @Environment(\.scenePhase) private var scenePhase
     @State private var chatPresented = false
     @State private var researchReplyID: String?
@@ -274,10 +274,14 @@ struct ChatView: View {
     private var active: Bool { history?.isCurrent(AppState.shared.chatGeneration) == true }
     @State private var checkInReply: String?
     private let onGift: () -> Void
+    private let onPractice: () -> Void
+    @State private var practice: PracticeLog?
+    @State private var practiceCheckIn: PracticeCheckIn.Kind?
 
-    @MainActor init(showVoice: Binding<Bool>, onGift: @escaping () -> Void = {}) {
+    @MainActor init(showVoice: Binding<Bool>, onGift: @escaping () -> Void = {}, onPractice: @escaping () -> Void = {}) {
         _showVoice = showVoice
         self.onGift = onGift
+        self.onPractice = onPractice
         let scope = ChatLocalHistory.active()
         self.history = scope
         _messages = State(initialValue: Self.loadMessages(scope))
@@ -329,6 +333,7 @@ struct ChatView: View {
         let text: String
         var sentAt: Date? = Date()  // Earlier histories decode missing times as nil.
         var isComedy: Bool? = nil  // optional for existing histories
+        var isOpening: Bool? = nil
     }
 
     private static func loadMessages(_ history: ChatLocalHistory?) -> [ChatMessage] {
@@ -366,20 +371,130 @@ struct ChatView: View {
 
     private var greeting: String {
         let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if name.isEmpty {
-            return L10n.t6(ja: "こんにちは。アニッチャだよ。話したいことがあれば、聞かせてね。",
-                en: "Hi, I’m Anicca. Tell me what’s on your mind.",
-                es: "Hola, soy Anicca. Cuéntame qué tienes en mente.",
-                fr: "Salut, je suis Anicca. Dis-moi ce qui te passe par la tête.",
-                de: "Hallo, ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
-                ptBR: "Oi, eu sou a Anicca. Me conta o que está na sua cabeça.")
+        let hello = L10n.t6(
+            ja: name.isEmpty ? "こんにちは。" : "こんにちは、\(name)。",
+            en: name.isEmpty ? "Hi!" : "Hi, \(name)!",
+            es: name.isEmpty ? "¡Hola!" : "¡Hola, \(name)!",
+            fr: name.isEmpty ? "Bonjour !" : "Bonjour, \(name) !",
+            de: name.isEmpty ? "Hallo!" : "Hallo, \(name)!",
+            ptBR: name.isEmpty ? "Oi!" : "Oi, \(name)!")
+        return hello + "\n" + L10n.t6(
+            ja: "テーラワーダ仏教の教えをもとに話す、AI長老のアニッチャです。",
+            en: "I’m Anicca, an AI elder guided by Theravada Buddhism.",
+            es: "Soy Anicca, un anciano de IA inspirado en el budismo theravada.",
+            fr: "Je suis Anicca, un ancien, une IA qui s’inspire du bouddhisme theravāda pour te guider.",
+            de: "Ich bin Anicca, ein KI-Ältester, der dich mit Lehren aus dem Theravada-Buddhismus begleitet.",
+            ptBR: "Sou Anicca, um ancião de IA inspirado no budismo theravada.")
+    }
+
+    private var canOpenConversation: Bool {
+        chatInFront && ConsentStore.agreed && !ReminderPlanner.isPaused &&
+            draft.isEmpty && !focused && pending == 0 && outbox.failed.isEmpty &&
+            scrollTracker.policy.isPinnedToBottom
+    }
+
+    @MainActor private func offerOpening() async {
+        let now = Date()
+        let prior = messages.last?.id
+        let revision = ConsentStore.revision()
+        guard canOpenConversation, !Task.isCancelled,
+              let base = ManagerConfig.baseURL, let history,
+              history.canClaimOpening(now: now, last: messages.last?.sentAt) else { return }
+        let band = PersonalizedNudgeSelector.TimeBand.band(forHour: Calendar.current.component(.hour, from: now))
+        let preference = DailyWordPlan.current?.theme.preference ?? AppState.shared.syntheticUser.conditioningProfile.desiredState
+        let id = UUID()
+        guard let text = await client(for: base).opening(id: id, language: L10n.lang,
+                                                        timeBand: band.rawValue, preference: preference,
+                                                        authorized: { firstAttempt in
+            guard !Task.isCancelled, canOpenConversation, ConsentStore.revision() == revision,
+                  Calendar.current.isDateInToday(now), messages.last?.id == prior else { return false }
+            return !firstAttempt || history.claimOpening(now: Date(), last: messages.last?.sentAt)
+        }),
+              !Task.isCancelled, canOpenConversation, revision == ConsentStore.revision(),
+              Calendar.current.isDateInToday(now), messages.last?.id == prior else { return }
+        // This is context for "what do you mean?", not a response to an earlier study invitation.
+        researchReplyID = nil
+        stimulusId = nil
+        messages.append(ChatMessage(id: id, fromUser: false, text: text, isOpening: true))
+        persist()
+        ReminderPlanner.recordProactiveMessage()
+    }
+
+    /// 通知を押して来た本人に、その文を長老の発言として見せる。続けて意味を聞けば recent_chat に入る。
+    @MainActor private func showOpenedWord() {
+        guard active, ConsentStore.agreed, let word = ReminderPlanner.openedWord else { return }
+        let id = ReminderPlanner.openedID.flatMap(ReminderPlanner.messageID) ?? UUID()
+        ReminderPlanner.openedWord = nil
+        ReminderPlanner.openedID = nil
+        guard messages.last?.text != word, !messages.contains(where: { $0.id == id }) else { return }
+        researchReplyID = nil
+        stimulusId = nil
+        messages.append(ChatMessage(id: id, fromUser: false, text: word, isOpening: true))
+        persist()
+        ReminderPlanner.recordProactiveMessage()
+    }
+
+    /// 押さなかった通知の文も、届いた時刻の場所に長老の発言として残す。
+    @MainActor private func collectDeliveredWords() async {
+        guard active, ConsentStore.agreed else { return }
+        let words = await ReminderPlanner.deliveredWords()
+        guard active, !Task.isCancelled else { return }
+        let known = Set(messages.map(\.id))
+        let missing = words.filter { !known.contains($0.id) }
+        guard !missing.isEmpty else { return }
+        var updated = messages
+        for word in missing {
+            let place = updated.firstIndex { ($0.sentAt ?? .distantPast) > word.date } ?? updated.endIndex
+            updated.insert(ChatMessage(id: word.id, fromUser: false, text: word.text, sentAt: word.date, isOpening: true), at: place)
         }
-        return L10n.t6(ja: "こんにちは、\(name)。アニッチャだよ。話したいことがあれば、聞かせてね。",
-            en: "Hi, \(name). I’m Anicca. Tell me what’s on your mind.",
-            es: "Hola, \(name). Soy Anicca. Cuéntame qué tienes en mente.",
-            fr: "Salut, \(name). Je suis Anicca. Dis-moi ce qui te passe par la tête.",
-            de: "Hallo, \(name). Ich bin Anicca. Erzähl mir, was dir durch den Kopf geht.",
-            ptBR: "Oi, \(name). Eu sou a Anicca. Me conta o que está na sua cabeça.")
+        researchReplyID = nil
+        stimulusId = nil
+        messages = updated
+        persist()
+    }
+
+    private var today: String { PracticeView.dayFormat.string(from: Date()) }
+
+    /// 記録を読み直し、いまの時刻に合う声かけがあれば出す。答えている途中の札は取り替えない。
+    @MainActor private func refreshPractice(offer: Bool) {
+        guard active else { return }
+        practice = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)
+        guard offer else { return }
+        if practiceCheckIn == .aware { practiceCheckIn = nil }
+        guard practiceCheckIn == nil, let practice, ConsentStore.agreed, !ReminderPlanner.isPaused,
+              let kind = PracticeCheckIn.due(hour: Calendar.current.component(.hour, from: Date()),
+                                             day: practice.days[today] ?? .init()),
+              !practice.isClosed(kind.rawValue, on: today) else { return }
+        practiceCheckIn = kind
+    }
+
+    @MainActor private func recordPractice(_ change: (inout PracticeLog.Day) -> Void) {
+        guard active, var log = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration) else { return }
+        var day = log.days[today] ?? .init()
+        change(&day)
+        log.save(day, for: today, current: AppState.shared.chatGeneration)
+        practice = log
+    }
+
+    @ViewBuilder private var streakStrip: some View {
+        if !focused, let practice {
+            PracticeStreakStrip(streaks: PracticeProgress(days: practice.days, today: today).streaks, onOpen: onPractice)
+        }
+    }
+
+    @ViewBuilder private var checkInCard: some View {
+        if let kind = practiceCheckIn, crisisMessageID == nil, let practice {
+            PracticeCheckInCard(kind: kind, day: practice.days[today] ?? .init(),
+                                streaks: PracticeProgress(days: practice.days, today: today).streaks,
+                                record: { change in recordPractice(change) },
+                                onDetails: onPractice, onClose: { closeCheckIn() })
+                .padding(.vertical, AstryxTokens.space.s1_5)
+        }
+    }
+
+    @MainActor private func closeCheckIn() {
+        if let kind = practiceCheckIn { practice?.close(kind.rawValue, on: today, current: AppState.shared.chatGeneration) }
+        performMotion { practiceCheckIn = nil }
     }
 
     private var headerHeight: CGFloat { focused ? 54 : 112 }
@@ -398,11 +513,12 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            header
+            streakStrip
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 5) {
                         bubble(greeting).accessibilityIdentifier("v13-chat-first-message")
-                        if messages.isEmpty { interviewBanner.padding(.top, 8) }
 
                         if inviteAfter == nil { invitations }
                         ForEach(messages) { m in
@@ -413,6 +529,8 @@ struct ChatView: View {
                             }
                             if m.fromUser {
                                 userBubble(m.text)
+                                if m.id == crisisMessageID { CrisisSupportCard().padding(.vertical, AstryxTokens.space.s1_5) }
+                                if m.id == medicineMessageID, m.id != crisisMessageID { MedicineSupportCard().padding(.vertical, AstryxTokens.space.s1_5) }
                                 if quietTurns.contains(m.id) {
                                     Text(L10n.t6(ja: "既読・いまは見守ります", en: "Read · giving you space",
                                         es: "Leído · Te doy tu espacio", fr: "Lu · Je te laisse un peu de temps",
@@ -421,6 +539,8 @@ struct ChatView: View {
                                         .frame(maxWidth: .infinity, alignment: .trailing)
                                 }
                                 if let turn = outbox.failed[m.id] { retryCard(turn) }
+                            } else if m.isOpening == true {
+                                bubble(m.text).accessibilityIdentifier("v13-chat-opening")
                             } else {
                                 bubble(m.text).accessibilityIdentifier("v13-chat-reply")
                                     .background { exposureProbe(m.id) }
@@ -432,10 +552,11 @@ struct ChatView: View {
                             if inviteAfter == m.id { invitations }
                         }
                         if pending > 0 { typing }
+                        checkInCard
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, headerHeight + 10)
+                    .padding(.top, 10)
                     .padding(.bottom, 8)
                     .background {
                         GeometryReader { geo in
@@ -471,6 +592,9 @@ struct ChatView: View {
                 .onChange(of: inviteAfter) { _ in
                     applyScroll(scrollTracker.onInviteAnchorChanged(), with: proxy)
                 }
+                .onChange(of: practiceCheckIn) { _ in
+                    applyScroll(scrollTracker.onInviteAnchorChanged(), with: proxy)
+                }
                 .onAppear {
                     applyScroll(
                         scrollTracker.onAppear(messageCount: messages.count, lastMessageID: messages.last?.id),
@@ -497,11 +621,24 @@ struct ChatView: View {
                     applyScroll(scrollTracker.onKeyboardOrFocus(focused: active), with: proxy)
                 }
             }
-            .overlay(alignment: .top) { header }
             inputBar
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+        .task(id: canOpenConversation) {
+            guard canOpenConversation else { return }
+            await offerOpening()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active && active {
+                ReminderPlanner.scheduleNextDays()
+                refreshPractice(offer: true)
+                Task { await collectDeliveredWords() }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: PracticeLog.changed)) { _ in refreshPractice(offer: false) }
         .task {
+            // 下の logDeliveredOnOpen は通知センターから消すので、先に文を受け取る。
+            await collectDeliveredWords()
             let verified = await DecisionRecorder.verifiedProduction()
             guard active, !Task.isCancelled else { return }
             productionVerified = verified
@@ -519,6 +656,7 @@ struct ChatView: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in showOpenedWord() }
         .sheet(isPresented: $showGate, onDismiss: { V13Analytics.tabViewed(0) }) { gateSheet }
         .sheet(isPresented: $showMenu, onDismiss: { V13Analytics.tabViewed(0) }) {
             V13MenuSheet(onOpenPro: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showGate = true } })
@@ -549,10 +687,13 @@ struct ChatView: View {
             V13Analytics.chatOpened()
             // Keep invitations below existing history, but above messages sent after opening.
             inviteAfter = messages.last?.id
+            showOpenedWord()
+            refreshPractice(offer: true)
+            crisisMessageID = messages.last { $0.fromUser && $0.isComedy != true && CrisisSupport.matches($0.text) }?.id
+            medicineMessageID = messages.last { $0.fromUser && $0.isComedy != true && MedicineSupport.matches($0.text) }?.id
             showFeedbackInvite = FeedbackInvite.shouldShowCard()
             showClingingSurvey = ClingingSurvey.shouldShowCard()
-            // 開くたびに7日分を張り直す(窓が尽きないように)。未許可ならシステムが捨てるので無害。
-            ReminderPlanner.scheduleNextDays(name: state.name, goal: state.goal)
+            ReminderPlanner.scheduleNextDays()
             DecisionRecorder.shared.flushSoon()
         }
     }
@@ -562,8 +703,12 @@ struct ChatView: View {
     @MainActor static var isEntitled: @MainActor () -> Bool = { AppState.shared.subscriptionInfo.isEntitled }   // 既存アプリのRevenueCat権利
     @State private var showGate = false
     @State private var showQuotaNotice = false
+    @State private var limitNoticeID: UUID?
     @State private var showMenu = false
     @State private var showInterview = false
+    // 相談先の案内は、いちばん新しい該当の発言の下に1枚だけ出す (CrisisSupport.swift)
+    @State private var crisisMessageID: UUID?
+    @State private var medicineMessageID: UUID?
     // 使い始めて数日の人に一度だけ「感想を聞かせて」をお願いする (FeedbackInvite.swift)
     @State private var showFeedbackInvite = false
     // 7日間利用後に一度だけBoba式3問執着軽減サーベイを尋ねる (ClingingSurvey.swift)
@@ -619,19 +764,6 @@ struct ChatView: View {
         .accessibilityIdentifier("v13-chat-jump-latest")
     }
 
-    private var interviewBanner: some View {
-        Button { focused = false; showInterview = true } label: {
-            Label(L10n.t6(ja: "5問の面談をはじめる", en: "Start a five-question interview",
-                es: "Iniciar entrevista de 5 preguntas", fr: "Entretien en 5 questions",
-                de: "Gespräch mit 5 Fragen starten", ptBR: "Iniciar entrevista de 5 perguntas"), systemImage: "newspaper")
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 16).frame(minHeight: 44)
-                .background(.thinMaterial, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("v13-iv-open")
-    }
-
     private var gateSheet: some View {
         // 実課金: 既存の RevenueCat ペイウォール。購入成功で枠が外れ、閉じれば明日また話せる。
         PaywallFlowContainer(onPurchaseSuccess: { _ in
@@ -666,6 +798,7 @@ struct ChatView: View {
                 .accessibilityIdentifier("v13-menu-button")
                 Spacer()
                 HStack(spacing: 4) {
+                    #if DEBUG || ANICCA_INTERNAL_VOICE
                     Button {
                         focused = false
                         showVoice = true
@@ -677,6 +810,7 @@ struct ChatView: View {
                         de: "Mit Anicca sprechen", ptBR: "Falar com a Anicca"))
                     .accessibilityIdentifier("v13-voice-call")
                     .disabled(pending > 0)
+                    #endif
                     Button {
                         focused = false
                         onGift()
@@ -695,12 +829,15 @@ struct ChatView: View {
             .buttonStyle(.plain)
             .padding(.horizontal, 15)
             VStack(spacing: -5) {
+                // The art sits high in its square canvas. Center the drawn body and keep
+                // room for the breathing and look-around, so the sprout is never cut.
                 MascotView(expression: pending > 0 ? "sleepy" : "happy",
-                           height: focused ? 43 : 73, mood: pending > 0 ? .waiting : .idle)
+                           height: focused ? 37 : 64, mood: pending > 0 ? .waiting : .idle)
+                    .offset(y: focused ? 2.5 : 4.4)
                     .frame(width: focused ? 45 : 78, height: focused ? 45 : 78)
                     .background(Color(uiColor: .secondarySystemBackground), in: Circle())
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 3))
+                    .overlay(Circle().stroke(.primary.opacity(0.14), lineWidth: 0.7))
                     .zIndex(1)
                 if !focused {
                     Text(L10n.t("アニッチャ", "Anicca"))
@@ -717,20 +854,34 @@ struct ChatView: View {
         }
         .foregroundStyle(Color.primary)
         .frame(maxWidth: .infinity, minHeight: headerHeight, alignment: .top)
-        .background(alignment: .top) {
-            Rectangle().fill(.ultraThinMaterial).frame(height: 52)
-                .mask(LinearGradient(colors: [.black, .black.opacity(0.8), .clear],
-                                     startPoint: .top, endPoint: .bottom))
-                .allowsHitTesting(false)
-        }
-        .padding(.top, 3)
+        // Messages scroll below the header, never under it, so the header shares the
+        // screen background. A material band here drew a gray edge under the status bar.
+        .padding(.top, AstryxTokens.space.s2)
     }
 
     // MARK: input
     private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var quickReplies: [String] {
-        [L10n.t("いまから行ってくる", "Doing it now"), L10n.t("あとでやる", "Later"), L10n.t("ちょっとつらい", "Feeling low")]
+        [
+            L10n.t("いまから行ってくる", "Doing it now"),
+            L10n.t("あとでやる", "Later"),
+            L10n.t("ちょっとつらい", "Feeling low"),
+            L10n.t6(
+                ja: "一緒にひと呼吸だけ瞑想してみたい",
+                en: "Can we meditate for one breath?",
+                es: "¿Me guías en una meditación breve con la respiración?",
+                fr: "On médite le temps d’une respiration ?",
+                de: "Meditieren wir einen Atemzug lang zusammen?",
+                ptBR: "Vamos meditar um pouco focando na respiração?"),
+            L10n.t6(
+                ja: "後悔をどう手放せばいい？",
+                en: "How can I let go of regret?",
+                es: "¿Cómo puedo soltar la culpa?",
+                fr: "Comment lâcher prise quand j’ai des regrets ?",
+                de: "Wie kann ich Schuldgefühle loslassen?",
+                ptBR: "Como posso soltar essa culpa?")
+        ]
     }
 
     // The vertical field inserts a newline for Return. A pasted block can contain
@@ -750,8 +901,9 @@ struct ChatView: View {
     }
 
     private var inputBar: some View {
-        VStack(spacing: 3) {
-            if showQuotaNotice && quotaReached() { quotaNotice }
+        let limitVisible = showQuotaNotice && quotaReached()
+        return VStack(spacing: 3) {
+            if limitVisible { quotaNotice }
             HStack(alignment: .bottom, spacing: 0) {
                 addMenu
                 if focused {
@@ -794,6 +946,9 @@ struct ChatView: View {
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 9)
+        .onChange(of: limitVisible) { visible in
+            if !visible { limitNoticeID = nil }
+        }
     }
 
     private var quotaNotice: some View {
@@ -808,6 +963,9 @@ struct ChatView: View {
                 .accessibilityIdentifier("v13-chat-limit")
             Button {
                 dismissKeyboard()
+                if !showGate, let id = limitNoticeID {
+                    V13Analytics.chatLimit(.chatLimitPlansTapped, noticeID: id)
+                }
                 showGate = true
             } label: {
                 Text(L10n.t6(ja: "プランを見る", en: "View plans", es: "Ver planes",
@@ -818,6 +976,12 @@ struct ChatView: View {
             .accessibilityIdentifier("v13-chat-limit-plans")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            guard limitNoticeID == nil else { return }
+            let id = UUID()
+            limitNoticeID = id
+            V13Analytics.chatLimit(.chatLimitShown, noticeID: id)
+        }
     }
 
     private var addMenu: some View {
@@ -825,7 +989,10 @@ struct ChatView: View {
             Button { focused = false; showInterview = true } label: {
                 Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
             }
-            Section(L10n.t("定型返信", "Quick replies")) {
+            .accessibilityIdentifier("v13-iv-open")
+            Section(L10n.t6(ja: "定型返信", en: "Quick replies",
+                es: "Respuestas rápidas", fr: "Réponses rapides",
+                de: "Schnellantworten", ptBR: "Respostas rápidas")) {
                 ForEach(quickReplies, id: \.self) { q in
                     Button(q) {
                         guard !canSend, V13ChatSendGate.quickReplyAllowed(pending: pending) else { return }
@@ -856,12 +1023,22 @@ struct ChatView: View {
         guard editor == nil || editor == composerID else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !text.isEmpty else { return }   // 返答待ちでも送れる
-        if quotaReached() { showQuotaNotice = true; return }
+        if outbox.consumeStop(text) {
+            composerID = UUID()
+            draft = ""
+            return
+        }
+        // 死にたい気持ちを打ち明けた人を、無料回数で止めない。
+        let crisis = CrisisSupport.matches(text)
+        // 処方された薬をやめる話も同じ。値段の案内より先に、相談先を出す。
+        let urgent = crisis || MedicineSupport.matches(text)
+        if !urgent && quotaReached() { showQuotaNotice = true; return }
         showQuotaNotice = false
-        quotaCount()
+        if !urgent { quotaCount() }
         composerID = UUID()
         draft = ""
         let replyTo = stimulusId
+        ReminderPlanner.recordConversation()
         stimulusId = nil
         if let researchReplyID {
             DecisionRecorder.shared.record("responded", caseId: researchReplyID)
@@ -877,7 +1054,10 @@ struct ChatView: View {
         var ctx = ["lang": L10n.lang, "intervention_channel": "chat"]
         let recent = String(recentChat().unicodeScalars.suffix(700))
         if !recent.isEmpty { ctx["recent_chat"] = recent }
-        submit(ChatTurn(text: text, context: ctx, replyTo: replyTo))
+        let turn = ChatTurn(text: text, context: ctx, replyTo: replyTo)
+        if crisis { crisisMessageID = turn.id }
+        if MedicineSupport.matches(text) { medicineMessageID = turn.id }
+        submit(turn)
     }
 
     private func submit(_ turn: ChatTurn) {
@@ -939,9 +1119,10 @@ struct ChatView: View {
                     stimulusId = nil
                 } else {
                     stimulusId = nil
-                    unseen[message.id] = PendingExposure(
+                    let exposure = PendingExposure(
                         permission: requestPermission, proof: requestPermission == nil ? nil : proof,
                         priorTurns: priorTurns)
+                    unseen[message.id] = (attemptID: attempt.attemptID, exposure: exposure)
                 }
                 messages.append(message)
             case .failure(let reason, let latencyMs):
@@ -962,7 +1143,7 @@ struct ChatView: View {
         if unseen[id] != nil {
             GeometryReader { geo in
                 let visible = ChatExposure.visible(geo.frame(in: .named(Self.scrollSpaceName)),
-                    header: headerHeight, height: scrollTracker.viewportHeight, foreground: chatInFront)
+                    header: 0, height: scrollTracker.viewportHeight, foreground: chatInFront)
                 Color.clear
                     .onAppear { if visible { recordExposure(id) } }
                     .onChange(of: visible) { if $0 { recordExposure(id) } }
@@ -975,8 +1156,8 @@ struct ChatView: View {
         let latest = messages.last?.id == id
         let sid = "chat-\(UUID().uuidString)"
         if latest { stimulusId = sid }
-        V13Analytics.chatReplyDelivered(deliveryId: sid)
-        submitResearchDecision(id, pending: pending)
+        V13Analytics.chatReplyDelivered(deliveryId: sid, attemptID: pending.attemptID)
+        submitResearchDecision(id, pending: pending.exposure)
     }
 
     private func submitResearchDecision(_ id: UUID, pending: PendingExposure) {
@@ -1111,6 +1292,17 @@ struct ChatView: View {
                 es: "Anicca está pensando", fr: "Anicca réfléchit",
                 de: "Anicca denkt nach", ptBR: "A Anicca está pensando"))
             Text("…")
+            Button { outbox.stopWaiting() } label: {
+                Image(systemName: "stop.circle.fill")
+                    .font(.title2)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.t6(ja: "返信を停止", en: "Stop replies",
+                es: "Detener respuestas", fr: "Arrêter les réponses",
+                de: "Antworten stoppen", ptBR: "Parar respostas"))
+            .accessibilityIdentifier("v13-chat-stop")
         }
         .font(.footnote).foregroundStyle(.secondary)
         .padding(.horizontal, 14).padding(.vertical, 9)
@@ -1276,6 +1468,7 @@ struct ReplyBenefitView: View {
     }
 }
 
+#if DEBUG || ANICCA_INTERNAL_VOICE
 /// Kept outside the account-scoped chat history during Apple sign-in.
 struct ChatVoiceSheet: View {
     @Binding var showVoice: Bool
@@ -1294,3 +1487,4 @@ struct ChatVoiceSheet: View {
         }
     }
 }
+#endif

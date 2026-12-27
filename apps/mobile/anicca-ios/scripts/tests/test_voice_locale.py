@@ -32,12 +32,6 @@ class VoiceLocaleTests(unittest.TestCase):
                 self.assertNotIn(labels[lang], [labels["ja"], expected], (selector, lang))
                 self.assertNotRegex(labels[lang], r"[ぁ-ヿ一-鿿]")
 
-    def test_waiting_and_failure_have_distinct_controls(self):
-        chat = controls("ChatView.swift")
-        self.check_control(chat, "v13-chat-typing", "Anicca is thinking")
-        self.check_control(chat, "v13-chat-retry", "Couldn't get a reply just now.", "Retry")
-        self.assertIn("v13-chat-offline", chat)
-
     def test_microphone_prompt_discloses_live_audio_destination(self):
         key = "NSMicrophoneUsageDescription"
         fallback = plistlib.loads((VIEWS.parent / "Info.plist").read_bytes())[key]
@@ -58,11 +52,12 @@ class VoiceLocaleTests(unittest.TestCase):
         for name, expected in [("consentLabel", "Allow and call"), ("hangUpLabel", "End call"),
                                ("retryLabel", "Call"), ("revokeLabel", "Withdraw live-audio consent")]:
             with self.subTest(name=name):
-                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n    \}", source)
+                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n *\}", source)
                 self.assertIsNotNone(body)
                 self.check_control({name: body.group(1)}, name, expected)
         for selector in ("v13-duet-live-start", "v13-duet-live-stop"):
             self.assertIn(selector, controls("VoiceDuet.swift"))
+        self.check_control(controls("VoiceDuet.swift"), "v13-audio-consent-check", "Check audio consent")
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,9 @@
+{
+  "task_id": "T-102",
+  "required_sha": "deadbee",
+  "ownership_ledger": {"impl": "agent_impl", "qa": "agent_qa", "deploy": "agent_deploy"},
+  "events": [
+    {"id": "E1", "type": "pr_merged", "sha": "deadbee", "status": "merged"},
+    {"id": "E2", "type": "ci_e2e", "sha": "000old1", "status": "pass"}
+  ]
+}

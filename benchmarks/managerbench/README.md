@@ -55,6 +55,14 @@ SHA-256) plus scalar budgets for quality, elapsed time and estimated cost. The
 judge version is recorded in every report. It is a frozen-receipt replay, not a
 fresh inference run; the full suite stays async on schedule/manual dispatch.
 
+The [ManagerBench workflow](../../.github/workflows/managerbench-smoke-gate.yml)
+also runs the [intervention checks](../../models/manager/rl/README.md) in a
+separate Ubuntu job on matching pull requests, scheduled runs and manual runs.
+It installs `verifiers==0.5.2` on Python 3.13 and runs `models/manager/rl/tests`.
+A missing SDK, an empty suite or a skipped test fails that job. The checks
+score synthetic replies and silence without credentials, user data or model
+inference. They do not contribute to the frozen benchmark scores.
+
 The MG-06 uplift evaluation (prior / random / T-learner / base model /
 Manager v0, Qini AUC with bootstrap CIs, scoring dtype pinned to fp32)
 lives in [`models/manager/v0/eval_uplift.py`](../../models/manager/v0/eval_uplift.py);

@@ -74,6 +74,11 @@ enum InterviewBank {
 
     static let sessionLength = 5
 
+    /// 画面に出す学習の進みは、実際に答えた質問の数だけで表す。
+    static func answeredCount(_ answers: [String: [String]]) -> Int {
+        questions.filter { answers[$0.twinKey]?.first?.isEmpty == false }.count
+    }
+
     /// ローテーション v1: 最も長く出題していないエリアを選び、その中で未回答の問を優先して最大 sessionLength 問。
     /// 全問回答済みのエリアなら先頭から再出題する (再出題間隔の制御は v2、anicca-ops #1616 R-3)。
     static func nextSession(answers: [String: [String]], now: Date = Date()) -> [InterviewQuestion] {

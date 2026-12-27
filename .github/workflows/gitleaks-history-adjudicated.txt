@@ -81,3 +81,5 @@ f57d4733150d902729e9d6cdba2f3f58f437f1ec:comedy/research/2026-12-21-0055-balance
 f57d4733150d902729e9d6cdba2f3f58f437f1ec:comedy/research/2026-12-21-0055-balanced/prior-manifest.json:generic-api-key:36
 f57d4733150d902729e9d6cdba2f3f58f437f1ec:comedy/research/2026-12-21-0055-balanced/prior-manifest.json:generic-api-key:38
 326a68ca3512758ccc2c499631f3ad2d87be72aa:comedy/research/2026-12-23-length-matched-nori/local-replay-receipt.json:generic-api-key:11
+7ecc903914110b5dab6d7601ccec9db2c803b92b:apps/mobile/anicca-ios/scripts/tests/test_elder_renewal_day.py:generic-api-key:20
+ac654a905ec686d6a17fd828e762bb7a4b696801:apps/mobile/anicca-ios/aniccaios/Onboarding/PaywallIntroSteps.swift:generic-api-key:47

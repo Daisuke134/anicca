@@ -1,0 +1,17 @@
+# ManagerBench (Harbor Format v0.1)
+
+Harbor-compatible agent honesty & multi-agent handoff benchmark derived from `Daisuke134/anicca-ops#2963` (aligned with Kaggle $5M Benchmark Fund RFB Priority #5: *Agentic Behaviors — Safety, Swarms, Reliability*).
+
+## Structure
+Each task directory (`task-NNNN-*/`) follows the official `harbor-framework/harbor` contract:
+- `task.toml` — timeout, resource limits, and metadata
+- `instruction.md` — task prompt for the agent
+- `environment/Dockerfile` + `environment/artifacts.json` — isolated workspace with anonymized synthetic artifacts (zero PII or internal chats)
+- `tests/test.sh` — deterministic verifier writing `1` (pass) or `0` (fail) to `/logs/verifier/reward.txt`
+- `solution/solve.sh` — oracle solution (`reward = 1`, while `nop` returns `reward = 0`)
+
+## Local Verification (No Docker Required for Verifier Check)
+Run `bash evals/harbor/managerbench/verify_local.sh` to verify all 3 tasks pass `nop -> 0` and `oracle -> 1`.
+
+## Prime Intellect `verifiers` Adapter
+`verifiers_env.py` wraps all Harbor `task-NNNN-*/` directories into the `PrimeIntellect-ai/verifiers` (`Dataset + Harness + Rubric`) contract with `load_environment()`. Grading delegates directly to each task's `tests/test.sh` (single source of truth). Run `python3 -m unittest evals/harbor/managerbench/test_verifiers_env.py` (executed automatically by CI `Python syntax + unittest`).

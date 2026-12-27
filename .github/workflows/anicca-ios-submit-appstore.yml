@@ -7,8 +7,16 @@ on:
         description: "App Store version to submit (e.g. 1.12.4)"
         required: true
       build_number:
-        description: "Exact TestFlight build number for manual release"
+        description: "Exact TestFlight build number"
         required: true
+      release_type:
+        description: "Release manually or automatically after Apple approval"
+        type: choice
+        required: true
+        default: MANUAL
+        options:
+          - MANUAL
+          - AFTER_APPROVAL
 
 concurrency:
   group: anicca-ios-app-store-review
@@ -29,7 +37,16 @@ jobs:
       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.CHERIE_ASC_ISSUER_ID }}
       MARKETING_VERSION: ${{ inputs.marketing_version }}
       BUILD_NUMBER: ${{ inputs.build_number }}
+      RELEASE_TYPE: ${{ inputs.release_type }}
     steps:
+      - name: Validate review inputs
+        working-directory: .
+        run: |
+          set -euo pipefail
+          [[ "$MARKETING_VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]]
+          [[ "$RELEASE_TYPE" == MANUAL || "$RELEASE_TYPE" == AFTER_APPROVAL ]]
+
       - uses: actions/checkout@v4
 
       - name: Install App Store Connect API key
@@ -48,9 +65,6 @@ jobs:
           fi
           fastlane --version
 
-      - name: Submit selected build for review with manual release
+      - name: Submit selected build for review
         run: |
-          set -euo pipefail
-          [[ "$MARKETING_VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]
-          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]]
-          fastlane ios submit_review version:"${MARKETING_VERSION}" build_number:"${BUILD_NUMBER}"
+          fastlane ios submit_review version:"${MARKETING_VERSION}" build_number:"${BUILD_NUMBER}" release_type:"${RELEASE_TYPE}"

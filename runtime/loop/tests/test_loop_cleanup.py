@@ -1944,7 +1944,9 @@ class LoopCleanupTest(unittest.TestCase):
             root=Path(directory); home=root/'home'; home.mkdir()
             entry=root/'bin/job.sh'; entry.parent.mkdir()
             pid_file=home/'grandchild.pid'
-            entry.write_text(f'#!/bin/sh\nsleep 60 &\necho $! > "{pid_file}"\nwait\n')
+            entry.write_text(
+                f'#!/bin/sh\nsleep 60 &\necho $! > "{pid_file}.tmp" && mv "{pid_file}.tmp" "{pid_file}"\nwait\n'
+            )
             entry.chmod(0o755)
             registry={"schema_version":2,"loops":{"job":{
                 "label":"ai.anicca.job","domain":"system","entrypoint":"bin/job.sh",

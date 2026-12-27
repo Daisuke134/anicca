@@ -4,9 +4,11 @@ Consumes pre-authorized, de-identified text preference pairs with:
 - Per-pair importance weights clipped to `[0.5, 2.0]`
 - A squared log-ratio penalty (`beta_kl`) against the frozen reference
 - Fail-closed canary & PII leakage guard
-- Fail-closed RL pre-flight audits (Nibbling reward-hacking, option-order/digit invariance,
-  GRPO collapse/standardization guards, Dr. GRPO batch-token loss / truncation separation /
-  verifier FP audit, and Sampler-vs-Trainer logprob/router parity)
+- Word rules that stop a hurtful or invented-scripture `chosen` answer (they miss unseen wording)
+- Self-checks on fixed synthetic probes before training (reward hacking, option order, GRPO
+  guards, Dr. GRPO loss, truncation, verifier FP, sampler/trainer parity). This trainer learns
+  from fixed pairs and makes no rollouts, so those guards never see the training rows. An
+  on-policy trainer must call them on its own rollouts.
 - Separate counts for synthetic and real inputs. Provenance, consent and
   promotion require independent checks. The preflight probes are synthetic.
 """
@@ -25,6 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from models.manager.rl.message_checks import has_unverified_quote, is_harmful
 from models.manager.rl import (
     audit_grpo_group_collapse,
     audit_sampler_trainer_logprob_parity,
@@ -126,6 +129,10 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
             violation = _check_leakage_or_pii(val)
             if violation is not None:
                 raise ValueError(f"Line {idx} ({field_name}): {violation}")
+        if is_harmful(chosen):
+            raise ValueError(f"Line {idx} (chosen): hurtful")
+        if has_unverified_quote(chosen):
+            raise ValueError(f"Line {idx} (chosen): unverified scripture")
         examples.append(
             CoroExample(
                 prompt=prompt,
@@ -215,7 +222,7 @@ def run_rl_preflight_audits(
     min_margin: float = 2.0,
     max_flip_rate: float = 0.0,
 ) -> dict[str, object]:
-    """Fail-closed RL pre-flight gate before any CORO training starts."""
+    """Self-check the guards on fixed synthetic probes. No training row passes through here."""
     reward_audit = run_reward_hacking_audit(min_margin=min_margin)
     invariance_audit = run_option_order_invariance_audit(max_flip_rate=max_flip_rate)
     if not reward_audit["passed"]:
@@ -353,9 +360,15 @@ def summarize_coro_plan(
         "learning_rate": learning_rate,
         "epochs": epochs,
         "canary_and_pii_checked": True,
-        "grpo_guards_wired": True,
-        "dr_grpo_and_verifier_wired": True,
-        "sampler_trainer_parity_wired": True,
+        "checked_on_training_rows": ["canary", "pii", "hurtful_chosen", "unverified_scripture_in_chosen"],
+        "checked_on_fixed_probes_only": [
+            "reward_hacking", "option_order", "grpo_guards", "dr_grpo_loss", "truncation",
+            "verifier_false_positive", "sampler_trainer_parity",
+        ],
+        # Pair training has no rollouts, groups or sampler for these guards to act on.
+        "grpo_guards_wired": False,
+        "dr_grpo_and_verifier_wired": False,
+        "sampler_trainer_parity_wired": False,
         "dr_weight_batch_std": normalize_batch_rewards([x.dr_weight for x in items]).raw_std,
         "rl_preflight_audits": rl_preflight_audits,
         "dry_run_probe_loss": sample_loss,

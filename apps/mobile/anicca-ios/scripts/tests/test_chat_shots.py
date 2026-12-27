@@ -6,31 +6,85 @@ APP = Path(__file__).resolve().parents[2]
 
 
 class ChatShots(unittest.TestCase):
-    def test_fresh_guest_captures_one_reply_before_opening_call(self):
+    def test_fresh_guest_captures_one_reply_without_call_entry(self):
         swift = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text()
         self.assertIn("final class ChatListingTests: XCTestCase", swift)
-        listing = swift.split("final class ChatListingTests: XCTestCase", 1)[1]
+        listing = swift.split("final class ChatListingTests: XCTestCase", 1)[1].split("final class OfflineScreensTests", 1)[0]
         self.assertIn("func testNewChat()", listing)
         self.assertIn('"ANICCA_LISTING_LOCALE"', listing)
         self.assertIn("XCUIScreen.main.screenshot().pngRepresentation", listing)
         self.assertIn(".keepAlways", listing)
         for locale in ("ja", "en", "es", "fr", "de", "pt-BR"):
             self.assertIn(f'"{locale}"', listing)
-        for marker in ("v13-s00-continue", "v13-consent-agree", "v13-chat-first-message",
+        for marker in ("elder-words", "elder-talk", "v13-consent-agree", "v13-chat-first-message",
                        "v13-chat-input", "v13-chat-reply", "v13-chat-retry", "v13-chat-offline",
-                       "v13-chat-typing", "v13-duet-sign-in", "v13-duet-live-start"):
+                       "v13-chat-typing", "v13-chat-limit"):
             self.assertIn(f'"{marker}"', listing)
         for forbidden in ("ANICCA_DIAGNOSTIC_INTAKE", "UITESTING", "addUIInterruptionMonitor",
                           "restorePurchases", "sleep(", "SKTestSession", "launchEnvironment["):
             self.assertNotIn(forbidden, listing)
-        welcome = listing.split('let agree =', 1)[0].split('"v13-s00-continue"', 1)[1]
-        readiness = ("waitForExistence(", r"wait(for: \.isEnabled", r"wait(for: \.isHittable", "welcome.tap()")
-        steps = [welcome.index(step) for step in readiness]
+        opening = listing.split('let agree =', 1)[0].split('let appeared =', 1)[1]
+        steps = [opening.index(step) for step in (
+            'element("elder-words").waitForExistence(timeout: 60)', "cancelListingSignInIfNeeded(app)",
+            "guard alertsClear() else", "guard appeared else", "ElderFirstMinute.pass(app)")]
         self.assertEqual(steps, sorted(steps))
-        self.assertEqual(welcome.count(".tap()"), 1)
+        for forbidden in ("screenshot(", "debugDescription", "print(", "\\("):
+            self.assertNotIn(forbidden, opening)
         self.assertEqual(listing.count('"v13-chat-send"'), 1)
-        markers = ['"15-chat-landing"', '"v13-chat-send"', '"16b-chat-reply"', '"v13-voice-call"']
+        self.assertEqual(listing.count("tap(send)"), 1)
+        wait = "guard replies.firstMatch.waitForExistence(timeout: 45) else {"
+        self.assertTrue(wait in listing)
+        failure = listing.split(wait, 1)[1].split("XCTAssertEqual(sent.count, 1)", 1)[0]
+        for marker in ("app.alerts", "v13-chat-retry", "v13-chat-offline", "v13-chat-typing",
+                       "v13-chat-limit", "既読・いまは見守ります"):
+            self.assertIn(marker, failure)
+        self.assertEqual(sum("return XCTFail(" in line for line in failure.splitlines()), 6)
+        for forbidden in ("tap(", "waitFor", "capture(", "print(", "\\("):
+            self.assertNotIn(forbidden, failure)
+        capture = listing.split("func capture(", 1)[1].split("XCUIScreen.main", 1)[0]
+        self.assertIn('XCTAssertFalse(element("v13-voice-call").exists)', capture)
+        self.assertNotIn('v13-duet-', listing)
+        markers = ['capture("15-chat-landing")', '"v13-chat-send"', 'capture("16b-chat-reply")',
+                   'tap(app.buttons["v13-menu-button"])', 'tap(app.buttons["v13-menu-close"])',
+                   'tap(app.buttons["v13-gift"])', 'element("v13-growth-share").waitForExistence']
         positions = [listing.index(marker) for marker in markers]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_listing_checks_known_simulator_sign_in_after_welcome_appears(self):
+        listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
+        self.assertEqual(listing.count("cancelListingSignInIfNeeded(app)"), 1)
+        opening = listing.split("let appeared =", 1)[1].split("ElderFirstMinute.pass(app)", 1)[0]
+        self.assertIn("if appeared { cancelListingSignInIfNeeded(app) }", opening)
+        helper = listing.split("private func cancelListingSignInIfNeeded", 1)[1].split("#endif", 1)[0]
+        for piece in ("#if targetEnvironment(simulator)", "alerts.count == 1", "!app.alerts.firstMatch.exists",
+                      '"Sign in to Apple Account"', '"App Storeにサインイン"', 'format: "label IN %@"',
+                      '["Cancel", "キャンセル"]', "signIn.buttons.matching", "buttons.count == 1",
+                      "cancel.isHittable", "cancel.tap()", "signIn.waitForNonExistence",
+                      "!alerts.firstMatch.waitForExistence"):
+            self.assertIn(piece, helper)
+        self.assertNotIn(".containing(", helper)
+        self.assertIn("let signIn = alerts.matching(title).firstMatch", helper)
+        self.assertLess(helper.index("guard signIn.exists else"), helper.index("signIn.buttons.matching"))
+        self.assertEqual(helper.count(".tap()"), 1)
+        self.assertIn("guard alertsClear()", listing.split("tap(composer)", 1)[1].split("composer.typeText", 1)[0])
+        for forbidden in ("while ", "print(", "debugDescription", "CONTAINS", "Allow"):
+            self.assertNotIn(forbidden, helper)
+
+    def test_listing_guards_each_png_and_scrolls_only_if_needed(self):
+        listing = (APP / "aniccaiosUITests/ScreenshotTests.swift").read_text().split("final class ChatListingTests", 1)[1]
+        capture = listing.split("func capture(", 1)[1].split("let appeared =", 1)[0]
+        self.assertEqual(capture.count("guard alertsClear() else"), 2)
+        before, after = capture.split("XCUIScreen.main.screenshot()", 1)
+        self.assertIn("guard alertsClear() else", before)
+        self.assertLess(after.index("guard alertsClear() else"), after.index("XCTAttachment("))
+        clear = listing.split("func alertsClear()", 1)[1].split("}", 1)[0]
+        self.assertIn('!XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists', clear)
+        self.assertIn("!app.alerts.firstMatch.exists", clear)
+        consent = listing.split("let agree =", 1)[1].split("let composer =", 1)[0]
+        self.assertEqual(consent.count("swipeUp()"), 1)
+        steps = ["agree.label, copy.agree", "guard alertsClear()", "if !agree.isHittable", "swipeUp()",
+                 "agree.wait(for: \\.isHittable, toEqual: true", "agree.tap()"]
+        positions = [consent.index(step) for step in steps]
         self.assertEqual(positions, sorted(positions))
 
     def test_recover_only_named_native_pngs(self):
@@ -122,6 +176,7 @@ class ChatShots(unittest.TestCase):
 
             tool("git", "echo revision")
             tool("xcrun", """echo 'sensitive device details' >&2
+              if [[ $2 == bootstatus && $3 == Listing-de ]]; then exit 17; fi
               case "$2" in
               bootstatus|status_bar|shutdown) echo 'sensitive device details' ;;
               list) echo '{"runtimes":[{"name":"iOS","identifier":"test"}]}' ;;
@@ -130,24 +185,33 @@ class ChatShots(unittest.TestCase):
               esac""")
             tool("xcodebuild", """echo "$1" >> commands
                 if [[ $1 == test-without-building ]]; then
+                  if [[ $TEST_RUNNER_ANICCA_LISTING_LOCALE == ja ]]; then
+                    echo 'sensitive failure without a source location' >&2
+                    exit 70
+                  fi
                   echo '/Tests/ScreenshotTests.swift:141: error: -[aniccaiosUITests.ChatListingTests testNewChat] : XCTAssertTrue failed - sensitive' >&2
                   exit 65
                 fi""")
             if not shutil.which("xcbeautify"):  # The Linux contract job has no Xcode.
-                tool("xcbeautify", """cat >/dev/null
+                tool("xcbeautify", """grep -q ScreenshotTests.swift || exit 0
                     echo '::error file=/Tests/ScreenshotTests.swift,line=141::sensitive'""")
             for invalid in ("", "en,", ",ja", "de,,es", "de,fr,de", "en,other", "ja\nfr"):
                 self.assertEqual(run(invalid).returncode, 2, invalid)
             self.assertFalse((root / "commands").exists())
-            result = run("en,es,fr")
+            result = run("en,ja,de,es,fr")
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual((root / "commands").read_text().splitlines(),
-                             ["build-for-testing"] + ["test-without-building"] * 3)
-            devices = ["Listing-en", "Listing-es", "Listing-fr"]
+                             ["build-for-testing"] + ["test-without-building"] * 4)
+            devices = ["Listing-en", "Listing-ja", "Listing-de", "Listing-es", "Listing-fr"]
             for log in ("devices", "cleanup"):
                 self.assertEqual((root / log).read_text().splitlines(), devices)
             self.assertNotIn("sensitive", result.stdout + result.stderr)
+            self.assertNotIn("Listing assertion (ja)", result.stdout)
+            self.assertIn("Listing (ja) stage=test exit=70 xcodebuild=70 xcbeautify=0 sed=0", result.stdout)
+            self.assertIn("Listing (de) stage=bootstatus exit=17", result.stdout)
             self.assertIn("ScreenshotTests.swift,line=141::", result.stdout)
+            for lang in ("en", "ja", "de", "es", "fr"):
+                self.assertRegex(result.stdout, rf"Listing \({lang}\) stage=\w+ [^\n]*script_line=[1-9]\d*")
             for lang in ("en", "es", "fr"):
-                self.assertIn(f"Listing assertion ({lang})", result.stdout)
+                self.assertIn(f"Listing assertion ({lang}) stage=test swift_line=141", result.stdout)
             self.assertEqual([p.name for p in (root / "listing").iterdir()], ["source.txt"])

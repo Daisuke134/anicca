@@ -1,13 +1,71 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 
-/// ホームの「≡」から開くメニュー。Manager が会話・音声・面談から推論した習慣の確認表示、リマインド設定、Pro、規約を実際に動かす。
+/// ホームの「≡」から開くメニュー。リマインド設定、Pro、規約を実際に動かす。
 struct V13MenuSheet: View {
-    @EnvironmentObject private var state: OnboardingState
     @ObservedObject private var copy = UICopyStore.shared
+    #if !DEBUG
+    @ObservedObject private var account = AppState.shared
+    #endif
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
+    var onLearned: (() -> Void)?
     @State private var showFeedbackSheet = false
+    @State private var showDailyWords = false
+
+    @State private var proactive = false
+    @State private var askingForNotifications = false
+    @State private var authorization: UNAuthorizationStatus?
+
+    private func permissionText(_ status: UNAuthorizationStatus) -> String {
+        switch status {
+        case .authorized:
+            return L10n.t6(ja: "iOSで許可済み", en: "Allowed in iOS",
+                           es: "Permitidas en iOS", fr: "Autorisées dans iOS",
+                           de: "In iOS erlaubt", ptBR: "Permitidas no iOS")
+        case .notDetermined:
+            return L10n.t6(ja: "iOSの許可は未選択", en: "iOS permission not requested yet",
+                           es: "Permiso de iOS aún sin solicitar", fr: "Autorisation iOS pas encore demandée",
+                           de: "iOS-Erlaubnis noch nicht angefragt", ptBR: "Permissão do iOS ainda não solicitada")
+        case .denied:
+            return L10n.t6(ja: "iOSの設定でオフ", en: "Off in iOS Settings",
+                           es: "Desactivadas en Ajustes de iOS", fr: "Désactivées dans les réglages iOS",
+                           de: "In den iOS-Einstellungen deaktiviert", ptBR: "Desativadas nos Ajustes do iOS")
+        case .provisional:
+            return L10n.t6(ja: "iOSで仮許可", en: "Provisional permission in iOS",
+                           es: "Permiso provisional en iOS", fr: "Autorisation provisoire dans iOS",
+                           de: "In iOS vorläufig erlaubt", ptBR: "Permissão provisória no iOS")
+        case .ephemeral:
+            return L10n.t6(ja: "iOSで期間限定の許可", en: "Time-limited permission in iOS",
+                           es: "Permiso temporal en iOS", fr: "Autorisation temporaire dans iOS",
+                           de: "In iOS zeitlich begrenzt erlaubt", ptBR: "Permissão temporária no iOS")
+        @unknown default:
+            return L10n.t6(ja: "iOSの許可状態は不明", en: "iOS permission unknown",
+                           es: "Permiso de iOS desconocido", fr: "Autorisation iOS inconnue",
+                           de: "iOS-Berechtigung unbekannt", ptBR: "Permissão do iOS desconhecida")
+        }
+    }
+
+    @MainActor private func notificationSettings() async {
+        guard !askingForNotifications else { return }
+        askingForNotifications = true
+        defer { askingForNotifications = false }
+        let generation = AppState.shared.chatGeneration
+        let revision = ConsentStore.revision()
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard generation == AppState.shared.chatGeneration, revision == ConsentStore.revision() else { return }
+        if settings.authorizationStatus == .notDetermined {
+            guard !ReminderPlanner.isPaused,
+                  await NotificationScheduler.shared.requestAuthorizationIfNeeded(),
+                  generation == AppState.shared.chatGeneration, revision == ConsentStore.revision(),
+                  !ReminderPlanner.isPaused else { return }
+            ReminderPlanner.scheduleNextDays()
+        } else if let url = URL(string: UIApplication.openSettingsURLString) {
+            _ = await UIApplication.shared.open(url)
+        }
+    }
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
@@ -15,49 +73,62 @@ struct V13MenuSheet: View {
         return "\(v) (\(b))"
     }
 
+    private func destination(_ title: String, _ icon: String, _ id: String, action: @escaping () -> Void) -> some View {
+        Button {
+            dismiss()
+            action()
+        } label: { Label(title, systemImage: icon) }
+        .accessibilityIdentifier("v13-menu-\(id)")
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    if state.habits.isEmpty {
-                        Text(copy.text(UICopyIntent.menuHabitsEmpty, fallback: L10n.t6(
-                            ja: "表示する習慣はありません", en: "No habits to show",
-                            es: "No hay hábitos para mostrar", fr: "Aucune habitude à afficher",
-                            de: "Keine Gewohnheiten zum Anzeigen", ptBR: "Nenhum hábito para mostrar")))
-                            .font(.footnote)
-                            .foregroundStyle(Theme.grey)
-                            .accessibilityIdentifier("v13-menu-habits-empty")
-                    } else {
-                        ForEach(state.habits) { habit in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(habit.label)
-                                    .foregroundStyle(Theme.ink)
-                                if let detail = habit.detail, !detail.isEmpty {
-                                    Text(detail)
-                                        .font(.caption)
-                                        .foregroundStyle(Theme.grey)
-                                }
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("v13-menu-habit-row")
-                        }
-                    }
-                } header: {
-                    Text(copy.text(UICopyIntent.menuHabitsHeader, fallback: L10n.t6(
-                        ja: "習慣", en: "Habits",
-                        es: "Hábitos", fr: "Habitudes",
-                        de: "Gewohnheiten", ptBR: "Hábitos")))
-                        .accessibilityIdentifier("v13-menu-habits")
+                if let onLearned {
+                    Section { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
                 }
                 Section {
-                    Button {
-                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
-                    } label: {
-                        Label(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
-                            ja: "通知設定", en: "Notification settings",
-                            es: "Ajustes de notificaciones", fr: "Réglages des notifications",
-                            de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")), systemImage: "bell")
+                    Toggle(isOn: Binding(get: { proactive }, set: { enabled in
+                        ReminderPlanner.setPaused(!enabled)
+                        proactive = !ReminderPlanner.isPaused
+                    })) {
+                        Text(L10n.t6(
+                            ja: "アニッチャからの声かけ", en: "Let Anicca check in",
+                            es: "Dejar que Anicca me escriba", fr: "Autoriser Anicca à m’écrire",
+                            de: "Anicca darf mich ansprechen", ptBR: "Permitir que Anicca me chame"))
                     }
+                    .onAppear { proactive = !ReminderPlanner.isPaused }
+                    .accessibilityIdentifier("v13-menu-proactive")
+                    Button { showDailyWords = true } label: {
+                        Label(L10n.t6(
+                            ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
+                            es: "Palabra del día (tema y hora)", fr: "Mot du jour (thème et heure)",
+                            de: "Wort des Tages (Thema und Uhrzeit)", ptBR: "Palavra do dia (tema e horário)"),
+                              systemImage: "text.bubble")
+                    }
+                    .disabled(!proactive)
+                    .accessibilityIdentifier("v13-menu-daily")
+                    Button {
+                        Task { await notificationSettings() }
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
+                                    ja: "通知設定", en: "Notification settings",
+                                    es: "Ajustes de notificaciones", fr: "Réglages des notifications",
+                                    de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")))
+                                if let authorization {
+                                    Text(permissionText(authorization))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        } icon: {
+                            Image(systemName: "bell")
+                        }
+                    }
+                    .disabled(!proactive || askingForNotifications)
                     .accessibilityIdentifier("v13-menu-reminders")
                     Button {
                         dismiss(); onOpenPro()
@@ -115,23 +186,33 @@ struct V13MenuSheet: View {
                         .accessibilityIdentifier("v13-menu-activities")
                     }
                 }
-                Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
-                    ja: "データの利用", en: "Data use",
-                    es: "Uso de datos", fr: "Utilisation des données",
-                    de: "Datennutzung", ptBR: "Uso de dados"))) {
-                    ResearchConsentToggle()
-                        .listRowInsets(EdgeInsets())
+                // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
+                #if !DEBUG
+                if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
+                    Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
+                        ja: "データの利用", en: "Data use",
+                        es: "Uso de datos", fr: "Utilisation des données",
+                        de: "Datennutzung", ptBR: "Uso de dados"))) {
+                        VoiceConsentWithdrawal(owner: .member(id)).id(id)
+                    }
                 }
+                #endif
                 Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
                     ja: "アプリについて", en: "About",
                     es: "Acerca de", fr: "À propos",
                     de: "Über die App", ptBR: "Sobre o app"))) {
-                    Text(copy.text(UICopyIntent.menuSources, fallback: L10n.t6(
-                        ja: "アニッチャの返信はAIが生成します。", en: "AI generates Anicca’s replies.",
-                        es: "La IA genera las respuestas de Anicca.", fr: "Les réponses d’Anicca sont générées par l’IA.",
-                        de: "Die Antworten von Anicca werden von KI erstellt.", ptBR: "A IA gera as respostas da Anicca.")))
+                    Text(L10n.t6(
+                        ja: "アニッチャは、仏の教えで話すAIの長老です。", en: "Anicca is an AI elder who speaks from the Buddha’s teachings.",
+                        es: "Anicca es un anciano de IA que habla desde las enseñanzas de Buda.", fr: "Anicca est un ancien, une IA qui parle à partir des enseignements du Bouddha.",
+                        de: "Anicca ist ein KI-Ältester, der aus den Lehren Buddhas spricht.", ptBR: "Anicca é um ancião de IA que fala a partir dos ensinamentos de Buda."))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
+                    // 日本語の声を使う条件：この名前を、アプリの中で読めるようにしておく。
+                    Text(L10n.t6(ja: "長老の声もAIです。日本語の声：VOICEVOX:麒ヶ島宗麟", en: "The elder’s voice is AI too. Japanese voice: VOICEVOX (Kigashima Sourin)",
+                                 es: "La voz del anciano también es IA. Voz japonesa: VOICEVOX (Kigashima Sourin)", fr: "La voix de l’ancien est aussi une IA. Voix japonaise : VOICEVOX (Kigashima Sourin)",
+                                 de: "Auch die Stimme des Ältesten ist KI. Japanische Stimme: VOICEVOX (Kigashima Sourin)", ptBR: "A voz do ancião também é IA. Voz japonesa: VOICEVOX (Kigashima Sourin)"))
+                        .font(.footnote).foregroundStyle(Theme.grey)
+                        .accessibilityIdentifier("v13-menu-voice")
                 }
                 Section {
                     Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(
@@ -152,6 +233,12 @@ struct V13MenuSheet: View {
                     }
                 }
             }
+            .task(id: scenePhase == .active && !askingForNotifications) {
+                guard scenePhase == .active, !askingForNotifications else { return }
+                let settings = await UNUserNotificationCenter.current().notificationSettings()
+                guard !Task.isCancelled else { return }
+                authorization = settings.authorizationStatus
+            }
             .navigationTitle(copy.text(UICopyIntent.menuTitle, fallback: L10n.t6(
                 ja: "メニュー", en: "Menu",
                 es: "Menú", fr: "Menu",
@@ -160,21 +247,13 @@ struct V13MenuSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() }.accessibilityIdentifier("v13-menu-close") } }
             .onAppear {
                 V13Analytics.menuOpened()
-                Task { await copy.refresh(); await refreshHabits() }
+                Task { await copy.refresh() }
             }
+            .sheet(isPresented: $showDailyWords) { DailyWordsView() }
             .sheet(isPresented: $showFeedbackSheet) {
                 V13FeedbackSheet(surface: "menu")
             }
         }
         .accessibilityIdentifier("v13-menu")
-    }
-
-    /// サーバーのツイン (オントロジー) に保存された推論習慣を読み戻す。手入力は廃止した。
-    private func refreshHabits() async {
-        guard let base = ManagerConfig.baseURL else { return }
-        guard let rb = await ChatClient(baseURL: base).fetchTwin() else { return }
-        if let habits = HabitOntologyCoding.decodeHabits(from: rb) {
-            await MainActor.run { state.habits = habits }
-        }
     }
 }

@@ -396,6 +396,7 @@ final class AppState: ObservableObject {
     
     // Guideline 5.1.1(v)対応: アカウント削除時の完全な状態リセット
     func signOutAndWipe() {
+        PracticeLog.erase(for: ChatClient.currentOwner())
         ChatLocalHistory.active()?.erase()
         ClingingSurvey.erase(for: authStatus)
         chatGeneration = UUID()    // Also invalidate a signed-out guest deleting local data.
@@ -454,13 +455,6 @@ final class AppState: ObservableObject {
         saveUserProfile()
         if previousProfile.personalization != profile.personalization || previousProfile.goals != profile.goals || previousProfile.struggles != profile.struggles {
             refreshSyntheticUser()
-        }
-
-        // v1.8.7: struggles no longer drive notifications. Widget keeps using them
-        // for back-compat; affirmation notifications are delivered remotely via APNs
-        // (backend), with no on-device scheduling.
-        if Set(previousProfile.struggles) != Set(profile.struggles) {
-            NudgeWidgetDataStore.sync(struggles: profile.struggles)
         }
 
         if sync {

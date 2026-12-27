@@ -1,19 +1,18 @@
 import SwiftUI
 
-/// v13 のルート(オンボーディング→AI同意→4タブ: ホーム/面談/これから/紹介)。
+/// v13 のルート。最初の一分のあとは、長老の部屋だけ。チャット・面談・タブは無い（「長老と歩く道」）。
 struct V13Root: View {
     @StateObject private var state = OnboardingState()
-    // 同意するまでチャット(とツイン同期)を開かない。同意は端末に保存する。
-    @State private var consented = ConsentStore.agreed
+    @ObservedObject private var account = AppState.shared
     var body: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()
             if state.step < OnboardingConfig.steps.count {
                 OnboardingView()
-            } else if consented {
-                MainTabsView()
             } else {
-                AIConsentView { consented = true }
+                ElderRoomView()
+                    .id(account.chatGeneration)
+                    .onAppear { V13Analytics.tabViewed(0) }
             }
         }
         .environmentObject(state)
