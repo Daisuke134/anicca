@@ -88,7 +88,7 @@ check(spoken.split(whereSeparator: { $0 == joiner }).count > 5 && String(spoken.
 check(spoken.contains("た\u{2060}。") && spoken.contains("は息") && spoken.contains("。い"), "phrases")
 check(ElderPath.phrased("One breath.", lang: "en") == "One breath.", "English untouched")
 
-// The jar never loses water.
+// While the days stay in a row the jar never loses water. After a missed day it is empty, and the elder says so.
 var water = 0.0, size = 0
 for days in 0...3000 {
     let jar = ElderPath.jar(days: days)
@@ -96,6 +96,12 @@ for days in 0...3000 {
     if jar.size == size { check(jar.fill >= water, "water dropped \(days)") }
     water = jar.fill; size = jar.size
 }
+
+check(ElderPath.jar(days: 0).fill == 0, "a broken row leaves an empty jar")
+check(ElderPath.jarLine(row: 0, today: false) == "jar.empty", "says it is empty")
+check(ElderPath.jarLine(row: 12, today: false) == "jar.none", "yesterday's water is still there")
+check(ElderPath.jarLine(row: 1, today: true) == "jar.more" && ElderPath.jarLine(row: 7, today: true) == "jar.more", "one more drop")
+check(ElderPath.jarLine(row: 8, today: true) == "jar.full" && ElderPath.jarLine(row: 101, today: true) == "jar.full", "a bigger jar")
 
 // The path, the vessels, the first month and the night words follow the same numbers as the sits.
 check((0...4).map { ElderPath.path[$0].kind }.allSatisfy { !ElderScript.ids("sit." + $0, in: lines).isEmpty }, "path kinds exist")
@@ -160,7 +166,7 @@ print("ok")
 class ElderPathTests(unittest.TestCase):
     def test_modern_examples_do_not_claim_a_sutta_for_the_whole_story(self):
         examples = ("sermon.yoru", "bell.open", "sermon.guest", "deed.done",
-                    "jar.full", "sit.kind", "sit.just", "sermon.chou")
+                    "jar.full", "jar.empty", "sit.kind", "sit.just", "sermon.chou")
         rows = json.loads(SCRIPT.read_text())
         for key in examples:
             lines = [r for r in rows if r["id"] == key or r["id"].startswith(key + ".")]
@@ -177,6 +183,12 @@ class ElderPathTests(unittest.TestCase):
                 self.assertTrue(r[lang].strip(), (r["id"], lang))
                 if lang != "ja":
                     self.assertNotRegex(r[lang], r"[\u3040-\u30ff\u4e00-\u9fff]", (r["id"], lang))
+
+    def test_the_elder_never_says_a_broken_row_kept_its_water(self):
+        rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
+        for key in ("jar.empty", "return.1", "return.2", "return.3"):
+            self.assertNotRegex(rows[key]["ja"], "減っていない", key)
+            self.assertNotRegex(rows[key]["en"], "not gone down|None of it was lost", key)
 
     def test_every_word_the_code_asks_for_exists(self):
         ids = {r["id"] for r in json.loads(SCRIPT.read_text())}

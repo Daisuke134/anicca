@@ -52,6 +52,16 @@ def allow(text: str, version: str, build: str, tree: str) -> str:
         if old not in text:
             raise SystemExit(f"The publish workflow changed: {old} is gone.")
         text = text.replace(old, new)
+    if f"'{version}'" not in text:
+        known = re.search(rf"^ +(\d+\.\d+\.\d+):{newest}\)$", text, re.M)[1]
+        if tuple(map(int, version.split("."))) <= tuple(map(int, known.split("."))):
+            raise SystemExit(f"{version} is not newer than {known}.")
+        for old, new in [
+            (f"inputs.marketing_version == '{known}'", f"inputs.marketing_version == '{known}' || inputs.marketing_version == '{version}'"),
+            (f'"$MARKETING_VERSION" == {known} ', f'"$MARKETING_VERSION" == {known} || "$MARKETING_VERSION" == {version} '),
+            (f'"{known}")', f'"{known}", "{version}")'),
+        ]:
+            text = text.replace(old, new)
     text, pins = re.subn(rf"^( +)\d+\.\d+\.\d+:{newest}\)$",
                          lambda m: f"{m[1]}{version}:{build})\n{m[1]}  release_tree={tree} ;;\n{m[0]}", text, flags=re.M)
     if pins != 2 or f"'{version}'" not in text:

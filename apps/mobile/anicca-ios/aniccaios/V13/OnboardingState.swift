@@ -303,7 +303,7 @@ enum ReminderPlanner {
     /// 開かない日が続いた人への声かけ。離れるほど間をあけ、九十日で終わる。開けば予約は作り直される。
     static func awayRequests(after now: Date, from firstDay: Int, minute: Int, calendar: Calendar) -> [(Date, UNNotificationRequest)] {
         ElderPath.away.compactMap { away in
-            guard away.day >= firstDay, let line = ElderScript.lines[away.id],
+            guard away.day >= firstDay, let line = ElderScript.notice(away.id),
                   let day = calendar.date(byAdding: .day, value: away.day, to: now),
                   let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) else { return nil }
             return (fire, request(for: fire, calendar: calendar, word: word(line, theme: "away")))
@@ -413,7 +413,7 @@ enum ReminderPlanner {
                 let minute = calendar.component(.hour, from: fire) * 60 + calendar.component(.minute, from: fire)
                 let noon = chosen == nil && minute != words.minutes.first && minute != words.minutes.last
                 let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
-                let bell = noon ? ElderPath.noonBell(day: day, place: memory.place).flatMap { ElderScript.lines[$0] } : nil
+                let bell = noon ? ElderPath.noonBell(day: day, place: memory.place).flatMap { ElderScript.notice($0) } : nil
                 return (bell.map { word($0, theme: "bell") } ?? words.word(at: fire, calendar: calendar, seed: seed))
                     .map { (fire, request(for: fire, calendar: calendar, word: $0)) }
             }
