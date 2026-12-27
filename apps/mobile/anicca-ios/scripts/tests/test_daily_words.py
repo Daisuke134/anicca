@@ -49,6 +49,9 @@ class DailyWords(unittest.TestCase):
         rows = {row["id"]: row for row in json.loads((V13 / "Elder/elder-script.json").read_text())}
         path = (V13 / "Elder/ElderPath.swift").read_text()
         ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew"}
+        away = path.split("static let away:", 1)[1].split("static let bellDays", 1)[0]
+        ids.update(re.findall(r'\(\d+,\s*"([^"]+)"\)', away))
+        self.assertIn("sermon.chou.4", ids)
         self.assertGreaterEqual(len(ids), 11)
         for key in ids:
             row = rows.get("ui.push." + key) or rows[key]

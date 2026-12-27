@@ -17,6 +17,14 @@ func check(_ condition: @autoclosure () -> Bool, _ message: String) { if !condit
 let lines = ElderScript.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
 check(lines.count > 250, "script decodes")
 
+// Coming back does not tell us why the person stayed away.
+for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
+    let welcome = ElderScript.returnLines(worry: worry, streak: 0)
+    let expected = worry == "blame" ? ["return.1", "worry.blame.1", "return.3"] : ["return.1", "return.3"]
+    check(welcome == expected && welcome.allSatisfy { lines[$0] != nil }, "welcome after time away")
+    let continuing = ElderScript.returnLines(worry: worry, streak: 1)
+    check(continuing == Array(expected.dropLast()), "no jar message when practice continued via notifications")
+}
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -124,6 +132,8 @@ check(!ElderPath.canGoOn(.init(kind: "walk", minutes: 5, full: 5), deep: true), 
 // Someone who stopped is called less and less, and is never told they missed a day they did not miss.
 let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day }
 check(gaps == gaps.sorted(), "calls get rarer")
+check(ElderPath.away.filter { $0.day == 4 }.map { $0.id } == ["sermon.chou.4"], "day four offers a breath without blame")
+check(!ElderPath.away.contains { $0.id == "away.3" }, "do not label someone's absence")
 check(ElderPath.away.allSatisfy { lines[$0.id] != nil && $0.day >= ElderPath.bellDays }, "away words exist")
 check(ElderPath.missed(from: "2026-12-31", to: "2027-01-01") == 0, "yesterday was not missed")
 check(ElderPath.missed(from: "2026-12-28", to: "2027-01-01") == 3, "three days")

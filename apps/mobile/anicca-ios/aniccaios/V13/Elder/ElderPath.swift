@@ -32,6 +32,14 @@ enum ElderScript {
     /// 通知で出す文。声で話す文が長い時は、枠におさまる短い文を使う。
     static func notice(_ id: String) -> ElderLine? { lines["ui.push." + id] ?? lines[id] }
 
+    // 休んだ理由は決めつけない。以前に自分を責めると答えた人の時だけ、その悩みに触れる。
+    static func returnLines(worry: String?, streak: Int) -> [String] {
+        var ids = ["return.1"]
+        if worry == "blame" { ids.append("worry.blame.1") }
+        if streak == 0 { ids.append("return.3") }
+        return ids
+    }
+
     /// `sermon.glass` なら `sermon.glass.1`、`.2` … を順に返す。
     static func ids(_ prefix: String, in lines: [String: ElderLine] = ElderScript.lines) -> [String] {
         var found: [String] = []
@@ -336,7 +344,7 @@ enum ElderPath {
 
     /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
     /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
-    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "away.3"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
     static let bellDays = 2
 
     static func missed(from last: String?, to today: String) -> Int {

@@ -178,7 +178,8 @@ struct ElderRoomView: View {
         case .first:
             ElderFirstMinuteView(record: record) { finish() }
         case .back:
-            ElderTalk(ids: ElderScript.ids("return"), button: ui("next")) { finish() }
+            ElderTalk(ids: ElderScript.returnLines(worry: record.memory.worry, streak: record.progress.practice.current),
+                      button: ui("next")) { finish() }
                 .onAppear { ElderVoice.shared.bell() }
         case .hundred:
             ElderTalk(ids: ElderScript.ids("hundred"), button: ui("next"), onDone: {
