@@ -8,7 +8,7 @@ We share our product code, research, and evaluations here. Credentials, raw oper
 
 **Work with Anicca** — [Compare two messages in simulation and plan an optional, consent-based test](https://aniccaai.com/enterprise?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_en#simulation-diagnostic). [Compare your current AI with two alternatives](https://aniccaai.com/managerbench?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_en#compare). For an ontology quote, use the same contact and tell us which event you want to link to which outcome. Please leave personal and confidential data out of your inquiry.
 
-- **[Anicca for iPhone](https://apps.apple.com/us/app/id6755129214)** — Ask Anicca a question about what’s on your mind and explore Buddhist teachings. [Browse the iOS code](apps/mobile/anicca-ios/).
+- **[Anicca for iPhone](https://apps.apple.com/us/app/id6755129214)** — Explore Buddhist teachings through everyday concerns. [Browse the iOS code](apps/mobile/anicca-ios/).
 - **Research** — [Manager](https://huggingface.co/anicca-agent/manager-v0) is a research model for predicting how people respond to messages. [ManagerBench](benchmarks/managerbench/README.md) compares model predictions with observed responses.
 
 **Start here**: [START-HERE.md](START-HERE.md) · Research: [aniccaai.com/blog](https://aniccaai.com/blog) · Live company numbers: [aniccaai.com/open](https://aniccaai.com/open) · License: MIT ([LICENSE](LICENSE))

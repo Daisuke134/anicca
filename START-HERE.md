@@ -4,7 +4,7 @@ Anicca is a Buddhist company. Our mission is to ease the suffering that comes fr
 
 ## The app and the research
 
-- **[Anicca for iPhone](https://apps.apple.com/us/app/id6755129214)** lets you ask questions about everyday concerns and explore Buddhist teachings.
+- **[Anicca for iPhone](https://apps.apple.com/us/app/id6755129214)** explores how Buddhist teachings apply to everyday concerns.
 - **[Manager](https://huggingface.co/anicca-agent/manager-v0)** is a research model for predicting how people respond to messages.
 - **[ManagerBench](benchmarks/managerbench/README.md)** compares model predictions with observed responses.
 - **[Life Manager](README.md#life-manager)** is a project for automating work. The setup guide covers the local Mac edition.

@@ -8,7 +8,7 @@
 
 **有料のご相談**　[メッセージ2案のシミュレーションと、希望に応じて参加者の同意を得て行う介入試験](https://aniccaai.com/enterprise?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_ja#simulation-diagnostic)を依頼できます。[現行のAIと候補2方式の有料比較](https://aniccaai.com/managerbench/ja?utm_source=github&utm_medium=referral&utm_campaign=paid_services&utm_content=readme_ja#compare)も承ります。オントロジー設計の見積もりは、同じ窓口で「どの行動と、どの結果を結びたいか」をお知らせください。個人情報や機密情報は送らないでください。
 
-- **[iPhoneアプリ「アニッチャ」](https://apps.apple.com/jp/app/id6755129214)** — いま気になっていることをアニッチャに質問して、仏教の教えにふれられます。[iOSのコードを見る](apps/mobile/anicca-ios/)
+- **[iPhoneアプリ「アニッチャ」](https://apps.apple.com/jp/app/id6755129214)** — 日々の悩みを通して、仏教の教えにふれられます。[iOSのコードを見る](apps/mobile/anicca-ios/)
 - **研究** — [Manager](https://huggingface.co/anicca-agent/manager-v0) は、人がメッセージにどう反応するかを予測する研究用のモデルです。[ManagerBench](benchmarks/managerbench/README.md) は、モデルの予測と、実際に観測された反応をくらべます。
 
 入口: [START-HERE.md](START-HERE.md) · 研究記事: [aniccaai.com/blog](https://aniccaai.com/blog) · 会社の数字: [aniccaai.com/open](https://aniccaai.com/open) · ライセンス: MIT（[LICENSE](LICENSE)）
