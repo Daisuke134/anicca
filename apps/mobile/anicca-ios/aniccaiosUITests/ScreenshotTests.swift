@@ -329,9 +329,12 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "The sit did not start.")
         shot("09-sit")
         tap("elder-sit-stop")
-        tap("elder-next")
-        tap("elder-close")   // every practice ends at the water jar
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 15), "Stopping the sit did not lead home.")
+        let stopped = lang == "ja" ? "それでいい。用がなければ、もう閉じていいよ。" : "That is enough. If you need nothing, you may close me now."
+        let acknowledgment = app.staticTexts.matching(NSPredicate(
+            format: "identifier == 'elder-words' AND label == %@", stopped)).firstMatch
+        XCTAssertTrue(acknowledgment.waitForExistence(timeout: 10))
+        XCTAssertFalse(element("elder-more").exists || element("elder-deep").exists)
 
         // Menu. The elder speaks first: there is no chat to open.
         XCTAssertFalse(element("elder-talk").exists, "The retired chat button is visible.")
@@ -418,11 +421,13 @@ final class OfflineScreensTests: XCTestCase {
         @MainActor func openScene(_ scene: String) {
             app.terminate()
             app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene]
+            app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
             app.launch()
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
-                     ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend")]
+                     ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
+                     ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
             openScene(scene)
@@ -432,6 +437,22 @@ final class OfflineScreensTests: XCTestCase {
                 // Three days were missed: the row is zero, the total stays.
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND label CONTAINS %@", said.inRow)).firstMatch.exists, "The row did not go back to zero.")
                 XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
+            }
+            if scene == "relief" {
+                for answer in ["lighter", "little", "same", "heavier"] {
+                    XCTAssertTrue(element("elder-relief-" + answer).exists)
+                }
+                XCTAssertFalse(element("elder-relief-share").exists, "Simulator answers must stay on the device.")
+                reveal(element("elder-relief-heavier"))
+                tap("elder-relief-heavier")
+                XCTAssertTrue(element("elder-relief-next").waitForExistence(timeout: 10))
+                shot("67-relief-reply")
+                tap("elder-relief-next")
+                XCTAssertTrue(element("elder-hard-safe").waitForExistence(timeout: 10))
+            }
+            if scene == "reliefskip" {
+                tap("elder-relief-skip")
+                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
             }
             if scene == "ten" {
                 tap("elder-ten-plan")

@@ -6,6 +6,7 @@ struct ElderRoomView: View {
     private enum Act: Equatable {
         case first, back, hundred, vessels, place, ten, stay, joined, path, month
         case renew(trial: Bool)
+        case relief(ElderReliefView.Visit)
         case sermon(String), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
     }
 
@@ -21,6 +22,7 @@ struct ElderRoomView: View {
     @State private var showMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
+    @State private var awaitingBuild = false
     @State private var hour = Calendar.current.component(.hour, from: Date())
 
     var body: some View {
@@ -29,11 +31,14 @@ struct ElderRoomView: View {
         }
         .environmentObject(record)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: act)
-        .onAppear(perform: arrive)
+        .onAppear { arrive(scenePhase) }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { arrive() } else if phase == .background { ElderVoice.shared.hush() }
+            if phase == .active { arrive(phase) } else if phase == .background { ElderVoice.shared.hush() }
         }
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in readOpenedWord() }
+        .onReceive(NotificationCenter.default.publisher(for: AnalyticsManager.elderBuildResolved)) { _ in
+            if awaitingBuild { askIfDue(scenePhase) }
+        }
         .onDisappear { ElderVoice.shared.hush() }
         .sheet(isPresented: $showMenu, onDismiss: {
             // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
@@ -47,6 +52,7 @@ struct ElderRoomView: View {
             // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
             PaywallFlowContainer(onPurchaseSuccess: { _ in leavePlans(.joined) }, onDismiss: { leavePlans(.stay) },
                                  flowID: "v13-elder", plansFirst: false)
+                .onAppear(perform: markMoneyDay)
         }
     }
 
@@ -227,9 +233,16 @@ struct ElderRoomView: View {
             MonthView(record: record) {
                 record.remember { $0.monthShown = true }
                 finish()
+                askIfDue(scenePhase)
+            }
+        case .relief(let visit):
+            ElderReliefView(record: record, visit: visit) { needsSupport in
+                guard self.act == .relief(visit) else { return }
+                if needsSupport { self.act = .hard } else { finish() }
             }
         case .renew(let trial):
             RenewView(record: record, trial: trial, onDone: finish)
+                .onAppear(perform: markMoneyDay)
         case .place:
             PlaceView(record: record) { finish() }
         case .ten:
@@ -237,6 +250,7 @@ struct ElderRoomView: View {
                 record.remember { $0.offeredTen = true }
                 if wantsDeep { finish(); deepen() } else { self.act = .stay }
             }
+            .onAppear(perform: markMoneyDay)
         case .sermon(let name):
             SermonView(record: record, name: name, onDone: finish)
         case .sit(let plan):
@@ -314,7 +328,33 @@ struct ElderRoomView: View {
         opened = word
     }
 
-    private func arrive() {
+    private func markMoneyDay() {
+        record.remember { memory in
+            var state = memory.relief ?? ElderRelief()
+            state.moneyDay = ElderRecord.dayKey()
+            memory.relief = state
+        }
+    }
+
+    private func askIfDue(_ phase: ScenePhase) {
+        awaitingBuild = false
+        let memory = record.memory
+        let today = ElderRecord.dayKey()
+        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu,
+              phase == .active, !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil,
+              let first = memory.firstDay, let worry = memory.worry,
+              ElderFirstMinuteView.worries.contains(worry), let owner = ChatClient.currentOwner(),
+              let milestone = (memory.relief ?? ElderRelief()).due(
+                day: record.dayNumber, worry: worry, today: today, hardDay: memory.hardDay) else { return }
+        if AnalyticsManager.shared.checkingElderBuild {
+            awaitingBuild = true
+            return
+        }
+        act = .relief(.init(owner: owner, generation: AppState.shared.chatGeneration,
+                            firstDay: first, worry: worry, milestone: milestone, today: today))
+    }
+
+    private func arrive(_ phase: ScenePhase) {
         hour = Calendar.current.component(.hour, from: Date())
         record.reload()
         ReminderPlanner.scheduleNextDays()
@@ -322,7 +362,7 @@ struct ElderRoomView: View {
         readOpenedWord()
         let missed = record.arrive()
         if missed >= 3 { opened = nil }
-        guard act == nil, opened == nil else { return }
+        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu else { return }
         #if DEBUG || ELDER_SCENES
         // 何日も先に出る場面を、通しテストで写真に撮るための入口。製品には入らない。
         if let scene = UserDefaults.standard.string(forKey: "elderScene") {
@@ -335,6 +375,19 @@ struct ElderRoomView: View {
             case "guest", "chou", "yoru", "arrows": act = .sermon(scene)
             case "renew": act = .renew(trial: false)
             case "plans", "begun": showPlans = true
+            #if targetEnvironment(simulator)
+            case "relief", "reliefskip":
+                guard phase == .active,
+                      ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] == "offline-screens",
+                      let first = Calendar.current.date(byAdding: .day, value: scene == "relief" ? -6 : -29, to: Date()) else { return }
+                record.remember {
+                    $0.firstDay = ElderRecord.dayKey(first)
+                    $0.worry = "blame"
+                    $0.hardDay = nil
+                    $0.relief = nil
+                }
+                askIfDue(phase)
+            #endif
             default: break
             }
             return
@@ -354,10 +407,13 @@ struct ElderRoomView: View {
             act = .place
         } else if day >= 8, memory.learnedShown != true, memory.worry != nil {
             act = .learned
-        } else if day >= 10, !memory.offeredTen, memory.hardDay != ElderRecord.dayKey(), !ChatView.isEntitled() {
+        } else if day >= 10, !memory.offeredTen, memory.hardDay != ElderRecord.dayKey(),
+                  memory.relief?.avoidsMoney(on: ElderRecord.dayKey()) != true, !ChatView.isEntitled() {
             act = .ten
         } else if day >= 30, memory.monthShown != true, MonthView.rows(record).contains(where: { $0.last > 0 }) {
             act = .month
+        } else {
+            askIfDue(phase)
         }
     }
 }

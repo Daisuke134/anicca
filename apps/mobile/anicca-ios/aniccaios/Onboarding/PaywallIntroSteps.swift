@@ -55,14 +55,15 @@ enum RenewalNotice {
         return store.bool(forKey: Saved.trial)
     }
 
-    static func answered(in store: UserDefaults = .standard) {
-        store.set(store.object(forKey: Saved.end) as? Date, forKey: Saved.answered)
+    /// 更新案内の予定日は、通知前の朝も回答後も振り返りを出さない。
+    static func scheduledToday(now: Date = Date(), in store: UserDefaults = .standard) -> Bool {
+        guard let end = store.object(forKey: Saved.end) as? Date, let ask = store.object(forKey: Saved.ask) as? Date,
+              ask < end, now < end else { return false }
+        return Calendar.current.isDate(ask, inSameDayAs: now)
     }
 
-    static func fires(end: Date, trial: Bool) -> Date? {
-        let calendar = Calendar.current
-        return calendar.date(byAdding: .day, value: trial ? -PaywallIntro.noticeDays : -7, to: end)
-            .flatMap { calendar.date(bySettingHour: 10, minute: 0, second: 0, of: $0) }
+    static func answered(in store: UserDefaults = .standard) {
+        store.set(store.object(forKey: Saved.end) as? Date, forKey: Saved.answered)
     }
 
     static func update(_ info: CustomerInfo) {
@@ -87,6 +88,12 @@ enum RenewalNotice {
         let trigger = UNCalendarNotificationTrigger(
             dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    static func fires(end: Date, trial: Bool) -> Date? {
+        let calendar = Calendar.current
+        return calendar.date(byAdding: .day, value: trial ? -PaywallIntro.noticeDays : -7, to: end)
+            .flatMap { calendar.date(bySettingHour: 10, minute: 0, second: 0, of: $0) }
     }
 }
 

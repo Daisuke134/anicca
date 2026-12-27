@@ -80,6 +80,7 @@ struct ElderMemory: Codable, Equatable {
     var pathShown: Int?
     var learnedShown: Bool?
     var monthShown: Bool?
+    var relief: ElderRelief?
 
     mutating func addSit(seconds: Int, on day: String) -> Int {
         let total = spareSeconds + max(0, seconds)
