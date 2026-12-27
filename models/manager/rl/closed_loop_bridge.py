@@ -337,13 +337,22 @@ def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[s
     nibbling_audit = run_reward_hacking_audit()
     harbor_rows = verifiers_multiturn.build_multiturn_dataset()
 
+    collapse = rollout.get("grpo_collapse_audit")
+    audits = {"reward_hacking": nibbling_audit, "grpo_collapse": collapse}
+    failed_audits = [
+        name for name, audit in audits.items()
+        if not isinstance(audit, dict) or audit.get("passed") is not True
+    ]
+    if isinstance(collapse, dict) and not isinstance(collapse.get("passed"), bool):
+        collapse = {**collapse, "passed": None}
     exported_path: Optional[str] = None
-    if export_jsonl_path is not None:
+    if not failed_audits and export_jsonl_path is not None:
         exported = export_grpo_posttraining_jsonl(rollout["records"], export_jsonl_path)
         exported_path = str(exported)
 
     return {
-        "ok": True,
+        "ok": not failed_audits,
+        "failed_audits": failed_audits,
         "is_synthetic": True,
         "layers_connected": [
             "ontology:models/manager/ontology/taxonomy.py",
@@ -362,8 +371,8 @@ def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[s
         },
         "intervention_specs_connected": sorted(intervention_specs.SPECS.keys()),
         "policy_returns": rollout["policy_returns"],
-        "nibbling_audit_passed": bool(nibbling_audit["passed"]),
-        "grpo_collapse_audit": rollout["grpo_collapse_audit"],
+        "nibbling_audit_passed": "reward_hacking" not in failed_audits,
+        "grpo_collapse_audit": collapse if isinstance(collapse, dict) else None,
         "grpo_record_count": len(rollout["records"]),
         "target_outcomes_unobserved": sum(r["target_outcome_verified"] is None for r in rollout["records"]),
         "harbor_managerbench_tasks": len(harbor_rows),
@@ -379,13 +388,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     receipt = run_closed_loop_pipeline(export_jsonl_path=args.export_jsonl)
     if args.json:
         print(json.dumps(receipt, ensure_ascii=False, indent=2))
+    elif not receipt["ok"]:
+        print(f"Anicca Closed Loop FAILED | failed_audits={','.join(receipt['failed_audits'])}")
     else:
         print(
             f"Anicca Closed Loop OK | validated_steps={receipt['ontology_coverage']['validated_steps']} | "
             f"grpo_records={receipt['grpo_record_count']} | harbor_tasks={receipt['harbor_managerbench_tasks']} | "
             f"nibbling_passed={receipt['nibbling_audit_passed']}"
         )
-    return 0
+    return 0 if receipt["ok"] else 1
 
 
 if __name__ == "__main__":
