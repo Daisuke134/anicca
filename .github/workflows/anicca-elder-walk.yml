@@ -12,6 +12,11 @@ on:
       - 'apps/mobile/anicca-ios/scripts/tests/*elder*'
       - '.github/workflows/anicca-elder-walk.yml'
   workflow_dispatch:
+    inputs:
+      langs:
+        description: 'JSON list of languages, of ja en es fr de pt-BR'
+        default: '["ja","en"]'
+        type: string
 
 permissions:
   contents: read
@@ -39,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [ja, en]
+        lang: ${{ fromJSON(inputs.langs || '["ja","en"]') }}
     # Not the Intel image: its simulator cannot draw the elder.
     runs-on: macos-15
     timeout-minutes: 90

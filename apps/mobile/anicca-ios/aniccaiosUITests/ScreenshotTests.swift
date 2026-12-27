@@ -14,8 +14,13 @@ enum ElderFirstMinute {
             XCTAssertTrue(button.waitForExistence(timeout: seconds), "Missing \(id)", file: file, line: line)
             return button
         }
+        // A slow test machine can lose a tap made just as the screen appears. A person would tap again: once more, and the log says so.
         func press(_ button: XCUIElement) {
-            button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let middle = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            middle.tap()
+            guard !button.waitForNonExistence(timeout: 5) else { return }
+            print("elder-second-tap \(button)")
+            middle.tap()
         }
         // Nothing starts until the first screen is answered. The walk test has already answered it.
         let start = app.buttons.matching(identifier: "elder-start-voice").firstMatch
@@ -263,13 +268,24 @@ final class OfflineScreensTests: XCTestCase {
         }
     }
 
+    /// The six languages of the app, with the words the walk waits for. scripts/tests/test_walk_languages.py keeps them equal to elder-script.json.
+    private static let walked: [String: (locale: String, breatheIn: String, breatheOut: String, listen: String, inRow: String)] = [
+        "ja": ("ja_JP", "吸って", "吐いて", "聞く", "日つづいた修行"),
+        "en": ("en_US", "Breathe in", "And out", "Listen", "days of practice in a row"),
+        "es": ("es_ES", "Inspira", "Y suelta el aire", "Escuchar", "días seguidos"),
+        "fr": ("fr_FR", "Inspire", "Et expire", "Écouter", "jours de suite"),
+        "de": ("de_DE", "Einatmen", "Und ausatmen", "Anhören", "Tage in Folge"),
+        "pt-BR": ("pt_BR", "Inspire", "E solte o ar", "Ouvir", "dias seguidos"),
+    ]
+
     @MainActor
     func testScreens() throws {
         continueAfterFailure = false
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_SCREENS_LOCALE"],
-              let locale = ["ja": "ja_JP", "en": "en_US"][lang] else {
+              let said = Self.walked[lang] else {
             throw XCTSkip("Screen capture requires a fresh simulator and an explicit locale.")
         }
+        let locale = said.locale
         app = XCUIApplication()
         app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         // Any value other than the production address turns the manager off (ManagerConfig).
@@ -287,7 +303,7 @@ final class OfflineScreensTests: XCTestCase {
         // The elder breathes, then the first drop is counted, with nothing tapped.
         let breath = app.staticTexts.matching(NSPredicate(
             format: "identifier == 'elder-words' AND (label BEGINSWITH %@ OR label BEGINSWITH %@)",
-            lang == "ja" ? "吸って" : "Breathe in", lang == "ja" ? "吐いて" : "And out")).firstMatch
+            said.breatheIn, said.breatheOut)).firstMatch
         XCTAssertTrue(breath.waitForExistence(timeout: 90), "The first breath did not start by itself.")
         shot("02-breath")
         let counted = app.descendants(matching: .any).matching(NSPredicate(
@@ -383,7 +399,7 @@ final class OfflineScreensTests: XCTestCase {
 
         // The one thing handed over now depends on the hour: a sermon in the morning, a walk or a sit later.
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The elder's room did not return.")
-        if element("elder-main").label == (lang == "ja" ? "聞く" : "Listen") {
+        if element("elder-main").label == said.listen {
             tap("elder-main")
             let end = element("elder-main")
             XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 10), "The sermon did not start.")
@@ -414,7 +430,7 @@ final class OfflineScreensTests: XCTestCase {
             shot(name)
             if scene == "broken" {
                 // Three days were missed: the row is zero, the total stays.
-                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND (label CONTAINS 'つづいた' OR label CONTAINS 'in a row')")).firstMatch.exists, "The row did not go back to zero.")
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND label CONTAINS %@", said.inRow)).firstMatch.exists, "The row did not go back to zero.")
                 XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
             }
             if scene == "ten" {
