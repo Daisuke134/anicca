@@ -2,7 +2,7 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// 始まりと終わりがある修行にだけ使う。連続日数や「あと何時間」は出さない。
+/// 始まりと終わりがある修行。
 struct ElderPracticeLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ElderPracticeAttributes.self) { context in
@@ -59,6 +59,50 @@ struct ElderPracticeLiveActivity: Widget {
             }
             .monospacedDigit()
             .multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+/// つづく日と、今日はまだであること。急がせないため、「あと何時間」は出さない。日が変わったら数を隠す。
+struct ElderRowLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: ElderRowAttributes.self) { context in
+            HStack(spacing: AstryxTokens.space.s3) {
+                Image(systemName: "drop.fill")
+                    .font(AstryxTokens.font.heading2)
+                    .foregroundStyle(WidgetAppearance.accent)
+                VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+                    if !context.isStale { Text(context.attributes.title).font(AstryxTokens.font.heading4) }
+                    Text(context.attributes.line).font(AstryxTokens.font.supporting)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(WidgetAppearance.label)
+            .padding(AstryxTokens.space.s4)
+            .activityBackgroundTint(WidgetAppearance.background)
+            .activitySystemActionForegroundColor(WidgetAppearance.accent)
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.accent)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    if !context.isStale { Text(context.attributes.title).font(AstryxTokens.font.heading4) }
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    Text(context.attributes.line).font(AstryxTokens.font.supporting)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } compactLeading: {
+                Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.accent)
+            } compactTrailing: {
+                if !context.isStale { Text("\(context.state.days)").monospacedDigit() }
+            } minimal: {
+                Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.accent)
+            }
+            .widgetURL(URL(string: "anicca://"))
+            .keylineTint(WidgetAppearance.accent)
         }
     }
 }

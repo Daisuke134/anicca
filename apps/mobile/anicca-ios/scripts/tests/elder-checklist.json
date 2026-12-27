@@ -217,6 +217,13 @@
   "picture": "59-mend"
  },
  {
+  "scene": "アプリの外",
+  "what": "夕方、今日の修行がまだなら、カメラの横に、つづく日が出る。修行すると消える",
+  "file": "V13/Elder/ElderRecord.swift",
+  "proof": "Activity<ElderRowAttributes>",
+  "picture": "64-island"
+ },
+ {
   "scene": "いま、つらい",
   "what": "安全かを先に聞き、助けにつなぐ",
   "file": "V13/Elder/ElderPractices.swift",

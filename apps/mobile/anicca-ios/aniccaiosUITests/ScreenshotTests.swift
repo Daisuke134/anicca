@@ -445,6 +445,14 @@ final class OfflineScreensTests: XCTestCase {
             }
         }
 
+        // Outside the app, the row stands beside the camera while today has no drop.
+        openScene("island")
+        XCTAssertTrue(element("elder-jar").waitForExistence(timeout: 60), "Home did not open: island")
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 20) || app.state == .runningBackgroundSuspended, "The app did not leave the screen.")
+        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        shot("64-island")
+
         // The reference belongs to the precept after the sermon. Let the real speech advance to it.
         for name in ["60-guest", "61-chou", "62-yoru", "63-arrows"] {
             let scene = String(name.dropFirst(3))
