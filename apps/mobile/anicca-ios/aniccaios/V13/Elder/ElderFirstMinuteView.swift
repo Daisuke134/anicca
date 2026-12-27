@@ -14,10 +14,11 @@ struct ElderFirstMinuteView: View {
     static let levels = ["never", "sometimes", "daily"]
 
     /// 今日の鐘がまだ残っていれば「今日のうちに」、もう鳴り終わっていれば「明日の朝」。
+    /// 使った直後の1時間は鐘を控える（ReminderPlanner.fireDates）。その間の鐘は、来ると約束しない。
     static func promise(at now: Date = Date()) -> String {
         let time = Calendar.current.dateComponents([.hour, .minute], from: now)
         let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
-        return DailyWordPlan.defaults(count: 3).contains { $0 > minute + 5 } ? "first.promise.today" : "first.promise"
+        return DailyWordPlan.defaults(count: 3).contains { $0 > minute + 60 } ? "first.promise.today" : "first.promise"
     }
 
     var body: some View {
