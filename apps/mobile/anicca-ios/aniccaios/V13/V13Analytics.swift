@@ -56,11 +56,13 @@ enum V13Analytics {
     }
 
     enum PaywallStage: String { case entry, compare, reminder, plans }
-    static func paywallStage(_ stage: PaywallStage, flowID: String) {
+    enum PaywallDismissal: String { case free, close }
+    static func paywallStage(_ stage: PaywallStage, flowID: String, by: PaywallDismissal? = nil) {
         guard flowID.hasPrefix("v13-") else { return }
-        AnalyticsManager.shared.track(.paywallStageViewed, properties: [
-            "flow_id": flowID, "stage": stage.rawValue
-        ])
+        var properties: [String: MixpanelType] = ["flow_id": flowID, "stage": stage.rawValue]
+        if let by { properties["by"] = by.rawValue }
+        AnalyticsManager.shared.track(by == nil ? .paywallStageViewed : .onboardingPaywallDismissedFree,
+                                      properties: properties)
     }
 
     static func chatLimit(_ event: AnalyticsEvent, noticeID: UUID) {

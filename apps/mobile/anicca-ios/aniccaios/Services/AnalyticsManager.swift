@@ -205,6 +205,7 @@ final class AnalyticsManager {
         switch event {
         case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
+             .paywallStageViewed, .onboardingPaywallDismissedFree,
              .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
              .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
             return true
