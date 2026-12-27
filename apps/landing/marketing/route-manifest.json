@@ -95,13 +95,13 @@
       "source": "pages/about.html",
       "public_route": "/about",
       "export_path": "about.html",
-      "sha256": "9cb5544adb14ef518ef3b26026eb968974b95f240f79eb2bbe4aba34abf95fbb"
+      "sha256": "80a72687ac14ea62fa479b1285b23023e44ea109e1ce30219325a5bbbeec5c0e"
     },
     {
       "source": "pages/about-ja.html",
       "public_route": "/about/ja",
       "export_path": "about/ja.html",
-      "sha256": "bbb6f8367fe85bcbebb75153d60a581c8e513c9026b710804a22814cfb29c676"
+      "sha256": "fdc26ab2d078d977b5391f2e7b94f541ebc5e8549f860cf33b52d64da7b3c8ad"
     },
     {
       "source": "assets/public-resume.pdf",

@@ -21,6 +21,8 @@ Current order/state: repository's unified SSOT. Implementation outline: `docs/su
 
 ## Public founder profile and resume
 
+Keep the sequence of projects in both introductions, including Everfocus. Omit accelerator batch labels from project names in public copy. An application does not establish admission. Check both languages in the visible introduction, description, Open Graph metadata and structured profile.
+
 The public-only factual input is `content/founder.json`. It generates `/about`,
 `/about/ja`, and `/cv.pdf` through `python scripts/render-founder.py` (Python 3,
 ReportLab, and Liberation Sans fonts at `/usr/share/fonts/truetype/liberation` on Linux). These are separate from employer-specific
