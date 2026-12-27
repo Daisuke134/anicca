@@ -25,11 +25,22 @@ class Ship(unittest.TestCase):
         self.assertEqual(text.count("202612261300"), WORKFLOW.count("202612261300"))
         self.assertEqual(text.count("release_tree=new"), 2)
 
-    def test_a_used_number_an_unknown_version_and_a_changed_workflow_stop(self):
-        for text, version, build in [(WORKFLOW, "1.13.0", "202612261300"), (WORKFLOW, "1.14.0", "202612261700"),
+    def test_a_used_number_an_older_version_and_a_changed_workflow_stop(self):
+        for text, version, build in [(WORKFLOW, "1.13.0", "202612261300"), (WORKFLOW, "1.12.9", "202612261700"),
                                      (WORKFLOW.replace("==", "="), "1.13.0", "202612261700")]:
             with self.assertRaises(SystemExit):
                 ship.allow(text, version, build, "new")
+
+    def test_the_next_version_goes_everywhere_the_last_one_is(self):
+        """1.13.0 went live on 2026-12-27 while its fixes waited: the next number must not need a person."""
+        old = WORKFLOW + """  if [[ "$MARKETING_VERSION" == 1.12.9 || "$MARKETING_VERSION" == 1.13.0 ]]; then
+  if expected in ("1.12.9", "1.13.0"):
+"""
+        text = ship.allow(old, "1.13.1", "202612271050", "new")
+        self.assertIn("== '1.13.0' || inputs.marketing_version == '1.13.1'", text)
+        self.assertIn('== 1.13.0 || "$MARKETING_VERSION" == 1.13.1 ]]', text)
+        self.assertIn('"1.13.0", "1.13.1")', text)
+        self.assertEqual(text.count("1.13.1:202612271050)"), 2)
 
     def test_the_store_may_not_call_the_elder_a_guide(self):
         for words in ("Anicca – Buddhist AI Guide", "Chat with an elder", "チャットと瞑想"):
