@@ -1344,6 +1344,8 @@
 "paywall_b_trial_badge" = "3 DÍAS GRATIS";
 "paywall_b_retry" = "Recargar planes";
 "paywall_b_load_failed" = "No se pudieron cargar los planes. Revisa tu conexión e inténtalo de nuevo.";
+"paywall_b_purchase_failed" = "No se pudo completar la compra. Si se te cobró, toca «Restaurar compras».";
+"paywall_b_restore_failed" = "No se pudieron restaurar las compras. Revisa tu conexión e inténtalo de nuevo.";
 "paywall_b_lifetime_badge" = "PAGO ÚNICO";
 "paywall_b_per_lifetime" = " · pago único";
 "paywall_b_plan_yearly" = "Plan anual";

@@ -26,6 +26,25 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.source = VIEW.read_text(encoding="utf-8")
         self.helper = HELPER.read_text(encoding="utf-8")
 
+    def test_store_errors_never_reach_the_customer_as_raw_text(self):
+        for path in (VIEW, RETENTION_SHEET):
+            self.assertNotIn("localizedDescription", path.read_text(encoding="utf-8"), path.name)
+        for strings in sorted((APP_ROOT / "aniccaios/Resources").glob("*.lproj/Localizable.strings")):
+            text = strings.read_text(encoding="utf-8")
+            restore = re.search(r'"paywall_plan_restore" = "(.+)";', text).group(1)
+            failed = re.search(r'"paywall_b_purchase_failed" = "(.+)";', text)
+            self.assertIsNotNone(failed, strings.parent.name)
+            self.assertIn(restore, failed.group(1), strings.parent.name)
+            self.assertIn('"paywall_b_restore_failed" = "', text, strings.parent.name)
+
+    def test_cancelling_the_retention_offer_shows_no_error(self):
+        source = RETENTION_SHEET.read_text(encoding="utf-8")
+        cancelled = source.split("rcError == .purchaseCancelledError {", 1)[1].split("} else {", 1)
+        self.assertNotIn("errorMessage", cancelled[0])
+        failed, after = cancelled[1].split("\n            }\n", 1)
+        self.assertIn("errorMessage", failed)
+        self.assertNotIn("errorMessage", after)
+
     def test_offering_load_rejects_honne_current_and_falls_back_to_anicca_variant_b(self):
         manager = SUBSCRIPTION_MANAGER.read_text(encoding="utf-8")
         for required in (
