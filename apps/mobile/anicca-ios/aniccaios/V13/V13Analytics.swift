@@ -55,7 +55,7 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.firstObservedOpen, properties: ["flow": flow])
     }
 
-    enum PaywallStage: String { case entry, compare, reminder, plans }
+    enum PaywallStage: String { case entry, compare, reminder, plans, begun }
     enum PaywallDismissal: String { case free, close }
     static func paywallStage(_ stage: PaywallStage, flowID: String, by: PaywallDismissal? = nil) {
         guard flowID.hasPrefix("v13-") else { return }

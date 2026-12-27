@@ -421,7 +421,7 @@ final class OfflineScreensTests: XCTestCase {
             app.launch()
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
-                     ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"),
+                     ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))

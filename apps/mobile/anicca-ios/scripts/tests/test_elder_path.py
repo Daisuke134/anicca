@@ -75,6 +75,12 @@ check(ElderPath.hasDeepAccess(entitled: true, until: nil, now: now), "lifetime")
 check(ElderPath.hasDeepAccess(entitled: true, until: now.addingTimeInterval(1), now: now), "trial")
 check(!ElderPath.hasDeepAccess(entitled: true, until: now, now: now), "expired")
 check(!ElderPath.hasDeepAccess(entitled: false, until: nil, now: now), "no entitlement")
+// "Your seven days have begun" is said only to someone whose trial began now.
+let trialEnd = now.addingTimeInterval(7 * 86_400)
+check(ElderPath.trialJustBegan(trial: true, bought: now, end: trialEnd, now: now), "trial began now")
+check(!ElderPath.trialJustBegan(trial: false, bought: now, end: trialEnd, now: now), "paid without a trial")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(-3 * 86_400), end: trialEnd, now: now), "restored on day three")
+check(!ElderPath.trialJustBegan(trial: true, bought: now, end: nil, now: now), "no end date")
 let options = [5, 10, 15, 20, 30, 45, 60]
 check(ElderPath.sitLengths == options, "fixed lengths")
 for hour in [3, 4, 20, 21] {

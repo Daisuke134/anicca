@@ -224,6 +224,13 @@
   "picture": "64-island"
  },
  {
+  "scene": "お試しが始まった直後",
+  "what": "いつ何が起きるかを、本当の期限の日付で見せる。通知を断った人に、知らせるとは言わない",
+  "file": "Onboarding/PaywallIntroSteps.swift",
+  "proof": "struct PaywallBegunStepView",
+  "picture": "65-begun"
+ },
+ {
   "scene": "いま、つらい",
   "what": "安全かを先に聞き、助けにつなぐ",
   "file": "V13/Elder/ElderPractices.swift",

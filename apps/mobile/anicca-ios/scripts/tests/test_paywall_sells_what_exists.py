@@ -28,7 +28,11 @@ class PaywallCopyTests(unittest.TestCase):
         steps = (app / "Onboarding/PaywallIntroSteps.swift").read_text(encoding="utf-8")
         page = steps.split("struct PaywallPage", 1)[1].split("struct PaywallEntryStepView", 1)[0]
         self.assertLess(page.index("PaywallButtonStyle()"), page.index("PaywallButtonStyle(free: true)"))
-        self.assertEqual(steps.count("PaywallPage(title:"), 3)  # choose, compare, reminder: "stay free" on each
+        before, after = steps.split("struct PaywallBegunStepView", 1)
+        self.assertEqual(before.count("PaywallPage(title:"), 3)  # choose, compare, reminder: "stay free" on each
+        self.assertEqual(before.count("onFree: onFree"), 3)
+        self.assertEqual(after.count("PaywallPage(title:"), 1)  # after the trial began
+        self.assertIn("told = [.authorized, .provisional, .ephemeral]", after)  # no promise to someone who refused
         room = (app / "V13/Elder/ElderRoomView.swift").read_text(encoding="utf-8")
         self.assertIn("plansFirst: false", room)
         self.assertNotIn("plansFirst = true", room)
