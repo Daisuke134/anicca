@@ -145,7 +145,9 @@ One call selects seven distinct recorded sermon IDs. The phone controls reminder
 Use the same subject, erasure check, reservation table and daily UTC quota. Accept a cached weekly
 answer only on its first local day, in the same language. Even after failure, neither a weekly nor a
 daily request can buy another plan during that week. Changing the offset cannot shorten the original
-seven local days. A daily plan already reserved for today takes precedence. Do not send dates,
+seven local days. A daily reservation takes precedence
+until its local date has ended in every supported offset because daily rows omit the original offset.
+While the phone waits, it keeps its own selections. Do not send dates,
 identifiers, diary text or individual precept answers to the model.
 
 For Korean (`ko`), use Korean text for each bell and sermon line. Check for Hangul on every line and

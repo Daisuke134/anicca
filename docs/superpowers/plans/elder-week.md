@@ -49,9 +49,10 @@
 
 対象は models/manager/product/elder_plan.py と tests/test_elder_week.py。既存の認証、取り消し、日次利用上限を共用する。
 
-- [ ] 時刻固定の一時DBで、同じ日と7日内の二重予約、日次との両順の衝突、時差変更、初日の応答再取得、翌日以降の拒否、失敗時の再課金、他人との分離、時刻をまたいだ返答、撤回と予約消失、上限、未知データ・ハード日を先に検査する。
-- [ ] `week` の有無で要求を分ける。許された週次の入力だけを既存の `ElderPlanner.ask` に一度渡し `week_reply` の返答を保存する。旧日次と週次の返答を混ぜない。費用計測は実際の配備側にあるため、この作業では新しい費用ログやDB表を作らない。
-- [ ] `python3 -B -m unittest models.manager.product.tests.test_elder_week models.manager.product.tests.test_elder_plan` で確認。既存APIで同意済み・消去済み・別人各々の架空往復も確認。
+- [ ] 時差を変えた同じ瞬間の日次から週次への切り替えを再現し、日次に元の時差がない時は全時差で日が改まるまで移行を待つ。日次の元の保存形式を変えない。
+- [x] 時刻固定の一時DBで、同じ日と7日内の二重予約、日次との両順の衝突、時差変更、初日の応答再取得、翌日以降の拒否、失敗時の再課金、他人との分離、時刻をまたいだ返答、撤回と予約消失、上限、未知データ・ハード日を先に検査する。
+- [x] `week` の有無で要求を分ける。許された週次の入力だけを既存の `ElderPlanner.ask` に一度渡し `week_reply` の返答を保存する。旧日次と週次の返答を混ぜない。費用計測は実際の配備側にあるため、この作業では新しい費用ログやDB表を作らない。
+- [x] `python3 -B -m unittest models.manager.product.tests.test_elder_week models.manager.product.tests.test_elder_plan` で確認。既存APIで同意済み・消去済み・別人各々の架空往復も確認。
 
 ### Task 4: iOSで受け取った提案と本人の行動を照合する
 
