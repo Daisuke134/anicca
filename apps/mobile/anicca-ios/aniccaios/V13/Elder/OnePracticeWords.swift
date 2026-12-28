@@ -160,10 +160,10 @@ enum OnePracticeWords {
     }
 
     static var summary: String {
-        L10n.lang == "ko" ? "지금까지의 기록" : L10n.t6(
-            ja: "これまでの記録", en: "Your record",
-            es: "Tu registro", fr: "Ton bilan",
-            de: "Dein Überblick", ptBR: "Seu resumo"
+        L10n.lang == "ko" ? "끝난 날의 기록" : L10n.t6(
+            ja: "終了した日までの記録", en: "Records for completed days",
+            es: "Registro de días completos", fr: "Bilan des jours écoulés",
+            de: "Abgeschlossene Tage", ptBR: "Resumo dos dias concluídos"
         )
     }
 
