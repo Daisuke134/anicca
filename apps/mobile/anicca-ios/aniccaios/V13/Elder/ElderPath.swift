@@ -84,7 +84,13 @@ struct ElderMemory: Codable, Equatable {
     var lastSitDay: String?
     var firstDay: String?
     var lastDay: String?
-    var hardDay: String?
+    var hardDay: String? {
+        didSet {
+            // 再予約が走る前にアプリを閉じても、これからの鐘だけを比較から外す。
+            guard let day = hardDay, day != oldValue else { return }
+            excludeUnplanned(after: Date(), keeping: [], only: day)
+        }
+    }
     var offeredTen = false
     /// 二十の一座を、つかったか。一度きり。
     var tasteUsed: Bool?
@@ -109,7 +115,15 @@ struct ElderMemory: Codable, Equatable {
     /// 予約した鐘。二時間たったら結果を一度だけ送って消す。
     var rung: [Rung]?
     /// 鐘のくじを聞いたうえで「まかせる」を押したか。押していない人の鐘は、くじで休ませない。
-    var lots: Bool?
+    var lots: Bool? {
+        didSet {
+            guard lots != true || oldValue != true else { return }
+            // 同じ日のくじを引き直さない。古い draws だけが戻っても前回の比較は復活させない。
+            lotRevision = UUID()
+            for day in (draws ?? [:]).keys { draws?[day]?.assignments = nil }
+        }
+    }
+    private(set) var lotRevision: UUID?
     /// 日ごとに引いたくじ。直近七日分。
     var draws: [String: Draw]?
     /// AIの長老が考えた一日。作った日と、その次の日に使う。
@@ -133,6 +147,9 @@ struct ElderMemory: Codable, Equatable {
         let roll: Int
         /// 一つの鐘が鳴る確率。
         static let chance = 0.8
+        // 旧版のくじには初回の割付がない。再予約から補わない。
+        var assignments: [String: Assignment]?
+        var revision: UUID?
 
         /// つらいと言った日は、必ず鳴らす。
         func lot(_ slot: Int, hard: Bool) -> Lot {
@@ -142,6 +159,7 @@ struct ElderMemory: Codable, Equatable {
 
     struct Lot: Codable, Equatable {
         let id: String
+        /// 送る側への割付。予約の成功・端末への配信・本人の受領を表さない。
         let sent: Bool
         let chance: Double
     }
@@ -149,12 +167,54 @@ struct ElderMemory: Codable, Equatable {
     mutating func draw(on day: String, id: String = UUID().uuidString, roll: Int = .random(in: 0..<10)) -> (draw: Draw, new: Bool)? {
         guard lots == true else { return nil }
         if let known = draws?[day] { return (known, false) }
-        let drawn = Draw(id: id, roll: roll)
+        let drawn = Draw(id: id, roll: roll, assignments: [:], revision: lotRevision)
         var all = draws ?? [:]
         all[day] = drawn
         for old in all.keys.sorted().dropLast(7) { all[old] = nil }
         draws = all
         return (drawn, true)
+    }
+
+    /// 初回の割付と、比較から外すかを端末内にだけ残す。理由は記録しない。
+    struct Assignment: Codable, Equatable {
+        let original: Rung
+        var excluded: Bool
+        var taken = false
+
+        func matches(_ bell: Rung) -> Bool {
+            var plan = bell
+            plan.practised = original.practised
+            return plan == original
+        }
+    }
+
+    /// 今回の予約は従来どおり lot.sent で決め、変更後に元へ戻しても比較には戻さない。
+    mutating func register(_ bell: Rung, on day: String, firstPlan: Bool, duplicate: Bool = false) -> Bool {
+        guard lots == true, let lot = bell.lot, let draw = draws?[day],
+              draw.revision == lotRevision, let slots = draw.assignments else { return false }
+        if let prior = slots[lot.id] {
+            if firstPlan || duplicate || !prior.matches(bell) { draws?[day]?.assignments?[lot.id]?.excluded = true }
+            return false
+        }
+        guard firstPlan, !duplicate else { return false }
+        let eligible = lot.chance == Draw.chance && hardDay != day
+        draws?[day]?.assignments?[lot.id] = Assignment(original: bell, excluded: !eligible)
+        return eligible
+    }
+
+    mutating func excludeUnplanned(after now: Date, keeping ids: Set<String>, only date: String? = nil) {
+        for (day, draw) in draws ?? [:] where date == nil || day == date {
+            for (id, slot) in draw.assignments ?? [:] where slot.original.at > now && !ids.contains(id) {
+                draws?[day]?.assignments?[id]?.excluded = true
+            }
+        }
+    }
+
+    func comparable(_ bell: Rung, on day: String) -> Bool {
+        guard lots == true, let lot = bell.lot, lot.chance == Draw.chance,
+              let draw = draws?[day], draw.revision == lotRevision,
+              let slot = draw.assignments?[lot.id] else { return false }
+        return !slot.excluded && slot.matches(bell)
     }
 
     struct Practised: Codable, Equatable {
@@ -185,9 +245,25 @@ struct ElderMemory: Codable, Equatable {
 
     /// 二時間たった鐘を取り出す。まだ鳴っていない鐘は、予約を作り直すのでここで捨てる。
     mutating func takeRung(now: Date) -> [Rung] {
-        let past = (rung ?? []).filter { $0.at <= now }
+        let pending = rung ?? []
+        let past = pending.filter { $0.at <= now }
         rung = past.filter { now.timeIntervalSince($0.at) < 7200 }
-        return past.filter { now.timeIntervalSince($0.at) >= 7200 }
+        let byID = Dictionary(grouping: pending.compactMap { $0.lot?.id }, by: { $0 })
+        var taken = Set<String>()
+        for (day, draw) in draws ?? [:] {
+            for (id, slot) in draw.assignments ?? [:] {
+                if slot.taken { taken.insert(id) }
+                if (byID[id]?.count ?? 0) > 1 { draws?[day]?.assignments?[id]?.excluded = true }
+                if byID[id] != nil && now.timeIntervalSince(slot.original.at) >= 7200 {
+                    draws?[day]?.assignments?[id]?.taken = true
+                }
+            }
+        }
+        return past.filter { bell in
+            guard now.timeIntervalSince(bell.at) >= 7200 else { return false }
+            guard let id = bell.lot?.id else { return true }
+            return byID[id]?.count == 1 && !taken.contains(id)
+        }
     }
 
     /// ずらした先でも五回続けて返事のない鐘を、休みにする。修行の時刻を知らない人には、鐘を一つは残す。

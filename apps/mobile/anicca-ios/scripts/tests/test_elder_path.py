@@ -434,6 +434,124 @@ for slot in 0..<3 {
     check(Double(sent) / 10 == ElderMemory.Draw.chance, "the written chance is the real one \(slot)")
 }
 for roll in 0..<10 { check((0..<3).filter { !ElderMemory.Draw(id: "x", roll: roll).lot($0, hard: false).sent }.count <= 1, "one a day at most") }
+func checkLotRegressions() {
+    let day = "2026-12-29"
+    var memory = ElderMemory()
+    memory.lots = true
+    let draw = memory.draw(on: day, id: "synthetic", roll: 0)!.draw
+    let bell = ElderMemory.Rung(at: Date().addingTimeInterval(3600), kind: "usual", text: "x", minute: 480, why: "new", lot: draw.lot(0, hard: false))
+    let end = bell.at.addingTimeInterval(7200)
+    check(memory.register(bell, on: day, firstPlan: true), "register synthetic hold")
+    memory.rung = [bell]
+    var errors = [String]()
+    func expect(_ ok: Bool, _ label: String) { if !ok { errors.append(label) } }
+    var hard = memory
+    let past = ElderMemory.Rung(at: Date().addingTimeInterval(-3600), kind: "usual", text: "x", minute: 360, why: "new", lot: draw.lot(1, hard: false))
+    check(hard.register(past, on: day, firstPlan: true), "register elapsed bell")
+    hard.hardDay = day
+    expect(hard.comparable(past, on: day), "preserve elapsed bell")
+    let hardResults = hard.takeRung(now: end)
+    expect(!hardResults.contains { hard.comparable($0, on: day) }, "future hold after hard day")
+    // Cancellation can straddle the scheduled time. The assignment survives;
+    // neither an elapsed timer nor a practice proves receipt of a notification.
+    var crossing = memory
+    let send = ElderMemory.Rung(at: bell.at, kind: "usual", text: "x", minute: 480, why: "new", lot: draw.lot(2, hard: false))
+    check(crossing.register(send, on: day, firstPlan: true), "register send arm")
+    crossing.rung = [send]
+    let cancelStarted = send.at.addingTimeInterval(-1)
+    let afterCancel = cancelStarted.addingTimeInterval(2)
+    expect(crossing.takeRung(now: afterCancel).isEmpty, "no immediate delivery inference")
+    crossing.excludeUnplanned(after: afterCancel, keeping: [])
+    let atDeadline = crossing.takeRung(now: end)
+    expect(atDeadline == [send] && crossing.comparable(send, on: day) && send.lot?.sent == true, "assignment only")
+    var unscheduled = memory
+    check(unscheduled.register(send, on: day, firstPlan: true), "assignment before scheduler failure")
+    unscheduled.rung = []
+    expect(unscheduled.takeRung(now: end).isEmpty, "no result without reservation")
+    var duplicate = memory
+    duplicate.rung = [bell, bell]
+    let due = duplicate.takeRung(now: end)
+    expect(!due.contains { duplicate.comparable($0, on: day) }, "duplicate lot")
+    var revoked = memory
+    revoked.lots = false
+    expect(!revoked.comparable(bell, on: day) && revoked.draw(on: day) == nil, "permission stopped")
+    revoked.draws = memory.draws
+    var renewed = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(revoked))
+    renewed.lots = true
+    expect(!renewed.comparable(bell, on: day), "stale draw on renewed permission")
+    let changed = ElderMemory.Rung(at: bell.at, kind: "practice", text: "y", minute: 480, why: "changed", lot: bell.lot)
+    expect(!memory.comparable(changed, on: day), "changed material")
+    var altered = memory
+    _ = altered.register(changed, on: day, firstPlan: false)
+    _ = altered.register(bell, on: day, firstPlan: false)
+    expect(!altered.comparable(bell, on: day), "change reversed")
+    var clash = memory
+    _ = clash.register(bell, on: day, firstPlan: false, duplicate: true)
+    expect(!clash.comparable(bell, on: day), "two planned slots")
+    var unassigned = memory
+    unassigned.draws?[day]?.assignments = [:]
+    expect(!unassigned.register(bell, on: day, firstPlan: false, duplicate: true), "duplicate cannot backfill")
+    var absent = memory
+    absent.excludeUnplanned(after: Date(), keeping: [])
+    expect(!absent.comparable(bell, on: day), "removed slot")
+    renewed.draws = memory.draws
+    expect(!renewed.comparable(bell, on: day), "stale draw after renewal")
+    var good = memory
+    good.lots = true
+    _ = good.register(bell, on: day, firstPlan: false)
+    good.excludeUnplanned(after: Date(), keeping: [bell.lot!.id])
+    good.practise(at: end.addingTimeInterval(-1), day: day, minute: 599, sat: true)
+    let taken = good.takeRung(now: end)
+    expect(taken.count == 1 && taken[0].practised && good.comparable(taken[0], on: day), "original practice")
+    good.rung = [bell]
+    let replay = good.takeRung(now: end)
+    expect(!replay.contains { good.comparable($0, on: day) }, "replayed outcome")
+    check(errors.isEmpty, errors.joined(separator: ", "))
+}
+checkLotRegressions()
+// Replanning must never turn a safety override into a different experimental arm.
+for roll in 0..<10 {
+    for slot in 0..<3 {
+        let day = "2026-12-29"
+        var m = ElderMemory()
+        m.lots = true
+        let drawn = m.draw(on: day, id: "test", roll: roll)!
+        let initial = drawn.draw.lot(slot, hard: false)
+        var bell = rung(0)
+        bell.lot = initial
+        check(m.register(bell, on: day, firstPlan: drawn.new), "first draw")
+        m = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(m))
+        let repeatDraw = m.draw(on: day)!
+        check(!m.register(bell, on: day, firstPlan: repeatDraw.new), "no replay")
+        check(m.comparable(bell, on: day), "unchanged assignment")
+        var cancelled = m
+        cancelled.lots = false
+        cancelled.lots = true
+        check(!cancelled.comparable(bell, on: day) && !cancelled.draw(on: day)!.new, "no revival after cancelling")
+        var moved = m
+        var later = rung(1); later.lot = initial
+        _ = moved.register(later, on: day, firstPlan: false)
+        check(!moved.comparable(bell, on: day), "moved bell excluded")
+        let rescue = repeatDraw.draw.lot(slot, hard: true)
+        check(rescue.sent, "always schedule on a hard day")
+        var forced = bell; forced.lot = rescue
+        check(!m.register(forced, on: day, firstPlan: false), "no second draw")
+        check(m.draws?[day]?.assignments?[initial.id]?.original.lot == initial, "retain initial arm")
+        _ = m.register(bell, on: day, firstPlan: false)
+        check(!m.comparable(bell, on: day), "exclude changed plan even after returning to normal")
+        bell.lot = rescue
+        check(!m.comparable(bell, on: day), "do not send safety state")
+    }
+}
+var priority = lots
+let safety = first.draw.lot(0, hard: true)
+var safe = rung(0); safe.lot = safety
+var normalBell = rung(0); normalBell.lot = first.draw.lot(0, hard: false)
+check(!priority.register(safe, on: "2026-12-29", firstPlan: true), "no deterministic analytics")
+check(!priority.register(normalBell, on: "2026-12-29", firstPlan: false), "no later draw")
+var previous = lots
+previous.draws?["2026-12-29"]?.assignments = nil
+check(!previous.register(normalBell, on: "2026-12-29", firstPlan: false), "never backfill")
 for day in 1...20 { _ = lots.draw(on: String(format: "2027-01-%02d", day), id: "c", roll: 5) }
 check(lots.draws!.count == 7 && lots.draws!["2027-01-20"] != nil, "old draws are dropped")
 var held = rung(0)
@@ -689,6 +807,21 @@ class ElderPathTests(unittest.TestCase):
         self.assertEqual(app.count(".lots = true"), 1)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
+
+    def test_hard_day_uses_normal_local_replanning(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        remember = record.split("static func remember(", 1)[1].split("func practice(", 1)[0]
+        self.assertLess(remember.index("memory.save("), remember.index("ReminderPlanner.replanBells("))
+        planner = (V13 / "OnboardingState.swift").read_text()
+        local = planner.split("static func replanBells(", 1)[1].split("private static func replace(", 1)[0]
+        self.assertIn("owner == ChatClient.currentOwner()", local)
+        self.assertIn("await replace(days: windowDays)", local)
+        self.assertNotIn("askPlan", local)
+        self.assertIn("guard authorized, !paused, days > 0", planner)
+        self.assertIn("!quiet.contains(where:", planner)
+        self.assertIn("stored.comparable(bell", planner)
+        self.assertIn("savedDraws.comparable(bell", planner)
+        self.assertNotIn("lotRevision", (V13 / "V13Analytics.swift").read_text())
 
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):

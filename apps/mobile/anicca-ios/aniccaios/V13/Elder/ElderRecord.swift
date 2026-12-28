@@ -165,8 +165,12 @@ final class ElderRecord: ObservableObject {
     static func remember(_ change: (inout ElderMemory) -> Void) {
         let owner = ChatClient.currentOwner()
         var memory = ElderMemory.load(for: owner)
+        let previous = memory.hardDay
         change(&memory)
         memory.save(for: owner)
+        if let day = memory.hardDay, day != previous, day == dayKey(), let owner {
+            ReminderPlanner.replanBells(for: owner)
+        }
     }
 
     func practice(_ change: (inout PracticeLog.Day) -> Void) {
