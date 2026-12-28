@@ -24,6 +24,8 @@ struct ElderWorkView: View {
     /// 合図の時刻と、鐘か声かは、くじで決めて比べる。
     @State private var learned = false
     @State private var sign = "bell"
+    /// イヤホンのボタンで押した数。
+    @State private var ear = 0
 
     private var listens: Bool { plan.kind == "beat" }
     /// 長さを決めずに、やめるまで続ける。
@@ -57,7 +59,11 @@ struct ElderWorkView: View {
                 }
             }
             .task { await run() }
-            .onChange(of: scenePhase) { if $0 == .background { finish() } }
+            .onChange(of: scenePhase) { if $0 == .background, listens || sign == "touch" { finish() } }
+            // 電話が来たら、そこで終える。
+            .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification).receive(on: DispatchQueue.main)) { note in
+                if note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue { finish() }
+            }
             .onDisappear { if phase == .running { finish() } }
         case .done:
             ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: ElderScript.text(endLine)) {
@@ -130,8 +136,17 @@ struct ElderWorkView: View {
         sign = !ElderVoice.isEnabled ? "touch" : ElderVoice.url("work.call") != nil && Bool.random() ? "voice" : "bell"
         // 音のワークは、最初の音を0秒とする。押す用意のために三秒あける。
         begun = CACurrentMediaTime() + (listens ? 3 : 0)
-        if !listens { ElderVoice.shared.bell() }
         phase = .running
+        if !listens {
+            // 画面を消してポケットに入れても続く。イヤホンのボタンが「気づいた」になる。
+            ElderVoice.shared.hold(title: ui("t.notice")) {
+                guard phase == .running else { return }
+                ear += 1
+                tap()
+                ElderVoice.shared.drop()
+            }
+            ElderVoice.shared.bell()
+        }
         UIApplication.shared.isIdleTimerDisabled = true
     }
 
@@ -200,6 +215,7 @@ struct ElderWorkView: View {
         guard phase == .running else { return }
         let seconds = Int(min(total, max(0, CACurrentMediaTime() - begun)))
         UIApplication.shared.isIdleTimerDisabled = false
+        ElderVoice.shared.letGo()
         ElderVoice.shared.hush()
         ElderVoice.shared.bell()
         // まだ答えを待っている最後の音は、押せなかった数に入れない。
@@ -220,7 +236,7 @@ struct ElderWorkView: View {
             record.remember { $0.drifts = Array((($0.drifts ?? []) + notices.gaps).suffix(20)) }
             V13Analytics.worked(plan.kind, seconds: seconds, result: [
                 "own": notices.own, "called": notices.called, "passed": notices.passed, "returns": notices.log.suffix(200).joined(separator: ","),
-                "open": open, "timing": learned ? "learned" : "random", "sign": sign])
+                "open": open, "ear": ear, "timing": learned ? "learned" : "random", "sign": sign])
         }
     }
 }

@@ -197,6 +197,20 @@
  },
  {
   "scene": "日替わり",
+  "what": "「気づいたら、押す」は画面を消しても呼び続け、イヤホンのボタンで押せる",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ElderVoice.shared.hold(",
+  "picture": ""
+ },
+ {
+  "scene": "日替わり",
+  "what": "台本の説法は、画面を消しても最後まで話す",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "ElderVoice.shared.carry(",
+  "picture": ""
+ },
+ {
+  "scene": "日替わり",
   "what": "「気づいたら、押す」は、ホームからいつでも始められ、やめるまで続く。音を消した人には震えで呼ぶ",
   "file": "V13/Elder/ElderRoomView.swift",
   "proof": "elder-notice",

@@ -637,6 +637,22 @@ class ElderPathTests(unittest.TestCase):
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
 
+    def test_the_voice_goes_on_when_the_screen_goes_off(self):
+        self.assertIn("<string>audio</string>", (APP / "aniccaios/Info.plist").read_text())
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        self.assertIn("phase == .background, !speaksOn { ElderVoice.shared.hush() }", room)
+        self.assertIn("case .sermon, .told: return true", room)
+        self.assertIn("carries: made == nil", room)
+        works = (V13 / "Elder/ElderWorks.swift").read_text()
+        # Only the work that calls now and then goes on in a pocket: by sound, never by a buzz iOS would not play.
+        self.assertIn('if $0 == .background, listens || sign == "touch" { finish() }', works)
+        finish = works.split("private func finish()", 1)[1]
+        self.assertIn("ElderVoice.shared.letGo()", finish)
+        voice = (V13 / "Elder/ElderVoice.swift").read_text()
+        let_go = voice.split("func letGo()", 1)[1].split("\n    }", 1)[0]
+        for undone in ("silence?.stop()", "removeTarget", "nowPlayingInfo = nil"):
+            self.assertIn(undone, let_go)
+
     def test_the_seventh_day_is_celebrated_however_it_came(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         after = room.split("private func afterPractice()", 1)[1].split("\n    }", 1)[0]

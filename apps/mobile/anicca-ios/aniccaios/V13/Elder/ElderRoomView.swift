@@ -40,7 +40,7 @@ struct ElderRoomView: View {
             if requested { openSevenDrops() }
         }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { arrive(phase) } else if phase == .background { ElderVoice.shared.hush() }
+            if phase == .active { arrive(phase) } else if phase == .background, !speaksOn { ElderVoice.shared.hush() }
         }
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in readOpenedWord() }
         .onReceive(NotificationCenter.default.publisher(for: AnalyticsManager.elderBuildResolved)) { _ in
@@ -344,6 +344,15 @@ struct ElderRoomView: View {
         act = .jar(dropping: false)
     }
 
+    /// 画面を消しても、声を続ける場面。説法は寝ながら、気づきのワークは歩きながらできる。
+    private var speaksOn: Bool {
+        switch act {
+        case .sermon, .told: return true
+        case .sit(let plan): return plan.kind == "notice"
+        default: return false
+        }
+    }
+
     private func finish() {
         ElderVoice.shared.hush()
         noticed = false
@@ -613,7 +622,7 @@ private struct SermonView: View {
                 ElderRecord.practised(.sermon)
             }
             onDone()
-        })
+        }, carries: made == nil)
     }
 
     /// コップの話だけ、話に合わせて器がひび割れ、割れる。「使いなさい」で、また手に戻る。
