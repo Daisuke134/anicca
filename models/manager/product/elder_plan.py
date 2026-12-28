@@ -1,8 +1,8 @@
 """One person's day from the elder: when to ring and with which words, one sermon, one sitting.
 
-An existing LLM is the elder's head. It never recalls scripture: it picks one of the cards below, each read in the
-SuttaCentral translation (Bhikkhu Sujato, CC0) on 2026-12-28, and tells it for this person. The source shown to the
-person comes from the card. Nothing the person wrote is sent, only the codes in clean_known. On a hard day the phone's
+The elder chooses a card and adapts it to the person. The model only gets our practice notes made from the
+Pali sources below. Never send a translator's text. The app shows the canonical reference from the card.
+Nothing the person wrote is sent, only the codes in clean_known. On a hard day the phone's
 own fixed words are used, not a model. When anything here fails, the phone keeps its rules.
 A new or cached plan must still respect today's unanswered times and previously heard teachings.
 A person gets at most one plan per local day. The shared limit counts reservations by UTC day,
@@ -19,6 +19,8 @@ from contextlib import closing
 
 from .interventions import ELDER_ANSWER_RULES
 
+# Original summaries, not quotations. Source numbers below refer to the Pali text at
+# https://github.com/suttacentral/bilara-data/tree/8851e5e80806bf9983f0da10ddb0a9cb2032d8a0/root/pli/ms/sutta
 TEACHINGS = {
     'salt': ('AN 3.100', 'A lump of salt makes a small cup of water undrinkable. The same lump in the river Ganges changes nothing. A small act weighs heavily on a narrow heart and little on a wide one.'),
     'tortoise': ('SN 35.240', 'A tortoise by the river at evening sees a jackal. It draws its limbs and neck into its shell and keeps still. The jackal waits, finds no opening, and leaves. Guard the doors of the senses like that.'),
