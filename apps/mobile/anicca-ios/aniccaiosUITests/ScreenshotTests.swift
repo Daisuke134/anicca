@@ -456,19 +456,19 @@ final class OfflineScreensTests: XCTestCase {
         shot("64-island")
         XCTAssertTrue(islandIsWide(), "The row did not appear beside the camera.")
 
-        // The reference belongs to the precept after the sermon. Let the real speech advance to it.
+        // The last line of the sermon and the following precept cite their own words.
         for name in ["60-guest", "61-chou", "62-yoru", "63-arrows"] {
             let scene = String(name.dropFirst(3))
             openScene(scene)
             XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 60), "No sermon: \(scene)")
+            if scene == "arrows" {
+                let sermon = app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "elder-note", "SN 36.6")).firstMatch
+                XCTAssertTrue(sermon.waitForExistence(timeout: 90), "Missing source on the sermon")
+            }
             XCTAssertTrue(element("elder-next").waitForExistence(timeout: 90), "No final precept: \(scene)")
             let note = element("elder-note")
-            if scene == "arrows" {
-                XCTAssertTrue(note.waitForExistence(timeout: 5))
-                XCTAssertEqual(note.label, "SN 36.6")
-            } else {
-                XCTAssertTrue(note.waitForNonExistence(timeout: 5), "Unexpected source: \(scene)")
-            }
+            XCTAssertTrue(note.waitForExistence(timeout: 5))
+            XCTAssertEqual(note.label, "AN 8.39", "The precept has its own source: \(scene)")
             shot(name)
         }
     }
