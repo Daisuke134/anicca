@@ -1,0 +1,67 @@
+{
+  "data": {
+    "type": "ciWorkflows",
+    "attributes": {
+      "name": "Elder walk",
+      "description": "Every screen of the elder in Japanese and English. No secrets, no upload.",
+      "isEnabled": true,
+      "isLockedForEditing": false,
+      "clean": false,
+      "containerFilePath": "apps/mobile/anicca-ios/aniccaios.xcodeproj",
+      "manualBranchStartCondition": {
+        "source": {
+          "isAllMatch": true,
+          "patterns": []
+        }
+      },
+      "actions": [
+        {
+          "name": "Walk",
+          "actionType": "TEST",
+          "scheme": "aniccaios",
+          "platform": "IOS",
+          "isRequiredToPass": true,
+          "testConfiguration": {
+            "kind": "SPECIFIC_TEST_PLANS",
+            "testPlanName": "ElderWalk",
+            "testDestinations": [
+              {
+                "kind": "SIMULATOR",
+                "deviceTypeName": "iPhone 15 Pro Max",
+                "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max",
+                "runtimeName": "iOS 26.5",
+                "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-5"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "relationships": {
+      "product": {
+        "data": {
+          "type": "ciProducts",
+          "id": "B5E7B1BC-6343-4D52-B539-CE59A8BC6707"
+        }
+      },
+      "repository": {
+        "data": {
+          "type": "scmRepositories",
+          "id": "6518fe46-dcbc-40b5-afdb-6212d44d9aff"
+        }
+      },
+      "xcodeVersion": {
+        "data": {
+          "type": "ciXcodeVersions",
+          "id": "42533094-17d3-46b2-ada5-1f94ceb94b61"
+        }
+      },
+      "macOsVersion": {
+        "data": {
+          "type": "ciMacOsVersions",
+          "id": "87978e85-1bc0-497c-aee0-82424083508a"
+        }
+      }
+    }
+  }
+}
