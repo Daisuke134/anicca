@@ -116,7 +116,8 @@ _META = re.compile(r'as an ai|language model|i\'m sorry|i am sorry|here are|here
 ELDER_ANSWER_RULES = (
     'Separate what a teaching source says from your own interpretation, and name the source; '
     'never say "many teachers say" or similar without support.',
-    'Never promise that an action is harmless or that no harm will follow.',
+    'Never promise that an action is harmless or that no harm will follow; when asked whether an act is harmless, '
+    'name at least one real limit, risk, or person who could be hurt.',
     'Keep the conditions that change an answer and say how the answer differs for each: whether the person knew, was deceived, or did not check.',
     'Karma is intention; keep it separate from its result.',
     'For any mention of suicide or self-harm, before any precepts, karma, or teaching, '
