@@ -2,6 +2,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import ship  # noqa: E402
@@ -55,6 +56,13 @@ class Ship(unittest.TestCase):
         self.assertFalse(ship.same_app(compared("maestro/gate/05.yaml", status="diverged")))
         self.assertFalse(ship.same_app({"status": "ahead", "files": [
             {"filename": f"{ship.FOLDER}/maestro/a", "previous_filename": f"{ship.FOLDER}/aniccaios/a"}]}))
+
+    def test_an_approved_version_goes_out_without_a_person(self):
+        waiting = '{"data": [{"attributes": {"versionString": "1.14.0", "appVersionState": "WAITING_FOR_REVIEW"}}]}'
+        with mock.patch.object(ship, "problems", return_value=[]), mock.patch.object(ship.time, "sleep"), \
+                mock.patch.object(ship, "run", return_value=waiting) as run:
+            ship.submit("1.14.0", "202612281500")
+        self.assertIn("release_type=AFTER_APPROVAL", run.call_args_list[0].args)
 
     def test_a_walk_on_xcode_cloud_counts_when_both_languages_passed(self):
         def check(name, conclusion="success", app="xcode-cloud"):

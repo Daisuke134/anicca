@@ -302,6 +302,19 @@ it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at 
   expect(service).toHaveBeenCalledTimes(6);
 });
 
+it.each(['/api/manager/elder-plan', '/manager/elder-plan'])('forwards guests and verified members on %s', async path => {
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  const plan = { teaching: 'raft' };
+  service.mockImplementation(async () => Response.json(plan));
+  await post(path).expect(200, plan);
+  await member(path).expect(200, plan);
+  expect(service.mock.calls.map(([url, options]) => [url.href, options.headers['X-Manager-Subject']])).toEqual([
+    [base + '/manager/elder-plan', 'fixture'], [base + '/manager/elder-plan', claims.sub]]);
+  await member(path, { iss: 'other' }).expect(401);
+  await request(createMinimalRelay()).get(path).expect(404);
+  expect(service).toHaveBeenCalledTimes(2);
+});
+
 const daily = {
   delivery_id: '41535a86-b528-4dff-8189-90477ac8a2a7',
   context: { source: 'daily_home', language: 'ja', time_band: 'morning', desired_state: 'unknown' },

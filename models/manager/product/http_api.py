@@ -80,7 +80,7 @@ def _observed_at(body):
 
 
 def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authenticate_sender=None,
-           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None):
+           companion=None, learning: LearningStore = None, twin=None, habits=None, ui_copy=None, elder=None):
     if len(pseudonym_key) < 32:
         raise ValueError('server pseudonym key must contain at least 32 bytes')
     api = APIRouter(prefix='/manager')
@@ -337,6 +337,18 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             raise HTTPException(503, 'ui copy generation unavailable')
         return {'locale': locale, 'strings': strings, 'model': ui_copy.model}
 
+    @api.post('/elder-plan')
+    async def elder_plan(request: Request):
+        owner = await subject(request)
+        if elder is None:
+            raise HTTPException(503, 'elder unavailable')
+        try:
+            return await run_in_threadpool(elder, owner, await request.json())
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'no plan')
+        except OSError:
+            raise HTTPException(503, 'elder unavailable')
+
     @api.post('/observations')
     async def observe(request: Request):
         owner = await subject(request)
@@ -381,7 +393,10 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
     @api.delete('/evidence')
     async def delete(request: Request):
-        store.delete(await subject(request))
+        owner = await subject(request)
+        store.delete(owner)
+        if elder is not None:
+            await run_in_threadpool(elder.delete, owner)
         return {'deleted': True}
 
     return api
@@ -389,7 +404,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
 
 def create_app(path, pseudonym_key, service_token, generator=None, sender_token=None,
                selector=None, selector_daily_cap_usd=0.0, companion=None, twin=None, habits=None,
-               ui_copy=None):
+               ui_copy=None, elder=None):
     """Private product service. Only the authenticated proxy supplies subjects.
 
     With a generator configured, decisions are generated per person at
@@ -426,7 +441,7 @@ def create_app(path, pseudonym_key, service_token, generator=None, sender_token=
                               authenticate, pseudonym_key,
                               authenticate_sender=authenticate_sender if sender_token else None,
                               companion=companion, twin=twin, habits=habits,
-                              ui_copy=ui_copy,
+                              ui_copy=ui_copy, elder=elder,
                               learning=LearningStore(str(path) + '.learning.jsonl')))
 
     @app.get('/manager/health')
@@ -502,6 +517,7 @@ def app_from_env():
                                 store=HabitStore(os.environ['MANAGER_STORE_PATH'] + '.habits.sqlite'))
         from .ui_copy import UICopyGenerator
         ui_copy = UICopyGenerator(base_url, chat_model, api_key=key)
+    from .elder_plan import from_env
     return create_app(os.environ['MANAGER_STORE_PATH'],
                       os.environ['MANAGER_PSEUDONYM_KEY'].encode(),
                       os.environ['MANAGER_SERVICE_TOKEN'],
@@ -512,4 +528,5 @@ def app_from_env():
                       companion=companion,
                       twin=_twin_from_env(),
                       habits=habits,
-                      ui_copy=ui_copy)
+                      ui_copy=ui_copy,
+                      elder=from_env(os.environ, os.environ['MANAGER_STORE_PATH'] + '.elder.sqlite', key))

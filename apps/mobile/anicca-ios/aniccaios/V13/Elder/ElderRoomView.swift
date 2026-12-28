@@ -276,6 +276,7 @@ struct ElderRoomView: View {
                 record.remember { $0.tasteUsed = true }
                 self.act = .tasteSit(ElderPath.tasteSit(days: record.memory.sitDays, level: record.memory.level, worry: record.memory.worry))
             }, onUsual: {
+                record.remember { $0.tasteDay = ElderRecord.dayKey() }
                 self.act = .sit(plan())
             })
         case .tasteSit(let plan):
@@ -385,6 +386,7 @@ struct ElderRoomView: View {
     private func leavePlans(_ next: Act) {
         guard showPlans else { return }
         showPlans = false
+        plansFlowID = "v13-elder"
         act = next
     }
 
@@ -394,7 +396,8 @@ struct ElderRoomView: View {
         ReminderPlanner.openedWord = nil
         // 座っている人と、久しぶりに帰ってきた人を、鐘の文で中断しない。
         if case .sit = act { return }
-        if act == .back { return }
+        if case .tasteSit = act { return }
+        if act == .tasteAfter || act == .back { return }
         act = nil
         noticed = false
         opened = word
@@ -483,7 +486,10 @@ struct ElderRoomView: View {
             act = .hundred
         } else if day >= 2, memory.place == nil, memory.level != nil {
             act = .place
-        } else if ElderPath.tasteAvailable(sitDays: memory.sitDays, deep: deep, used: memory.tasteUsed) {
+        } else if ElderPath.tasteAvailable(sitDays: memory.sitDays, deep: deep, used: memory.tasteUsed,
+                                           declinedDay: memory.tasteDay, today: ElderRecord.dayKey(),
+                                           hardDay: memory.hardDay,
+                                           avoidsMoney: memory.relief?.avoidsMoney(on: ElderRecord.dayKey()) == true) {
             act = .taste
         } else if day >= 8, memory.learnedShown != true, memory.worry != nil {
             act = .learned

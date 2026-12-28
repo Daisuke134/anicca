@@ -88,6 +88,8 @@ struct ElderMemory: Codable, Equatable {
     var offeredTen = false
     /// 二十の一座を、つかったか。一度きり。
     var tasteUsed: Bool?
+    /// 二十の一座を「いつもの長さで」にした日。同じ日にはもう一度聞かない。
+    var tasteDay: String?
     var greetedHundred = false
     /// 瞑想の道を、どの段まで見せたか。
     var pathShown: Int?
@@ -436,9 +438,16 @@ enum ElderPath {
     static let tasteMinutes = 20
     static let tasteDays = 3
 
-    /// 無料の人に、一度だけ二十の一座を開けるか。深い修行の人には要らない。
-    static func tasteAvailable(sitDays: Int, deep: Bool, used: Bool?) -> Bool {
-        !deep && sitDays >= tasteDays && used != true
+    /// 無料の人に、一度だけ二十の一座を開けるか。深い修行の人と、つらい日や別の案内を出した日には出さない。
+    /// 「いつもの長さで」を選んだ日はもう聞かず、次に開いた日にまた開ける。
+    static func tasteAvailable(sitDays: Int, deep: Bool, used: Bool?,
+                               declinedDay: String? = nil, today: String? = nil,
+                               hardDay: String? = nil, avoidsMoney: Bool = false) -> Bool {
+        guard !deep, sitDays >= tasteDays, used != true, !avoidsMoney else { return false }
+        if let today {
+            guard declinedDay != today, hardDay != today else { return false }
+        }
+        return true
     }
 
     /// AIの長老が選んだ種類と長さ。夜は、いつもの決まりのまま。いつもの長さは越えない。

@@ -127,3 +127,16 @@ In each arm, `paired_relief.summarize` reports `joint` across the same
 of `any_worse`. Do not add them to that count. Unchanged ratings are neither
 better nor worse. These private diagnostics describe immediate self-reports
 and cannot establish causation or sustained benefit.
+
+## The elder's plan (`POST /manager/elder-plan`)
+
+An existing LLM plans one person's day: when to ring and with which words, one sermon, one sitting (`elder_plan.py`).
+The phone sends codes and numbers only (`clean_known`); free text is refused. The sermon must be one of the cards in
+`TEACHINGS`, and its source comes from the card. A plan that breaks a rule is asked for once more, then refused, and
+the phone keeps its own rules. Hard days never reach the model.
+
+On with the model in `DEFAULT_MODEL`; `MANAGER_ELDER_MODEL` picks another, `off` stops it. It uses `MANAGER_LLM_BASE_URL` and that endpoint's key. One plan a person a
+day; `MANAGER_ELDER_DAILY_LIMIT` (10) for everybody together. The comparison that chose the model is in
+anicca-ops `team/growth/elder-agent/`.
+
+    python3 -m pytest models/manager/product/tests/test_elder_plan.py
