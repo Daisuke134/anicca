@@ -120,12 +120,46 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。`seconds` は座った・歩いた長さで、始めた時刻を出すため。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0) {
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, as sitting: String? = nil) {
         V13Analytics.practiced(kind)
         let start = Date().addingTimeInterval(-Double(seconds))
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
-        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit) }
+        let name = sitting.map { ["rest": "lie", "just": "open"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
+        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: max(kind == .sit || kind == .walk ? 1 : 0, seconds / 60)) }
         ReminderPlanner.scheduleNextDays()
+    }
+
+    private static var asking = false
+
+    /// AIの長老に、明日までの一日を考えてもらう。まかせると言った人だけ、一日一度。返事がなければ、いつもの決まりのまま。
+    static func askPlan() {
+        let owner = ChatClient.currentOwner(), today = dayKey(), lang = L10n.lang
+        let memory = ElderMemory.load(for: owner)
+        guard !asking, memory.asksPlan(on: today), DailyWordPlan.current?.own == nil, owner != nil, let base = ManagerConfig.baseURL else { return }
+        #if targetEnvironment(simulator)
+        guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
+        #endif
+        let practice = current
+        let kept = ElderPath.week(ending: today).compactMap { log()?.days[$0]?.precepts }.filter { !$0.isEmpty }.map { $0.values.filter { $0 }.count }
+        let known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
+        asking = true
+        Task { @MainActor in
+            defer { asking = false }
+            let answer = await ChatClient(baseURL: base).elderPlan(known)
+            // つながらなかった時だけ、次に開いた時にもう一度たずねる。待つ間に、まかせるのをやめた人には使わない。
+            guard case let .answered(made) = answer, ChatClient.currentOwner() == owner,
+                  ElderMemory.load(for: owner).asksPlan(on: today) else { return }
+            remember {
+                $0.planAsked = today
+                guard var made, made.isFit else { return }
+                made.day = today
+                made.lang = lang
+                $0.plan = made
+            }
+            guard let made, made.isFit else { return }
+            V13Analytics.planned(made, practiceDays: practice.practiceDays)
+            ReminderPlanner.scheduleNextDays()
+        }
     }
 
     static func remember(_ change: (inout ElderMemory) -> Void) {
@@ -169,7 +203,11 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 歩きはじめてから何日目か。始めた日が1日目。
-    var dayNumber: Int { ElderPath.missed(from: memory.firstDay, to: Self.dayKey()) + (memory.firstDay == Self.dayKey() ? 1 : 2) }
+    var dayNumber: Int { Self.dayNumber(memory) }
+
+    private static func dayNumber(_ memory: ElderMemory) -> Int {
+        ElderPath.missed(from: memory.firstDay, to: dayKey()) + (memory.firstDay == dayKey() ? 1 : 2)
+    }
 }
 
 extension ElderMemory {

@@ -387,6 +387,7 @@ enum ReminderPlanner {
         Task { @MainActor in
             _ = observer
             await replace(days: days)
+            ElderRecord.askPlan()
         }
     }
 
@@ -429,8 +430,14 @@ enum ReminderPlanner {
             var rung: [String: ElderMemory.Rung] = [:]
             let authorized = settings.authorizationStatus == .authorized
             let bellDays = saved?.own == nil ? min(count, ElderPath.bellDays) : count
-            let dates = plan.fireDates(now: now, calendar: calendar, authorized: authorized,
-                                       minutes: words.minutes, days: bellDays)
+            // AIの長老が考えた日は、その時刻と文で鳴らす。ほかの日は、いつもの決まり。
+            func planned(_ date: Date) -> ElderPlan? {
+                saved?.own == nil ? ElderPath.planned(memory, on: ElderRecord.dayKey(date), lang: L10n.lang) : nil
+            }
+            let dates = (plan.fireDates(now: now, calendar: calendar, authorized: authorized,
+                                        minutes: words.minutes, days: bellDays).filter { planned($0) == nil }
+                + plan.fireDates(now: now, calendar: calendar, authorized: authorized,
+                                 minutes: memory.plan?.bells.map(\.minute) ?? [], days: min(2, bellDays)).filter { planned($0) != nil }).sorted()
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
             // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
@@ -443,8 +450,10 @@ enum ReminderPlanner {
                 let noon = saved?.own == nil && minute != words.minutes.first && minute != words.minutes.last
                 let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
                 let bell = noon ? ElderPath.noonBell(day: day, place: memory.place).flatMap { ElderScript.notice($0) } : nil
-                let placed = elder.first { $0.minute == minute }
-                guard let line = seat(for: placed, on: fire, memory: memory) ?? bell.map({ word($0, theme: "bell") })
+                let made = planned(fire)
+                let placed = (made.map { ElderPath.bells(memory, usual: [], plan: $0) } ?? elder).first { $0.minute == minute }
+                guard let line = made?.bells.first(where: { $0.minute == minute }).map({ DailyWord.planned($0.text) })
+                    ?? seat(for: placed, on: fire, memory: memory) ?? bell.map({ word($0, theme: "bell") })
                     ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
                 let notification = request(for: fire, calendar: calendar, word: line)
                 let date = ElderRecord.dayKey(fire)

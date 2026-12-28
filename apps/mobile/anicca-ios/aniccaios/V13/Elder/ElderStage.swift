@@ -285,6 +285,9 @@ struct ElderPanel<Content: View, Footer: View>: View {
 struct ElderTalk: View {
     var scene: ElderScene = .now
     let ids: [String]
+    /// AIの長老が書いた文。`ids` の同じ番目の代わりに出す。声はまだない。
+    var said: [String] = []
+    var source = ""
     var glasses: [Int] = []
     let button: String
     let onDone: () -> Void
@@ -303,10 +306,19 @@ struct ElderTalk: View {
 
     private var id: String { ids[min(index, ids.count - 1)] }
     private var isLast: Bool { index >= ids.count - 1 }
+    private var text: String { said.indices.contains(index) ? said[index] : ElderScript.text(id) }
+
+    private var note: String? {
+        if index == 0, !said.isEmpty {
+            return L10n.t6(ja: "AIが、あなたに合わせて語る話", en: "Told for you by AI", es: "Contado para ti por la IA",
+                           fr: "Raconté pour toi par l’IA", de: "Von der KI für dich erzählt", ptBR: "Contado para você pela IA")
+        }
+        return index == said.count - 1 ? source : ElderScript.talkNote(ids, at: index)
+    }
 
     var body: some View {
-        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: ElderScript.text(id),
-                   note: ElderScript.talkNote(ids, at: index), steps: steps,
+        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: text,
+                   note: note, steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)
@@ -322,7 +334,7 @@ struct ElderTalk: View {
         .contentShape(Rectangle())
         .onTapGesture { advance() }
         .task(id: index) {
-            let wait = ElderVoice.shared.say(id)
+            let wait = ElderVoice.shared.say(id, text: text)
             guard !isLast || goesOn else { return }
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             if !Task.isCancelled { advance() }

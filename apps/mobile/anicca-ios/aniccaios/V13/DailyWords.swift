@@ -17,6 +17,11 @@ struct DailyWord: Codable, Equatable, Identifiable {
 
     var text: String { L10n.t6(ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
 
+    /// AIの長老が、その人のために書いた鐘の文。
+    static func planned(_ text: String) -> DailyWord {
+        DailyWord(id: "plan", theme: "plan", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text)
+    }
+
     /// 「法句経 5」のような、教えの場所の読み方。
     var source: String {
         let parts = ref.split(separator: " ", maxSplits: 1).map(String.init)
@@ -192,8 +197,29 @@ struct ElderBellList: View {
                 ptBR: "Às vezes, um sorteio deixa um sino descansar, para saber se eles ajudam. O resultado é enviado para melhorar o app.")
     }
 
+    /// AIの長老に送るもの。「まかせる」を押す前に読んでもらう。送るものを変える時は、プライバシーポリシーも直す。
+    static var planNote: String {
+        L10n.t6(ja: "明日の鐘と説法は、AIで、あなたに合わせて考える。そのために、選んだ答えと、修行と鐘の記録を、AIの会社（OpenRouterとAnthropic）へ送る。名前や日記は送らない。",
+                en: "AI plans tomorrow’s bells and teaching for you. For this, the answers you chose and your record of practice and bells go to AI companies (OpenRouter and Anthropic). Your name and diary are not sent.",
+                es: "La IA prepara para ti las campanas y la enseñanza de mañana. Para ello, las respuestas que elegiste y tu registro de práctica y campanas se envían a empresas de IA (OpenRouter y Anthropic). Tu nombre y tu diario no se envían.",
+                fr: "L’IA prépare pour toi les cloches et l’enseignement de demain. Pour cela, les réponses que tu as choisies et ton suivi de pratique et de cloches sont envoyés à des entreprises d’IA (OpenRouter et Anthropic). Ton nom et ton journal ne sont pas envoyés.",
+                de: "Die KI plant die Glocken und die Lehre von morgen für dich. Dafür gehen deine gewählten Antworten und deine Übungs- und Glockendaten an KI-Firmen (OpenRouter und Anthropic). Dein Name und dein Tagebuch werden nicht gesendet.",
+                ptBR: "A IA prepara para você os sinos e o ensinamento de amanhã. Para isso, as respostas que você escolheu e seu registro de prática e sinos vão para empresas de IA (OpenRouter e Anthropic). Seu nome e seu diário não são enviados.")
+    }
+
+    /// 明日の分をAIの長老が考えていれば、それを見せる。
+    private var plan: ElderPlan? {
+        Calendar.current.date(byAdding: .day, value: 1, to: Date()).flatMap {
+            ElderPath.planned(memory, on: ElderRecord.dayKey($0), lang: L10n.lang)
+        }
+    }
+
     var body: some View {
-        ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)), id: \.slot) { bell in
+        if plan?.bells.isEmpty == true {
+            Text(L10n.t6(ja: "明日は、鐘を鳴らさない。静かな日も、いい日だ", en: "No bells tomorrow. A quiet day is a good day too", es: "Mañana, sin campanas. Un día tranquilo también es bueno",
+                         fr: "Pas de cloche demain. Un jour calme est aussi un bon jour", de: "Morgen keine Glocken. Auch ein stiller Tag ist ein guter Tag", ptBR: "Amanhã, sem sinos. Um dia quieto também é bom"))
+        }
+        ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3), plan: plan), id: \.slot) { bell in
             HStack(spacing: AstryxTokens.space.s2) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                     Text(title(bell))
@@ -224,6 +250,9 @@ struct ElderBellList: View {
     /// その時刻にした理由。端末に残っている記録だけから言う。
     private func reason(_ bell: ElderPath.Bell) -> String {
         switch bell.why {
+        case .plan:
+            return L10n.t6(ja: "あなたの記録から、AIで考えた時刻", en: "Chosen by AI from your record", es: "Elegida por la IA según tu registro",
+                           fr: "Choisie par l’IA d’après ton suivi", de: "Von der KI nach deinen Daten gewählt", ptBR: "Escolhido pela IA a partir do seu registro")
         case .practice: return memory.practised.map { practiceReason($0, bell: bell.minute) } ?? ""
         case .often:
             return L10n.t6(ja: "この時刻に、よく気づいているから", en: "You often notice at this hour", es: "A esta hora te das cuenta a menudo",
@@ -282,7 +311,9 @@ struct ElderTimesView: View {
                 .foregroundStyle(ElderInk.words)
                 .padding(AstryxTokens.space.s3)
                 .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
-            Text(ElderBellList.lotsNote).font(ElderFont.small).foregroundStyle(ElderInk.words).fixedSize(horizontal: false, vertical: true)
+            ForEach([ElderBellList.planNote, ElderBellList.lotsNote], id: \.self) { note in
+                Text(note).font(ElderFont.small).foregroundStyle(ElderInk.words).fixedSize(horizontal: false, vertical: true)
+            }
         } footer: {
             Button(L10n.t6(ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
                 record.remember { $0.lots = true }
@@ -305,6 +336,8 @@ struct DailyWordsView: View {
     @State private var theme: DailyWordTheme
     @State private var minutes: [Int]
     @State private var auto: Bool
+    /// AIの長老に考えてもらうか。くじも、いっしょに始まり、いっしょに止まる。
+    @State private var lets: Bool
     private let memory: ElderMemory
     @State private var authorization: UNAuthorizationStatus?
     @State private var saving = false
@@ -316,6 +349,7 @@ struct DailyWordsView: View {
         memory = ElderMemory.load(for: ChatClient.currentOwner())
         let plan = DailyWordPlan.effective(saved: saved, memory: memory)
         _auto = State(initialValue: !byHand && saved?.own == nil)
+        _lets = State(initialValue: memory.lots == true)
         _theme = State(initialValue: plan.theme)
         _minutes = State(initialValue: plan.minutes)
     }
@@ -328,6 +362,14 @@ struct DailyWordsView: View {
         guard let owner = DecisionRecorder.shared.account() else { return nil }
         let calendar = Calendar.current
         let now = Date()
+        if auto, lets {
+            let minute = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
+            for (offset, after) in [(0, minute), (1, -1)] {
+                guard let day = calendar.date(byAdding: .day, value: offset, to: now),
+                      let made = ElderPath.planned(memory, on: ElderRecord.dayKey(day), lang: L10n.lang) else { continue }
+                if let bell = made.bells.first(where: { $0.minute > after }) { return .planned(bell.text) }
+            }
+        }
         let plan = DailyWordPlan.effective(saved: self.plan, memory: memory)
         let first = plan.minutes[0]
         let next = (0...1).compactMap { offset -> Date? in
@@ -376,6 +418,10 @@ struct DailyWordsView: View {
         saving = true
         defer { saving = false }
         plan.save(for: owner)
+        ElderRecord.remember {
+            $0.lots = auto && lets
+            if $0.lots != true { $0.plan = nil }
+        }
         // 動いている鐘を再開し直さない。再開は「いま話した」と数え、選んだ直後の一時間の鐘を控えてしまう。
         if ReminderPlanner.isPaused { ReminderPlanner.setPaused(false) }
         let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
@@ -426,7 +472,16 @@ struct DailyWordsView: View {
                     .accessibilityIdentifier("v13-daily-auto")
                     if auto {
                         ElderBellList(memory: memory)
-                        if memory.lots == true { Text(ElderBellList.lotsNote).font(.caption).foregroundStyle(.secondary) }
+                        Toggle(isOn: $lets) {
+                            VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+                                Text(L10n.t6(ja: "AIで、毎日あなたに合わせる", en: "Fit each day to you with AI", es: "Adaptar cada día a ti con IA",
+                                             fr: "Adapter chaque jour à toi avec l’IA", de: "Jeden Tag mit KI auf dich abstimmen", ptBR: "Adaptar cada dia a você com IA"))
+                                ForEach([ElderBellList.planNote, ElderBellList.lotsNote], id: \.self) { note in
+                                    Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("v13-daily-ai")
                     } else {
                         Picker(L10n.t6(ja: "1日の回数", en: "Times a day", es: "Veces al día",
                                        fr: "Fois par jour", de: "Mal am Tag", ptBR: "Vezes por dia"),

@@ -318,6 +318,51 @@ heard.practise(at: at0.addingTimeInterval(7 * 3600), day: "2026-12-27", minute: 
 check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).map(\.practised) == [false], "two hours later is too late")
 check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).isEmpty, "reported once")
 
+// The elder's plan: only for someone who said yes, for the day it was made and the next, never on a hard day.
+var asked = ElderMemory()
+asked.worry = "words"
+check(!asked.asksPlan(on: "2026-12-28"), "nobody is asked for before a yes")
+asked.lots = true
+check(asked.asksPlan(on: "2026-12-28"), "asked once a day after a yes")
+var made = ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 420, text: "Morning."), .init(minute: 1200, text: "Evening.")],
+                     sermon: ["a", "b", "c", "d"], sit: .init(kind: "lie", minutes: 30), model: "m")
+check(made.isFit, "a good plan is fit")
+check(!ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 420, text: "x"), .init(minute: 450, text: "y")], sermon: ["a", "b", "c", "d"], sit: made.sit, model: "m").isFit
+      && !ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 1380, text: "x")], sermon: ["a", "b", "c", "d"], sit: made.sit, model: "m").isFit
+      && !ElderPlan(teaching: "raft", source: "MN 22", bells: [], sermon: ["a"], sit: made.sit, model: "m").isFit, "bad plans are not shown")
+made.day = "2026-12-28"; made.lang = "ja"
+asked.plan = made
+asked.planAsked = "2026-12-28"
+check(!asked.asksPlan(on: "2026-12-28"), "one answer a day")
+for (day, lang, fits) in [("2026-12-28", "ja", true), ("2026-12-29", "ja", true), ("2026-12-30", "ja", false), ("2026-12-29", "en", false)] {
+    check((ElderPath.planned(asked, on: day, lang: lang) != nil) == fits, "the plan's days " + day + lang)
+}
+check(ElderPath.bells(asked, usual: [480, 750, 1200], plan: made).map(\.minute) == [420, 1200], "its own bells")
+asked.hardDay = "2026-12-29"
+check(ElderPath.planned(asked, on: "2026-12-29", lang: "ja") == nil && !asked.asksPlan(on: "2026-12-29"), "a hard day keeps the elder's fixed words")
+asked.hardDay = nil
+let usualSit = ElderPath.Sit(kind: "breath", minutes: 10, full: 20)
+check(ElderPath.sit(usualSit, planned: made.sit, hour: 9) == .init(kind: "rest", minutes: 10, full: 20), "never longer than the usual sitting")
+check(ElderPath.sit(usualSit, planned: .init(kind: "walk", minutes: 3), hour: 9) == .init(kind: "breath", minutes: 3, full: 20), "an unknown kind keeps the usual one")
+check(ElderPath.sit(usualSit, planned: made.sit, hour: 22) == usualSit, "nights keep their rule")
+check(ElderPath.plannedSermon(asked, on: "2026-12-28", lang: "ja") == made, "the planned sermon is told")
+asked.heard(nil, made, on: "2026-12-28")
+check(asked.told == ["raft"] && asked.sermonsHeard == 1 && asked.lastPlan == made, "and remembered")
+check(ElderPath.plannedSermon(asked, on: "2026-12-29", lang: "ja") == nil, "and not told twice")
+asked.sermonsHeard = ElderPath.sermons.count + 9
+check((0..<14).allSatisfy { asked.sermonsHeard = $0; return ElderPath.sermon(asked) != "raft" }, "nor by the phone's own words")
+asked.sermonsHeard = 0
+asked.bells = [480: [false, true]]
+asked.practise(at: Date(), day: "2026-12-28", minute: 430, sat: true, kind: "breath", minutes: 5)
+let known = asked.known(language: "ja", day: 0, precepts: [5, 4], utcOffset: 540)
+check(Set(known.keys) == ["language", "worry", "level", "place", "day", "precepts", "hard", "utc_offset", "practised", "bells", "told"], "only these are sent")
+check(JSONSerialization.isValidJSONObject(known) && known["day"] as? Int == 1 && known["hard"] as? Bool == false, "codes and numbers")
+check((known["bells"] as? [[String: Int]])! == [["minute": 480, "rung": 2, "answered": 1]], "a bell is a minute and two counts")
+var before = ElderMemory()
+before.worry = "words"; before.sermonsHeard = 2
+check(before.toldCards == ["arrows"], "stories heard in an older version count")
+if let path = ProcessInfo.processInfo.environment["ELDER_KNOWN"] { try! JSONSerialization.data(withJSONObject: known).write(to: URL(fileURLWithPath: path)) }
+
 // The draw: only for someone who said yes, one bell a day at most, and the same answer however often the bells are planned again.
 var lots = ElderMemory()
 check(lots.draw(on: "2026-12-29", id: "a", roll: 0) == nil && lots.draws == nil, "no draw without a yes")
@@ -562,6 +607,11 @@ class ElderPathTests(unittest.TestCase):
         times = words.split("struct ElderTimesView", 1)[1].split("struct DailyWordsView", 1)[0]
         self.assertIn("ElderBellList.lotsNote", times)
         self.assertIn("$0.lots = true", times)
+        # What goes to the AI companies is told in the same place, and the same settings page stops it.
+        self.assertIn("ElderBellList.planNote", times)
+        settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
+        self.assertIn("ElderBellList.planNote", settings)
+        self.assertIn("$0.lots = auto && lets", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
         self.assertEqual(app.count(".lots = true"), 1)
         plan = (V13 / "OnboardingState.swift").read_text()

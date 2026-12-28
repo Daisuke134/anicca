@@ -113,6 +113,14 @@ enum V13Analytics {
         ].merging(lot(rung.lot)) { mine, _ in mine })
     }
 
+    /// AIの長老の計画が届いた。話の札、鐘の数、座る種類と長さ、AIの名前だけ。書かれた文は送らない。
+    static func planned(_ plan: ElderPlan, practiceDays: Int) {
+        AnalyticsManager.shared.track(.elderPlan, properties: [
+            "flow": flow, "teaching": plan.teaching, "bells": plan.bells.count, "sit": plan.sit.kind, "minutes": plan.sit.minutes,
+            "model": plan.model, "practice_days": practiceDays
+        ])
+    }
+
     /// くじの番号、鳴らしたか、鳴る確率。まかせていない人の鐘には、つかない。
     private static func lot(_ lot: ElderMemory.Lot?) -> [String: MixpanelType] {
         lot.map { ["lot": $0.id, "sent": $0.sent, "chance": $0.chance] } ?? [:]

@@ -53,10 +53,10 @@ final class ElderVoice: ObservableObject {
 
     /// 話す。次の文へ移るまでに待つ秒を返す。
     @discardableResult
-    func say(_ id: String) -> Double {
+    func say(_ id: String, text: String? = nil) -> Double {
         hush()
         lineID = id
-        let text = ElderScript.text(id)
+        let text = text ?? ElderScript.text(id)
         if UIAccessibility.isVoiceOverRunning {
             UIAccessibility.post(notification: .announcement, argument: text)
             return Self.reading(text) + 2
