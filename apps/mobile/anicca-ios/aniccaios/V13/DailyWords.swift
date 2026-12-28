@@ -190,12 +190,22 @@ struct ElderBellList: View {
     /// AIの会社へ送ることと、鐘が休む日があること。「まかせる」の前に、一行だけ見せる（App Review Guidelines 5.1.2(i)）。
     /// くわしくはプライバシーポリシー。送るものを変える時は、そちらも直す。
     static var note: String {
-        L10n.t6(ja: "答えと修行の記録を、AIの会社（OpenRouter、Anthropic）に送って考えるよ。鐘は、ときどき休むよ。",
-                en: "Your answers and practice record go to AI companies (OpenRouter, Anthropic). Some bells will rest.",
-                es: "Tus respuestas y tu registro de práctica van a empresas de IA (OpenRouter, Anthropic). Alguna campana descansará.",
-                fr: "Tes réponses et ton suivi de pratique vont à des entreprises d’IA (OpenRouter, Anthropic). Certaines cloches se reposeront.",
-                de: "Deine Antworten und Übungsdaten gehen an KI-Firmen (OpenRouter, Anthropic). Manche Glocken ruhen.",
-                ptBR: "Suas respostas e seu registro de prática vão para empresas de IA (OpenRouter, Anthropic). Alguns sinos vão descansar.")
+        L10n.t6(ja: "あなたに合わせて考えるために、答えと修行の記録をAIに送るよ。",
+                en: "To fit it to you, I send your answers and practice record to an AI.",
+                es: "Para adaptarlo a ti, envío tus respuestas y tu registro de práctica a una IA.",
+                fr: "Pour l’adapter à toi, j’envoie tes réponses et ton suivi de pratique à une IA.",
+                de: "Damit es zu dir passt, schicke ich deine Antworten und Übungsdaten an eine KI.",
+                ptBR: "Para combinar com você, envio suas respostas e seu registro de prática a uma IA.")
+    }
+
+    /// 送る先の会社の名前。「まかせる」と同じ画面に、いつも出す（App Review Guidelines 5.1.2(i)）。
+    static var sentTo: String {
+        L10n.t6(ja: "送り先：OpenRouter、Anthropic。鐘は、ときどき休む。",
+                en: "Sent to OpenRouter and Anthropic. Some bells will rest.",
+                es: "Se envía a OpenRouter y Anthropic. Alguna campana descansará.",
+                fr: "Envoyé à OpenRouter et Anthropic. Certaines cloches se reposeront.",
+                de: "Geht an OpenRouter und Anthropic. Manche Glocken ruhen.",
+                ptBR: "Enviado a OpenRouter e Anthropic. Alguns sinos vão descansar.")
     }
 
     /// 明日の分をAIの長老が考えていれば、それを見せる。
@@ -309,6 +319,7 @@ struct ElderTimesView: View {
                 onDone()
             }
             .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-later")
+            Text(ElderBellList.sentTo).font(.caption2).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         }
         .onAppear { record.remember { $0.timesDay = ElderRecord.dayKey() } }
     }
@@ -437,7 +448,7 @@ struct DailyWordsView: View {
                             VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                                 Text(L10n.t6(ja: "AIで、毎日あなたに合わせる", en: "Fit each day to you with AI", es: "Adaptar cada día a ti con IA",
                                              fr: "Adapter chaque jour à toi avec l’IA", de: "Jeden Tag mit KI auf dich abstimmen", ptBR: "Adaptar cada dia a você com IA"))
-                                Text(ElderBellList.note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .accessibilityIdentifier("v13-daily-ai")

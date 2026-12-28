@@ -253,7 +253,7 @@ struct ElderBeats: Equatable {
         guard second >= -0.45 else { return nil }
         let beat = Int(((second + 0.45) / Self.gap).rounded(.down))
         guard taps[beat] == nil else { return nil }
-        taps[beat] = max(0, second - Double(beat) * Self.gap)
+        taps[beat] = second - Double(beat) * Self.gap
         return beat
     }
 
@@ -263,6 +263,16 @@ struct ElderBeats: Equatable {
         guard !sorted.isEmpty else { return 0 }
         return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
     }
+
+    /// 速さのゆれ（標準偏差、秒）。心がそれると大きくなりやすい。
+    var sway: Double {
+        guard !taps.isEmpty else { return 0 }
+        let mean = taps.values.reduce(0, +) / Double(taps.count)
+        return (taps.values.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(taps.count)).squareRoot()
+    }
+
+    /// 音ごとの速さ（ミリ秒）。押せなかった音は nil、音より先に押した時は0より小さい。
+    func speeds(_ count: Int) -> [Int?] { (0..<count).map { taps[$0].map { Int(($0 * 1000).rounded()) } } }
 
     /// いつもより0.3秒おくれたら「おくれた」。ただし0.7秒までは、おくれにしない。
     func marks(_ count: Int) -> [Mark] {
@@ -277,16 +287,30 @@ struct ElderNotices: Equatable {
     private(set) var called = 0
     /// 始まり、または前にもどった時から、自分で気づくまでの秒。
     private(set) var gaps: [Int] = []
+    /// 気づかれずに過ぎた合図。
+    private(set) var passed = 0
+    /// 一回ごとの記録。始まりからの秒。合図でもどった時は、合図から押すまでのミリ秒を足す（33+2100）。
+    private(set) var log: [String] = []
+    private(set) var returns: [Return] = []
     private var last = 0.0
     private var call: Double?
 
-    mutating func call(at second: Double) { call = second }
+    /// `after` は、始まりか、前にもどった時からの秒。
+    struct Return: Equatable { let own: Bool; let after: Double }
+
+    mutating func call(at second: Double) {
+        if call != nil { passed += 1 }
+        call = second
+    }
 
     /// 押した。自分で気づいたのなら true。合図から七秒のうちなら、合図で気づいた分。
     @discardableResult
     mutating func tap(at second: Double) -> Bool {
         let mine = call.map { second - $0 >= 7 } ?? true
         if mine { own += 1; gaps.append(Int(second - last)) } else { called += 1 }
+        if mine, call != nil { passed += 1 }
+        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))")
+        returns.append(Return(own: mine, after: second - last))
         call = nil
         last = second
         return mine
@@ -465,12 +489,12 @@ enum ElderPath {
     static let freeMinutes = 15
     static let sitLengths = [5, 10, 15, 20, 30, 45, 60]
 
-    /// 日替わり。ふだんは座る。ときどき、立つ瞑想と、音のワークを長老が渡す。目を開けて画面を押すので、音のない人には出さない。
+    /// 日替わり。ふだんは座る。ときどき、立つ瞑想と、音のワークを長老が渡す。音に合わせて押すワークは、音のない人には出さない。
     static func variety(_ usual: Sit, days: Int, hour: Int, sound: Bool, hard: Bool) -> Sit {
         guard days >= 4, (4..<21).contains(hour), !hard else { return usual }
         switch days % 7 {
         case 4: return Sit(kind: "stand", minutes: 2, full: 2)
-        case 6 where sound: return Sit(kind: "notice", minutes: 2, full: 2)
+        case 6: return Sit(kind: "notice", minutes: 2, full: 2)
         case 1 where sound: return Sit(kind: "beat", minutes: 5, full: 5)
         default: return usual
         }

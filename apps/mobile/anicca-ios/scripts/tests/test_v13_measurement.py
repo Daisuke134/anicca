@@ -145,7 +145,7 @@ class Measurement(unittest.TestCase):
         payload = V13.split("static func worked(")[1].split("\n    }")[0]
         self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "kind", "seconds"})
         works = (APP / "V13/Elder/ElderWorks.swift").read_text()
-        self.assertEqual(set(re.findall(r'"(\w+)":', works)), {"own", "called", "timing", "sign", "now", "late", "missed", "usual_ms"})
+        self.assertEqual(set(re.findall(r'"(\w+)":', works)), {"own", "called", "passed", "returns", "open", "timing", "sign", "now", "late", "missed", "usual_ms", "sway_ms", "speeds_ms"})
 
     def test_sharing_counts_the_tap_and_the_screen_only(self):
         """iOS does not say where a picture went, so nothing may claim it was sent."""

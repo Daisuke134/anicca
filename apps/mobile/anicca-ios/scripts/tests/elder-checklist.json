@@ -196,6 +196,13 @@
   "picture": "78-notice"
  },
  {
+  "scene": "日替わり",
+  "what": "「気づいたら、押す」は、ホームからいつでも始められ、やめるまで続く。音を消した人には震えで呼ぶ",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "elder-notice",
+  "picture": "05-home"
+ },
+ {
   "scene": "座る",
   "what": "もう五分",
   "file": "V13/Elder/ElderPractices.swift",

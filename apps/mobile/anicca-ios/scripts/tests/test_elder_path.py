@@ -165,7 +165,7 @@ func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false) 
 check((0..<4).allSatisfy { handed($0) == "breath" }, "the first days are plain sitting")
 check((4..<11).map { handed($0) } == ["stand", "breath", "notice", "breath", "beat", "breath", "breath"], "one week")
 check((4..<11).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
-check((4..<11).allSatisfy { !["notice", "beat"].contains(handed($0, sound: false)) }, "no sound work without sound")
+check((4..<11).allSatisfy { handed($0, sound: false) != "beat" } && handed(6, sound: false) == "notice", "without sound only the call that can be felt")
 check(ElderPath.variety(plain, days: 8, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
 
 // Tap with the sound: how late, against one's own usual speed. A tap just before the sound belongs to it.
@@ -176,6 +176,12 @@ check(beats.tap(at: 29.8) == 6 && beats.tap(at: -1) == nil, "just before the sou
 check(beats.marks(8) == [.now, .now, .now, .late, .now, .missed, .now, .missed], "late and missed")
 check(abs(beats.usual - 0.305) < 0.001, "one's own usual speed")
 check(ElderBeats().marks(2) == [.missed, .missed], "no taps at all")
+// The speed of every tap is kept, so how much it varies can be studied later. A tap before the sound is below zero.
+check(beats.speeds(8) == [300, 320, 280, 1600, 310, nil, -200, nil], "every tap in milliseconds")
+var even = ElderBeats(), uneven = ElderBeats()
+for (n, late) in [0.3, 0.3, 0.3, 0.3].enumerated() { even.tap(at: Double(n) * 5 + late) }
+for (n, late) in [0.2, 0.4, 0.2, 0.4].enumerated() { uneven.tap(at: Double(n) * 5 + late) }
+check(even.sway < 0.001 && abs(uneven.sway - 0.1) < 0.001 && ElderBeats().sway == 0, "how much the speed varies")
 
 // Tap when you notice: by yourself and by the call are counted apart.
 var notices = ElderNotices()
@@ -185,6 +191,12 @@ check(!notices.tap(at: 33) && notices.called == 1, "came back with the call")
 check(notices.tap(at: 36) && notices.own == 2 && notices.gaps == [14, 3], "one call brings back once")
 notices.call(at: 50)
 check(notices.tap(at: 60) && notices.called == 1, "long after the call is one's own")
+check(notices.passed == 1, "a call nobody answered")
+notices.call(at: 80); notices.call(at: 100)
+check(notices.passed == 2, "the next call closes the last one")
+// Every return is kept: when, and how long after the call.
+check(notices.log == ["14", "33+3000", "36", "60"], "the record of each return")
+check(notices.returns.map(\.own) == [true, false, true, true] && notices.returns.map(\.after) == [14, 19, 3, 24], "time until each return")
 check(ElderNotices.wait(learned: nil, roll: 0) == 20 && ElderNotices.wait(learned: nil, roll: 1) == 50, "random wait")
 check(ElderNotices.wait(learned: [30, 40, 50], roll: 0.5) == 32, "just before the mind usually leaves")
 check(ElderNotices.wait(learned: [2, 2, 2], roll: 0) == 10 && ElderNotices.wait(learned: [500], roll: 0) == 60, "never too often, never too late")
@@ -646,11 +658,13 @@ class ElderPathTests(unittest.TestCase):
         # What goes to the AI companies, and that a bell may rest, is told in one line before the yes. Only the yes starts it.
         times = words.split("struct ElderTimesView", 1)[1].split("struct DailyWordsView", 1)[0]
         self.assertIn("ElderBellList.note", times)
+        self.assertIn("ElderBellList.sentTo", times)
         self.assertIn("$0.lots = true", times)
         for company in ("OpenRouter", "Anthropic"):
-            self.assertEqual(words.split("static var note: String {", 1)[1].split("\n    }", 1)[0].count(company), 6)
+            self.assertEqual(words.split("static var sentTo: String {", 1)[1].split("\n    }", 1)[0].count(company), 6)
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
         self.assertIn("ElderBellList.note", settings)
+        self.assertIn("ElderBellList.sentTo", settings)
         self.assertIn("$0.lots = auto && lets", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
         self.assertEqual(app.count(".lots = true"), 1)

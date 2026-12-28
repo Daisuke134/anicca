@@ -4290,17 +4290,6 @@
   "pt-BR": "O caminho da sua mente"
  },
  {
-  "id": "ui.ontime",
-  "face": "",
-  "ref": "",
-  "ja": "すぐ押せた",
-  "en": "In time",
-  "es": "A tiempo",
-  "fr": "À temps",
-  "de": "Gleich",
-  "pt-BR": "Na hora"
- },
- {
   "id": "ui.late",
   "face": "",
   "ref": "",
@@ -4321,5 +4310,71 @@
   "fr": "Manqué",
   "de": "Verpasst",
   "pt-BR": "Não tocou"
+ },
+ {
+  "id": "ui.bars",
+  "face": "",
+  "ref": "",
+  "ja": "棒が高いほど、押すのがおくれた",
+  "en": "The taller the bar, the later the tap",
+  "es": "Cuanto más alta la barra, más tarde tocaste",
+  "fr": "Plus la barre est haute, plus tu as tardé",
+  "de": "Je höher der Balken, desto später getippt",
+  "pt-BR": "Quanto mais alta a barra, mais tarde o toque"
+ },
+ {
+  "id": "ui.usual",
+  "face": "",
+  "ref": "",
+  "ja": "いつもの速さ",
+  "en": "Your usual speed",
+  "es": "Tu velocidad habitual",
+  "fr": "Ta vitesse habituelle",
+  "de": "Dein übliches Tempo",
+  "pt-BR": "Sua velocidade de sempre"
+ },
+ {
+  "id": "ui.sway",
+  "face": "",
+  "ref": "",
+  "ja": "速さのゆれ",
+  "en": "How much it varied",
+  "es": "Cuánto varió",
+  "fr": "Combien elle a varié",
+  "de": "Wie sehr es schwankte",
+  "pt-BR": "Quanto variou"
+ },
+ {
+  "id": "ui.seconds",
+  "face": "",
+  "ref": "",
+  "ja": "秒",
+  "en": "s",
+  "es": "s",
+  "fr": "s",
+  "de": "s",
+  "pt-BR": "s"
+ },
+ {
+  "id": "ui.bytouch",
+  "face": "",
+  "ref": "",
+  "ja": "震えで気づいた",
+  "en": "Noticed with the buzz",
+  "es": "Con la vibración",
+  "fr": "Avec la vibration",
+  "de": "Mit dem Vibrieren",
+  "pt-BR": "Com a vibração"
+ },
+ {
+  "id": "ui.wander",
+  "face": "",
+  "ref": "",
+  "ja": "棒の高さは、もどるまでの時間。黄色は、自分でもどった時",
+  "en": "Bar height: time until you came back. Yellow: on your own",
+  "es": "Altura: tiempo hasta volver. Amarillo: por tu cuenta",
+  "fr": "Hauteur : temps avant ton retour. Jaune : par toi-même",
+  "de": "Höhe: Zeit bis zur Rückkehr. Gelb: von selbst",
+  "pt-BR": "Altura: tempo até voltar. Amarelo: por conta própria"
  }
 ]

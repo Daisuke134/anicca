@@ -128,6 +128,8 @@ struct ElderRoomView: View {
                 HStack(spacing: AstryxTokens.space.s2) {
                     Button { act = .jar(dropping: false) } label: { Label(jarLabel, systemImage: "drop.fill") }
                         .accessibilityIdentifier("elder-jar")
+                    Button(ui("t.notice")) { act = .sit(.init(kind: "notice", minutes: 0, full: 0)) }
+                        .accessibilityIdentifier("elder-notice")
                     Button(ui("hardnow")) { act = .hard }
                         .accessibilityIdentifier("elder-hard")
                 }
