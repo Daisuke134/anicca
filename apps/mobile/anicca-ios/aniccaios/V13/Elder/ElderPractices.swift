@@ -204,7 +204,7 @@ struct ElderJarView: View {
     private var progress: PracticeProgress { record.progress }
     private var practisedToday: Bool { progress.practice.doneToday }
     /// 今日はじめての一滴だけが落ちる。二度目の修行で水は増えない。
-    private var line: String { ElderPath.jarLine(row: row, today: practisedToday) }
+    private var line: String? { ElderPath.jarLine(row: row, today: practisedToday, mending: progress.mend != nil) }
 
     private var row: Int { progress.practice.current }
     /// 七つの点。七日続くと、また一つ目から灯る。
@@ -237,7 +237,7 @@ struct ElderJarView: View {
         let days = progress.practiceDays
         let shown = dropping && !landed ? max(0, row - 1) : row
         let jar = ElderPath.jar(days: shown)
-        ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
+        ElderPanel(title: ui("jar"), text: line.map(ElderScript.text) ?? "") {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
                 // つなぎ直す案内が出る日は札が一枚ふえる。長老の言葉が隠れないよう、絵を小さくする。
                 .frame(maxWidth: progress.mend == nil ? 200 + CGFloat(min(jar.size, 6)) * 14 : 140)
@@ -287,7 +287,7 @@ struct ElderJarView: View {
                 try? await Task.sleep(nanoseconds: 900_000_000)
                 guard !Task.isCancelled else { return }
             }
-            ElderVoice.shared.say(line)
+            if let line { ElderVoice.shared.say(line) }
         }
         .task(id: landed) {
             guard landed, firstDropDay != nil else { return }

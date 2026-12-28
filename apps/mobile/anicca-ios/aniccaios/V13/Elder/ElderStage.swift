@@ -295,8 +295,6 @@ struct ElderTalk: View {
     var joy: ElderJoy?
     var hopsIn = false
     var steps: Int?
-    /// 最後の一行の下に出す、教えの出典。
-    var endNote: String?
     @State private var index = 0
     @State private var left = false
 
@@ -308,7 +306,7 @@ struct ElderTalk: View {
 
     var body: some View {
         ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: ElderScript.text(id),
-                   note: isLast ? endNote : ids.count > 2 ? "\(index + 1) / \(ids.count)" : nil, steps: steps,
+                   note: ElderScript.talkNote(ids, at: index), steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)

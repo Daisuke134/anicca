@@ -28,6 +28,17 @@ enum ElderScript {
     }
 
     static func text(_ id: String) -> String { lines[id]?.text ?? "" }
+
+    /// 法話の結びと、次に続く戒には、それぞれ表示中の文の出典を添える。
+    static func talkNote(_ ids: [String], at index: Int, in lines: [String: ElderLine] = ElderScript.lines) -> String? {
+        guard ids.indices.contains(index) else { return nil }
+        if ids.last?.hasPrefix("precept.") == true, index >= ids.count - 2 {
+            let ref = lines[ids[index]]?.ref
+            return ref?.isEmpty == false ? ref : nil
+        }
+        return ids.count > 2 && index < ids.count - 1 ? "\(index + 1) / \(ids.count)" : nil
+    }
+
     static func ui(_ id: String) -> String { text("ui." + id) }
     /// 通知で出す文。声で話す文が長い時は、枠におさまる短い文を使う。
     static func notice(_ id: String) -> ElderLine? { lines["ui.push." + id] ?? lines[id] }
@@ -322,7 +333,8 @@ enum ElderPath {
     // MARK: 水がめ
 
     /// つづいた日が水になる。一日あくと空に戻る。つづいて、いっぱいになったら、器だけが大きくなる。
-    static func jarLine(row: Int, today: Bool) -> String {
+    static func jarLine(row: Int, today: Bool, mending: Bool = false) -> String? {
+        guard !mending else { return nil }
         guard today else { return row == 0 ? "jar.empty" : "jar.none" }
         return row > 1 && jar(days: row).size > jar(days: row - 1).size ? "jar.full" : "jar.more"
     }
