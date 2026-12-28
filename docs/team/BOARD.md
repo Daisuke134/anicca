@@ -10,7 +10,6 @@
 - 成田さんへの報告は日本語。承認は不要（全部承認済み）。
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
-- [Codex] Anicca iOS の「購入を復元」で有効な購入がない時の案内。担当範囲は結果表示、6言語の文言と処理中に無料継続と記録する不具合、確認用テスト。
 - [Codex] 公開入口の会社、iPhoneアプリ、研究、Life Managerの説明を日英でそろえる。
 - 12/15 Codex R-02 本番中継503時の自動再送と手動復旧を検証（ChatClient、ChatDeadlineTests）。
 - [Codex] R-07 日英の時点判断144問と現在のみ72問の再生・比較。eval/current-context-1215
@@ -82,6 +81,7 @@
 - [Codex / Anicca distribution goal] claim: `codex-anicca-distribution-goal` / branch `fix/anicca-distribution-end-to-end-20261025` / PR #9003 (new head checks pending after refresh). Own: unified SSOT TODO, notification/paywall fix and six-app measurement cursor. Current cursor=(1): one Affirmation pre-effect occurrence is resolved from run-bound proof; remaining 4,432 Affirmation rows are `history_incomplete`, Widget retains 858 unknown (856 `history_incomplete`, 2 `effect_ref_present`). Preserve all remaining fences; classify 3 unmanaged doctor labels before release/apply.
 - [Codex / Open dashboard evidence] claim: Life Manager PR #9242 and Products PR #868 merged. Own read-only Capafy/ASC evidence, Open snapshot, and this SSOT/BOARD; do not mutate provider accounts, listings, or payments. Products PR #869 merged as `a515fb50280ec76640979a9f1b24e5d26dcda565`; push run #42085389983 completed Capafy/ASC collection, snapshot stage, validation, Netlify deploy and money-path smoke (event=push, success at 18:40:17Z). Public `data.json`=03:07 JST (32 platform rows, 13 product rows, 48 social rows, 5 apps, 4 activity rows, 119 handoffs; reconciliation incomplete), embedded ASC measured_at=18:37:52.864Z, Capafy/Developer Overview observed_at=18:37:43Z. At 03:45 JST, fresh rendered desktop and mobile views showed current Capafy 7/30-day detail metrics and the business dashboard; 7d impressions 33,030, detail views 1,959, conversion 0.04%, 5 orders, 4 new users; 30d impressions 126,886, detail views 8,768, conversion 0.03%, 15 orders, 14 new users. Capafy marketplace sales row still reports a Nov 4 basis, separate from this fresh analytics feed. `metrics.json` remains 02:18 JST with 53 loops/11 businesses/10 agents and is not fetched by `/open/index.html`. Latest natural schedule receipt remains 42055109453 at 15:27:09Z; no 18:32Z receipt was visible by 18:45:13Z. The successful push run does not prove schedule behavior. Dashboard live UI is verified, but feed freshness and provider coverage remain incomplete.
 ## ログ
+- 2026-12-28 14:18 JST [Codex] Anicca iOS の購入復元で有効な購入がなければ6言語で案内。購入・復元の処理中だけ閉じる操作を抑制。関連40件、復元前後20条件、6言語の書式を確認。出荷版と実機での確認は残る。
 - 2026-12-27 10:45 JST [Codex] R-08 合成評価で発話要求3件のp95は2300ms、遮断後2件は1100ms。関連38件合格。実機・実送出は未測定。
 - 2026-12-15 00:50 JST [Codex] 最小中継のチャットで DNS 一時障害時の再利用と POST 再送防止を追加。対象15件合格、既存12件失敗。次は配備元と実機の確認。
 - 2026-12-15 [Codex] R-07 時点判断の共通採点を実装。日英288判断の再計算で既存集計に一致。公開の合成診断、実ケース追加0件。

@@ -118,6 +118,7 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertLess(dismiss.index("guard !isPurchasing"), dismiss.index("onDismiss()"))
         close = parent.split("Button(action: { dismissPaywall(.close) })", 1)[1].split(".padding", 1)[0]
         self.assertIn(".disabled(isPurchasing)", close)
+        self.assertIn(".interactiveDismissDisabled(isPurchasing)", parent)
         self.assertRegex(self.source, r"private func restorePurchases\(\) \{\s*guard !isPurchasing else \{ return \}")
 
     def test_purchase_requires_selection_and_blocks_repeated_cta_taps(self):

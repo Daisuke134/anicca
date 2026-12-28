@@ -192,6 +192,7 @@ struct PaywallFlowContainer: View {
                 .padding(.top, 8)
             }
         }
+        .interactiveDismissDisabled(isPurchasing)
         // Primer -> plan selection is on-screen movement: cross-fade with
         // the shared motion token instead of teleporting (AUDIT §8).
         .animation(AppMotion.move, value: step)
