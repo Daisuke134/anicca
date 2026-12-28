@@ -6,6 +6,15 @@ final class OnboardingState: ObservableObject {
     // オンボーディングは一度きり。進行と回答を UserDefaults に保存し、再起動で最初に戻らないようにする
     private static let storeKey = "anicca.onboarding.v1"
 
+    // 導入中のリンクは部屋に着くまで持つ。次の起動には持ち越さない。
+    @Published var sevenDropsRequested = false
+    @Published var offering = false
+    var showingOnboardingPaywall: Bool {
+        let steps = OnboardingConfig.steps
+        guard steps.indices.contains(step) else { return false }
+        if case .paywall = steps[step].kind { return true }
+        return offering
+    }
     @Published var step = 0 { didSet { save() } }
     @Published var points = 0 { didSet { save() } }
     @Published var answers: [String: [String]] = [:] { didSet { save() } }   // choice(multi対応)
@@ -84,6 +93,7 @@ final class OnboardingState: ObservableObject {
         let completed = step
         points += 10
         step += 1
+        offering = false
         // The final transition removes OnboardingView before it can observe the change.
         V13Analytics.onboardingStepCompleted(completed)
         if step == count { V13Analytics.onboardingCompleted() }

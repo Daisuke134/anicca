@@ -12,6 +12,7 @@ struct ElderRoomView: View {
     }
 
     @StateObject private var record = ElderRecord()
+    @EnvironmentObject private var onboarding: OnboardingState
     @Environment(\.scenePhase) private var scenePhase
     @State private var act: Act?
     @State private var opened: String?
@@ -34,6 +35,9 @@ struct ElderRoomView: View {
         .environmentObject(record)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: act)
         .onAppear { arrive(scenePhase) }
+        .onChange(of: onboarding.sevenDropsRequested) { requested in
+            if requested { openSevenDrops() }
+        }
         .onChange(of: scenePhase) { phase in
             if phase == .active { arrive(phase) } else if phase == .background { ElderVoice.shared.hush() }
         }
@@ -212,7 +216,7 @@ struct ElderRoomView: View {
     @ViewBuilder private func stage(_ act: Act) -> some View {
         switch act {
         case .first:
-            ElderFirstMinuteView(record: record) { finish() }
+            ElderFirstMinuteView(record: record) { finish(); openSevenDrops() }
         case .back:
             ElderTalk(ids: ElderScript.returnLines(worry: record.memory.worry, streak: record.progress.practice.current),
                       button: ui("next")) { finish() }
@@ -297,6 +301,14 @@ struct ElderRoomView: View {
                 finish()
             }
         }
+    }
+
+    private func openSevenDrops() {
+        guard onboarding.sevenDropsRequested, act != .first else { return }
+        onboarding.sevenDropsRequested = false
+        guard act == nil, !choosingLength, !showMenu, !showPlans, !plansAfterMenu,
+              RenewalNotice.due() == nil else { return }
+        act = .jar(dropping: false)
     }
 
     private func finish() {
@@ -426,9 +438,13 @@ struct ElderRoomView: View {
         if memory.worry == nil, memory.level == nil, day <= 1 {
             act = .first
         } else if missed >= 3 {
+            onboarding.sevenDropsRequested = false
             act = .back
         } else if let trial = RenewalNotice.due() {
+            onboarding.sevenDropsRequested = false
             act = .renew(trial: trial)
+        } else if onboarding.sevenDropsRequested {
+            openSevenDrops()
         } else if record.progress.practice.current >= 100, !memory.greetedHundred {
             act = .hundred
         } else if day >= 2, memory.place == nil, memory.level != nil {
