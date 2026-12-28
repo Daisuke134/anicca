@@ -7,6 +7,7 @@ import SwiftUI
 /// 音のワーク。どれも目を開けたまま。
 /// `notice` は心がそれたと気づいたら押す。`fit` は同じで、鐘の間がその人に合っていく。
 /// `beat` は五秒ごとの音に合わせて押す。`gong` は同じで、おくれた時だけ鐘が鳴る。
+/// 長老が渡した `beat` では、おくれたその場で鳴らすか、同じ数をあとで鳴らすかを、くじで決めて比べる。
 @MainActor
 struct ElderWorkView: View {
     private enum Phase { case intro, running, asking, done }
@@ -28,7 +29,7 @@ struct ElderWorkView: View {
     @State private var fits = false
     @State private var wait = ElderNotices.firstWait
     /// おくれて鳴った鐘の数。
-    @State private var gongs = 0
+    @State private var gongs: ElderGongs?
     /// 音で呼ぶか、震えだけか。
     @State private var sign = "sound"
     /// 終わりに、それていた時のことをどう聞くか。
@@ -50,7 +51,7 @@ struct ElderWorkView: View {
         switch phase {
         case .intro:
             ElderStage(face: "happy", text: ElderScript.text("work." + plan.kind),
-                       note: !listens && ElderVoice.isEnabled ? ui("pocket") : nil) {
+                       note: listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     Button(ui("begin")) { begin() }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
                     Button(ui("notnow")) { onDone(false) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-later")
@@ -156,6 +157,7 @@ struct ElderWorkView: View {
         ElderVoice.shared.hush()
         fits = plan.kind == "fit" || (plan.kind == "notice" && open && !plan.chosen && Bool.random())
         wait = record.memory.bellWait ?? ElderNotices.firstWait
+        if plan.kind == "gong" { gongs = ElderGongs(later: false) } else if plan.kind == "beat", !plan.chosen { gongs = ElderGongs(later: Bool.random()) }
         if !listens {
             group = record.memory.driftGroup ?? ElderNotices.groups.randomElement()!
             if record.memory.driftGroup == nil { record.remember { $0.driftGroup = group } }
@@ -191,19 +193,18 @@ struct ElderWorkView: View {
         }
         defer { clock.cancel() }
         if listens {
-            var row = 0
-            for beat in 0..<Int(total / ElderBeats.gap) {
+            let count = Int(total / ElderBeats.gap)
+            for beat in 0..<count {
                 guard await reach(Double(beat) * ElderBeats.gap) else { return }
                 ElderVoice.shared.drop()
                 rung = beat + 1
-                guard plan.kind == "gong" else { continue }
-                // おくれたら、その場で鐘。三回続けて押さなければ、押すまで静かに待つ。
+                guard gongs != nil else { continue }
                 let late = Double(beat) * ElderBeats.gap + beats.limit + AVAudioSession.sharedInstance().outputLatency
                 guard await reach(late, unless: { beats.taps[beat] != nil }) else { return }
-                if beat > 0, beats.taps[beat - 1] != nil { row = 0 }   // おくれても、押せばもどった
-                if beats.taps[beat] == nil, row < 3 {
-                    row += 1
-                    gongs += 1
+                // おくれても、押せばもどった。
+                if gongs?.rings(beat, of: count, lapsed: beats.taps[beat] == nil, back: beat > 0 && beats.taps[beat - 1] != nil,
+                                roll: .random(in: 0..<1)) == true {
+                    guard await reach(late) else { return }   // どちらの組でも、音から同じだけあとに鳴らす
                     ElderVoice.shared.bell()
                 }
             }
@@ -285,7 +286,9 @@ struct ElderWorkView: View {
             V13Analytics.worked(plan.kind, seconds: seconds, result: [
                 "now": marks.filter { $0 == .now }.count, "late": marks.filter { $0 == .late }.count,
                 "missed": marks.filter { $0 == .missed }.count, "usual_ms": Int(beats.usual * 1000), "sway_ms": Int(beats.sway * 1000),
-                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ","), "gongs": gongs, "chosen": plan.chosen])
+                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ","),
+                "gongs": gongs?.rung.count ?? 0, "gong_beats": (gongs?.rung ?? []).map(String.init).joined(separator: ","),
+                "timing": gongs.map { $0.later ? "later" : "now" } ?? "none", "chosen": plan.chosen])
         } else {
             let first = record.memory.bellWait ?? ElderNotices.firstWait
             if fits { record.remember { $0.bellWait = wait } }

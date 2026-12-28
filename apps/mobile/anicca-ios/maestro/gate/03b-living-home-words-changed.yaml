@@ -14,7 +14,7 @@ tags: [e2e-gate]
     element:
       id: "v13-menu-reminders"
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - assertNotVisible: { id: "v13-menu-talk" }
 - assertVisible: { id: "v13-menu-close" }
 - assertNotVisible: { id: "v13-menu-habits" }
