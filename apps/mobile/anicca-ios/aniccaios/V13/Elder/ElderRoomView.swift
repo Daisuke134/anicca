@@ -155,9 +155,9 @@ struct ElderRoomView: View {
     }
 
     private var lengthButton: some View {
-        let title = L10n.t6(ja: "長さを選ぶ", en: "Choose the length", es: "Elegir duración",
+        let title = L10n.t6(ko: "시간 고르기", ja: "長さを選ぶ", en: "Choose the length", es: "Elegir duración",
                             fr: "Choisir la durée", de: "Dauer wählen", ptBR: "Escolher a duração")
-        let question = L10n.t6(ja: "今日は、どれだけ座ろうか。短くてもいいんだよ。", en: "How long shall we sit today? Short is fine too.",
+        let question = L10n.t6(ko: "오늘은 얼마나 앉을까? 짧아도 괜찮단다.", ja: "今日は、どれだけ座ろうか。短くてもいいんだよ。", en: "How long shall we sit today? Short is fine too.",
                                es: "¿Cuánto meditamos hoy? Un ratito está bien.", fr: "Combien de temps méditer aujourd’hui ? Même un instant suffit.",
                                de: "Wie lange sitzen wir heute? Kurz ist auch gut.", ptBR: "Quanto tempo vamos meditar hoje? Pode ser só um pouquinho.")
         return Button(title) { choosingLength = true }
@@ -558,7 +558,7 @@ struct ElderRoomView: View {
 
 /// 「8日」のような、日の数。
 func dayCount(_ days: Int) -> String {
-    L10n.t6(ja: "\(days)日", en: days == 1 ? "1 day" : "\(days) days", es: days == 1 ? "1 día" : "\(days) días", fr: days == 1 ? "1 jour" : "\(days) jours",
+    L10n.t6(ko: "\(days)일", ja: "\(days)日", en: days == 1 ? "1 day" : "\(days) days", es: days == 1 ? "1 día" : "\(days) días", fr: days == 1 ? "1 jour" : "\(days) jours",
             de: days == 1 ? "1 Tag" : "\(days) Tage", ptBR: days == 1 ? "1 dia" : "\(days) dias")
 }
 
@@ -571,13 +571,13 @@ struct ElderTracker: View {
         let day = record.day
         let kept = day.precepts.values.filter { $0 }.count
         HStack(spacing: AstryxTokens.space.s1_5) {
-            tile("aware", L10n.t6(ja: "気づき", en: "Noticed", es: "Notado", fr: "Remarqué", de: "Bemerkt", ptBR: "Notou"),
+            tile("aware", L10n.t6(ko: "알아차림", ja: "気づき", en: "Noticed", es: "Notado", fr: "Remarqué", de: "Bemerkt", ptBR: "Notou"),
                  (day.aware ?? 0) > 0 ? "\(day.aware ?? 0)" : nil)
-            tile("sit", L10n.t6(ja: "瞑想", en: "Sit", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar"),
+            tile("sit", L10n.t6(ko: "명상", ja: "瞑想", en: "Sit", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar"),
                  (day.minutes ?? 0) > 0 ? "\(day.minutes ?? 0)\(L10n.lang == "ja" ? "" : " ")\(ui("minutes"))" : nil)
-            tile("deed", L10n.t6(ja: "善行", en: "Good", es: "Bien", fr: "Bien", de: "Gutes", ptBR: "Bem"),
+            tile("deed", L10n.t6(ko: "선행", ja: "善行", en: "Good", es: "Bien", fr: "Bien", de: "Gutes", ptBR: "Bem"),
                  (day.deeds ?? 0) > 0 ? "\(day.deeds ?? 0)" : nil)
-            tile("precepts", L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"),
+            tile("precepts", L10n.t6(ko: "오계", ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"),
                  day.precepts.isEmpty ? nil : "\(kept)/5")
         }
     }

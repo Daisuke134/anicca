@@ -171,7 +171,7 @@ struct ElderWorkView: View {
         phase = .running
         if !listens {
             // 画面を消してポケットに入れても続く。イヤホンのボタンが「気づいた」になる。
-            ElderVoice.shared.hold(title: ui("t.notice")) {
+            ElderVoice.shared.hold(title: ui("t." + plan.kind)) {
                 guard phase == .running else { return }
                 ear += 1
                 tap()

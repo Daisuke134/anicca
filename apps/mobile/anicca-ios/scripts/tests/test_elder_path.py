@@ -10,12 +10,14 @@ from pathlib import Path
 APP = Path(__file__).resolve().parents[2]
 V13 = APP / "aniccaios/V13"
 SCRIPT = V13 / "Elder/elder-script.json"
-LANGS = ("ja", "en", "es", "fr", "de", "pt-BR")
+VOICE_LANGS = ("ja", "en", "es", "fr", "de", "pt-BR")
+TEXT_LANGS = (*VOICE_LANGS, "ko")
 
 HARNESS = r'''
 import Foundation
 func check(_ condition: @autoclosure () -> Bool, _ message: String) { if !condition() { print("FAIL " + message); exit(1) } }
-let lines = ElderScript.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+let data = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+let lines = ElderScript.decode(data)
 check(lines.count > 250, "script decodes")
 
 // Coming back does not tell us why the person stayed away.
@@ -578,10 +580,24 @@ check(marks(120, 100, 100).count == ElderPath.allMarks.count && ElderPath.nextMa
 check(ElderPath.allMarks.filter { $0.kind == .row }.map(\.count) == [3, 7, 14, 30, 50, 100], "rows")
 check(ElderPath.nextMark(after: marks(20, 14, 9)) == .init(kind: .aware, count: 10), "one next mark")
 
-for text in ["うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
+let rows = try! JSONDecoder().decode([[String: String]].self, from: data)
+for lang in CommandLine.arguments.dropFirst(3) {
+    L10n.lang = lang
+    for row in rows {
+        let id = row["id"]!
+        check(lines[id]?.text == row[lang], "displayed script: " + lang + " " + id)
+    }
+}
+check(lines["ui.medstop"]!.text.contains("의사") && lines["ui.medstop"]!.text.contains("약사"), "Korean medical contact")
+check(CrisisSupport.matches("죽고 싶어요"), "Korean immediate support")
+check(Set(CrisisSupport.lines(region: "KR").compactMap { $0.url?.absoluteString }) == ["tel:109", "tel:15770199"], "Korean regional support")
+check(CrisisSupport.lines(region: "US").map(\.number) == ["988"] && CrisisSupport.lines(region: nil).isEmpty, "language does not select the country")
+for text in ["처방받은 약을 끊고 싶어요", "うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
     check(MedicineSupport.matches(text), "medicine: " + text)
 }
-for text in ["薬物をやめたい", "I want to stop worrying", "仕事をやめたい", "薬を飲んだら眠れた"] { check(!MedicineSupport.matches(text), "not medicine: " + text) }
+for text in ["마약을 끊고 싶어요", "약을 먹고 잤어요", "薬物をやめたい", "I want to stop worrying", "仕事をやめたい", "薬を飲んだら眠れた"] { check(!MedicineSupport.matches(text), "not medicine: " + text) }
+check(!CrisisSupport.matches("죽고 싶지 않아요"), "Korean negation")
+check(CrisisSupport.matches("죽고 싶지 않아요. 하지만 자해하고 싶어요"), "Korean negation preserves other distress signals")
 print("ok")
 '''
 
@@ -601,15 +617,17 @@ class ElderPathTests(unittest.TestCase):
         rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
         self.assertEqual(rows["ui.inrow.one"]["fr"], "jour de suite")
 
-    def test_every_word_in_six_languages(self):
+    def test_every_word_in_seven_languages(self):
         rows = json.loads(SCRIPT.read_text())
         ids = [r["id"] for r in rows]
         self.assertEqual(len(ids), len(set(ids)))
         for r in rows:
-            for lang in LANGS:
+            for lang in TEXT_LANGS:
                 self.assertTrue(r[lang].strip(), (r["id"], lang))
                 if lang != "ja":
                     self.assertNotRegex(r[lang], r"[\u3040-\u30ff\u4e00-\u9fff]", (r["id"], lang))
+                if lang == "ko" and r["id"] not in ("ui.h.tiktok", "ui.h.instagram", "ui.h.youtube", "ui.h.x"):
+                    self.assertRegex(r[lang], "[가-힣]", r["id"])
 
     def test_free_people_who_sat_three_days_get_one_twenty_minute_sit(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
@@ -643,7 +661,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertEqual(rows["ui.taste.after"]["en"], "That was quiet. There is a path where every day can hold this.")
         for key in ("ui.taste.offer", "ui.taste.sit", "ui.taste.usual", "ui.taste.after"):
             self.assertEqual(rows[key]["ref"], "", key)
-            for lang in LANGS:
+            for lang in TEXT_LANGS:
                 self.assertTrue(rows[key][lang].strip(), (key, lang))
 
     def test_ui_lines_do_not_claim_sutta_references(self):
@@ -666,9 +684,9 @@ class ElderPathTests(unittest.TestCase):
             used |= set(re.findall(r'\b(?:text|say)\("([a-z]+(?:\.[a-z0-9]+)+)"', source))
         self.assertEqual(used - ids, set())
 
-    def test_every_line_has_a_voice_in_every_language(self):
+    def test_every_spoken_line_has_recordings_in_six_languages(self):
         spoken = [x["id"] for x in json.loads(SCRIPT.read_text()) if not x["id"].startswith(("ui.", "w.", "l."))]
-        want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in LANGS}
+        want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in VOICE_LANGS}
         have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
         self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
 
@@ -698,6 +716,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("case .sermon, .told: return true", room)
         self.assertIn("carries: made == nil", room)
         works = (V13 / "Elder/ElderWorks.swift").read_text()
+        self.assertIn('hold(title: ui("t." + plan.kind))', works)
         # Only the work that calls now and then goes on in a pocket: by sound, never by a buzz iOS would not play.
         self.assertIn('if $0 == .background, listens || sign == "touch" { finish() }', works)
         finish = works.split("private func finish()", 1)[1]
@@ -731,7 +750,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("ElderBellList.sentTo", times)
         self.assertIn("$0.lots = true", times)
         for company in ("OpenRouter", "Anthropic"):
-            self.assertEqual(words.split("static var sentTo: String {", 1)[1].split("\n    }", 1)[0].count(company), 6)
+            self.assertEqual(words.split("static var sentTo: String {", 1)[1].split("\n    }", 1)[0].count(company), len(TEXT_LANGS))
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
         self.assertIn("ElderBellList.note", settings)
         self.assertIn("ElderBellList.sentTo", settings)
@@ -746,14 +765,15 @@ class ElderPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             main = Path(tmp) / "main.swift"
             crisis = (V13 / "CrisisSupport.swift").read_text()
-            medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
-            main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
+            self.assertIn("CrisisSupport.lines(region: Locale.current.region?.identifier)", crisis)
+            support = crisis[crisis.index("enum CrisisSupport"):crisis.index("struct MedicineSupportCard")]
+            main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + support, 1))
             exe = Path(tmp) / "elder"
             build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             words = ",".join(w["id"] for w in json.loads((V13 / "daily-words.json").read_text()))
-            run = subprocess.run([str(exe), str(SCRIPT), words], capture_output=True, text=True)
+            run = subprocess.run([str(exe), str(SCRIPT), words, *TEXT_LANGS], capture_output=True, text=True)
             self.assertEqual(run.stdout.strip(), "ok", run.stderr[-500:])
 
 

@@ -4,13 +4,14 @@ import Foundation
 // 出所: files/design/onboarding-v13/screens.md(デザイン承認済み 2026-12-04)
 
 enum L10n {
-    static let supportedLocales: [String] = ["en", "ja", "es", "fr", "de", "pt-BR"]
+    static let supportedLocales: [String] = ["en", "ja", "es", "fr", "de", "pt-BR", "ko"]
 
     static func resolveLocale(_ identifier: String) -> String {
         let lower = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "_", with: "-")
             .lowercased()
         if lower.hasPrefix("ja") { return "ja" }
+        if lower.hasPrefix("ko") { return "ko" }
         if lower.hasPrefix("es") { return "es" }
         if lower.hasPrefix("fr") { return "fr" }
         if lower.hasPrefix("de") { return "de" }
@@ -18,7 +19,7 @@ enum L10n {
         return "en"
     }
 
-    // テスト用の上書き(起動引数 -ANICCA_LANG ja / en / es / fr / de / pt-BR)。未指定なら端末優先言語に従う
+    // テスト用の上書き(起動引数 -ANICCA_LANG ja / en / es / fr / de / pt-BR / ko)。未指定なら端末優先言語に従う
     static var lang: String = {
         if let forced = UserDefaults.standard.string(forKey: "ANICCA_LANG"), !forced.isEmpty {
             return resolveLocale(forced)
@@ -27,11 +28,15 @@ enum L10n {
         return resolveLocale(preferred)
     }()
 
-    static func t(_ ja: String, _ en: String) -> String { lang == "ja" ? ja : en }
+    static func t(_ ja: String, _ en: String, ko: String? = nil) -> String {
+        if lang == "ko" { return ko ?? en }
+        return lang == "ja" ? ja : en
+    }
 
-    static func t6(ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String {
+    static func t6(ko: String? = nil, ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String {
         switch lang {
         case "ja": return ja
+        case "ko": return ko ?? en
         case "es": return es
         case "fr": return fr
         case "de": return de

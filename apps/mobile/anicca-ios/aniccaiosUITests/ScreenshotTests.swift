@@ -253,7 +253,7 @@ final class ChatListingTests: XCTestCase {
 }
 
 
-/// Real screens of the Release app on a disposable simulator, in Japanese and English.
+/// Real screens of the Release app on a disposable simulator, in the selected language.
 /// QA manager is off, the proxy is loopback, no account login, prompt, notification grant, purchase or share. Run by scripts/capture-offline-screens.sh.
 final class OfflineScreensTests: XCTestCase {
     private var app: XCUIApplication!
@@ -272,7 +272,7 @@ final class OfflineScreensTests: XCTestCase {
         }
     }
 
-    /// The six languages of the app, with the words the walk waits for. scripts/tests/test_walk_languages.py keeps them equal to elder-script.json.
+    /// The supported languages, with the words the walk waits for. scripts/tests/test_walk_languages.py keeps them equal to elder-script.json.
     private static let walked: [String: (locale: String, breatheIn: String, breatheOut: String, listen: String, inRow: String)] = [
         "ja": ("ja_JP", "吸って", "吐いて", "聞く", "日つづいた修行"),
         "en": ("en_US", "Breathe in", "And out", "Listen", "days of practice in a row"),
@@ -280,6 +280,7 @@ final class OfflineScreensTests: XCTestCase {
         "fr": ("fr_FR", "Inspire", "Et expire", "Écouter", "jours de suite"),
         "de": ("de_DE", "Einatmen", "Und ausatmen", "Anhören", "Tage in Folge"),
         "pt-BR": ("pt_BR", "Inspire", "E solte o ar", "Ouvir", "dias seguidos"),
+        "ko": ("ko_KR", "들이쉬고", "내쉬고", "법문 읽기", "일 이어진 수행"),
     ]
 
     @MainActor

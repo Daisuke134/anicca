@@ -223,24 +223,24 @@ struct ElderJarView: View {
     private var restCard: (title: String, detail: String)? {
         let off = progress.practice.rested
         guard off > 0, progress.mend == nil else { return nil }
-        let title = L10n.t6(ja: "休みの札　あと\(progress.practice.passes)枚", en: "Rest passes left: \(progress.practice.passes)", es: "Pases de descanso: \(progress.practice.passes)",
+        let title = L10n.t6(ko: "쉼표 \(progress.practice.passes)장 남음", ja: "休みの札　あと\(progress.practice.passes)枚", en: "Rest passes left: \(progress.practice.passes)", es: "Pases de descanso: \(progress.practice.passes)",
                             fr: "Pauses restantes : \(progress.practice.passes)", de: "Ruhekarten übrig: \(progress.practice.passes)", ptBR: "Passes de descanso: \(progress.practice.passes)")
-        let one = L10n.t6(ja: "昨日は、札が守ってくれた。休むのも、修行のうちだよ。", en: "A pass covered yesterday. Rest is part of practice too.",
+        let one = L10n.t6(ko: "어제는 쉼표가 지켜 주었단다. 쉬는 것도 수행이야.", ja: "昨日は、札が守ってくれた。休むのも、修行のうちだよ。", en: "A pass covered yesterday. Rest is part of practice too.",
                           es: "Un pase cubrió el día de ayer. Descansar también es practicar.", fr: "Une pause a couvert hier. Se reposer, c’est aussi pratiquer.",
                           de: "Eine Ruhekarte hat gestern getragen. Auch Ruhen gehört zum Üben.", ptBR: "Um passe cobriu o dia de ontem. Descansar também é praticar.")
-        let two = L10n.t6(ja: "休んだ二日を、札が守ってくれた。休むのも、修行のうちだよ。", en: "Two passes covered your two days off. Rest is part of practice too.",
+        let two = L10n.t6(ko: "쉬었던 이틀을 쉼표가 지켜 주었단다. 쉬는 것도 수행이야.", ja: "休んだ二日を、札が守ってくれた。休むのも、修行のうちだよ。", en: "Two passes covered your two days off. Rest is part of practice too.",
                           es: "Dos pases cubrieron tus dos días de descanso. Descansar también es practicar.", fr: "Deux pauses ont couvert tes deux jours. Se reposer, c’est aussi pratiquer.",
                           de: "Zwei Ruhekarten haben deine zwei Tage getragen. Auch Ruhen gehört zum Üben.", ptBR: "Dois passes cobriram os seus dois dias. Descansar também é praticar.")
         return (title, off == 1 ? one : two)
     }
 
     private func mendTitle(_ days: Int) -> String {
-        L10n.t6(ja: "前の\(days)日と、つながる道があるよ", en: "Your \(days) days can still join up",
+        L10n.t6(ko: "지난 \(days)일과 다시 이어질 수 있단다", ja: "前の\(days)日と、つながる道があるよ", en: "Your \(days) days can still join up",
                 es: "Tus \(days) días aún pueden unirse", fr: "Tes \(days) jours peuvent encore se rejoindre",
                 de: "Deine \(days) Tage können sich noch verbinden", ptBR: "Seus \(days) dias ainda podem se unir")
     }
     private var mendDetail: String {
-        L10n.t6(ja: "気づき、瞑想、善行、五戒。今日、三つするとつながる。しなくても、いい。",
+        L10n.t6(ko: "알아차림, 명상, 선행, 오계. 오늘 세 가지를 하면 이어진단다. 하지 않아도 괜찮아.", ja: "気づき、瞑想、善行、五戒。今日、三つするとつながる。しなくても、いい。",
                 en: "Noticing, sitting, a good deed, the precepts. Any three today will join them. It is fine not to.",
                 es: "Notar, sentarte, una buena acción, los preceptos. Tres hoy los unen. También está bien no hacerlo.",
                 fr: "Remarquer, t’asseoir, une bonne action, les préceptes. Trois aujourd’hui les relient. Ne pas le faire est bien aussi.",
@@ -287,8 +287,8 @@ struct ElderJarView: View {
                 ElderCard(title: rest.title, detail: rest.detail).accessibilityIdentifier("elder-jar-rest")
             }
             if glad, landed {
-                ElderCard(title: L10n.t6(ja: "七日、つづいたね。", en: "Seven days in a row.", es: "Siete días seguidos.", fr: "Sept jours de suite.", de: "Sieben Tage in Folge.", ptBR: "Sete dias seguidos."),
-                          detail: L10n.t6(ja: "水がめが、いっぱいになったよ。", en: "Your jar is full.", es: "Tu cántaro está lleno.", fr: "Ta jarre est pleine.", de: "Dein Krug ist voll.", ptBR: "O seu jarro está cheio."), lit: true)
+                ElderCard(title: L10n.t6(ko: "이레를 이어 왔구나.", ja: "七日、つづいたね。", en: "Seven days in a row.", es: "Siete días seguidos.", fr: "Sept jours de suite.", de: "Sieben Tage in Folge.", ptBR: "Sete dias seguidos."),
+                          detail: L10n.t6(ko: "물독이 가득 찼구나.", ja: "水がめが、いっぱいになったよ。", en: "Your jar is full.", es: "Tu cántaro está lleno.", fr: "Ta jarre est pleine.", de: "Dein Krug ist voll.", ptBR: "O seu jarro está cheio."), lit: true)
                     .accessibilityIdentifier("elder-jar-seven")
             }
             // 案内が出る日は、棚卸しを休む。長老の言葉が、ボタンの下に隠れないように。

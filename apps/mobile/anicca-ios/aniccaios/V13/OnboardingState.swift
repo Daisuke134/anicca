@@ -304,7 +304,7 @@ enum ReminderPlanner {
         components.timeZone = calendar.timeZone
         let morning = (components.hour ?? 0) < 12
         let content = UNMutableNotificationContent()
-        content.title = L10n.t("アニッチャ", "Anicca")
+        content.title = L10n.lang == "ko" ? "아니짜" : L10n.t("アニッチャ", "Anicca")
         content.body = word.text
         content.sound = bellSound
         content.categoryIdentifier = bellCategory
@@ -354,7 +354,7 @@ enum ReminderPlanner {
     }
 
     private static func word(_ line: ElderLine, theme: String) -> DailyWord {
-        DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
+        DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR, ko: line.ko)
     }
 
     /// 通知のボタン。「いま、気づいた」はアプリを開かずに記録し、「あとで」は一時間後にもう一度鳴らす。
@@ -362,7 +362,7 @@ enum ReminderPlanner {
         guard isMine(id), let owner = DecisionRecorder.shared.account() else { return }
         let calendar = Calendar.current
         if action == .later {
-            let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text)
+            let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text, ko: text)
             let again = request(for: Date().addingTimeInterval(3600), calendar: calendar, word: words)
             if (try? await UNUserNotificationCenter.current().add(again)) != nil { rememberChatReturn(again.identifier, owner: owner) }
             return
