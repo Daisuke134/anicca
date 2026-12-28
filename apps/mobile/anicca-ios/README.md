@@ -149,6 +149,14 @@ Apple purchase authentication, cancellation and return from Restore Purchases.
 The latter does not authenticate a Sandbox Apple Account or prove a completed
 purchase/paid-entitlement restoration. Maestro requires Java 17 or newer.
 
+The current paywall distinguishes three outcomes of a user-initiated restore.
+An active Anicca entitlement completes the restore and returns to the caller.
+A successful lookup with no active entitlement stays on the paywall and says
+that there is no active purchase to restore. This includes expired purchases.
+A failed lookup stays on the paywall and offers retry guidance. Never display
+provider diagnostics. Only the first case unlocks access. Preserve the separate
+`restored`, `no_entitlement` and `failed` results for the original flow.
+
 ## When a Mac is unavailable
 
 GitHub runs at most five Macs at a time for the whole account, on the free and the
