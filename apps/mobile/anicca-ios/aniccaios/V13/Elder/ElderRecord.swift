@@ -21,7 +21,6 @@ final class ElderRecord: ObservableObject {
     func reload(ifChanged: Bool = false) {
         let stored = Self.log()?.days ?? [:]
         let personal = ElderMemory.load(for: ChatClient.currentOwner())
-        // PracticeLog can post a change even if the write did not stick.
         if ifChanged, stored == days, personal == memory { return }
         days = stored
         #if DEBUG || ELDER_SCENES
@@ -113,25 +112,19 @@ final class ElderRecord: ObservableObject {
     /// 記録を一つ足す。通知のボタンからも、画面からも、ここを通る。
     @discardableResult
     static func practice(manualBellOn date: String? = nil, on dateKey: String? = nil, _ change: (inout PracticeLog.Day) -> Void) -> Bool {
-        // PracticeLog treats a non-Data value as an absent log.
-        if date != nil, let key = PracticeLog.storageKey(for: ChatClient.currentOwner()),
-           let value = UserDefaults.standard.object(forKey: key), !(value is Data) { return false }
         guard var log = log() else { return false }
         let key = date ?? dateKey ?? dayKey()
         let latest = max(key, log.days.keys.max() ?? key)
         let before = PracticeProgress(days: log.days, today: latest)
         let sevenKey = ElderMemory.sevenKey(for: ChatClient.currentOwner())
+        var day = log.days[key] ?? .init()
+        if date != nil, (day.aware ?? 0) >= 999 { return false }
+        change(&day)
+        guard log.save(day, for: key, current: AppState.shared.chatGeneration) else { return false }
         // 過去日への追記でつなぎ直しが外れても、すでに届いた七日は忘れない。
         if latest > key, before.practice.longest >= 7, let sevenKey {
             UserDefaults.standard.set(true, forKey: sevenKey)
         }
-        var day = log.days[key] ?? .init()
-        if date != nil, (day.aware ?? 0) >= 999 { return false }
-        change(&day)
-        log.save(day, for: key, current: AppState.shared.chatGeneration)
-        // The manual bell needs a persisted notice before it can count or offer a sit.
-        if date != nil, Self.log()?.days[key] != day { return false }
-        // 保存が見送られた場合や、書き込みに失敗した場合は数えない。
         let after = PracticeProgress(days: log.days, today: key)
         if let milestone = after.milestone(since: before, onLatestDay: latest == key),
            let sevenKey, milestone != .firstSeven || !UserDefaults.standard.bool(forKey: sevenKey),
@@ -139,11 +132,10 @@ final class ElderRecord: ObservableObject {
             V13Analytics.milestone(milestone)
         }
         showOutside(log.days)
-        // Rescheduling reads and writes ElderMemory. Leave an unreadable record intact.
-        if date != nil, ElderMemory.read(for: ChatClient.currentOwner()) == nil { return true }
-        // 修行した日に、夜10時の声をかけない。先に取り消してから、次の日の分を作り直す。
-        ReminderPlanner.cancelLastCall()
-        ReminderPlanner.scheduleNextDays()
+        // 今日の修行を保存したら夜10時の声を止める。読めない記憶から翌日の鐘を作り直さない。
+        let canSchedule = ElderMemory.read(for: ChatClient.currentOwner()) != nil
+        if canSchedule || (date == nil && key == dayKey()) { ReminderPlanner.cancelLastCall() }
+        if canSchedule { ReminderPlanner.scheduleNextDays() }
         return true
     }
 
@@ -180,8 +172,11 @@ final class ElderRecord: ObservableObject {
         V13Analytics.practiced(kind)
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
-        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: minutes) }
-        ReminderPlanner.scheduleNextDays()
+        let saved = updateMemory {
+            $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0),
+                        sat: kind == .sit, kind: name, minutes: minutes)
+        }
+        if saved { ReminderPlanner.scheduleNextDays() }
     }
 
     private static var asking = false
@@ -227,24 +222,26 @@ final class ElderRecord: ObservableObject {
     }
 
     static func remember(_ change: (inout ElderMemory) -> Void) {
-        let owner = ChatClient.currentOwner()
-        var memory = ElderMemory.load(for: owner)
+        _ = updateMemory(change)
+    }
+
+    private static func updateMemory(_ change: (inout ElderMemory) -> Void) -> Bool {
+        guard let owner = ChatClient.currentOwner(), var memory = ElderMemory.read(for: owner) else { return false }
         let previous = memory.hardDay
         change(&memory)
-        memory.save(for: owner)
-        if let day = memory.hardDay, day != previous, day == dayKey(), let owner {
+        guard memory.save(for: owner) else { return false }
+        if let day = memory.hardDay, day != previous, day == dayKey() {
             ReminderPlanner.replanBells(for: owner)
         }
+        return true
     }
 
     func practice(on key: String? = nil, _ change: (inout PracticeLog.Day) -> Void) {
-        Self.practice(on: key, change)
-        reload()
+        if Self.practice(on: key, change) { reload() }
     }
 
     func remember(_ change: (inout ElderMemory) -> Void) {
-        Self.remember(change)
-        reload()
+        if Self.updateMemory(change) { reload() }
     }
 
     func rememberBell(_ change: (inout ElderMemory) -> Void) {
@@ -257,7 +254,7 @@ final class ElderRecord: ObservableObject {
     @discardableResult
     func notice(on date: String? = nil) -> Bool {
         let recorded = Self.practice(manualBellOn: date) { $0.aware = min(999, ($0.aware ?? 0) + 1) }
-        if recorded || date == nil { reload() }
+        if recorded { reload() }
         return recorded
     }
 
@@ -265,7 +262,15 @@ final class ElderRecord: ObservableObject {
     func sat(seconds: Int) -> Int {
         var minutes = (journal: 0, history: 0)
         let key = Self.dayKey()
-        remember { minutes = $0.addSit(seconds: seconds, on: key) }
+        let saved = Self.updateMemory { minutes = $0.addSit(seconds: seconds, on: key) }
+        if saved {
+            // 日誌の確認までは外部の表示を更新しない。
+            memory = ElderMemory.load(for: ChatClient.currentOwner())
+        } else {
+            // 以前の端数が保存先に残る。次回も同じ端数を使わないよう、今回は確かな分だけを足す。
+            let whole = max(0, seconds) / 60
+            minutes = (whole, whole)
+        }
         if minutes.journal > 0 {
             practice(on: key) { $0.minutes = PracticeCheckIn.adding(minutes.journal, to: $0.minutes) }
         }
@@ -310,9 +315,13 @@ extension ElderMemory {
         return try? JSONDecoder().decode(ElderMemory.self, from: data)
     }
 
-    func save(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
-        guard let key = Self.key(owner), let data = try? JSONEncoder().encode(self) else { return }
+    @discardableResult
+    func save(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> Bool {
+        // 通知の計画など、表示用の初期値を受け取った経路からも上書きしない。
+        guard let key = Self.key(owner), Self.read(for: owner, defaults: defaults) != nil,
+              let data = try? JSONEncoder().encode(self) else { return false }
         defaults.set(data, forKey: key)
+        return defaults.data(forKey: key) == data
     }
 
     fileprivate static func sevenKey(for owner: ChatClient.Owner?) -> String? {
