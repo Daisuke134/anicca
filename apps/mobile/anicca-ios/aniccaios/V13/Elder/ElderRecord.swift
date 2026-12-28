@@ -101,13 +101,20 @@ final class ElderRecord: ObservableObject {
     static func practice(_ change: (inout PracticeLog.Day) -> Void) {
         guard var log = log() else { return }
         let key = dayKey()
-        let before = PracticeProgress(days: log.days, today: key)
+        let latest = max(key, log.days.keys.max() ?? key)
+        let before = PracticeProgress(days: log.days, today: latest)
+        let sevenKey = ElderMemory.sevenKey(for: ChatClient.currentOwner())
+        // 過去日への追記でつなぎ直しが外れても、すでに届いた七日は忘れない。
+        if latest > key, before.practice.longest >= 7, let sevenKey {
+            UserDefaults.standard.set(true, forKey: sevenKey)
+        }
         var day = log.days[key] ?? .init()
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
         // 保存が見送られた場合や、書き込みに失敗した場合は数えない。
         let after = PracticeProgress(days: log.days, today: key)
-        if let milestone = after.milestone(since: before, onLatestDay: log.days.keys.max() == key),
+        if let milestone = after.milestone(since: before, onLatestDay: latest == key),
+           let sevenKey, milestone != .firstSeven || !UserDefaults.standard.bool(forKey: sevenKey),
            Self.log()?.days == log.days {
             V13Analytics.milestone(milestone)
         }
@@ -172,7 +179,12 @@ extension ElderMemory {
         defaults.set(data, forKey: key)
     }
 
+    fileprivate static func sevenKey(for owner: ChatClient.Owner?) -> String? {
+        PracticeLog.storageKey(for: owner).map { $0 + ".reachedSeven" }
+    }
+
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
         if let key = key(owner) { defaults.removeObject(forKey: key) }
+        if let key = sevenKey(for: owner) { defaults.removeObject(forKey: key) }
     }
 }
