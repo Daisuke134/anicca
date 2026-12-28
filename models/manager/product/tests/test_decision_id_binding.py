@@ -107,6 +107,35 @@ class TestDecisionIdBinding(unittest.TestCase):
             self.assertEqual(report['synthetic_excluded'], 1)
             self.assertEqual(report['revoked_excluded'], 1)
 
+    def test_delivery_matches_surface_and_optional_delivery_id(self) -> None:
+        for surface, event, delivery_id, expected in (
+            ('chat', 'shown', 'del-c1', 1),
+            ('chat', 'shown', None, 1),
+            ('chat', 'shown', 'del-other', 0),
+            ('chat', 'notification_delivered', 'del-c1', 0),
+            ('push', 'shown', 'del-c1', 0),
+            ('push', 'notification_delivered', 'del-other', 0),
+            ('push', 'notification_delivered', None, 1),
+        ):
+            with self.subTest(surface=surface, event=event, delivery_id=delivery_id), tempfile.TemporaryDirectory() as tmp:
+                journal = Path(tmp) / 'journal.jsonl'
+                decision = _decision_body('a' * 64, 'c1')
+                decision['record']['surface'] = surface
+                ingest(journal, 'u1', decision)
+                for i, rid in enumerate(('b', 'c')):
+                    body = _event_body(rid * 64, 'c1', event, 1700000010.0 + i)
+                    if delivery_id is None:
+                        body['record'].pop('delivery_id')
+                    else:
+                        body['record']['delivery_id'] = delivery_id
+                    ingest(journal, 'u1', body)
+
+                report = audit_id_binding_join_rate(journal, min_delivery_binding_rate=0.9)
+                self.assertEqual(report['delivered_count'], expected)
+                self.assertEqual(report['passed'], bool(expected))
+                self.assertEqual(report['opened_count'], 0)
+                self.assertEqual(report['action_or_relief_count'], 0)
+
     def test_orphan_events_and_zero_delivery_binding_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             j = Path(tmp) / 'broken.jsonl'

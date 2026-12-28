@@ -337,8 +337,11 @@ def audit_id_binding_join_rate(
             continue
         in_window_events += 1
         ev_type = ev['event']
-        if ev_type == 'notification_delivered':
-            delivered_keys.add(key)
+        if (decision.get('surface'), ev_type) in (
+            ('chat', 'shown'), ('push', 'notification_delivered'),
+        ):
+            if ev.get('delivery_id') is None or ev['delivery_id'] == decision.get('delivery_id'):
+                delivered_keys.add(key)
         elif ev_type in ('notification_opened', 'app_opened'):
             opened_keys.add(key)
         elif ev_type == 'completed_step':
