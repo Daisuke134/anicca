@@ -1,4 +1,6 @@
+import hashlib
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -78,8 +80,18 @@ class ElderPlanTest(unittest.TestCase):
             'Karma is intention; keep it separate from its result',
             'For any mention of suicide or self-harm, before any precepts, karma, or teaching',
             'immediate local emergency help or a crisis line',
+            'The app names the source from your card ID',
         ):
             self.assertIn(rule, text)
+
+    def test_the_prompt_does_not_reuse_the_translation_of_dhp_172(self):
+        # Fingerprint of the eight consecutive words previously sent. Do not copy the translation here.
+        excluded = 'bb2e91b3ba05bd2a0db488232412386a51a963ca9e528b2f424ca306743136be'
+        sent = prompt(clean_known({**KNOWN, 'told': []}))
+        self.assertIn(TEACHINGS['moon'][1], sent)
+        words = re.findall(r'[a-z]+', sent.lower())
+        for i in range(len(words) - 7):
+            self.assertNotEqual(hashlib.sha256(' '.join(words[i:i + 8]).encode()).hexdigest(), excluded)
 
     def test_every_card_names_where_it_comes_from(self):
         for key, (source, story) in TEACHINGS.items():
