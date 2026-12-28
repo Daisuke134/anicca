@@ -313,6 +313,7 @@ struct ElderTimesView: View {
                 .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
             ForEach([ElderBellList.planNote, ElderBellList.lotsNote], id: \.self) { note in
                 Text(note).font(ElderFont.small).foregroundStyle(ElderInk.words).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         } footer: {
             Button(L10n.t6(ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
