@@ -41,6 +41,7 @@ struct ElderRoomView: View {
         }
         .onDisappear { ElderVoice.shared.hush() }
         .sheet(isPresented: $showMenu, onDismiss: {
+            record.reload()   // メニューで選んだ日数を、水がめにも出す
             // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
             guard plansAfterMenu else { return }
             plansAfterMenu = false
@@ -145,7 +146,9 @@ struct ElderRoomView: View {
 
     private var jarLabel: String {
         let days = record.progress.practice.current
-        return days == 0 ? ui("jar") : "\(ui("jar")) \(L10n.lang == "ja" ? dayCount(days) : "\(days)")"
+        guard days > 0 else { return ui("jar") }
+        let count = record.memory.goal.map { "\(days)/\($0)" } ?? "\(days)"
+        return "\(ui("jar")) \(count)\(L10n.lang == "ja" ? "日" : "")"
     }
 
     private var topBar: some View {

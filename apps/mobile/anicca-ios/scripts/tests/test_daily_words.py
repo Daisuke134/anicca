@@ -48,7 +48,7 @@ class DailyWords(unittest.TestCase):
         """An iPhone banner shows two lines. The founder saw a longer text cut off with "…" on 2026-12-27."""
         rows = {row["id"]: row for row in json.loads((V13 / "Elder/elder-script.json").read_text())}
         path = (V13 / "Elder/ElderPath.swift").read_text()
-        ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew"}
+        ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew", "last"}
         away = path.split("static let away:", 1)[1].split("static let bellDays", 1)[0]
         ids.update(re.findall(r'\(\d+,\s*"([^"]+)"\)', away))
         self.assertIn("sermon.chou.4", ids)
@@ -63,6 +63,17 @@ class DailyWords(unittest.TestCase):
             for body in re.findall(r"content\.body = (.+)", source):
                 self.assertTrue("ElderScript.notice(" in body or body == "word.text", body)
         self.assertNotIn("ElderScript.lines[", (V13 / "OnboardingState.swift").read_text())
+
+    def test_the_last_call_neither_hurries_nor_speaks_of_losing(self):
+        row = next(r for r in json.loads((V13 / "Elder/elder-script.json").read_text()) if r["id"] == "ui.push.last")
+        self.assertNotRegex(row["ja"], r"失|なくな|途切|切れ|消え|まだ間に合|急|今すぐ|連続|日目|！")
+        self.assertNotRegex(row["en"], r"(?i)streak|lose|lost|miss|hurry|last chance|before it|row|!")
+
+    def test_the_person_picks_times_between_five_and_half_past_nine(self):
+        self.assertIn("in: pickable, displayedComponents: .hourAndMinute", self.swift)
+        self.assertIn("ElderPath.pickable(", self.swift)
+        menu = (V13 / "MenuSheet.swift").read_text()
+        self.assertIn('accessibilityIdentifier("v13-menu-last-call")', menu)
 
     def test_every_word_names_the_teaching_it_is_based_on(self):
         for word in self.words:

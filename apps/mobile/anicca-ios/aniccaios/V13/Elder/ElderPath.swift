@@ -81,6 +81,21 @@ struct ElderMemory: Codable, Equatable {
     var learnedShown: Bool?
     var monthShown: Bool?
     var relief: ElderRelief?
+    /// 本人が決めた、つづける日数。決めない人と、届いたあとの人は nil。
+    var goal: Int?
+    /// 日数を一度たずねたか。選ばずに進んだ人に、くり返し聞かない。
+    var goalAsked: Bool?
+
+    mutating func choose(goal: Int?) {
+        self.goal = goal
+        goalAsked = true
+    }
+
+    /// 選ばずに水がめを閉じた。届いた目標は、一度だけ喜んで終わりにする。
+    mutating func leaveGoal(row: Int) {
+        guard ElderPath.asksGoal(self, row: row) else { return }
+        choose(goal: nil)
+    }
 
     mutating func addSit(seconds: Int, on day: String) -> Int {
         let total = spareSeconds + max(0, seconds)
@@ -354,6 +369,48 @@ enum ElderPath {
         row > 0 && !doneToday && hour >= 16 && !shown
     }
 
+    // MARK: つづける日数
+
+    static let goals = [7, 14, 30, 50]
+
+    /// もう歩いた日数は、目標として出さない。
+    static func goalChoices(row: Int) -> [Int] { goals.filter { $0 > row } }
+
+    static func goalMet(_ goal: Int?, row: Int) -> Bool { goal.map { row >= $0 } ?? false }
+
+    /// 水がめで、日数の札を出すか。最初の一滴のあとと、目標に届いた時だけ。
+    static func asksGoal(_ memory: ElderMemory, row: Int) -> Bool {
+        if memory.goal != nil { return goalMet(memory.goal, row: row) }
+        return memory.goalAsked != true && row > 0 && !goalChoices(row: row).isEmpty
+    }
+
+    // MARK: しるし
+
+    struct Mark: Hashable {
+        enum Kind { case drop, row, aware }
+        let kind: Kind
+        let count: Int
+    }
+
+    /// 渡す順。どれも PracticeLog に残っている数だけで決まるので、もらった日は別に保存しない。
+    static let allMarks: [Mark] = [
+        .init(kind: .drop, count: 1), .init(kind: .row, count: 3), .init(kind: .aware, count: 10), .init(kind: .row, count: 7),
+        .init(kind: .row, count: 14), .init(kind: .aware, count: 50), .init(kind: .row, count: 30), .init(kind: .row, count: 50),
+        .init(kind: .aware, count: 100), .init(kind: .row, count: 100)]
+
+    /// `longest` はいちばん長くつづいた日数。あとで途切れても、もらったしるしは残る。
+    static func marks(practiceDays: Int, longest: Int, aware: Int) -> [Mark] {
+        allMarks.filter { mark in
+            switch mark.kind {
+            case .drop: return practiceDays >= mark.count
+            case .row: return longest >= mark.count
+            case .aware: return aware >= mark.count
+            }
+        }
+    }
+
+    static func nextMark(after earned: [Mark]) -> Mark? { allMarks.first { !earned.contains($0) } }
+
     // MARK: 30日
 
     /// 歩きはじめの一週間と、四週目の合計。
@@ -394,6 +451,26 @@ enum ElderPath {
     }
 
     // MARK: 鐘の時刻
+
+    /// 本人が選べる鐘の時刻。朝5時から夜9時半まで。
+    static let earliestBell = 5 * 60, latestBell = 21 * 60 + 30
+
+    static func pickable(_ minute: Int) -> Int { min(latestBell, max(earliestBell, minute)) }
+
+    /// 本人が選んだ時刻は動かさない。選んでいない人の鐘だけ、返事がなければ少しずらす。
+    static func bells(chosen: [Int]?, usual: [Int], outcomes: [Int: [Bool]]) -> [Int] {
+        chosen ?? shifted(usual, outcomes: outcomes)
+    }
+
+    /// 夜10時の、その日最後のひとこと。続いている日があり、その日の修行がまだの時に一度だけ。
+    /// 修行した日は、もう次の日の分になる。次の日も来なければ、続いた日が途切れるので、その先は予約しない。
+    static func lastCall(now: Date, row: Int, doneToday: Bool, quiet: [Date], bells: [Int], calendar: Calendar) -> Date? {
+        guard row > 0, !bells.contains(where: { $0 > latestBell }),
+              let day = calendar.date(byAdding: .day, value: doneToday ? 1 : 0, to: now),
+              let fire = calendar.date(bySettingHour: 22, minute: 0, second: 0, of: day), fire > now,
+              !quiet.contains(where: { fire.timeIntervalSince($0) < 3600 }) else { return nil }
+        return fire
+    }
 
     /// 最初の日に押した重さを、朝の言葉の題に変える。
     static func theme(for worry: String?) -> String {

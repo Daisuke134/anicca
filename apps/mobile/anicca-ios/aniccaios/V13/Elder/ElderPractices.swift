@@ -219,6 +219,48 @@ struct ElderJarView: View {
             .filter { $0.0 }.map { $0.1 }.joined(separator: L10n.lang == "ja" ? "、" : ", ")
     }
 
+    /// 日数の札。最初の一滴のあとと、目標に届いた時だけ。つなぎ直す案内とは重ねない。
+    private var asksGoal: Bool {
+        progress.mend == nil && (landed || !dropping) && ElderPath.asksGoal(record.memory, row: row)
+    }
+
+    private var goalDetail: String {
+        if ElderPath.goalChoices(row: row).isEmpty {
+            return L10n.t6(ja: "ここからは、数えなくても歩けるよ。", en: "From here you can walk without counting.", es: "Desde aquí puedes caminar sin contar.",
+                           fr: "À partir d’ici, tu peux marcher sans compter.", de: "Ab hier kannst du gehen, ohne zu zählen.", ptBR: "Daqui em diante, dá para caminhar sem contar.")
+        }
+        if record.memory.goal == nil {
+            return L10n.t6(ja: "決めなくても、いい。", en: "You don’t have to choose.", es: "No hace falta elegir.",
+                           fr: "Tu n’es pas obligé de choisir.", de: "Du musst nichts wählen.", ptBR: "Não precisa escolher.")
+        }
+        return L10n.t6(ja: "次は、どこまで歩こうか。決めなくても、いい。", en: "How far next? You don’t have to choose.", es: "¿Hasta dónde ahora? No hace falta elegir.",
+                       fr: "Jusqu’où maintenant ? Tu n’es pas obligé de choisir.", de: "Wie weit als Nächstes? Du musst nichts wählen.", ptBR: "Até onde agora? Não precisa escolher.")
+    }
+
+    @ViewBuilder private var goalCard: some View {
+        ElderCard(title: goalTitle, detail: goalDetail, lit: record.memory.goal != nil)
+            .accessibilityIdentifier("elder-goal")
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: AstryxTokens.space.s3) {
+            ForEach(ElderPath.goalChoices(row: row), id: \.self) { days in
+                Button(dayCount(days)) {
+                    record.remember { $0.choose(goal: days) }
+                    ElderVoice.shared.bell()
+                }
+                .buttonStyle(ElderButtonStyle(quiet: true))
+                .accessibilityIdentifier("elder-goal-\(days)")
+            }
+        }
+    }
+
+    private var goalTitle: String {
+        guard let days = record.memory.goal else {
+            return L10n.t6(ja: "何日、つづけてみようか", en: "How many days shall we walk?", es: "¿Cuántos días caminamos?",
+                           fr: "Combien de jours allons-nous marcher ?", de: "Wie viele Tage gehen wir?", ptBR: "Quantos dias vamos caminhar?")
+        }
+        return L10n.t6(ja: "\(days)日、つづいたね。うれしいよ。", en: "\(days) days in a row. I am glad.", es: "\(days) días seguidos. Me alegro.",
+                       fr: "\(days) jours de suite. Je m’en réjouis.", de: "\(days) Tage in Folge. Das freut mich.", ptBR: "\(days) dias seguidos. Fico feliz.")
+    }
+
     private func mendTitle(_ days: Int) -> String {
         L10n.t6(ja: "前の\(days)日と、つながる道があるよ", en: "Your \(days) days can still join up",
                 es: "Tus \(days) días aún pueden unirse", fr: "Tes \(days) jours peuvent encore se rejoindre",
@@ -240,7 +282,7 @@ struct ElderJarView: View {
         ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
                 // つなぎ直す案内が出る日は札が一枚ふえる。長老の言葉が隠れないよう、絵を小さくする。
-                .frame(maxWidth: progress.mend == nil ? 200 + CGFloat(min(jar.size, 6)) * 14 : 140)
+                .frame(maxWidth: progress.mend == nil && !asksGoal ? 200 + CGFloat(min(jar.size, 6)) * 14 : 140)
             VStack(spacing: AstryxTokens.space.s0) {
                 Text("\(shown)").font(ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed))
                 Text(shown == 1 ? ui("inrow.one") : ui("inrow")).font(ElderFont.count).elderThick()
@@ -251,6 +293,14 @@ struct ElderJarView: View {
                 .font(ElderFont.label.monospacedDigit())
                 .accessibilityLabel("\(ui("days")) \(days)")
                 .accessibilityIdentifier("elder-jar-days")
+            if asksGoal {
+                goalCard
+            } else if let goal = record.memory.goal {
+                Text(L10n.t6(ja: "目標 \(shown) / \(goal)日", en: "Goal \(shown) / \(goal) days", es: "Meta \(shown) / \(goal) días",
+                             fr: "Objectif \(shown) / \(goal) jours", de: "Ziel \(shown) / \(goal) Tage", ptBR: "Meta \(shown) / \(goal) dias"))
+                    .font(ElderFont.small.monospacedDigit()).foregroundStyle(ElderInk.soft)
+                    .accessibilityIdentifier("elder-jar-goal")
+            }
             if let mend = progress.mend {
                 VStack(spacing: AstryxTokens.space.s2) {
                     ElderCard(title: mendTitle(mend.days), detail: mendDetail)
@@ -259,15 +309,16 @@ struct ElderJarView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("elder-jar-mend")
             }
-            if !today.isEmpty {
+            if !today.isEmpty, !asksGoal {
                 ElderCard(title: L10n.t6(ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
                           detail: today, lit: true)
             }
             // 案内が出る日は、棚卸しを休む。長老の言葉が、ボタンの下に隠れないように。
-            if progress.mend == nil { shelf }
+            if progress.mend == nil, !asksGoal { shelf }
         } footer: {
             Button(ui("next")) {
                 firstDropDay = nil
+                if asksGoal { record.remember { $0.leaveGoal(row: row) } }
                 onDone()
             }
             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")

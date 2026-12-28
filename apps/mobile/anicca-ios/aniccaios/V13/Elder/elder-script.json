@@ -3870,5 +3870,16 @@
   "fr": "Ton année se renouvelle bientôt. On continue ?",
   "de": "Dein Jahr verlängert sich bald. Machen wir weiter?",
   "pt-BR": "Seu ano renova em breve. Vamos continuar?"
+ },
+ {
+  "id": "ui.push.last",
+  "face": "",
+  "ref": "",
+  "ja": "まだ起きているなら、息をひとつ。それで今日は終わり。",
+  "en": "If you are still awake, take one breath. That is enough for today.",
+  "es": "Si aún no duermes, respira una vez. Con eso basta por hoy.",
+  "fr": "Si tu veilles encore, respire une fois. C’est assez pour ce soir.",
+  "de": "Bist du noch wach? Ein Atemzug, das reicht für heute.",
+  "pt-BR": "Se ainda está de pé, respire uma vez. Por hoje, isso basta."
  }
 ]

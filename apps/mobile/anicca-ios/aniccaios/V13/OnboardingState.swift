@@ -132,6 +132,8 @@ enum ReminderPlanner {
         var lastUse: Date?
         var proactive: Date?
         var reserved: [Date] = []
+        /// 夜10時の最後のひとこと。前の版の記録には無いので任意。nil は「出す」。
+        var lastCall: Bool?
 
         private static func key(_ owner: String) -> String {
             "v13.reminders." + DecisionRecordBuilder.sha256Hex(owner)
@@ -192,6 +194,13 @@ enum ReminderPlanner {
     @MainActor static func recordProactiveMessage() {
         update { $0.proactive = Date() }
     }
+
+    @MainActor static var callsLast: Bool {
+        guard let owner = DecisionRecorder.shared.account() else { return false }
+        return Schedule.load(for: owner).lastCall != false
+    }
+
+    @MainActor static func setLastCall(_ on: Bool) { update { $0.lastCall = on } }
 
     @MainActor static func setPaused(_ paused: Bool) {
         if paused, let owner = DecisionRecorder.shared.account() {
@@ -310,6 +319,15 @@ enum ReminderPlanner {
         }
     }
 
+    private static let lastCallKey = "v13.lastCall.id"
+
+    /// 通知のボタンから起きた時も、アプリがすぐ眠る前に取り消せるよう、番号を残しておく。
+    static func cancelLastCall() {
+        guard let id = UserDefaults.standard.string(forKey: lastCallKey) else { return }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        UserDefaults.standard.removeObject(forKey: lastCallKey)
+    }
+
     private static func word(_ line: ElderLine, theme: String) -> DailyWord {
         DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
     }
@@ -397,8 +415,7 @@ enum ReminderPlanner {
             var memory = ElderMemory.load(for: person)
             memory.countSilent(plan.reserved, now: now) { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
             memory.save(for: person)
-            let words = chosen ?? DailyWordPlan(theme: DailyWordTheme(rawValue: ElderPath.theme(for: memory.worry)) ?? .any,
-                                                minutes: ElderPath.shifted(DailyWordPlan.defaults(count: 3), outcomes: memory.bells))
+            let words = DailyWordPlan.effective(chosen: chosen, memory: memory)
             let authorized = settings.authorizationStatus == .authorized
             let bellDays = chosen == nil ? min(count, ElderPath.bellDays) : count
             let dates = plan.fireDates(now: now, calendar: calendar, authorized: authorized,
@@ -417,8 +434,15 @@ enum ReminderPlanner {
                 return (bell.map { word($0, theme: "bell") } ?? words.word(at: fire, calendar: calendar, seed: seed))
                     .map { (fire, request(for: fire, calendar: calendar, word: $0)) }
             }
-            // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。
-            let planned = bells.prefix(55) + calls
+            let practice = ElderRecord.current.practice
+            let last = (authorized && !plan.paused && count > 0 && plan.lastCall != false
+                ? ElderPath.lastCall(now: now, row: practice.current, doneToday: practice.doneToday,
+                                     quiet: [plan.lastUse, plan.proactive].compactMap { $0 }, bells: words.minutes, calendar: calendar) : nil)
+                .flatMap { fire in
+                    ElderScript.notice("last").map { (fire, request(for: fire, calendar: calendar, word: word($0, theme: "last"))) }
+                }
+            // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
+            let planned = bells.prefix(54) + calls + (last.map { [$0] } ?? [])
             let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)
@@ -434,7 +458,12 @@ enum ReminderPlanner {
                     center.removePendingNotificationRequests(withIdentifiers: [notification.identifier])
                     break
                 }
-                plan.reserved.append(fire)
+                if notification.identifier == last?.1.identifier {
+                    // 朝昼晩の鐘ではないので、返事のない鐘としては数えない。
+                    UserDefaults.standard.set(notification.identifier, forKey: lastCallKey)
+                } else {
+                    plan.reserved.append(fire)
+                }
                 plan.save(for: owner)
                 rememberChatReturn(notification.identifier, owner: owner)
             }

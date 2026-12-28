@@ -118,6 +118,12 @@ struct DailyWordPlan: Codable, Equatable {
         DecisionRecorder.shared.account().flatMap { load(for: $0) }
     }
 
+    /// 実際に鳴る鐘。本人が決めていれば、そのまま。決めていなければ、悩みに合う題と、いつもの三つの時刻。
+    static func effective(chosen: DailyWordPlan?, memory: ElderMemory) -> DailyWordPlan {
+        DailyWordPlan(theme: chosen?.theme ?? DailyWordTheme(rawValue: ElderPath.theme(for: memory.worry)) ?? .any,
+                      minutes: ElderPath.bells(chosen: chosen?.minutes, usual: defaults(count: 3), outcomes: memory.bells))
+    }
+
     /// 夜の最後の1通は、五戒・善行・瞑想の振り返りに使う。
     static let eveningStart = 17 * 60
 
@@ -177,9 +183,9 @@ struct DailyWordsView: View {
     private let generation = AppState.shared.chatGeneration
 
     @MainActor init() {
-        let plan = DailyWordPlan.current ?? DailyWordPlan()
+        let plan = DailyWordPlan.effective(chosen: DailyWordPlan.current, memory: ElderMemory.load(for: ChatClient.currentOwner()))
         _theme = State(initialValue: plan.theme)
-        _minutes = State(initialValue: plan.minutes)
+        _minutes = State(initialValue: plan.minutes.map(ElderPath.pickable))
     }
 
     private var plan: DailyWordPlan { DailyWordPlan(theme: theme, minutes: minutes) }
@@ -197,14 +203,30 @@ struct DailyWordsView: View {
         return next.flatMap { plan.word(at: $0, calendar: calendar, seed: DailyWordPlan.seed(for: owner)) }
     }
 
+    private func date(_ minute: Int) -> Date {
+        Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+    }
+
+    private var pickable: ClosedRange<Date> { date(ElderPath.earliestBell)...date(ElderPath.latestBell) }
+
+    /// 三つの時は、朝・昼・夜。
+    private func bellName(_ index: Int) -> String {
+        guard minutes.count == 3 else {
+            return L10n.t6(ja: "\(index + 1)回目", en: "Time \(index + 1)", es: "Hora \(index + 1)",
+                           fr: "Heure \(index + 1)", de: "Uhrzeit \(index + 1)", ptBR: "Horário \(index + 1)")
+        }
+        return [L10n.t6(ja: "朝の鐘", en: "Morning bell", es: "Campana de la mañana", fr: "Cloche du matin", de: "Morgenglocke", ptBR: "Sino da manhã"),
+                L10n.t6(ja: "昼の鐘", en: "Midday bell", es: "Campana del mediodía", fr: "Cloche de midi", de: "Mittagsglocke", ptBR: "Sino do meio-dia"),
+                L10n.t6(ja: "夜の鐘", en: "Evening bell", es: "Campana de la noche", fr: "Cloche du soir", de: "Abendglocke", ptBR: "Sino da noite")][index]
+    }
+
     private func time(_ index: Int) -> Binding<Date> {
         Binding(get: {
-            let minute = minutes.indices.contains(index) ? minutes[index] : 0
-            return Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+            date(minutes.indices.contains(index) ? minutes[index] : 0)
         }, set: { date in
             guard minutes.indices.contains(index) else { return }
             let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-            minutes[index] = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            minutes[index] = ElderPath.pickable((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
         })
     }
 
@@ -214,7 +236,8 @@ struct DailyWordsView: View {
         saving = true
         defer { saving = false }
         plan.save(for: owner)
-        ReminderPlanner.setPaused(false)
+        // 動いている鐘を再開し直さない。再開は「いま話した」と数え、選んだ直後の一時間の鐘を控えてしまう。
+        if ReminderPlanner.isPaused { ReminderPlanner.setPaused(false) }
         let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
         guard generation == AppState.shared.chatGeneration else { return }
         authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
@@ -264,9 +287,7 @@ struct DailyWordsView: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("v13-daily-count")
                     ForEach(minutes.indices, id: \.self) { index in
-                        DatePicker(L10n.t6(ja: "\(index + 1)回目", en: "Time \(index + 1)", es: "Hora \(index + 1)",
-                                           fr: "Heure \(index + 1)", de: "Uhrzeit \(index + 1)", ptBR: "Horário \(index + 1)"),
-                                   selection: time(index), displayedComponents: .hourAndMinute)
+                        DatePicker(bellName(index), selection: time(index), in: pickable, displayedComponents: .hourAndMinute)
                             .accessibilityIdentifier("v13-daily-time-\(index)")
                     }
                 }

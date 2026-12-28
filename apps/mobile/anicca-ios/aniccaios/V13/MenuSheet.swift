@@ -16,6 +16,10 @@ struct V13MenuSheet: View {
     @State private var showDailyWords = false
 
     @State private var proactive = false
+    @State private var lastCall = false
+    @State private var goal: Int?
+    @State private var row = 0
+    @State private var marks: [ElderPath.Mark] = []
     @State private var askingForNotifications = false
     @State private var authorization: UNAuthorizationStatus?
 
@@ -73,6 +77,48 @@ struct V13MenuSheet: View {
         return "\(v) (\(b))"
     }
 
+    /// 決めてある日数は、もう歩き終えていても一覧に残す。
+    private var goals: [Int] { ElderPath.goals.filter { $0 > row || $0 == goal } }
+
+    private func name(_ mark: ElderPath.Mark) -> String {
+        let n = mark.count
+        switch mark.kind {
+        case .drop: return L10n.t6(ja: "最初の一滴", en: "First drop", es: "Primera gota", fr: "Première goutte", de: "Erster Tropfen", ptBR: "Primeira gota")
+        case .row: return L10n.t6(ja: "\(n)日つづいた", en: "\(n) days in a row", es: "\(n) días seguidos", fr: "\(n) jours de suite", de: "\(n) Tage in Folge", ptBR: "\(n) dias seguidos")
+        case .aware: return L10n.t6(ja: "気づき \(n)回", en: "Noticed \(n) times", es: "Notado \(n) veces", fr: "Remarqué \(n) fois", de: "\(n)-mal bemerkt", ptBR: "Notou \(n) vezes")
+        }
+    }
+
+    private var walked: some View {
+        Section(L10n.t6(ja: "つづける日としるし", en: "Days and marks", es: "Días y señales", fr: "Jours et marques", de: "Tage und Zeichen", ptBR: "Dias e marcas")) {
+            if !goals.isEmpty {
+                Picker(L10n.t6(ja: "何日つづける", en: "Days to walk", es: "Días por caminar", fr: "Jours à marcher", de: "Tage, die ich gehe", ptBR: "Dias para caminhar"),
+                       selection: Binding(get: { goal }, set: { days in
+                           goal = days
+                           ElderRecord.remember { $0.choose(goal: days) }
+                       })) {
+                    Text(L10n.t6(ja: "決めない", en: "No goal", es: "Sin meta", fr: "Sans objectif", de: "Kein Ziel", ptBR: "Sem meta")).tag(Int?.none)
+                    ForEach(goals, id: \.self) { Text(dayCount($0)).tag(Int?.some($0)) }
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("v13-menu-days")
+            }
+            ForEach(marks, id: \.self) { mark in
+                Label(name(mark), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.green)
+            }
+            if let next = ElderPath.nextMark(after: marks) {
+                Label(L10n.t6(ja: "次のしるし：", en: "Next: ", es: "Siguiente: ", fr: "Prochaine : ", de: "Als Nächstes: ", ptBR: "Próxima: ") + name(next), systemImage: "seal")
+                    .foregroundStyle(Theme.grey)
+                    .accessibilityIdentifier("v13-menu-next-mark")
+            }
+        }
+        .onAppear {
+            goal = ElderMemory.load(for: ChatClient.currentOwner()).goal
+            row = ElderRecord.current.practice.current
+            marks = ElderRecord.marks
+        }
+    }
+
     private func destination(_ title: String, _ icon: String, _ id: String, action: @escaping () -> Void) -> some View {
         Button {
             dismiss()
@@ -108,6 +154,18 @@ struct V13MenuSheet: View {
                     }
                     .disabled(!proactive)
                     .accessibilityIdentifier("v13-menu-daily")
+                    Toggle(isOn: Binding(get: { lastCall }, set: { on in
+                        ReminderPlanner.setLastCall(on)
+                        lastCall = ReminderPlanner.callsLast
+                    })) {
+                        Text(L10n.t6(
+                            ja: "夜10時、まだの日だけひとこと", en: "A word at 10 pm if today is still open",
+                            es: "Unas palabras a las 22:00 si hoy aún no practiqué", fr: "Un mot à 22 h si je n’ai pas encore pratiqué",
+                            de: "Ein Wort um 22 Uhr, wenn ich heute noch nicht geübt habe", ptBR: "Uma palavra às 22h se eu ainda não pratiquei hoje"))
+                    }
+                    .onAppear { lastCall = ReminderPlanner.callsLast }
+                    .disabled(!proactive)
+                    .accessibilityIdentifier("v13-menu-last-call")
                     Button {
                         Task { await notificationSettings() }
                     } label: {
@@ -148,6 +206,7 @@ struct V13MenuSheet: View {
                     }
                     .accessibilityIdentifier("v13-menu-pro")
                 }
+                if onLearned != nil { walked }
                 Section {
                     Button {
                         showFeedbackSheet = true

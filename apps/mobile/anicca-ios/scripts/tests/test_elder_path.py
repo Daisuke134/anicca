@@ -216,6 +216,59 @@ check(bells.bells == [750: [true]], "an answered bell counts once; a bell under 
 for _ in 0..<3 { bells.countSilent([noon, noon.addingTimeInterval(27000)], now: noon.addingTimeInterval(40000)) { $0 == noon ? 750 : 1200 } }
 check(bells.bells == [750: [true], 1200: [false]], "silence counts once")
 
+// The person's own times stay exactly where they were put. Only the usual ones may move.
+check(ElderPath.bells(chosen: [300, 1290], usual: [480, 750, 1200], outcomes: [300: quiet, 1290: quiet]) == [300, 1290], "chosen times never move")
+check(ElderPath.bells(chosen: nil, usual: [480, 750, 1200], outcomes: [:]) == [480, 750, 1200], "nothing changed, nothing moves")
+check(ElderPath.bells(chosen: nil, usual: [480, 750, 1200], outcomes: [750: quiet]) == [480, 795, 1200], "the usual bells still learn")
+check([0, 299, 300, 750, 1290, 1291, 1439].map(ElderPath.pickable) == [300, 300, 300, 750, 1290, 1290, 1290], "from 5:00 to 21:30")
+
+// The last word of the day: once, at ten, only for a row that stands and a day without practice.
+var tokyo = Calendar(identifier: .gregorian)
+tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date { tokyo.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))! }
+func lastCall(_ now: Date, row: Int, done: Bool, quiet: [Date] = [], bells: [Int] = [480, 750, 1200]) -> Date? {
+    ElderPath.lastCall(now: now, row: row, doneToday: done, quiet: quiet, bells: bells, calendar: tokyo)
+}
+check(lastCall(at(28, 9), row: 1, done: false) == at(28, 22), "tonight, while today is open")
+check(lastCall(at(28, 9), row: 0, done: false) == nil, "no row, no call")
+check(lastCall(at(28, 9), row: 4, done: true) == at(29, 22), "practice takes tonight's call away and leaves tomorrow's")
+check(lastCall(at(31, 23), row: 4, done: true) == tokyo.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 22)), "over new year")
+check(lastCall(at(28, 22), row: 4, done: false) == nil && lastCall(at(28, 23), row: 4, done: false) == nil, "ten has passed: not twice, not tomorrow")
+check(lastCall(at(28, 21, 40), row: 4, done: false, quiet: [at(28, 21, 30)]) == nil, "quiet for an hour after a visit")
+check(lastCall(at(28, 21, 40), row: 4, done: false, quiet: [at(28, 21)]) == at(28, 22), "an hour is enough")
+check(lastCall(at(28, 9), row: 4, done: false, bells: [480, 1320]) == nil, "an old bell at ten is not doubled")
+check(lastCall(at(28, 9), row: 4, done: false, bells: [1290]) == at(28, 22), "half past nine is still an evening bell")
+
+// How many days to walk. Only what is still ahead is offered, nothing is asked twice, and no answer is fine.
+check(ElderPath.goalChoices(row: 0) == [7, 14, 30, 50] && ElderPath.goalChoices(row: 7) == [14, 30, 50], "goals ahead")
+check(ElderPath.goalChoices(row: 50).isEmpty, "after fifty nothing is set")
+check(!ElderPath.goalMet(nil, row: 60) && !ElderPath.goalMet(7, row: 6) && ElderPath.goalMet(7, row: 7) && ElderPath.goalMet(7, row: 9), "the day it arrives")
+var walker = ElderMemory()
+check(!ElderPath.asksGoal(walker, row: 0) && ElderPath.asksGoal(walker, row: 1), "after the first drop")
+check(!ElderPath.asksGoal(walker, row: 50), "nothing left to offer")
+walker.leaveGoal(row: 1)
+check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 2), "left without choosing: not asked again")
+walker.choose(goal: 7)
+check(walker.goal == 7 && !ElderPath.asksGoal(walker, row: 6) && ElderPath.asksGoal(walker, row: 7), "glad on the seventh day")
+walker.leaveGoal(row: 6)
+check(walker.goal == 7, "closing the jar on the way keeps the goal")
+walker.leaveGoal(row: 7)
+check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 8), "glad only once")
+walker.choose(goal: 50)
+check(ElderPath.asksGoal(walker, row: 50), "glad on the fiftieth day too")
+walker.choose(goal: nil)
+check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 8), "no goal is a choice")
+check(old.goal == nil && old.goalAsked == nil, "old memory has no goal and needs no migration")
+
+// Marks come from the days already recorded, so someone who walked before this version has them at once.
+func marks(_ days: Int, _ longest: Int, _ aware: Int) -> [ElderPath.Mark] { ElderPath.marks(practiceDays: days, longest: longest, aware: aware) }
+check(marks(0, 0, 0).isEmpty && ElderPath.nextMark(after: []) == .init(kind: .drop, count: 1), "a new person sees the first one ahead")
+check(marks(1, 1, 1) == [.init(kind: .drop, count: 1)], "one drop")
+check(marks(20, 14, 9).filter { $0.kind == .row }.map(\.count) == [3, 7, 14], "the longest row counts, even after it broke")
+check(marks(120, 100, 100).count == ElderPath.allMarks.count && ElderPath.nextMark(after: ElderPath.allMarks) == nil, "all of them")
+check(ElderPath.allMarks.filter { $0.kind == .row }.map(\.count) == [3, 7, 14, 30, 50, 100], "rows")
+check(ElderPath.nextMark(after: marks(20, 14, 9)) == .init(kind: .aware, count: 10), "one next mark")
+
 for text in ["うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
     check(MedicineSupport.matches(text), "medicine: " + text)
 }
@@ -266,6 +319,17 @@ class ElderPathTests(unittest.TestCase):
         want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in LANGS}
         have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
         self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
+
+    def test_practice_always_takes_the_last_call_away(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        practice = record.split("static func practice(", 1)[1].split("\n    }", 1)[0]
+        self.assertLess(practice.index("log.save("), practice.index("ReminderPlanner.cancelLastCall()"))
+        self.assertLess(practice.index("ReminderPlanner.cancelLastCall()"), practice.index("ReminderPlanner.scheduleNextDays()"))
+        planner = (V13 / "OnboardingState.swift").read_text()
+        replace = planner.split("private static func replace(", 1)[1]
+        gate = replace.split("ElderPath.lastCall(", 1)[0].rsplit("let last", 1)[1]
+        for condition in ("authorized", "!plan.paused", "count > 0", "plan.lastCall != false"):
+            self.assertIn(condition, gate)
 
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):

@@ -305,6 +305,13 @@ final class ReminderPlannerTests: XCTestCase {
         }
     }
 
+    /// 前の版で保存した予約に lastCall は無い。読めないと停止扱いになり、鐘が全部止まる。
+    func testScheduleSavedBeforeTheLastCallStillRings() throws {
+        let saved = try JSONDecoder().decode(ReminderPlanner.Schedule.self, from: Data(#"{"paused":false,"reserved":[]}"#.utf8))
+        XCTAssertFalse(saved.paused)
+        XCTAssertNil(saved.lastCall)
+    }
+
     func testTimeZoneChangeCannotRepeatToday() async {
         var tokyo = calendar
         tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!

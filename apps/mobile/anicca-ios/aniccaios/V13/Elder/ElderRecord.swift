@@ -97,6 +97,14 @@ final class ElderRecord: ObservableObject {
 
     var progress: PracticeProgress { PracticeProgress(days: days, today: Self.dayKey()) }
 
+    static var current: PracticeProgress { PracticeProgress(days: log()?.days ?? [:], today: dayKey()) }
+
+    static var marks: [ElderPath.Mark] {
+        let days = log()?.days ?? [:], progress = current
+        return ElderPath.marks(practiceDays: progress.practiceDays, longest: progress.practice.longest,
+                               aware: days.values.reduce(0) { $0 + ($1.aware ?? 0) })
+    }
+
     /// 記録を一つ足す。通知のボタンからも、画面からも、ここを通る。
     static func practice(_ change: (inout PracticeLog.Day) -> Void) {
         guard var log = log() else { return }
@@ -105,6 +113,9 @@ final class ElderRecord: ObservableObject {
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
         showOutside(log.days)
+        // 修行した日に、夜10時の声をかけない。先に取り消してから、次の日の分を作り直す。
+        ReminderPlanner.cancelLastCall()
+        ReminderPlanner.scheduleNextDays()
     }
 
     static func remember(_ change: (inout ElderMemory) -> Void) {

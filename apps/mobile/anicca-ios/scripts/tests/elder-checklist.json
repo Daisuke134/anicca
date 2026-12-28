@@ -224,6 +224,34 @@
   "picture": "64-island"
  },
  {
+  "scene": "水がめ",
+  "what": "最初の一滴のあとと、届いた日に、つづける日数を選べる。選ばずに進める",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "elder-goal-",
+  "picture": "08-jar"
+ },
+ {
+  "scene": "メニュー",
+  "what": "つづける日数、もらったしるし、次のしるしを、今の記録から見せる",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-next-mark",
+  "picture": ""
+ },
+ {
+  "scene": "メニュー",
+  "what": "朝・昼・夜の鐘の時刻を、5時から21時半の間で選べる。選んだ時刻は動かない",
+  "file": "V13/DailyWords.swift",
+  "proof": "in: pickable",
+  "picture": "21-daily-words-preview"
+ },
+ {
+  "scene": "アプリの外",
+  "what": "夜10時、続いた日があって今日がまだの時だけ、ひとこと。修行すると消える。設定で切れる",
+  "file": "V13/OnboardingState.swift",
+  "proof": "ElderPath.lastCall(",
+  "picture": ""
+ },
+ {
   "scene": "お試しが始まった直後",
   "what": "いつ何が起きるかを、本当の期限の日付で見せる。通知を断った人に、知らせるとは言わない",
   "file": "Onboarding/PaywallIntroSteps.swift",
