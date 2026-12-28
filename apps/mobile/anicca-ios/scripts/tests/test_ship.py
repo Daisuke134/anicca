@@ -56,6 +56,15 @@ class Ship(unittest.TestCase):
         self.assertFalse(ship.same_app({"status": "ahead", "files": [
             {"filename": f"{ship.FOLDER}/maestro/a", "previous_filename": f"{ship.FOLDER}/aniccaios/a"}]}))
 
+    def test_a_walk_on_xcode_cloud_counts_when_both_languages_passed(self):
+        def check(name, conclusion="success", app="xcode-cloud"):
+            return {"name": f"aniccaios | Elder walk | {name} - iOS (aniccaios)", "conclusion": conclusion, "app": {"slug": app}}
+        both = [check("ElderWalk-ja"), check("ElderWalk-en")]
+        self.assertTrue(ship.walked_on_xcode_cloud({"check_runs": both}))
+        self.assertFalse(ship.walked_on_xcode_cloud({"check_runs": both[:1]}))
+        self.assertFalse(ship.walked_on_xcode_cloud({"check_runs": [both[0], check("ElderWalk-en", "failure")]}))
+        self.assertFalse(ship.walked_on_xcode_cloud({"check_runs": [both[0], check("ElderWalk-en", app="github-actions")]}))
+
 
 if __name__ == "__main__":
     unittest.main()
