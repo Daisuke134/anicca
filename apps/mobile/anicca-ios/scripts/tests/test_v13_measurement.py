@@ -1,4 +1,5 @@
 """Check Swift event wiring against the live V13 entry point, offline."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -135,6 +136,35 @@ class Measurement(unittest.TestCase):
         self.assertIn('case elderBell = "elder_bell"', MANAGER)
         payload = V13.split("static func bell(")[1].split("\n    }")[0]
         self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "kind", "text", "minute", "why", "practised"})
+
+    def test_sharing_counts_the_tap_and_the_screen_only(self):
+        """iOS does not say where a picture went, so nothing may claim it was sent."""
+        self.assertIn('case elderShareTapped = "elder_share_tapped"', MANAGER)
+        payload = V13.split("static func shareTapped(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "surface"})
+        share = (APP / "V13/Elder/ElderShare.swift").read_text()
+        self.assertIn("V13Analytics.shareTapped(surface.rawValue)", share)
+        # The site counts the click and keeps ct (letters, numbers, _ and -, 40 at most) on the way to the App Store.
+        self.assertIn('"https://aniccaai.com/go/anicca?ct=app_\\(rawValue)"', share)
+        surfaces = re.search(r"enum Surface: String \{ case (.+?) *$", share, re.M).group(1).split(", ")
+        self.assertEqual(surfaces, ["seven", "jar"])
+        # Nothing the person answered can reach the picture: it is not given the record or the memory.
+        self.assertNotRegex(share, r"ElderMemory|ElderRecord|worry|hardDay|V13Analytics\.answered")
+
+    def test_heard_is_asked_once_and_only_on_a_new_install(self):
+        minute = (APP / "V13/Elder/ElderFirstMinuteView.swift").read_text()
+        self.assertIn("var asksHeard = false", minute)
+        self.assertIn("asksHeard && !UserDefaults.standard.bool(forKey: Self.heardKey)", minute)
+        self.assertIn('V13Analytics.answered("heard", key)', minute)
+        self.assertIn("onSkip:", minute)
+        self.assertIn("ElderFirstMinuteView(record: elder, asksHeard: true)", (APP / "V13/OnboardingView.swift").read_text())
+        # Someone who used an older version meets the first minute inside the room, without the question.
+        self.assertIn("ElderFirstMinuteView(record: record) {", (APP / "V13/Elder/ElderRoomView.swift").read_text())
+        script = {row["id"]: row for row in json.loads((APP / "V13/Elder/elder-script.json").read_text())}
+        keys = re.findall(r'"(\w+)"', re.search(r"static let sources = \[(.+?)\]", minute).group(1))
+        self.assertEqual(keys, ["tiktok", "instagram", "youtube", "x", "appstore", "friend", "ai", "other"])
+        for key in keys:
+            self.assertIn("ui.h." + key, script)
 
     def test_first_observed_is_not_install(self):
         delegate = (APP / 'AppDelegate.swift').read_text()

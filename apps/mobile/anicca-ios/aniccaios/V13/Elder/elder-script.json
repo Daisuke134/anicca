@@ -3903,5 +3903,115 @@
   "fr": "Heure de pratique",
   "de": "Übungszeit",
   "pt-BR": "Hora da prática"
+ },
+ {
+  "id": "ui.heard",
+  "face": "",
+  "ref": "",
+  "ja": "わたしのことを、どこで知った？",
+  "en": "Where did you hear about me?",
+  "es": "¿Dónde supiste de mí?",
+  "fr": "Où as-tu entendu parler de moi ?",
+  "de": "Wo hast du von mir gehört?",
+  "pt-BR": "Onde você ouviu falar de mim?"
+ },
+ {
+  "id": "ui.skip",
+  "face": "",
+  "ref": "",
+  "ja": "とばす",
+  "en": "Skip",
+  "es": "Omitir",
+  "fr": "Passer",
+  "de": "Überspringen",
+  "pt-BR": "Pular"
+ },
+ {
+  "id": "ui.h.tiktok",
+  "face": "",
+  "ref": "",
+  "ja": "TikTok",
+  "en": "TikTok",
+  "es": "TikTok",
+  "fr": "TikTok",
+  "de": "TikTok",
+  "pt-BR": "TikTok"
+ },
+ {
+  "id": "ui.h.instagram",
+  "face": "",
+  "ref": "",
+  "ja": "Instagram",
+  "en": "Instagram",
+  "es": "Instagram",
+  "fr": "Instagram",
+  "de": "Instagram",
+  "pt-BR": "Instagram"
+ },
+ {
+  "id": "ui.h.youtube",
+  "face": "",
+  "ref": "",
+  "ja": "YouTube",
+  "en": "YouTube",
+  "es": "YouTube",
+  "fr": "YouTube",
+  "de": "YouTube",
+  "pt-BR": "YouTube"
+ },
+ {
+  "id": "ui.h.x",
+  "face": "",
+  "ref": "",
+  "ja": "X",
+  "en": "X",
+  "es": "X",
+  "fr": "X",
+  "de": "X",
+  "pt-BR": "X"
+ },
+ {
+  "id": "ui.h.appstore",
+  "face": "",
+  "ref": "",
+  "ja": "App Storeで探した",
+  "en": "App Store search",
+  "es": "Buscando en App Store",
+  "fr": "Recherche App Store",
+  "de": "App-Store-Suche",
+  "pt-BR": "Busca na App Store"
+ },
+ {
+  "id": "ui.h.friend",
+  "face": "",
+  "ref": "",
+  "ja": "友だちや家族",
+  "en": "Friends or family",
+  "es": "Amigos o familia",
+  "fr": "Amis ou famille",
+  "de": "Freunde, Familie",
+  "pt-BR": "Amigos ou família"
+ },
+ {
+  "id": "ui.h.ai",
+  "face": "",
+  "ref": "",
+  "ja": "AIに聞いた",
+  "en": "Asked an AI",
+  "es": "Pregunté a una IA",
+  "fr": "J’ai demandé à une IA",
+  "de": "Eine KI gefragt",
+  "pt-BR": "Perguntei a uma IA"
+ },
+ {
+  "id": "ui.h.other",
+  "face": "",
+  "ref": "",
+  "ja": "そのほか",
+  "en": "Other",
+  "es": "Otro",
+  "fr": "Autre",
+  "de": "Anderes",
+  "pt-BR": "Outro"
  }
 ]

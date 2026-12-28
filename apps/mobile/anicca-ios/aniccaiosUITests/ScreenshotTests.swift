@@ -30,6 +30,10 @@ enum ElderFirstMinute {
         seen("worry")
         press(worry)
         press(wait("elder-pick-never", 120))
+        // A new install is asked once where it heard of the elder. It can be passed by.
+        let skip = wait("elder-ask-skip", 60)
+        seen("heard")
+        press(skip)
         // "Yes, come" asks iOS for notifications. The capture never grants them.
         press(wait("elder-notnow", 60))
         let free = wait("paywall-entry-free")
@@ -310,7 +314,7 @@ final class OfflineScreensTests: XCTestCase {
             format: "identifier == 'elder-tile-aware' AND label ENDSWITH ' 1'")).firstMatch
         XCTAssertTrue(counted.waitForExistence(timeout: 60), "The first breath was not counted.")
         shot("10-drop")
-        ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : "04-path") }
+        ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : name == "heard" ? "72-heard" : "04-path") }
         // The elder's room, then each practice that opens from it
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "The elder's room did not open.")
         shot("05-home")
@@ -436,6 +440,14 @@ final class OfflineScreensTests: XCTestCase {
                 // Three days were missed, more than the passes cover: the row is zero, the total stays.
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND label CONTAINS %@", said.inRow)).firstMatch.exists, "The row did not go back to zero.")
                 XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
+            }
+            if scene == "seven" {
+                XCTAssertTrue(element("elder-share").waitForExistence(timeout: 20), "The seventh day cannot be shown to a friend.")
+                shot("73-seven-share")
+                tap("elder-share")
+                let sheet = app.otherElements["ActivityListView"].firstMatch
+                XCTAssertTrue(sheet.waitForExistence(timeout: 20), "The share sheet did not open.")
+                shot("74-share-sheet")
             }
             if scene == "relief" {
                 for answer in ["lighter", "little", "same", "heavier"] {

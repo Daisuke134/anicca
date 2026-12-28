@@ -368,6 +368,9 @@ struct ElderJarView: View {
                 onDone()
             }
             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+            if days > 0, landed || !dropping, glad || (!asksGoal && progress.mend == nil) {
+                ElderShareButton(surface: glad ? .seven : .jar, days: glad ? row : days, fill: ElderPath.jar(days: row).fill)
+            }
         }
         .overlay { if dropping, landed { ElderJoy() } }
         .onAppear {

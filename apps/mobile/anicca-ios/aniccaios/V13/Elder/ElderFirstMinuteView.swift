@@ -3,14 +3,18 @@ import SwiftUI
 /// 最初の一分。説明より先に、息をひとつ。そのあと、押すだけの問いが二つ。名前は聞かない（使わないため）。
 struct ElderFirstMinuteView: View {
     @ObservedObject var record: ElderRecord
+    /// はじめて入れた人にだけ、どこで知ったかを聞く。前の版から使っている人は、部屋の中でこの一分を通るので聞かない。
+    var asksHeard = false
     let onDone: () -> Void
 
-    private enum Moment: Equatable { case start, hello, breathing(Int), drop, worry, level, promise(String), answer([String], after: Int) }
+    private enum Moment: Equatable { case start, hello, breathing(Int), drop, worry, level, heard, promise(String), answer([String], after: Int) }
     @State private var moment = Moment.start
     @State private var noticed = false
     @State private var asking = false
 
     static let worries = ["words", "work", "future", "blame", "sleep", "none"]
+    static let sources = ["tiktok", "instagram", "youtube", "x", "appstore", "friend", "ai", "other"]
+    private static let heardKey = "v13.elder.heardAsked"
     static let levels = ["never", "sometimes", "daily"]
 
     /// 今日の鐘がまだ残っていれば「今日のうちに」、もう鳴り終わっていれば「明日の朝」。
@@ -19,6 +23,16 @@ struct ElderFirstMinuteView: View {
         let time = Calendar.current.dateComponents([.hour, .minute], from: now)
         let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
         return DailyWordPlan.defaults(count: 3).contains { $0 > minute + 60 } ? "first.promise.today" : "first.promise"
+    }
+
+    private var next: Moment {
+        asksHeard && !UserDefaults.standard.bool(forKey: Self.heardKey) ? .heard : .promise(Self.promise())
+    }
+
+    private func heard(_ key: String) {
+        UserDefaults.standard.set(true, forKey: Self.heardKey)
+        V13Analytics.answered("heard", key)
+        moment = .promise(Self.promise())
     }
 
     var body: some View {
@@ -63,8 +77,10 @@ struct ElderFirstMinuteView: View {
                     moment = .answer(["level." + key], after: 1)
                 }
             case .answer(let ids, let after):
-                ElderTalk(ids: ids, button: ui("next"), onDone: { moment = after == 0 ? .level : .promise(Self.promise()) }, flows: true)
+                ElderTalk(ids: ids, button: ui("next"), onDone: { moment = after == 0 ? .level : next }, flows: true)
                     .id(ids)
+            case .heard:
+                ElderAsk(id: "ui.heard", choices: Self.sources.map { ($0, ui("h." + $0)) }, onSkip: { heard("skipped") }) { heard($0) }
             case .promise(let line):
                 ElderTalk(ids: [line], button: ui("yes"), onDone: {
                     // 「うん、来て」と言った人にだけ、通知の許可を聞く。

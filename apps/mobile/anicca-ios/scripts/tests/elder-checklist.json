@@ -57,6 +57,20 @@
  },
  {
   "scene": "はじめて開く",
+  "what": "どこで知ったかを、一度だけ聞く。とばせる。前から使っている人には聞かない",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "\"ui.heard\"",
+  "picture": "72-heard"
+ },
+ {
+  "scene": "水がめ",
+  "what": "修行した日の数を絵にして、友だちに見せられる。悩みや答えは絵に入れない",
+  "file": "V13/Elder/ElderShare.swift",
+  "proof": "elder-share",
+  "picture": "73-seven-share"
+ },
+ {
+  "scene": "はじめて開く",
   "what": "「明日の朝も来ていいかい」と聞いてから、通知の許可",
   "file": "V13/Elder/ElderFirstMinuteView.swift",
   "proof": "first.promise",

@@ -381,6 +381,8 @@ struct ElderSteps: View {
 struct ElderAsk: View {
     let id: String
     let choices: [(key: String, label: String)]
+    /// 答えずに進む道。とばせる問いだけに渡す。
+    var onSkip: (() -> Void)?
     let onPick: (String) -> Void
 
     var body: some View {
@@ -394,6 +396,9 @@ struct ElderAsk: View {
                     .buttonStyle(ElderButtonStyle(quiet: true))
                     .accessibilityIdentifier("elder-pick-\(choice.key)")
                 }
+            }
+            if let onSkip {
+                Button(ui("skip"), action: onSkip).buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-ask-skip")
             }
         }
         .task { ElderVoice.shared.say(id) }
