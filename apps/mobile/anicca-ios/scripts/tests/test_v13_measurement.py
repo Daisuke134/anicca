@@ -131,6 +131,11 @@ class Measurement(unittest.TestCase):
         self.assertIn('source: "v13_chat", at: Date(), attemptID: attemptID', V13)
         self.assertIn('if let attemptID { payload["attempt_id"] = attemptID.uuidString }', MANAGER)
 
+    def test_bell_result_sends_only_kinds_and_numbers(self):
+        self.assertIn('case elderBell = "elder_bell"', MANAGER)
+        payload = V13.split("static func bell(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "kind", "text", "minute", "why", "practised"})
+
     def test_first_observed_is_not_install(self):
         delegate = (APP / 'AppDelegate.swift').read_text()
         self.assertIn('V13Analytics.recordFirstObservedOpen()', delegate)

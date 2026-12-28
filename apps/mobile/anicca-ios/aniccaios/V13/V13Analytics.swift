@@ -94,6 +94,12 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
     }
 
+    /// 鐘が鳴って二時間のうちに、修行したか。鐘の種類、文の番号、予定の分、時刻の理由だけを送る。
+    static func bell(_ rung: ElderMemory.Rung) {
+        AnalyticsManager.shared.track(.elderBell, properties: [
+            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why, "practised": rung.practised])
+    }
+
     private static var elderVoice: String {
         !ElderVoice.speaks ? "text_only" : ElderVoice.isEnabled ? "on" : "off"
     }

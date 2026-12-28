@@ -3881,5 +3881,27 @@
   "fr": "Si tu veilles encore, respire une fois. C’est assez pour ce soir.",
   "de": "Bist du noch wach? Ein Atemzug, das reicht für heute.",
   "pt-BR": "Se ainda está de pé, respire uma vez. Por hoje, isso basta."
+ },
+ {
+  "id": "ui.push.seat",
+  "face": "",
+  "ref": "",
+  "ja": "昨日の席が、あいているよ。いっしょに座ろう。",
+  "en": "Yesterday’s seat is still open. Let us sit.",
+  "es": "El asiento de ayer sigue libre. Sentémonos.",
+  "fr": "La place d’hier est encore libre. Asseyons-nous.",
+  "de": "Der Platz von gestern ist noch frei. Setzen wir uns.",
+  "pt-BR": "O lugar de ontem ainda está livre. Vamos sentar."
+ },
+ {
+  "id": "ui.k.seat",
+  "face": "",
+  "ref": "",
+  "ja": "修行の時刻",
+  "en": "Practice time",
+  "es": "Hora de práctica",
+  "fr": "Heure de pratique",
+  "de": "Übungszeit",
+  "pt-BR": "Hora da prática"
  }
 ]

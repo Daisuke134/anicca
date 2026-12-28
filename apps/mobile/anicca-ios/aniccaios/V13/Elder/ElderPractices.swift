@@ -94,7 +94,7 @@ struct ElderSitView: View {
         guard !counted else { return }
         counted = true
         record.sat(seconds: seconds)
-        if seconds >= 30 { V13Analytics.practiced(plan.kind == "walk" ? .walk : .sit) }
+        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds) }
     }
 }
 
@@ -122,7 +122,7 @@ struct ElderDeedView: View {
                                 $0.deedTurn += 1
                             }
                             record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
-                            V13Analytics.practiced(.deed)
+                            ElderRecord.practised(.deed)
                             ElderVoice.shared.bell()
                             answer = "deed.done"
                         }
@@ -186,7 +186,7 @@ struct ElderMirrorView: View {
         if kept { ElderVoice.shared.drop() }
         if current == ElderPath.precepts.count - 1 {
             record.remember { $0.hardPrecept = hard.first }
-            V13Analytics.practiced(.mirror)
+            ElderRecord.practised(.mirror)
             V13Analytics.answered("precepts_kept", String(ElderPath.precepts.count - hard.count))
         }
     }
@@ -507,10 +507,14 @@ struct ElderLearnedView: View {
             rows.append(Row(id: "hard", title: ui("k.hard"), value: ui("s." + hard), change: ui("m.hard")) { $0.hardPrecept = nil })
         }
         if let last = memory.noticed.last {
-            rows.append(Row(id: "bell", title: ui("k.bell"), value: String(format: "%d:%02d", last / 60, last % 60), change: ui("m.bell")) {
+            rows.append(Row(id: "bell", title: ui("k.bell"), value: ElderPath.clock(last), change: ui("m.bell")) {
                 $0.noticed = []
                 $0.bells = [:]
+                $0.resting = nil
             })
+        }
+        if let practised = memory.practised {
+            rows.append(Row(id: "seat", title: ui("k.seat"), value: ElderPath.clock(practised.minute), change: ui("m.bell")) { $0.practised = nil })
         }
         return rows
     }

@@ -48,7 +48,7 @@ class DailyWords(unittest.TestCase):
         """An iPhone banner shows two lines. The founder saw a longer text cut off with "…" on 2026-12-27."""
         rows = {row["id"]: row for row in json.loads((V13 / "Elder/elder-script.json").read_text())}
         path = (V13 / "Elder/ElderPath.swift").read_text()
-        ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew", "last"}
+        ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew", "last", "seat"}
         away = path.split("static let away:", 1)[1].split("static let bellDays", 1)[0]
         ids.update(re.findall(r'\(\d+,\s*"([^"]+)"\)', away))
         self.assertIn("sermon.chou.4", ids)
@@ -74,6 +74,15 @@ class DailyWords(unittest.TestCase):
         self.assertIn("ElderPath.pickable(", self.swift)
         menu = (V13 / "MenuSheet.swift").read_text()
         self.assertIn('accessibilityIdentifier("v13-menu-last-call")', menu)
+
+    def test_times_chosen_by_hand_stay_and_are_never_sent(self):
+        self.assertIn("var own: [Int]? { auto == true ? nil : minutes }", self.swift)
+        self.assertIn("ElderPath.minutes(chosen: saved?.own,", self.swift)
+        self.assertIn('accessibilityIdentifier("v13-daily-auto")', self.swift)
+        replace = (V13 / "OnboardingState.swift").read_text().split("private static func replace(", 1)[1]
+        self.assertIn("let elder = saved?.own == nil ? ElderPath.bells(", replace)
+        # A theme picked by hand stays on the device too: its words are reported only as "theme".
+        self.assertIn('text: line.theme == saved?.theme.rawValue ? "theme" : line.id', replace)
 
     def test_every_word_names_the_teaching_it_is_based_on(self):
         for word in self.words:

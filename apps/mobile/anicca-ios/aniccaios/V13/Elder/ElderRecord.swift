@@ -119,6 +119,15 @@ final class ElderRecord: ObservableObject {
         ReminderPlanner.scheduleNextDays()
     }
 
+    /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。`seconds` は座った・歩いた長さで、始めた時刻を出すため。
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0) {
+        V13Analytics.practiced(kind)
+        let start = Date().addingTimeInterval(-Double(seconds))
+        let time = Calendar.current.dateComponents([.hour, .minute], from: start)
+        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit) }
+        ReminderPlanner.scheduleNextDays()
+    }
+
     static func remember(_ change: (inout ElderMemory) -> Void) {
         let owner = ChatClient.currentOwner()
         var memory = ElderMemory.load(for: owner)
@@ -153,6 +162,7 @@ final class ElderRecord: ObservableObject {
             remember {
                 $0.lastDay = key
                 if $0.firstDay == nil { $0.firstDay = key }
+                $0.came(on: key)
             }
         }
         return missed

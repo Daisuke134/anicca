@@ -487,7 +487,7 @@ private struct SermonView: View {
                     $0.sermonDay = key
                     $0.sermonsHeard += 1
                 }
-                V13Analytics.practiced(.sermon)
+                ElderRecord.practised(.sermon)
             }
             onDone()
         }, endNote: ElderScript.lines[lines.last ?? ""]?.ref)
