@@ -261,6 +261,13 @@ check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 8), "no goal is a c
 check(old.goal == nil && old.goalAsked == nil, "old memory has no goal and needs no migration")
 
 // Marks come from the days already recorded, so someone who walked before this version has them at once.
+// The seventh day is celebrated once, on the day the row becomes seven.
+var glad = ElderMemory()
+check(!ElderPath.celebrates(glad, row: 6) && ElderPath.celebrates(glad, row: 7) && !ElderPath.celebrates(glad, row: 8), "only the seventh")
+glad.sevenSeen = true
+check(!ElderPath.celebrates(glad, row: 7), "once")
+check(try! JSONDecoder().decode(ElderMemory.self, from: original).sevenSeen == nil, "old memory still opens")
+
 func marks(_ days: Int, _ longest: Int, _ aware: Int) -> [ElderPath.Mark] { ElderPath.marks(practiceDays: days, longest: longest, aware: aware) }
 check(marks(0, 0, 0).isEmpty && ElderPath.nextMark(after: []) == .init(kind: .drop, count: 1), "a new person sees the first one ahead")
 check(marks(1, 1, 1) == [.init(kind: .drop, count: 1)], "one drop")

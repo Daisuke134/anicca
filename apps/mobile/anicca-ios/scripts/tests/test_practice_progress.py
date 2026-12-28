@@ -73,7 +73,17 @@ func after(_ more: [String: PracticeProgress.Entry], _ today: String) -> Practic
     PracticeProgress(entries: run.merging(more) { $1 }, today: today)
 }
 check(after([:],"2026-12-21").mend == nil, "nothing to join while the row still stands")
-check(after([:],"2026-12-22").mend == .init(days: 3, done: 0), "one day missed can be joined")
+// Rest passes come first: two to start with, one spent by itself for each missed day. Joining is only for what they cannot cover.
+let oneOff = after([:],"2026-12-22"), twoOff = after([:],"2026-12-23")
+check(oneOff.mend == nil && oneOff.practice.current == 3 && oneOff.practice.passes == 1 && oneOff.practice.rested == 1, "a pass covers one day")
+check(twoOff.mend == nil && twoOff.practice.current == 3 && twoOff.practice.passes == 0 && twoOff.practice.rested == 2, "two passes cover two days")
+check(oneOff.practiceDays == 3 && oneOff.practice.week == [false,false,true,true,true,false,false], "a covered day is not a day of practice")
+let backNext = after(["2026-12-22":some(1)],"2026-12-22").practice
+check(backNext.current == 4 && backNext.passes == 1 && backNext.rested == 1 && backNext.longest == 4, "one practice carries the row on after a covered day")
+check(after(["2026-12-22":some(1)],"2026-12-23").practice.rested == 0, "yesterday was practised")
+check(after([:],"2026-12-24").practice.current == 0 && after([:],"2026-12-24").practice.passes == 0, "three days off break the row")
+check(after([:],"2026-12-21").practice.stands == 2 && oneOff.practice.stands == 1 && twoOff.practice.stands == 0, "how long the row stands without the app")
+check(after([:],"2026-12-20").practice.stands == 3 && after([:],"2026-12-24").practice.stands == 0, "today's practice holds tomorrow too")
 check(after([:],"2026-12-24").mend == .init(days: 3, done: 0), "three days missed can be joined")
 check(after([:],"2026-12-25").mend == nil, "four days missed starts anew")
 let two = after(["2026-12-24":some(2)],"2026-12-24")
@@ -83,9 +93,42 @@ check(joined.practice.current == 4 && joined.practice.longest == 4 && joined.men
 check(joined.practiceDays == 4 && joined.practice.week == [true,true,true,false,false,false,true], "missed days stay missed")
 check(joined.streaks[.aware]!.current == 1, "each kind keeps its own run")
 check(after(["2026-12-24":some(4)],"2026-12-25").practice.current == 4, "the joined row still stands the next day")
-check(after(["2026-12-24":some(3)],"2026-12-26").mend == .init(days: 4, done: 0), "a joined row can be joined again")
-check(after(["2026-12-23":some(1),"2026-12-24":some(3)],"2026-12-24").practice.current == 2, "only the day of return joins")
-check(PracticeProgress(entries: ["2026-12-20":some(1)], today:"2026-12-22").mend == nil, "one day is not a row")
+check(after(["2026-12-24":some(3)],"2026-12-26").practice.current == 4, "a joined row has passes too")
+check(after(["2026-12-24":some(3)],"2026-12-28").mend == .init(days: 4, done: 0), "a joined row can be joined again")
+check(after(["2026-12-24":some(1),"2026-12-25":some(3)],"2026-12-25").practice.current == 2, "only the day of return joins")
+check(after(["2026-12-23":some(1),"2026-12-24":some(3)],"2026-12-24").practice.current == 5, "two days off are covered without joining")
+check(PracticeProgress(entries: ["2026-12-20":some(1)], today:"2026-12-24").mend == nil, "one day is not a row to join")
+check(PracticeProgress(entries: ["2026-12-20":some(1)], today:"2026-12-22").practice.current == 1, "the first drop is covered too")
+// Offsets from a fixed day; the row is long enough to see passes come back.
+func civil(_ n: Int) -> String {
+    var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(secondsFromGMT: 0)!
+    let f = DateFormatter(); f.calendar = c; f.timeZone = c.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+    return f.string(from: c.date(byAdding: .day, value: n, to: f.date(from: "2026-01-01")!)!)
+}
+func walk(_ days: [Int], _ today: Int, kinds: Int = 1) -> PracticeProgress {
+    PracticeProgress(entries: Dictionary(uniqueKeysWithValues: days.map { (civil($0), some(kinds)) }), today: civil(today))
+}
+check(walk(Array(0...20), 20).practice.passes == 2, "never more than two")
+check(walk([0, 1, 4, 5, 6, 7], 7).practice.passes == 0, "spent, and only six days so far")
+check(walk([0, 1, 4, 5, 6, 7, 8], 8).practice.passes == 1, "the seventh day brings one back")
+let spent = walk([0, 1, 4], 6)
+check(spent.practice.current == 0 && spent.mend == .init(days: 3, done: 0), "with no pass left, one day off can be joined")
+check(walk([0, 1, 4, 6], 6).practice.passes == 2, "a new walk starts with two")
+// Nobody loses a day when this rule arrives: no row is ever shorter than the old rule made it, and the total is untouched.
+func before(_ days: [Int], _ today: Int, _ kinds: Int) -> Int {
+    var run = 0, last: Int?
+    for d in days { let gap = last.map { d - $0 } ?? 99; run = gap == 1 || (gap <= 4 && run > 1 && kinds >= 3) ? run + 1 : 1; last = d }
+    return last.map { today - $0 <= 1 } == true ? run : 0
+}
+for mask in 0..<4096 {
+    let days = (0..<12).filter { mask >> $0 & 1 == 1 }
+    for kinds in [1, 3] {
+        let now = walk(days, 11, kinds: kinds)
+        check(now.practice.current >= before(days, 11, kinds), "a row got shorter")
+        check(now.practiceDays == days.count && now.practice.current <= days.count && (0...2).contains(now.practice.passes), "a covered day was counted")
+        check(now.practice.current == 0 || now.mend == nil || now.practice.doneToday, "joining offered while the row stands")
+    }
+}
 print("practice-progress actual Swift checks passed")
 '''
 

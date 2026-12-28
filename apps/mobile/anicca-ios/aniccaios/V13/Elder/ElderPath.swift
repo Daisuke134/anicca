@@ -85,6 +85,8 @@ struct ElderMemory: Codable, Equatable {
     var goal: Int?
     /// 日数を一度たずねたか。選ばずに進んだ人に、くり返し聞かない。
     var goalAsked: Bool?
+    /// 七日のお祝いを見せたか。一度だけ。
+    var sevenSeen: Bool?
 
     mutating func choose(goal: Int?) {
         self.goal = goal
@@ -344,7 +346,7 @@ enum ElderPath {
 
     // MARK: 水がめ
 
-    /// つづいた日が水になる。一日あくと空に戻る。つづいて、いっぱいになったら、器だけが大きくなる。
+    /// つづいた日が水になる。休みの札で守れないほどあくと、空に戻る。つづいて、いっぱいになったら、器だけが大きくなる。
     static func jarLine(row: Int, today: Bool) -> String {
         guard today else { return row == 0 ? "jar.empty" : "jar.none" }
         return row > 1 && jar(days: row).size > jar(days: row - 1).size ? "jar.full" : "jar.more"
@@ -368,6 +370,9 @@ enum ElderPath {
     static func showsRow(row: Int, doneToday: Bool, hour: Int, shown: Bool) -> Bool {
         row > 0 && !doneToday && hour >= 16 && !shown
     }
+
+    /// 七日のお祝い。つづく日が七になった、その一滴の時だけ。
+    static func celebrates(_ memory: ElderMemory, row: Int) -> Bool { row == 7 && memory.sevenSeen != true }
 
     // MARK: つづける日数
 
@@ -463,7 +468,7 @@ enum ElderPath {
     }
 
     /// 夜10時の、その日最後のひとこと。続いている日があり、その日の修行がまだの時に一度だけ。
-    /// 修行した日は、もう次の日の分になる。次の日も来なければ、続いた日が途切れるので、その先は予約しない。
+    /// 修行した日は、もう次の日の分になる。次の日も来ない人に毎晩は声をかけないので、その先は予約しない。
     static func lastCall(now: Date, row: Int, doneToday: Bool, quiet: [Date], bells: [Int], calendar: Calendar) -> Date? {
         guard row > 0, !bells.contains(where: { $0 > latestBell }),
               let day = calendar.date(byAdding: .day, value: doneToday ? 1 : 0, to: now),

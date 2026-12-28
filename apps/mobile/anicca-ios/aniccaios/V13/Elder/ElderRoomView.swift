@@ -374,7 +374,8 @@ struct ElderRoomView: View {
             case "ten": act = .ten
             case "month": act = .month
             case "vessels": act = .vessels
-            case "broken", "mend": act = .jar(dropping: false)
+            case "broken", "mend", "rest": act = .jar(dropping: false)
+            case "seven": act = .jar(dropping: true)
             case "guest", "chou", "yoru", "arrows": act = .sermon(scene)
             case "renew": act = .renew(trial: false)
             case "plans", "begun": showPlans = true

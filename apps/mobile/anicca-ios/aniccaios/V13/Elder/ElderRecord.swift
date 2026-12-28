@@ -21,16 +21,16 @@ final class ElderRecord: ObservableObject {
     func reload() {
         days = Self.log()?.days ?? [:]
         #if DEBUG || ELDER_SCENES
-        // 通しテストの写真用。いまの記録を三日前へずらし、あいだがあいた人の水がめを見せる。保存はしない。
+        // 通しテストの写真用。いまの記録を四日前へずらし、あいだがあいた人の水がめを見せる。保存はしない。
         if UserDefaults.standard.string(forKey: "elderScene") == "broken" {
             days = Dictionary(days.compactMap { key, day in
                 PracticeView.dayFormat.date(from: key)
-                    .flatMap { Calendar.current.date(byAdding: .day, value: -3, to: $0) }
+                    .flatMap { Calendar.current.date(byAdding: .day, value: -4, to: $0) }
                     .map { (Self.dayKey($0), day) }
             }, uniquingKeysWith: { first, _ in first })
         }
-        // 十二日つづけた人。mend は二日あいて今日ひとつした人、island は今日がまだの人。
-        let made = ["mend": [0] + Array(3...14), "island": Array(1...12)][UserDefaults.standard.string(forKey: "elderScene") ?? ""]
+        // 十二日つづけた人。mend は三日あいて今日ひとつした人、rest は昨日だけ休んだ人、island は今日がまだの人。seven は七日目。
+        let made = ["mend": [0] + Array(4...15), "rest": [0] + Array(2...12), "seven": Array(0...6), "island": Array(1...12)][UserDefaults.standard.string(forKey: "elderScene") ?? ""]
         if let made {
             days = Dictionary(uniqueKeysWithValues: made.compactMap { back in
                 Calendar.current.date(byAdding: .day, value: -back, to: Date()).map { date in
@@ -48,7 +48,8 @@ final class ElderRecord: ObservableObject {
     private static func showOutside(_ days: [String: PracticeLog.Day]) {
         let key = dayKey(), today = days[key] ?? .init()
         let progress = PracticeProgress(days: days, today: key)
-        ElderWidgetStore.save(day: key, aware: today.aware ?? 0, deeds: today.deeds ?? 0, days: progress.practiceDays)
+        ElderWidgetStore.save(day: key, aware: today.aware ?? 0, deeds: today.deeds ?? 0, days: progress.practiceDays,
+                              practice: progress.practice)
         showRow(progress.practice, on: key)
     }
 

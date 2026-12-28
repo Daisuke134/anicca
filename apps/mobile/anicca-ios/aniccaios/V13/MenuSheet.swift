@@ -19,6 +19,7 @@ struct V13MenuSheet: View {
     @State private var lastCall = false
     @State private var goal: Int?
     @State private var row = 0
+    @State private var passes = 0
     @State private var marks: [ElderPath.Mark] = []
     @State private var askingForNotifications = false
     @State private var authorization: UNAuthorizationStatus?
@@ -71,6 +72,23 @@ struct V13MenuSheet: View {
         }
     }
 
+    private var widgetSteps: String {
+        if #available(iOS 18.0, *) {
+            return L10n.t6(ja: "ホーム画面の何もない所を長く押し、左上の「編集」から「ウィジェットを追加」。「Anicca」を選びます。",
+                           en: "Touch and hold an empty part of the Home Screen. Tap Edit, then Add Widget, and choose Anicca.",
+                           es: "Mantén pulsado un hueco de la pantalla de inicio. Toca Editar, Añadir widget y elige Anicca.",
+                           fr: "Touche longuement une zone vide de l’écran d’accueil. Touche Modifier, Ajouter un widget, puis choisis Anicca.",
+                           de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt. Tippe auf „Bearbeiten“, „Widget hinzufügen“ und wähle Anicca.",
+                           ptBR: "Toque e segure uma área vazia da Tela de Início. Toque em Editar, Adicionar Widget e escolha Anicca.")
+        }
+        return L10n.t6(ja: "ホーム画面の何もない所を長く押し、左上の「＋」を押して「Anicca」を選びます。",
+                       en: "Touch and hold an empty part of the Home Screen. Tap + at the top left and choose Anicca.",
+                       es: "Mantén pulsado un hueco de la pantalla de inicio. Toca + arriba a la izquierda y elige Anicca.",
+                       fr: "Touche longuement une zone vide de l’écran d’accueil. Touche + en haut à gauche, puis choisis Anicca.",
+                       de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt. Tippe oben links auf + und wähle Anicca.",
+                       ptBR: "Toque e segure uma área vazia da Tela de Início. Toque em + no canto superior esquerdo e escolha Anicca.")
+    }
+
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "-"
@@ -103,6 +121,19 @@ struct V13MenuSheet: View {
                 .pickerStyle(.menu)
                 .accessibilityIdentifier("v13-menu-days")
             }
+            if row > 0 {
+                VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                    Label(L10n.t6(ja: "休みの札　あと\(passes)枚", en: "Rest passes left: \(passes)", es: "Pases de descanso: \(passes)",
+                                  fr: "Pauses restantes : \(passes)", de: "Ruhekarten übrig: \(passes)", ptBR: "Passes de descanso: \(passes)"), systemImage: "leaf")
+                    Text(L10n.t6(
+                        ja: "休んだ日を、一枚が守る。七日つづくごとに、一枚もどる。二枚まで。", en: "One pass covers a day off. Every seven days in a row brings one back, up to two.",
+                        es: "Un pase cubre un día de descanso. Cada siete días seguidos vuelve uno, hasta dos.", fr: "Une pause couvre un jour de repos. Tous les sept jours de suite, une revient, jusqu’à deux.",
+                        de: "Eine Ruhekarte trägt einen freien Tag. Alle sieben Tage in Folge kommt eine zurück, bis zu zwei.", ptBR: "Um passe cobre um dia de descanso. A cada sete dias seguidos volta um, até dois."))
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("v13-menu-passes")
+            }
             ForEach(marks, id: \.self) { mark in
                 Label(name(mark), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.green)
             }
@@ -114,7 +145,8 @@ struct V13MenuSheet: View {
         }
         .onAppear {
             goal = ElderMemory.load(for: ChatClient.currentOwner()).goal
-            row = ElderRecord.current.practice.current
+            let practice = ElderRecord.current.practice
+            (row, passes) = (practice.current, practice.passes)
             marks = ElderRecord.marks
         }
     }
@@ -166,6 +198,15 @@ struct V13MenuSheet: View {
                     .onAppear { lastCall = ReminderPlanner.callsLast }
                     .disabled(!proactive)
                     .accessibilityIdentifier("v13-menu-last-call")
+                    Label {
+                        VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                            Text(L10n.t6(ja: "長老をホーム画面に置く", en: "Keep the elder on your Home Screen", es: "Pon al anciano en la pantalla de inicio",
+                                         fr: "Garder l’ancien sur l’écran d’accueil", de: "Den Alten auf den Home-Bildschirm legen", ptBR: "Deixar o ancião na Tela de Início"))
+                            Text(widgetSteps).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                    } icon: { Image(systemName: "square.grid.2x2") }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("v13-menu-widget")
                     Button {
                         Task { await notificationSettings() }
                     } label: {

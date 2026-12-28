@@ -425,6 +425,7 @@ final class OfflineScreensTests: XCTestCase {
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
+                     ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -432,7 +433,7 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertTrue(element(ready).waitForExistence(timeout: 60), "The scene did not open: \(scene)")
             shot(name)
             if scene == "broken" {
-                // Three days were missed: the row is zero, the total stays.
+                // Three days were missed, more than the passes cover: the row is zero, the total stays.
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND label CONTAINS %@", said.inRow)).firstMatch.exists, "The row did not go back to zero.")
                 XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
             }

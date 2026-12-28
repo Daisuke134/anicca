@@ -19,9 +19,20 @@ struct PracticeProgress {
         let doneToday: Bool
         /// Oldest first, today last.
         let week: [Bool]
+        /// Rest passes left. Only `practice` has them.
+        var passes = 0
+        /// Days off a pass covered just before today's practice, or up to today while today is still open.
+        var rested = 0
+        /// How many more days the row stands if nothing else is practised.
+        var stands: Int { current == 0 ? 0 : passes + (doneToday ? 1 : 0) }
     }
 
-    /// A row that broke a few days ago. Three kinds of practice on one day join it again.
+    /// A walk starts with this many rest passes and never holds more. A missed day spends one by itself, and
+    /// every seventh day in the row brings one back. Nothing is stored: the same days always give the same answer.
+    static let passLimit = 2
+    static let passEvery = 7
+
+    /// A row that broke a few days ago, with too few passes to cover the gap. Three kinds of practice on one day join it again.
     struct Mend: Equatable {
         /// Days in the row before the gap.
         let days: Int
@@ -120,28 +131,39 @@ struct PracticeProgress {
         func streak(_ days: Set<Date>, mending: Bool = false, on day: Date? = nil) -> Streak {
             var best = 0
             var run = 0
+            var passes = Self.passLimit
+            var rested = 0
             var previous: Date?
             for date in days.sorted() {
                 let gap = previous.map { distance($0, date) } ?? .max
+                // Passes come first. Three kinds of practice join only what the passes cannot cover.
+                let covered = mending && gap <= passes + 1
                 let joined = mending && gap <= Self.mendGap + 1 && run > 1 && kinds[date, default: 0] >= Self.mendKinds
-                run = gap == 1 || joined ? run + 1 : 1
+                rested = covered ? gap - 1 : 0
+                if covered { passes -= rested } else if !joined { passes = Self.passLimit }
+                run = gap == 1 || covered || joined ? run + 1 : 1
+                if run % Self.passEvery == 0 { passes = min(Self.passLimit, passes + 1) }
                 best = max(best, run)
                 previous = date
             }
             guard let lastDay = day ?? lastDay else { return Streak(current: 0, longest: best, doneToday: false, week: []) }
             // Today remains open for practice; explicit zero is not a moral failure.
-            let standing = previous.map { distance($0, lastDay) <= 1 } ?? false
+            let off = previous.map { max(0, distance($0, lastDay) - 1) } ?? .max
+            let standing = off <= (mending ? passes : 0)
             let week = (-6...0).map { delta in
                 calendar.date(byAdding: .day, value: delta, to: lastDay).map(days.contains) ?? false
             }
-            return Streak(current: standing ? run : 0, longest: best, doneToday: days.contains(lastDay), week: week)
+            let doneToday = days.contains(lastDay)
+            return Streak(current: standing ? run : 0, longest: best, doneToday: doneToday, week: week,
+                          passes: mending && standing ? passes - off : 0, rested: !mending || !standing ? 0 : doneToday ? rested : off)
         }
         practice = streak(practiced, mending: true)
         if let lastDay, let last = practiced.filter({ $0 < lastDay }).max() {
-            let before = streak(practiced.filter { $0 <= last }, mending: true, on: last).current
+            let before = streak(practiced.filter { $0 <= last }, mending: true, on: last)
             let today = kinds[lastDay, default: 0]
-            mend = (2...Self.mendGap + 1).contains(distance(last, lastDay)) && before > 1 && today < Self.mendKinds
-                ? Mend(days: before, done: today) : nil
+            let off = distance(last, lastDay) - 1
+            mend = off > before.passes && off <= Self.mendGap && before.current > 1 && today < Self.mendKinds
+                ? Mend(days: before.current, done: today) : nil
         } else {
             mend = nil
         }

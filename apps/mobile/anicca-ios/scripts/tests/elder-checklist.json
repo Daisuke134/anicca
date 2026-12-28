@@ -217,6 +217,34 @@
   "picture": "59-mend"
  },
  {
+  "scene": "水がめ",
+  "what": "最初の一滴のあと、明日どうなるかを日数の札の中で言う",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "明日も修行すれば、二滴目。",
+  "picture": "08-jar"
+ },
+ {
+  "scene": "水がめ",
+  "what": "七日目に、一から七まで順に灯り、長老が喜ぶ。一度だけ",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderPath.celebrates(",
+  "picture": "70-seven"
+ },
+ {
+  "scene": "水がめ",
+  "what": "休んだ日を休みの札が守り、つづく日が切れない",
+  "file": "V13/PracticeProgress.swift",
+  "proof": "static let passLimit = 2",
+  "picture": "69-rest"
+ },
+ {
+  "scene": "水がめ",
+  "what": "休みの札の残りと、ウィジェットの置き方がメニューにある",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-passes",
+  "picture": "40-menu"
+ },
+ {
   "scene": "アプリの外",
   "what": "夕方、今日の修行がまだなら、カメラの横に、つづく日が出る。修行すると消える",
   "file": "V13/Elder/ElderRecord.swift",
