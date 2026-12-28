@@ -204,6 +204,20 @@ check(closed == 2 && cut.speeds(closed) == [875, nil] && cut.marks(closed) == [.
 let (played, playedCount) = finishBeats(3, 10.2, [0.875, 5.875, 9.75])
 check(playedCount == 3 && played.speeds(playedCount) == [875, 875, -250], "keep early taps when the sound did play")
 
+// A delayed task can pass over several unplayed beats. Do not replay or score them.
+var resumed = ElderBeats()
+check(resumed.shouldPlay(0, at: 0), "initial sound")
+resumed.tap(at: 0.875)
+resumed.tap(at: 5.5)
+for i in 1...2 { check(!resumed.shouldPlay(i, at: 15.1), "do not replay missed deadlines") }
+check(resumed.shouldPlay(3, at: 15.1), "resume on the current sound")
+resumed.tap(at: 15.875)
+let playable = resumed.finish(played: 4, at: 20)
+check(playable == 2 && resumed.speeds(playable) == [875,875] && resumed.sway == 0, "unplayed sounds are not missed responses")
+var expired = ElderBeats()
+for i in 0..<12 { check(!expired.shouldPlay(i, at: 60.1), "no calls after the work ends") }
+check(expired.finish(played: 0, at: 60) == 0, "nothing played")
+
 // Tap when you notice: by yourself and by the call are counted apart.
 var notices = ElderNotices()
 check(notices.tap(at: 14) && notices.own == 1 && notices.gaps == [14], "noticed alone")

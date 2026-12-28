@@ -53,7 +53,7 @@ struct ElderWorkView: View {
             ElderStage(face: "happy", text: said.isEmpty ? ui("t." + plan.kind) : said, note: remaining,
                        ring: open ? nil : elapsed / total, speaker: false) {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    Button(action: tap) {
+                    Button(action: { tap() }) {
                         Text(ui(listens ? "tap" : "aware")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
                     }
                     .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-tap")
@@ -145,12 +145,7 @@ struct ElderWorkView: View {
         phase = .running
         if !listens {
             // 画面を消してポケットに入れても続く。イヤホンのボタンが「気づいた」になる。
-            ElderVoice.shared.hold(title: ui("t.notice")) {
-                guard phase == .running else { return }
-                ear += 1
-                tap()
-                ElderVoice.shared.drop()
-            }
+            ElderVoice.shared.hold(title: ui("t.notice")) { tap(fromEar: true) }
             ElderVoice.shared.bell()
         }
         UIApplication.shared.isIdleTimerDisabled = true
@@ -167,6 +162,9 @@ struct ElderWorkView: View {
         if listens {
             for beat in 0..<Int(total / ElderBeats.gap) {
                 guard await reach(Double(beat) * ElderBeats.gap) else { return }
+                let now = CACurrentMediaTime() - begun
+                guard now < total else { break }
+                guard beats.shouldPlay(beat, at: now) else { continue }
                 ElderVoice.shared.drop()
                 rung = beat + 1
             }
@@ -199,11 +197,16 @@ struct ElderWorkView: View {
         return false
     }
 
-    private func tap() {
+    private func tap(fromEar: Bool = false) {
         let now = CACurrentMediaTime() - begun
+        guard phase == .running, now < total else { return }
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         guard listens else {
             show(ui(notices.tap(at: now) ? "said.own" : "said.back"))
+            if fromEar {
+                ear += 1
+                ElderVoice.shared.drop()
+            }
             return
         }
         // イヤホンでは音がおくれて届くので、その分を引く。

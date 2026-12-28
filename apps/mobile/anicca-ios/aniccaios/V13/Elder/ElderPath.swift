@@ -325,6 +325,16 @@ struct ElderBeats: Equatable {
     static let gap = 5.0
     private static let lead = 0.45
     private(set) var taps: [Int: Double] = [:]
+    private var skipped: Set<Int> = []
+
+    /// 処理が止まっている間に次の音の受付に移ったら、その音は鳴らさず、採点もしない。
+    mutating func shouldPlay(_ beat: Int, at second: Double) -> Bool {
+        guard second < Double(beat + 1) * Self.gap - Self.lead else {
+            skipped.insert(beat)
+            return false
+        }
+        return true
+    }
 
     /// `second` は最初の音からの秒。音のすぐ前に押した時は、その音の分。同じ音に二度目は数えない。
     @discardableResult
@@ -339,10 +349,15 @@ struct ElderBeats: Equatable {
     /// 鳴らなかった音への先押しは、速さの集計にも含めない。
     /// まだ押せる最後の音だけを未判定にする。時刻は tap と同じく音の遅れを引いた値。
     mutating func finish(played: Int, at second: Double) -> Int {
-        taps = taps.filter { $0.key < played }
-        guard played > 0 else { return 0 }
-        let waiting = taps[played - 1] == nil && second < Double(played) * Self.gap - Self.lead
-        return waiting ? played - 1 : played
+        var issued = (0..<played).filter { !skipped.contains($0) }
+        if let last = issued.last, taps[last] == nil, second < Double(last + 1) * Self.gap - Self.lead {
+            issued.removeLast()
+        }
+        var answers: [Int: Double] = [:]
+        for (index, beat) in issued.enumerated() { answers[index] = taps[beat] }
+        taps = answers
+        skipped.removeAll()
+        return issued.count
     }
 
     /// その人の、いつもの速さ（まん中の値）。
