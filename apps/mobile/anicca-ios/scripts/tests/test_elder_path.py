@@ -39,6 +39,48 @@ let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
 check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
 check(next.tasteUsed == true && next.tasteDay == "2026-12-28", "taste state survives a restart")
 
+// Run the bell button's decision against a local day and one person's saved memory.
+final class ElderRecord {
+    static var today = "2026-12-28"
+    static func dayKey() -> String { today }
+    var memory = ElderMemory()
+    var aware = 0
+    var countedDay = ""
+    var afterNotice: String?
+    func notice(on day: String? = nil) {
+        aware += 1
+        countedDay = day ?? Self.today
+        if let afterNotice { Self.today = afterNotice }
+    }
+    func remember(_ change: (inout ElderMemory) -> Void) { change(&memory) }
+}
+let record = ElderRecord()
+var showingFirst = false
+func tapBell() {
+    // BELL_TAP
+}
+record.notice()
+tapBell()
+check(showingFirst && record.aware == 2, "another notice leaves the first manual bell available")
+showingFirst = false
+record.memory.manualBellWord = "my bell"
+let declined = try! JSONEncoder().encode(record.memory)
+record.memory = try! JSONDecoder().decode(ElderMemory.self, from: declined)
+check(record.memory.manualBellWord == "my bell", "personal phrase survives a restart")
+tapBell()
+check(!showingFirst && record.aware == 3, "closing the card persists through a restart")
+ElderRecord.today = "2026-12-29"
+tapBell()
+check(showingFirst && record.aware == 4, "the next local day offers a new sit")
+showingFirst = false
+record.memory = try! JSONDecoder().decode(ElderMemory.self, from: original)
+check(record.memory.manualBellWord == nil, "another person has no saved phrase")
+tapBell()
+check(showingFirst, "another person has their own first bell")
+record.afterNotice = "2026-12-30"
+tapBell()
+check(record.memory.manualBellDay == record.countedDay, "midnight during a tap must not spend tomorrow's bell")
+
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -683,10 +725,20 @@ class ElderPathTests(unittest.TestCase):
         for condition in ("authorized", "!plan.paused", "count > 0", "plan.lastCall != false"):
             self.assertIn(condition, gate)
 
+    def test_manual_bell_word_uses_erasable_personal_memory(self):
+        bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+        self.assertNotIn("v13.oneTapBell.word", bell)
+        self.assertIn("record.memory.manualBellWord", bell)
+        self.assertIn("record.remember { $0.manualBellWord =", bell)
+        self.assertIn("ElderMemory.erase(for: owner", (V13 / "MainTabsView.swift").read_text())
+
     def test_every_practice_but_a_noticing_tap_sets_the_bell(self):
         for path in V13.rglob("*.swift"):
             for call in re.findall(r"V13Analytics\.practiced\((.+?)\)", path.read_text()):
-                self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                if path.name == "OneTapBellView.swift":
+                    self.assertEqual(call, '.aware, by: "self"')
+                else:
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
@@ -747,7 +799,10 @@ class ElderPathTests(unittest.TestCase):
             main = Path(tmp) / "main.swift"
             crisis = (V13 / "CrisisSupport.swift").read_text()
             medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
-            main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
+            bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+            # Omit analytics, audio and animation on the command line.
+            tap = bell.split("private func tap() {", 1)[1].split("V13Analytics.practiced", 1)[0]
+            main.write_text(HARNESS.replace("// BELL_TAP", tap).replace("import Foundation\n", "import Foundation\n" + medicine, 1))
             exe = Path(tmp) / "elder"
             build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
