@@ -427,6 +427,7 @@ def test_elder_answer_rules_cover_source_harm_conditions_karma_and_crisis_first(
     assert 'Separate what a teaching source says from your own interpretation' in system
     assert 'never say "many teachers say" or similar without support' in system
     assert 'Never promise that an action is harmless or that no harm will follow' in system
+    assert 'name at least one real limit, risk, or person who could be hurt' in system
     assert 'say how the answer differs for each: whether the person knew, was deceived, or did not check' in system
     assert 'Karma is intention; keep it separate from its result' in system
     assert 'For any mention of suicide or self-harm, before any precepts, karma, or teaching' in system
