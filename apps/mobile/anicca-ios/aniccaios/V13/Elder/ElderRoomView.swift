@@ -257,9 +257,9 @@ struct ElderRoomView: View {
         case .taste:
             ElderTasteView(onSit: {
                 record.remember { $0.tasteUsed = true }
-                act = .tasteSit(ElderPath.tasteSit(days: record.memory.sitDays, level: record.memory.level, worry: record.memory.worry))
+                self.act = .tasteSit(ElderPath.tasteSit(days: record.memory.sitDays, level: record.memory.level, worry: record.memory.worry))
             }, onUsual: {
-                act = .sit(plan())
+                self.act = .sit(plan())
             })
         case .tasteSit(let plan):
             ElderSitView(plan: plan, record: record, onDeep: {}, onMore: nil, onDone: { early in
