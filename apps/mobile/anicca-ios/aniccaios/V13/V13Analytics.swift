@@ -55,7 +55,7 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.firstObservedOpen, properties: ["flow": flow])
     }
 
-    enum PaywallStage: String { case entry, compare, reminder, plans }
+    enum PaywallStage: String { case entry, compare, reminder, plans, begun }
     enum PaywallDismissal: String { case free, close }
     static func paywallStage(_ stage: PaywallStage, flowID: String, by: PaywallDismissal? = nil) {
         guard flowID.hasPrefix("v13-") else { return }
@@ -90,8 +90,8 @@ enum V13Analytics {
 
     /// 長老がホームで何をすすめたか。`elder_practice` と並べると、すすめた言葉で人が本当に動いた割合がわかる。
     /// すすめの種類と、声か字かだけを送る。
-    static func offered(_ offer: String) {
-        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": elderVoice])
+    static func offered(_ offer: String, textOnly: Bool = false) {
+        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
     }
 
     private static var elderVoice: String {

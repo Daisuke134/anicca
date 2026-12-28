@@ -52,7 +52,18 @@ class Measurement(unittest.TestCase):
         self.assertEqual(screens.count("onFree: { dismissPaywall(.free) }"), 3)
         self.assertIn("onDismiss: { dismissPaywall(.free) }", screens)
         self.assertIn("Button(action: { dismissPaywall(.close) })", screens)
-        self.assertIn("onPurchaseSuccess: onPurchaseSuccess", screens)
+        self.assertIn("begun = (trial, info) } else { onPurchaseSuccess(info) }", screens)
+        self.assertIn("if let info = begun.info { onPurchaseSuccess(info) }", screens)
+        # A restored trial goes straight on: only a new purchase may say "your days have begun".
+        self.assertIn("onRestored: onPurchaseSuccess", screens)
+        price = (APP / "Onboarding/PaywallVariantBView.swift").read_text()
+        restore = price[price.index("private func restorePurchases()"):]
+        self.assertIn("(onRestored ?? onPurchaseSuccess)(customerInfo)", restore)
+        steps = (APP / "Onboarding/PaywallIntroSteps.swift").read_text()
+        trial = steps[steps.index("init?(_ info: CustomerInfo)"):]
+        self.assertIn("plan.isActive, plan.willRenew", trial[:trial.index("self.init(")])
+        self.assertIn("told = await RenewalNotice.registered(for: trial.end)", steps)
+        self.assertIn("if begun == nil, PaywallGateVariant.showsCloseButton(", screens)
         self.assertIn("plansFirst ? .plans : .entry", screens)
         self.assertIn("trialDays == nil ? .plans : .reminder", screens)
         self.assertEqual(screens.count("dismissPaywall(."), 5)

@@ -80,6 +80,7 @@ struct ElderMemory: Codable, Equatable {
     var pathShown: Int?
     var learnedShown: Bool?
     var monthShown: Bool?
+    var relief: ElderRelief?
 
     mutating func addSit(seconds: Int, on day: String) -> Int {
         let total = spareSeconds + max(0, seconds)
@@ -192,6 +193,13 @@ enum ElderPath {
 
     static func hasDeepAccess(entitled: Bool, until: Date?, now: Date = Date()) -> Bool {
         entitled && (until.map { $0 > now } ?? true)
+    }
+
+    /// お試しが、たったいま始まったか。買い直しや復元で「はじまったよ」と言わないため。
+    static func trialJustBegan(trial: Bool, bought: Date?, end: Date?, now: Date = Date()) -> Bool {
+        guard trial, let bought, let end else { return false }
+        let passed = now.timeIntervalSince(bought)
+        return end > now && passed >= 0 && passed < 600
     }
 
     static func canChooseLength(hour: Int, deep: Bool) -> Bool {

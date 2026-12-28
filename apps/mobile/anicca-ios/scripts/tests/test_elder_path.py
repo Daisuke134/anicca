@@ -25,6 +25,15 @@ for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
     let continuing = ElderScript.returnLines(worry: worry, streak: 1)
     check(continuing == Array(expected.dropLast()), "no jar message when practice continued via notifications")
 }
+let original = try! JSONEncoder().encode(ElderMemory())
+var old = try! JSONDecoder().decode(ElderMemory.self, from: original)
+check(old.relief == nil, "old memory needs no migration")
+old.relief = ElderRelief()
+old.relief?.moneyDay = "2026-01-01"
+let stored = try! JSONEncoder().encode(old)
+let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
+check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
+
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -75,6 +84,16 @@ check(ElderPath.hasDeepAccess(entitled: true, until: nil, now: now), "lifetime")
 check(ElderPath.hasDeepAccess(entitled: true, until: now.addingTimeInterval(1), now: now), "trial")
 check(!ElderPath.hasDeepAccess(entitled: true, until: now, now: now), "expired")
 check(!ElderPath.hasDeepAccess(entitled: false, until: nil, now: now), "no entitlement")
+// "Your seven days have begun" is said only to someone whose trial began now.
+let trialEnd = now.addingTimeInterval(7 * 86_400)
+check(ElderPath.trialJustBegan(trial: true, bought: now, end: trialEnd, now: now), "trial began now")
+check(!ElderPath.trialJustBegan(trial: false, bought: now, end: trialEnd, now: now), "paid without a trial")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(-3 * 86_400), end: trialEnd, now: now), "restored on day three")
+check(!ElderPath.trialJustBegan(trial: true, bought: now, end: nil, now: now), "no end date")
+check(ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(-599), end: trialEnd, now: now), "within ten minutes")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(-600), end: trialEnd, now: now), "ten minutes is over")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(120), end: now.addingTimeInterval(60), now: now), "starts after it ends")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(1), end: trialEnd, now: now), "not started yet")
 let options = [5, 10, 15, 20, 30, 45, 60]
 check(ElderPath.sitLengths == options, "fixed lengths")
 for hour in [3, 4, 20, 21] {
@@ -256,7 +275,7 @@ class ElderPathTests(unittest.TestCase):
             medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
             main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
             exe = Path(tmp) / "elder"
-            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "OnboardingConfig.swift"),
+            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             run = subprocess.run([str(exe), str(SCRIPT)], capture_output=True, text=True)

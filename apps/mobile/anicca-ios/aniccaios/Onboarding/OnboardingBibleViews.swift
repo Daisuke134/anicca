@@ -105,6 +105,8 @@ struct PaywallFlowContainer: View {
     @State private var stage: V13Analytics.PaywallStage
     @State private var didDismiss = false
     @State private var trialDays: Int?
+    /// お試しがいま始まった人にだけ、いつ何が起きるかを1枚見せてから進む。
+    @State private var begun: (trial: PaywallBegunStepView.Trial, info: CustomerInfo?)?
     @EnvironmentObject private var appState: AppState
 
     init(onPurchaseSuccess: @escaping (CustomerInfo) -> Void, onDismiss: @escaping () -> Void,
@@ -113,6 +115,12 @@ struct PaywallFlowContainer: View {
         self.onDismiss = onDismiss
         self.flowID = flowID
         _stage = State(initialValue: plansFirst ? .plans : .entry)
+        #if DEBUG || ELDER_SCENES
+        // 通しテストの写真用。買わずに、お試しが始まった直後の1枚を見せる。
+        if UserDefaults.standard.string(forKey: "elderScene") == "begun" {
+            _begun = State(initialValue: (.init(start: Date(), end: Date().addingTimeInterval(7 * 86_400)), nil))
+        }
+        #endif
     }
 
     private func dismissPaywall(_ by: V13Analytics.PaywallDismissal) {
@@ -127,7 +135,13 @@ struct PaywallFlowContainer: View {
         ZStack(alignment: .topTrailing) {
             AppBackground()
 
-            switch step {
+            if let begun {
+                PaywallBegunStepView(trial: begun.trial) {
+                    if let info = begun.info { onPurchaseSuccess(info) } else { onDismiss() }
+                }
+                .onAppear { V13Analytics.paywallStage(.begun, flowID: flowID) }
+                .transition(.opacity)
+            } else { switch step {
             case .primer:
                 PaywallPrimerStepView(next: { step = .planSelection })
                     .transition(.opacity)
@@ -143,15 +157,18 @@ struct PaywallFlowContainer: View {
             case .planSelection:
                 PaywallVariantBView(
                     variant: "b",
-                    onPurchaseSuccess: onPurchaseSuccess,
+                    onPurchaseSuccess: { info in
+                        if let trial = PaywallBegunStepView.Trial(info) { begun = (trial, info) } else { onPurchaseSuccess(info) }
+                    },
                     onDismiss: { dismissPaywall(.free) },
-                    flowID: flowID
+                    flowID: flowID,
+                    onRestored: onPurchaseSuccess
                 )
                     .onAppear { V13Analytics.paywallStage(.plans, flowID: flowID) }
                 .transition(.opacity)
-            }
+            } }
 
-            if PaywallGateVariant.showsCloseButton(
+            if begun == nil, PaywallGateVariant.showsCloseButton(
                 flowID: flowID,
                 variant: PaywallGateVariant.resolve(offeringIdentifier: appState.cachedOffering?.identifier)
             ) {
@@ -175,6 +192,7 @@ struct PaywallFlowContainer: View {
         // the shared motion token instead of teleporting (AUDIT §8).
         .animation(AppMotion.move, value: step)
         .animation(AppMotion.move, value: stage)
+        .animation(AppMotion.move, value: begun?.trial)
         // Start the real RevenueCat offering fetch as soon as the paywall
         // container appears, so the plan cards are ready when they render.
         .task {

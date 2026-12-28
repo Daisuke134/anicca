@@ -55,8 +55,20 @@ enum RenewalNotice {
         return store.bool(forKey: Saved.trial)
     }
 
+    /// 更新案内の予定日は、通知前の朝も回答後も振り返りを出さない。
+    static func scheduledToday(now: Date = Date(), in store: UserDefaults = .standard) -> Bool {
+        guard let end = store.object(forKey: Saved.end) as? Date, let ask = store.object(forKey: Saved.ask) as? Date,
+              ask < end, now < end else { return false }
+        return Calendar.current.isDate(ask, inSameDayAs: now)
+    }
+
     static func answered(in store: UserDefaults = .standard) {
         store.set(store.object(forKey: Saved.end) as? Date, forKey: Saved.answered)
+    }
+
+    /// 知らせを組んだ期限が、この期限と同じか。
+    static func isSet(for end: Date, in store: UserDefaults = .standard) -> Bool {
+        (store.object(forKey: Saved.end) as? Date) == end
     }
 
     static func update(_ info: CustomerInfo) {
@@ -64,13 +76,13 @@ enum RenewalNotice {
         center.removePendingNotificationRequests(withIdentifiers: [id])
         let store = UserDefaults.standard
         store.removeObject(forKey: Saved.end)
-        guard let plan = info.entitlements.active.values.first, plan.willRenew, let end = plan.expirationDate else { return }
+        // 始まりの1枚と同じ契約だけを見る。ほかの権利の期限で知らせない。
+        guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew, let end = plan.expirationDate else { return }
         let trial = plan.periodType == .trial
         let yearly = (plan.latestPurchaseDate.map { end.timeIntervalSince($0) } ?? 0) > 300 * 86_400
         guard trial || yearly else { return }
         let calendar = Calendar.current
-        guard let day = calendar.date(byAdding: .day, value: trial ? -PaywallIntro.noticeDays : -7, to: end),
-              let fire = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day) else { return }
+        guard let fire = fires(end: end, trial: trial) else { return }
         store.set(end, forKey: Saved.end)
         store.set(fire, forKey: Saved.ask)
         store.set(trial, forKey: Saved.trial)
@@ -82,6 +94,25 @@ enum RenewalNotice {
         let trigger = UNCalendarNotificationTrigger(
             dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    /// 「知らせる」と約束してよいか。通知が許されていて、この期限の知らせが本当に登録されている時だけ。
+    static func registered(for end: Date) async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        // 買った直後は、登録が少し遅れて終わる。
+        for _ in 0..<6 {
+            let status = await center.notificationSettings().authorizationStatus
+            guard [.authorized, .provisional, .ephemeral].contains(status) else { return false }
+            if isSet(for: end), await center.pendingNotificationRequests().contains(where: { $0.identifier == id }) { return true }
+            guard (try? await Task.sleep(nanoseconds: 500_000_000)) != nil else { return false }
+        }
+        return false
+    }
+
+    static func fires(end: Date, trial: Bool) -> Date? {
+        let calendar = Calendar.current
+        return calendar.date(byAdding: .day, value: trial ? -PaywallIntro.noticeDays : -7, to: end)
+            .flatMap { calendar.date(bySettingHour: 10, minute: 0, second: 0, of: $0) }
     }
 }
 
@@ -126,9 +157,10 @@ struct PaywallPage<Picture: View, Content: View, Extra: View>: View {
     var words = ""
     let go: String
     let goID: String
-    let freeID: String
+    var freeID = ""
     let onGo: () -> Void
-    let onFree: () -> Void
+    /// 買ったあとの1枚には、「無料のまま」がない。
+    var onFree: (() -> Void)?
     @ViewBuilder var picture: Picture
     @ViewBuilder var content: Content
     @ViewBuilder var extra: Extra
@@ -152,7 +184,9 @@ struct PaywallPage<Picture: View, Content: View, Extra: View>: View {
                 }
                 VStack(spacing: AstryxTokens.space.s4) {
                     Button(go, action: onGo).buttonStyle(PaywallButtonStyle()).accessibilityIdentifier(goID)
-                    Button(ui("d.free"), action: onFree).buttonStyle(PaywallButtonStyle(free: true)).accessibilityIdentifier(freeID)
+                    if let onFree {
+                        Button(ui("d.free"), action: onFree).buttonStyle(PaywallButtonStyle(free: true)).accessibilityIdentifier(freeID)
+                    }
                 }
                 .padding(.top, AstryxTokens.space.s1)
                 extra
@@ -245,9 +279,9 @@ struct PaywallReminderStepView: View {
             }
         }, onFree: onFree) { EmptyView() } content: {
             VStack(spacing: AstryxTokens.space.s2) {
-                row(ui("d.today"), ui("d.todaysub"))
-                if trialDays > notice { row(PaywallIntro.inDays(trialDays - notice), ui("d.tell"), lit: true) }
-                row(PaywallIntro.inDays(trialDays), ui("d.paid"))
+                PaywallDayRow(day: ui("d.today"), detail: ui("d.todaysub"))
+                if trialDays > notice { PaywallDayRow(day: PaywallIntro.inDays(trialDays - notice), detail: ui("d.tell"), lit: true) }
+                PaywallDayRow(day: PaywallIntro.inDays(trialDays), detail: ui("d.paid"))
             }
         } extra: {
             if trialDays > 3 {
@@ -267,8 +301,15 @@ struct PaywallReminderStepView: View {
         }
         .task { ElderVoice.shared.say("offer.remind") }
     }
+}
 
-    private func row(_ day: String, _ detail: String, lit: Bool = false) -> some View {
+/// いつ、何が起きるか、の1行。
+struct PaywallDayRow: View {
+    let day: String
+    let detail: String
+    var lit = false
+
+    var body: some View {
         HStack(spacing: AstryxTokens.space.s2) {
             Text(day).foregroundStyle(lit ? ElderInk.onLamp : PaywallLook.glow).frame(width: 86, alignment: .leading)
             Text(detail).frame(maxWidth: .infinity, alignment: .leading)
@@ -279,5 +320,66 @@ struct PaywallReminderStepView: View {
         .padding(AstryxTokens.space.s3)
         .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.container).fill(lit ? ElderInk.lamp : PaywallLook.card))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// お試しが始まった直後の1枚。いつ何が起きるかを、本当の期限の日付で見せる。
+struct PaywallBegunStepView: View {
+    struct Trial: Equatable {
+        let start: Date
+        let end: Date
+
+        init(start: Date, end: Date) { self.start = start; self.end = end }
+
+        init?(_ info: CustomerInfo) {
+            // 更新を止めてある人に「ここから有料」と言わない。
+            guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew,
+                  ElderPath.trialJustBegan(trial: plan.periodType == .trial, bought: plan.latestPurchaseDate, end: plan.expirationDate),
+                  let start = plan.latestPurchaseDate, let end = plan.expirationDate else { return nil }
+            self.init(start: start, end: end)
+        }
+    }
+
+    let trial: Trial
+    let next: () -> Void
+    /// 知らせが登録されたと分かるまで、「知らせる」と約束しない。
+    @State private var told = false
+
+    private func date(_ day: Date) -> String {
+        day.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: L10n.lang)))
+    }
+    private var title: String {
+        let days = PaywallIntro.spelled(max(1, Int((trial.end.timeIntervalSince(trial.start) / 86_400).rounded())))
+        return L10n.t6(ja: "\(days)日間が、はじまったよ", en: "Your \(days) days have begun", es: "Tus \(days) días han empezado",
+                       fr: "Tes \(days) jours ont commencé", de: "Deine \(days) Tage haben begonnen", ptBR: "Seus \(days) dias começaram")
+    }
+
+    var body: some View {
+        PaywallPage(title: title, go: ui("next"), goID: "paywall-begun-continue", onGo: next) {
+            ElderFace(face: "excited").frame(width: 170, height: 200)
+        } content: {
+            VStack(spacing: AstryxTokens.space.s2) {
+                PaywallDayRow(day: ui("d.today"), detail: L10n.t6(
+                    ja: "日中は、1時間まで好きな長さで座れる", en: "In the daytime, sit any length up to 1 hour",
+                    es: "De día, siéntate el tiempo que quieras, hasta 1 hora", fr: "En journée, assieds-toi le temps que tu veux, jusqu’à 1 heure",
+                    de: "Tagsüber sitzt du, so lange du willst, bis zu 1 Stunde", ptBR: "De dia, sente o tempo que quiser, até 1 hora"))
+                if let ask = RenewalNotice.fires(end: trial.end, trial: true), ask > Date() {
+                    PaywallDayRow(day: date(ask), detail: told
+                        ? L10n.t6(ja: "もうすぐ終わると、わたしが知らせる", en: "I will tell you it is ending soon", es: "Te avisaré de que termina pronto",
+                                  fr: "Je te préviendrai que la fin approche", de: "Ich sage dir, dass es bald endet", ptBR: "Vou avisar que está acabando")
+                        : L10n.t6(ja: "この日から、アプリを開いた時に聞く", en: "From this day, I will ask when you open the app",
+                                  es: "Desde ese día, te preguntaré al abrir la app", fr: "Dès ce jour, je te demanderai à l’ouverture de l’app",
+                                  de: "Ab diesem Tag frage ich, wenn du die App öffnest", ptBR: "A partir desse dia, vou perguntar ao abrir o app"),
+                        lit: true)
+                }
+                PaywallDayRow(day: date(trial.end), detail: L10n.t6(
+                    ja: "ここから有料。24時間前までに止めれば、お金はかからない", en: "Paid from here. Cancel at least 24 hours before and you pay nothing",
+                    es: "Desde aquí se paga. Si cancelas al menos 24 horas antes, no pagas nada", fr: "Payant à partir d’ici. Annule au moins 24 heures avant et tu ne paies rien",
+                    de: "Ab hier kostet es. Kündige mindestens 24 Stunden vorher und du zahlst nichts", ptBR: "A partir daqui é pago. Cancele pelo menos 24 horas antes e não paga nada"))
+            }
+        } extra: { EmptyView() }
+        .task {
+            told = await RenewalNotice.registered(for: trial.end)
+        }
     }
 }
