@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// 1回たたくだけの鐘。音とふるえが返り、今日の「気づいた +1」がひとつ増える。
-/// 言葉は自分で変えられ、友だちに送れる。その日の最初の1回のあとだけ、
+/// 友だちに送れる。その日の最初の1回のあとだけ、
 /// 長老のひとことを出して1分の座りへ進める。
 struct OneTapBellView: View {
     @ObservedObject var record: ElderRecord
@@ -12,19 +12,9 @@ struct OneTapBellView: View {
     @State private var sittingPlan: ElderPath.Sit?
     @State private var pulse = false
 
-    static let maxWordLength = 16
-
-    private static var defaultWord: String {
+    private var word: String {
         L10n.lang == "ko" ? "알아차림 +1" : L10n.t6(ja: "気づいた +1", en: "noticed +1", es: "notado +1",
                 fr: "remarqué +1", de: "bemerkt +1", ptBR: "notado +1")
-    }
-
-    private var word: String { record.memory.manualBellWord ?? Self.defaultWord }
-
-    private var wordBinding: Binding<String> {
-        Binding(get: { word }, set: { value in
-            record.rememberBell { $0.manualBellWord = value.isEmpty ? nil : String(value.prefix(Self.maxWordLength)) }
-        })
     }
 
     private var count: Int { record.day.aware ?? 0 }
@@ -33,15 +23,6 @@ struct OneTapBellView: View {
 
     static var title: String {
         L10n.lang == "ko" ? "종" : L10n.t6(ja: "鐘", en: "Bell", es: "Campana", fr: "Cloche", de: "Glocke", ptBR: "Sino")
-    }
-
-    private var wordLabel: String {
-        L10n.lang == "ko" ? "문구" : L10n.t6(ja: "ことば", en: "Words", es: "Palabras", fr: "Mots", de: "Worte", ptBR: "Palavras")
-    }
-
-    private var maxNote: String {
-        L10n.lang == "ko" ? "최대 16자" : L10n.t6(ja: "16字まで", en: "Up to 16 characters", es: "Hasta 16 caracteres",
-                fr: "Jusqu’à 16 caractères", de: "Bis zu 16 Zeichen", ptBR: "Até 16 caracteres")
     }
 
     private var countText: String {
@@ -115,18 +96,6 @@ struct OneTapBellView: View {
                         .accessibilityIdentifier("one-tap-bell-count")
                 }
                 .frame(maxWidth: .infinity)
-                VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-                    Text(wordLabel)
-                        .font(AstryxTokens.font.label)
-                        .foregroundStyle(AstryxTokens.color.textSecondary)
-                    TextField("", text: wordBinding)
-                        .astryxField()
-                        .accessibilityLabel(wordLabel)
-                        .accessibilityIdentifier("one-tap-bell-word")
-                    Text(maxNote)
-                        .font(AstryxTokens.font.label)
-                        .foregroundStyle(AstryxTokens.color.textSecondary)
-                }
                 VStack(spacing: AstryxTokens.space.s2) {
                     ShareLink(item: shareMessage) {
                         Label(shareTitle, systemImage: "square.and.arrow.up")

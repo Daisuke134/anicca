@@ -130,9 +130,6 @@ bellStore.refused = nil
 record.notice()
 tapBell()
 check(showingFirst && record.days[ElderRecord.today]?.aware == 2 && V13Analytics.events == 1, "another notice leaves the first manual bell available")
-record.rememberBell { $0.manualBellWord = "my bell" }
-record.reload()
-check(record.memory.manualBellWord == "my bell", "personal phrase survives a reload")
 tapBell()
 check(!showingFirst && record.days[ElderRecord.today]?.aware == 3 && V13Analytics.events == 2, "closing the card persists through a restart")
 ElderRecord.today = "2026-12-29"
@@ -142,10 +139,10 @@ check(showingFirst && record.memory.manualBellDay == "2026-12-29" && record.days
 ElderRecord.afterNotice = nil
 ChatClient.person = .guest("two")
 record.reload()
-check(record.memory.manualBellWord == nil, "another person has no saved phrase")
+check(record.memory.manualBellDay == nil, "another person has not rung the bell")
 let otherMemory = PracticeLog.storageKey(for: ChatClient.person)! + ".elder"
 bellStore.data[otherMemory] = damaged
-record.rememberBell { $0.manualBellWord = "another bell" }
+record.rememberBell { $0.manualBellDay = "another day" }
 let callsBeforeDamage = ReminderPlanner.calls
 tapBell()
 check(!showingFirst && V13Analytics.events == 4 && bellStore.data(forKey: otherMemory) == damaged, "do not overwrite unreadable memory")
@@ -1303,27 +1300,20 @@ class ElderPathTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("swift"), "needs Swift")
     def test_manual_bell_korean(self):
         bell = (V13 / "Elder/OneTapBellView.swift").read_text()
-        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        menu = (V13 / "MenuSheet.swift").read_text()
         code = (V13 / "OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
-        code += '\nL10n.lang = "ko"\nlet count = 3, word = "my bell"\n'
-        for field in ("title", "defaultWord", "wordLabel", "maxNote", "countText", "shareTitle", "shareMessage", "sitTitle"):
+        code += '\nL10n.lang = "ko"\nlet count = 3\n'
+        for field in ("title", "word", "countText", "shareTitle", "shareMessage", "sitTitle"):
             body = bell.split(f"var {field}: String {{", 1)[1].split("\n    }", 1)[0]
             code += f"var {field}: String {{{body}\n}}\n"
-        code += "print(title, defaultWord, wordLabel, maxNote, countText, shareTitle, shareMessage, sitTitle, separator: \"\\n\")"
+        code += "print(title, word, countText, shareTitle, shareMessage, sitTitle, separator: \"\\n\")"
         result = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, check=True)
         self.assertEqual(result.stdout.splitlines(), [
-            "종", "알아차림 +1", "문구", "최대 16자", "3회", "친구에게 보내기",
-            "my bell", "하루 1분, 종을 한 번만 쳐 보세요.", "https://aniccaai.com/go/anicca?ct=app_bell", "1분 앉기",
+            "종", "알아차림 +1", "3회", "친구에게 보내기",
+            "알아차림 +1", "하루 1분, 종을 한 번만 쳐 보세요.", "https://aniccaai.com/go/anicca?ct=app_bell", "1분 앉기",
         ])
-        self.assertIn('icon: "bell", label: OneTapBellView.title', room)
+        self.assertIn('destination(OneTapBellView.title, "hand.tap", "bell")', menu)
         self.assertIn("Text(Self.title)", bell)
-
-    def test_manual_bell_word_uses_erasable_personal_memory(self):
-        bell = (V13 / "Elder/OneTapBellView.swift").read_text()
-        self.assertNotIn("v13.oneTapBell.word", bell)
-        self.assertIn("record.memory.manualBellWord", bell)
-        self.assertIn("record.rememberBell { $0.manualBellWord =", bell)
-        self.assertIn("ElderMemory.erase(for: owner", (V13 / "MainTabsView.swift").read_text())
 
     def test_every_practice_but_a_noticing_tap_sets_the_bell(self):
         for path in V13.rglob("*.swift"):

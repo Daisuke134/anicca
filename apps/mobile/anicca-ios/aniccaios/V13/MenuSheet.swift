@@ -156,6 +156,7 @@ struct V13MenuSheet: View {
                             destination(ElderScript.ui("t.beat"), "waveform", "beat") { onWork("beat") }
                             destination(ElderScript.ui("t.gong"), "waveform.badge.exclamationmark", "gong") { onWork("gong") }
                         }
+                        destination(OneTapBellView.title, "hand.tap", "bell") { onWork("bell") }
                     }
                 }
                 if let onLearned {

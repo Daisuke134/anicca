@@ -24,6 +24,7 @@ struct ElderRoomView: View {
     @State private var choosingLength = false
     @State private var showMenu = false
     @State private var showBell = false
+    @State private var bellAfterMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
     @State private var plansFlowID = "v13-elder"
@@ -50,13 +51,18 @@ struct ElderRoomView: View {
         .onDisappear { ElderVoice.shared.hush() }
         .sheet(isPresented: $showMenu, onDismiss: {
             record.reload()   // メニューで選んだ日数を、水がめにも出す
-            // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
+            // メニューが閉じきってから開く。重ねると、次の画面が出ないことがある。
+            if bellAfterMenu {
+                bellAfterMenu = false
+                showBell = true
+            }
             guard plansAfterMenu else { return }
             plansAfterMenu = false
             plansFlowID = "v13-elder"
             showPlans = true
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
+                guard kind != "bell" else { bellAfterMenu = true; return }
                 let minutes = kind == "beat" || kind == "gong" ? 5 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
@@ -191,8 +197,6 @@ struct ElderRoomView: View {
         HStack(spacing: AstryxTokens.space.s2) {
             ElderRound(icon: "line.3.horizontal", label: ui("menu"), id: "elder-menu") { showMenu = true }
             Spacer()
-            ElderRound(icon: "bell", label: OneTapBellView.title,
-                       id: "one-tap-bell-open") { showBell = true }
             ElderSpeaker()
         }
     }
@@ -498,6 +502,7 @@ struct ElderRoomView: View {
             case "month": act = .month
             case "vessels": act = .vessels
             case "times": act = .times
+            case "bell": showBell = true
             case "stand", "notice": act = .sit(.init(kind: scene, minutes: 2, full: 2))
             case "fit": act = .sit(.init(kind: scene, minutes: 0, full: 0, chosen: true))
             case "beat", "gong": act = .sit(.init(kind: scene, minutes: 5, full: 5))

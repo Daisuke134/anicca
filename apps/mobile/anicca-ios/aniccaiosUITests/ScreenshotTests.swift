@@ -420,6 +420,18 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-work-later")
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
 
+        // The bell to strike by hand opens after the menu has closed. The first strike of a day offers one minute.
+        tap("elder-menu")
+        reveal(element("v13-menu-bell"))
+        tap("v13-menu-bell")
+        XCTAssertTrue(element("one-tap-bell").waitForExistence(timeout: 10), "The menu did not open the bell.")
+        shot("87-bell")
+        tap("one-tap-bell")
+        XCTAssertTrue(element("one-tap-bell-sit").waitForExistence(timeout: 10), "The first strike did not offer one minute.")
+        shot("88-bell-first")
+        tap("one-tap-bell-first-close")
+        tap("one-tap-bell-close")
+
         // The one thing handed over now depends on the hour: a sermon in the morning, a walk or a sit later.
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The elder's room did not return.")
         if element("elder-main").label == said.listen {
