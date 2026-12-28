@@ -305,6 +305,13 @@ final class ReminderPlannerTests: XCTestCase {
         }
     }
 
+    /// 前の版で保存した予約に lastCall は無い。読めないと停止扱いになり、鐘が全部止まる。
+    func testScheduleSavedBeforeTheLastCallStillRings() throws {
+        let saved = try JSONDecoder().decode(ReminderPlanner.Schedule.self, from: Data(#"{"paused":false,"reserved":[]}"#.utf8))
+        XCTAssertFalse(saved.paused)
+        XCTAssertNil(saved.lastCall)
+    }
+
     func testTimeZoneChangeCannotRepeatToday() async {
         var tokyo = calendar
         tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
@@ -321,6 +328,14 @@ final class ReminderPlannerTests: XCTestCase {
             DailyWordPlan(theme: .anger, minutes: [1290, 435, 435, -1, 9999]).save(for: "A", in: defaults)
             XCTAssertEqual(DailyWordPlan.load(for: "A", in: defaults), DailyWordPlan(theme: .anger, minutes: [435, 1290]))
             XCTAssertNil(DailyWordPlan.load(for: "B", in: defaults))
+            // Saved before the elder chose times: still the person's own. A theme can be picked while the elder keeps the times.
+            XCTAssertEqual(DailyWordPlan.load(for: "A", in: defaults)?.own, [435, 1290])
+            DailyWordPlan(theme: .anger, minutes: [435], auto: true).save(for: "A", in: defaults)
+            let trusted = DailyWordPlan.load(for: "A", in: defaults)
+            XCTAssertNil(trusted?.own)
+            var memory = ElderMemory()
+            memory.practise(at: when(6, 8), day: "2026-03-06", minute: 455, sat: true)
+            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [425, 750, 1200]))
             XCTAssertEqual(DailyWordPlan(minutes: []).minutes, [480])
             XCTAssertEqual(DailyWordPlan(minutes: [1, 2, 3, 4]).minutes, [1, 2, 3])
         }

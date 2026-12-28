@@ -36,6 +36,12 @@
          <TestPlanReference
             reference = "container:aniccaios/OnboardingTap.xctestplan">
          </TestPlanReference>
+         <TestPlanReference
+            reference = "container:aniccaios/ElderWalk-ja.xctestplan">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:aniccaios/ElderWalk-en.xctestplan">
+         </TestPlanReference>
       </TestPlans>
       <MacroExpansion>
          <BuildableReference

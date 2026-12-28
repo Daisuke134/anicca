@@ -35,7 +35,7 @@ struct OnboardingView: View {
                                          onDismiss: { if reply == nil { reply = "offer.stay" } },
                                          flowID: "v13-onboarding", plansFirst: false)
                 } else {
-                    ElderFirstMinuteView(record: elder) {
+                    ElderFirstMinuteView(record: elder, asksHeard: true) {
                         if ChatView.isEntitled() { state.advance() } else {
                             offering = true
                             V13Analytics.onboardingPaywallArrived()
