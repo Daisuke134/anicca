@@ -617,6 +617,47 @@ for slot in 0..<3 {
     check(Double(sent) / 10 == ElderMemory.Draw.chance, "the written chance is the real one \(slot)")
 }
 for roll in 0..<10 { check((0..<3).filter { !ElderMemory.Draw(id: "x", roll: roll).lot($0, hard: false).sent }.count <= 1, "one a day at most") }
+func checkActivePractice() {
+    let day = "2026-12-29"
+    let fire = Date(timeIntervalSince1970: 1_798_498_800)
+    let deadline = fire.addingTimeInterval(7200)
+    for roll in [0, 9] {
+        var base = ElderMemory()
+        base.lots = true
+        let draw = base.draw(on: day, id: "active", roll: roll)!.draw
+        let signal = ElderMemory.Rung(at: fire, kind: "usual", text: "x", minute: 480,
+                                      why: "new", lot: draw.lot(0, hard: false))
+        check(base.register(signal, on: day, firstPlan: true), "register current bell")
+        base.rung = [signal]
+        let start = deadline.addingTimeInterval(-0.25)
+        for qualifies in [false, true] {
+            var m = base
+            let prior = ElderMemory.Rung(at: fire.addingTimeInterval(-9000), kind: "usual", text: "y", minute: 330, why: "earlier")
+            m.rung = [prior, signal, .init(at: deadline.addingTimeInterval(1800), kind: "usual", text: "z", minute: 630, why: "future")]
+            check(m.takeRung(now: deadline, activeStarts: [start]) == [prior], "only defer matching window")
+            check(m.rung == [signal], "keep pending and replace future reservations")
+            check(m.takeRung(now: deadline.addingTimeInterval(15), activeStarts: [start]).isEmpty,
+                  "another plan while practising must still wait")
+            if qualifies { m.practise(at: start, day: day, minute: 599, sat: true) }
+            let result = m.takeRung(now: deadline.addingTimeInterval(45))
+            check(result.count == 1 && result[0].practised == qualifies && m.comparable(result[0]),
+                  "qualifying practice reports its actual start, without extending the window")
+            check(m.takeRung(now: deadline.addingTimeInterval(90)).isEmpty, "take once")
+        }
+        for outside in [fire.addingTimeInterval(-1), deadline] {
+            var m = base
+            check(m.takeRung(now: deadline, activeStarts: [outside]) == [signal],
+                  "do not defer work outside the half-open window")
+        }
+        var revoked = base
+        check(revoked.takeRung(now: deadline, activeStarts: [start]).isEmpty, "pending before withdrawal")
+        revoked.lots = false
+        revoked.practise(at: start, day: day, minute: 599, sat: true)
+        let rows = revoked.takeRung(now: deadline.addingTimeInterval(60))
+        check(!rows.contains(where: { revoked.comparable($0) }), "withdrawal while waiting")
+    }
+}
+checkActivePractice()
 func checkLotRegressions() {
     let day = "2026-12-29"
     var memory = ElderMemory()

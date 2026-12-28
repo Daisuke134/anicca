@@ -84,6 +84,7 @@ struct ElderSitView: View {
         }
         .onDisappear {
             if sitting.phase == .running { count(sitting.stop()) }
+            else if sitting.phase == .finished, !early { count(plan.minutes * 60) }
             ElderVoice.shared.hush()
         }
     }
@@ -96,8 +97,9 @@ struct ElderSitView: View {
     private func count(_ seconds: Int) {
         guard !counted else { return }
         counted = true
+        guard let start = ElderRecord.endSitting(sitting.sittingID) else { return }
         record.sat(seconds: seconds)
-        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, as: plan.kind) }
+        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, as: plan.kind, start: start) }
     }
 }
 

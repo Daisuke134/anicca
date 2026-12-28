@@ -248,23 +248,28 @@ struct ElderMemory: Codable, Equatable {
     }
 
     /// 二時間たった鐘を取り出す。まだ鳴っていない鐘は、予約を作り直すのでここで捨てる。
-    mutating func takeRung(now: Date) -> [Rung] {
+    /// 期限内に始めた一座が終わるまでは、実践の有無を確定しない。判定の二時間は延ばさない。
+    mutating func takeRung(now: Date, activeStarts: [Date] = []) -> [Rung] {
+        func ready(_ bell: Rung) -> Bool {
+            now.timeIntervalSince(bell.at) >= 7200 &&
+                !activeStarts.contains { (0..<7200).contains($0.timeIntervalSince(bell.at)) }
+        }
         let pending = rung ?? []
         let past = pending.filter { $0.at <= now }
-        rung = past.filter { now.timeIntervalSince($0.at) < 7200 }
+        rung = past.filter { !ready($0) }
         let byID = Dictionary(grouping: pending.compactMap { $0.lot?.id }, by: { $0 })
         var taken = Set<String>()
         for (day, draw) in draws ?? [:] {
             for (id, slot) in draw.assignments ?? [:] {
                 if slot.taken { taken.insert(id) }
                 if (byID[id]?.count ?? 0) > 1 { draws?[day]?.assignments?[id]?.excluded = true }
-                if byID[id] != nil && now.timeIntervalSince(slot.original.at) >= 7200 {
+                if byID[id] != nil && ready(slot.original) {
                     draws?[day]?.assignments?[id]?.taken = true
                 }
             }
         }
         return past.filter { bell in
-            guard now.timeIntervalSince(bell.at) >= 7200 else { return false }
+            guard ready(bell) else { return false }
             guard let id = bell.lot?.id else { return true }
             return byID[id]?.count == 1 && !taken.contains(id)
         }

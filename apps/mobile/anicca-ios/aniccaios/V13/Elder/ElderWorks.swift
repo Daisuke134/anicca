@@ -17,6 +17,7 @@ struct ElderWorkView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var phase = Phase.intro
     @State private var begun = 0.0
+    @State private var sittingID: UUID?
     @State private var elapsed = 0.0
     @State private var said = ""
     @State private var notices = ElderNotices()
@@ -150,7 +151,9 @@ struct ElderWorkView: View {
         // 音を消した人には、震えだけで呼ぶ。電車の中でもできる。
         sign = ElderVoice.isEnabled ? "sound" : "touch"
         // 音のワークは、最初の音を0秒とする。押す用意のために三秒あける。
-        begun = CACurrentMediaTime() + (listens ? 3 : 0)
+        let preparation = listens ? 3.0 : 0.0
+        begun = CACurrentMediaTime() + preparation
+        sittingID = ElderRecord.beginSitting(at: Date().addingTimeInterval(preparation))
         phase = .running
         if !listens {
             // 画面を消してポケットに入れても続く。イヤホンのボタンが「気づいた」になる。
@@ -268,10 +271,11 @@ struct ElderWorkView: View {
         ElderVoice.shared.hush()
         ElderVoice.shared.bell()
         phase = .done
+        guard let start = ElderRecord.endSitting(sittingID) else { return }
         record.sat(seconds: seconds)
         if seconds >= 30 {
             practised = true
-            ElderRecord.practised(.sit, seconds: seconds, as: plan.kind)
+            ElderRecord.practised(.sit, seconds: seconds, as: plan.kind, start: start)
         }
         if listens {
             let marks = self.marks

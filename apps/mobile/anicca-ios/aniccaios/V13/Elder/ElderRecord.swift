@@ -119,10 +119,34 @@ final class ElderRecord: ObservableObject {
         ReminderPlanner.scheduleNextDays()
     }
 
-    /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。`seconds` は座った・歩いた長さで、始めた時刻を出すため。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, as sitting: String? = nil) {
+    /// 休止や画面復帰があっても、終了時刻から開始を推定しない。進行中の印は保存・送信しない。
+    private struct Sitting {
+        let at: Date
+        let owner: ChatClient.Owner?
+        let generation: UUID
+    }
+    private static var running: [UUID: Sitting] = [:]
+
+    static func beginSitting(at date: Date = Date()) -> UUID {
+        let id = UUID()
+        running[id] = Sitting(at: date, owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)
+        return id
+    }
+
+    static var activeStarts: [Date] {
+        let owner = ChatClient.currentOwner(), generation = AppState.shared.chatGeneration
+        return running.values.compactMap { $0.owner == owner && $0.generation == generation ? $0.at : nil }
+    }
+
+    static func endSitting(_ id: UUID?) -> Date? {
+        guard let id, let session = running.removeValue(forKey: id),
+              session.owner == ChatClient.currentOwner(), session.generation == AppState.shared.chatGeneration else { return nil }
+        return session.at
+    }
+
+    /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。座る・歩くときは実際に始めた時刻を渡す。
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, as sitting: String? = nil, start: Date = Date()) {
         V13Analytics.practiced(kind)
-        let start = Date().addingTimeInterval(-Double(seconds))
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
         remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: max(kind == .sit || kind == .walk ? 1 : 0, seconds / 60)) }

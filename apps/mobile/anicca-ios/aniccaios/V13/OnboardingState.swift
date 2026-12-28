@@ -449,7 +449,7 @@ enum ReminderPlanner {
             var memory = ElderMemory.load(for: person)
             memory.countSilent(plan.reserved, now: now) { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
             memory.settle(usual: DailyWordPlan.defaults(count: 3))
-            let results = memory.takeRung(now: now)
+            let results = memory.takeRung(now: now, activeStarts: ElderRecord.activeStarts)
             memory.save(for: person)
             if !results.isEmpty {
                 let stored = ElderMemory.load(for: person)
