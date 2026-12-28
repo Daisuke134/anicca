@@ -16,15 +16,19 @@ def test_native_emergency_plist_disables_worktrees():
     if not p.exists(): p=Path(__file__).with_name("com.anicca.disk-watchdog.plist")
     assert plistlib.loads(p.read_bytes())["EnvironmentVariables"]["LIFE_MANAGER_DISK_WORKTREE_MODE"]=="disabled"
 
-@pytest.mark.parametrize("mode", ["disabled","unknown"])
-def test_emergency_mode_skips_discovery_and_sweep(tmp_path, monkeypatch, mode):
-    monkeypatch.setenv("LIFE_MANAGER_DISK_WORKTREE_MODE",mode)
+@pytest.mark.parametrize("mode", ["disabled","unknown",None])
+@pytest.mark.parametrize("owner", ["zombie-worktree","worktree-dependencies"])
+def test_emergency_mode_skips_discovery_and_sweep(tmp_path, monkeypatch, mode, owner):
+    if mode is None:
+        monkeypatch.delenv("LIFE_MANAGER_DISK_WORKTREE_MODE",raising=False)
+    else:
+        monkeypatch.setenv("LIFE_MANAGER_DISK_WORKTREE_MODE",mode)
     monkeypatch.setattr(dc,"_default_bootstrap_health",lambda *_:{"status":"not-applicable"})
     g=dc.HostDiskGovernor(home=tmp_path,state_dir=tmp_path/"state",usage=lambda:(0,1),lsof=lambda _:"confirmed-closed")
     monkeypatch.setattr(g,"_worktree_candidates",lambda **_:pytest.fail("worktree discovery forbidden"))
     assert g.discover_candidates(deadline=0)==[]
     target=tmp_path/"test-worktree"; target.mkdir()
-    r=g.sweep([{"path":target,"class":"regenerable_output","owner":"zombie-worktree","discovery":"allowlisted"}])
+    r=g.sweep([{"path":target,"class":"regenerable_output","owner":owner,"discovery":"allowlisted"}])
     assert target.exists() and r["preserved_reasons"]["worktree_cleanup_disabled"]==1
 
 def test_cached_only_upstream_must_preserve(tmp_path):

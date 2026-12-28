@@ -42,6 +42,7 @@ def _repo_with_three_worktrees(tmp_path: Path, repo_relative: str = "Projects/li
 
 
 def _governor_with_fake_proofs(home: Path, monkeypatch, clock: list[float], cost: float):
+    monkeypatch.setenv("LIFE_MANAGER_DISK_WORKTREE_MODE", "enabled")
     governor = MODULE.HostDiskGovernor(home=home, state_dir=home / "state",
                                        lsof=lambda _path: "confirmed-closed", usage=lambda: (0, 1))
     governor.clock = lambda: clock[0]

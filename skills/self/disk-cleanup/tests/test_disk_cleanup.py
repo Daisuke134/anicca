@@ -34,6 +34,11 @@ def stub_bootstrap_health_for_governor_unit_tests(monkeypatch) -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def enable_worktree_cleanup_for_governor_unit_tests(monkeypatch) -> None:
+    monkeypatch.setenv("LIFE_MANAGER_DISK_WORKTREE_MODE", "enabled")
+
+
 def test_tier_boundaries_use_bytes() -> None:
     assert classify_tier(20 * GiB) == "NORMAL"
     assert classify_tier(20 * GiB - 1) == "PREVENTIVE"
