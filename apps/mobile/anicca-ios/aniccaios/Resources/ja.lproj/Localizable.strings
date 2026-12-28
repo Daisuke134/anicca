@@ -1451,6 +1451,7 @@
 "paywall_b_trial_badge" = "3日間無料";
 "paywall_b_load_failed" = "プランを読み込めませんでした。通信環境をご確認の上、再試行してください。";
 "paywall_b_purchase_failed" = "購入を完了できませんでした。支払いが済んでいる時は「購入を復元」を押してください。";
+"paywall_b_restore_empty" = "復元できる有効な購入が見つかりませんでした。";
 "paywall_b_restore_failed" = "購入を復元できませんでした。通信環境をご確認の上、再試行してください。";
 "paywall_b_retry" = "プランを再読み込み";
 
