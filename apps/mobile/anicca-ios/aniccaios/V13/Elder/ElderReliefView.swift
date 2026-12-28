@@ -23,6 +23,7 @@ struct ElderReliefView: View {
     let visit: Visit
     let onDone: (Bool) -> Void
     @Environment(\.scenePhase) private var phase
+    @State private var consent = ElderRelief.ViewConsent(build: AnalyticsManager.shared.elderTestBuild)
     @State private var presented = false
     @State private var offeredBuild: String?
     @State private var share = false
@@ -38,11 +39,20 @@ struct ElderReliefView: View {
                         .buttonStyle(ElderButtonStyle())
                         .accessibilityIdentifier("elder-relief-next")
                 }
+            } else if case .pending = consent {
+                ElderPanel(title: ElderReliefCopy.trialTitle) {
+                    Text(ElderReliefCopy.trialNotice).font(ElderFont.small)
+                    Button(ElderReliefCopy.keepLocal) { choose(false) }
+                        .buttonStyle(ElderButtonStyle(quiet: true))
+                        .accessibilityIdentifier("elder-relief-local")
+                    Button(ElderReliefCopy.shareView) { choose(true) }
+                        .buttonStyle(ElderButtonStyle(quiet: true))
+                        .accessibilityIdentifier("elder-relief-share-view")
+                } footer: { EmptyView() }
             } else {
                 ElderPanel(title: ElderReliefCopy.prompt(worry: visit.worry == "none" ? nil : ui("w." + visit.worry))) {
                     ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
                     if offeredBuild != nil {
-                        Text(ElderReliefCopy.trialNotice).font(ElderFont.small)
                         Toggle(ElderReliefCopy.share, isOn: $share)
                             .font(ElderFont.small)
                             .accessibilityIdentifier("elder-relief-share")
@@ -62,14 +72,30 @@ struct ElderReliefView: View {
                         .accessibilityIdentifier("elder-relief-skip")
                 }
                 .disabled(!presented || response.isClosed)
+                .onAppear { show(phase) }
+                .onChange(of: phase) {
+                    if $0 == .active { show($0) } else {
+                        share = false
+                        offeredBuild = nil
+                        consent = .local
+                    }
+                }
             }
         }
-        .onAppear { show(phase) }
-        .onChange(of: phase) { if $0 == .active { show($0) } else { share = false } }
+    }
+
+    private func choose(_ shareView: Bool) {
+        guard phase == .active else { return }
+        guard visit.current(ElderMemory.load(for: visit.owner)) else { onDone(false); return }
+        consent.choose(share: shareView, currentBuild: AnalyticsManager.shared.elderTestBuild)
     }
 
     private func show(_ phase: ScenePhase) {
-        guard phase == .active, !response.isClosed else { return }
+        guard phase == .active, !response.isClosed else {
+            // 選択直後、問いの初回表示前に前面を離れた場合も許可を持ち越さない。
+            if phase != .active { consent = .local }
+            return
+        }
         guard visit.current(ElderMemory.load(for: visit.owner)),
               !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil else {
             onDone(false)
@@ -87,7 +113,7 @@ struct ElderReliefView: View {
         }
         guard claimed else { onDone(false); return }
         presented = true
-        offeredBuild = AnalyticsManager.shared.elderTestBuild
+        offeredBuild = consent.takeBuild(currentBuild: AnalyticsManager.shared.elderTestBuild)
         if offeredBuild != nil { V13Analytics.offered(question, textOnly: true) }
     }
 

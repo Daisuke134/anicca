@@ -32,18 +32,6 @@ struct aniccaiosApp: App {
                     ReviewPromptCoordinator.shared.recordAppOpen()
                     await PushTokenService.shared.recordAppOpen()
                 }
-                .onOpenURL { url in
-                    guard url.scheme == "anicca" else { return }
-
-                    // 4-daily affirmation deep link: anicca://quote/<qid>
-                    if url.host == "quote" {
-                        let qid = url.lastPathComponent
-                        if !qid.isEmpty && qid != "quote" {
-                            QuoteNavigationCoordinator.shared.request(quoteID: qid, alertBody: nil)
-                        }
-                        return
-                    }
-                }
         }
     }
 }

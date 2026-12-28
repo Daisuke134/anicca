@@ -19,6 +19,17 @@ struct V13Root: View {
             }
         }
         .environmentObject(state)
+        .onOpenURL { url in
+            guard url.scheme == "anicca" else { return }
+            if url.absoluteString == "anicca://elder/seven-drops", !state.showingOnboardingPaywall {
+                state.sevenDropsRequested = true
+            } else if url.host == "quote" {
+                let qid = url.lastPathComponent
+                if !qid.isEmpty && qid != "quote" {
+                    QuoteNavigationCoordinator.shared.request(quoteID: qid, alertBody: nil)
+                }
+            }
+        }
         .animation(.easeInOut(duration: 0.25), value: state.step)
         // ZStack直付けだと子要素のidが隠れる(Maestroが v13-s00-continue を見失う)ため、背景の透明ビューに付ける
         .background(Color.clear.accessibilityIdentifier("v13-root-step-\(state.step)"))

@@ -29,7 +29,19 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     }
     precondition(Copy.skip == skip && Copy.local == local, lang)
     precondition(Copy.share.contains("Mixpanel") && Copy.share.contains(optional), lang)
-    precondition(Copy.trialNotice.contains("Mixpanel") && Copy.trialNotice.contains("ID"), lang)
+    let trial = [
+        "ja": ["この端末だけで続ける", "表示を共有して続ける", "回答しなくても", "セッション", "アプリの版", "言語", "地域"],
+        "en": ["Continue on this device only", "Share the view and continue", "even if you skip", "session", "app version", "language", "region"],
+        "es": ["Continuar solo en este dispositivo", "Compartir la visualización y continuar", "aunque no respondas", "sesión", "versión", "idioma", "región"],
+        "fr": ["Continuer sur cet appareil uniquement", "Partager l’affichage et continuer", "même sans réponse", "session", "version", "langue", "région"],
+        "de": ["Nur auf diesem Gerät fortfahren", "Aufruf teilen und fortfahren", "auch wenn du nicht antwortest", "Sitzung", "App-Version", "Sprache", "Region"],
+        "pt-BR": ["Continuar só neste dispositivo", "Compartilhar a visualização e continuar", "mesmo sem responder", "sessão", "versão", "idioma", "região"]
+    ][lang]!
+    precondition(!Copy.trialTitle.isEmpty && Copy.keepLocal == trial[0] && Copy.shareView == trial[1], lang)
+    precondition(Copy.trialNotice.contains("\n\n") && !Copy.trialNotice.contains("\\n"), lang)
+    for term in trial.dropFirst(2) + ["Mixpanel", "ID", optional] {
+        precondition(Copy.trialNotice.contains(term), "\(lang) \(term)")
+    }
 }
 
 check("ja", "自分を責める", "初日", ["軽くなった", "少し軽くなった", "変わらない", "重くなった"],
