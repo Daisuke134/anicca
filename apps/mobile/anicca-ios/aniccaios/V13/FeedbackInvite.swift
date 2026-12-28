@@ -53,7 +53,9 @@ enum FeedbackInvite {
 
         var label: String {
             switch self {
-            case .replies: return L10n.t("返答の内容", "Replies")
+            case .replies:
+                return L10n.t6(ja: "長老の案内", en: "The Elder’s guidance", es: "La guía del maestro",
+                               fr: "Les conseils du maître", de: "Anleitung des Ältesten", ptBR: "Orientações do mestre")
             case .timing: return L10n.t("通知のタイミング", "Timing")
             case .design: return L10n.t("使いやすさ", "UI / UX")
             case .bug: return L10n.t("不具合", "Bug")
@@ -179,7 +181,7 @@ struct V13FeedbackSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.t("閉じる", "Close")) {
+                    Button(closeLabel) {
                         if !submitted {
                             V13Analytics.feedbackSkipped(surface: surface)
                         }
@@ -190,6 +192,10 @@ struct V13FeedbackSheet: View {
             }
         }
         .accessibilityIdentifier("v13-feedback-sheet")
+    }
+
+    private var closeLabel: String {
+        L10n.t6(ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar")
     }
 
     private var formSection: some View {
@@ -344,7 +350,7 @@ struct V13FeedbackSheet: View {
             Button {
                 dismiss()
             } label: {
-                Text(L10n.t("チャットに戻る", "Back to chat"))
+                Text(closeLabel)
                     .font(.subheadline.bold())
                     .foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity)
