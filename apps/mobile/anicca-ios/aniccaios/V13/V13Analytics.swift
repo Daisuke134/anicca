@@ -102,19 +102,19 @@ enum V13Analytics {
     /// 鐘が鳴って二時間のうちに、修行したか。鐘の種類、文の番号、予定の分、時刻の理由だけを送る。
     static func bell(_ rung: ElderMemory.Rung) {
         AnalyticsManager.shared.track(.elderBell, properties: [
-            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why, "practised": rung.practised]
-            .merging(lot(rung.lot)) { mine, _ in mine })
+            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why, "practised": rung.practised
+        ].merging(lot(rung.lot)) { mine, _ in mine })
     }
 
     /// 鐘のくじを引いた。結果より先に送るので、そのあと来なかった人も「結果なし」として数えられる。
     static func bellDrawn(_ rung: ElderMemory.Rung) {
         AnalyticsManager.shared.track(.elderBellDrawn, properties: [
-            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why]
-            .merging(lot(rung.lot)) { mine, _ in mine })
+            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why
+        ].merging(lot(rung.lot)) { mine, _ in mine })
     }
 
     /// くじの番号、鳴らしたか、鳴る確率。まかせていない人の鐘には、つかない。
-    private static func lot(_ lot: ElderMemory.Lot?) -> [String: Any] {
+    private static func lot(_ lot: ElderMemory.Lot?) -> [String: MixpanelType] {
         lot.map { ["lot": $0.id, "sent": $0.sent, "chance": $0.chance] } ?? [:]
     }
 
