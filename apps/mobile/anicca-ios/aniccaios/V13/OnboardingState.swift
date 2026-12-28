@@ -344,6 +344,15 @@ enum ReminderPlanner {
         return ElderScript.notice("seat").map { word($0, theme: "seat") }
     }
 
+    /// その日の説法につながる鐘の文。
+    @MainActor static func menu(on fire: Date, memory: ElderMemory, last: Int?) -> DailyWord? {
+        let time = Calendar.current.dateComponents([.hour, .minute], from: fire)
+        return ElderPath.menuBell(memory, on: ElderRecord.dayKey(fire), today: ElderRecord.dayKey(),
+                                  minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), last: last ?? 0).flatMap { id in
+            DailyWord.all.first { $0.id == id } ?? ElderScript.notice(id).map { word($0, theme: "menu") }
+        }
+    }
+
     private static func word(_ line: ElderLine, theme: String) -> DailyWord {
         DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
     }
@@ -461,9 +470,11 @@ enum ReminderPlanner {
                 let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
                 let bell = noon ? ElderPath.noonBell(day: day, place: memory.place).flatMap { ElderScript.notice($0) } : nil
                 let made = planned(fire)
+                let today = saved?.own == nil ? menu(on: fire, memory: memory, last: words.minutes.last) : nil
+                let hook = today?.id.contains("sermon.") == true ? today : nil
                 let placed = (made.map { ElderPath.bells(memory, usual: [], plan: $0) } ?? elder).first { $0.minute == minute }
                 guard let line = made?.bells.first(where: { $0.minute == minute }).map({ DailyWord.planned($0.text) })
-                    ?? seat(for: placed, on: fire, memory: memory) ?? bell.map({ word($0, theme: "bell") })
+                    ?? hook ?? seat(for: placed, on: fire, memory: memory) ?? today ?? bell.map({ word($0, theme: "bell") })
                     ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
                 let notification = request(for: fire, calendar: calendar, word: line)
                 let date = ElderRecord.dayKey(fire)

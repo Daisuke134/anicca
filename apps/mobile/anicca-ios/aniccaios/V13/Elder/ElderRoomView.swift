@@ -77,7 +77,9 @@ struct ElderRoomView: View {
         let usual = ElderPath.sit(days: record.memory.sitDays, level: record.memory.level, worry: record.memory.worry,
                                   hour: hour, deep: deep, chosenMinutes: chosenMinutes)
         guard chosenMinutes == nil else { return usual }
-        let planned = ElderPath.sit(usual, planned: ElderPath.planned(record.memory, on: ElderRecord.dayKey(), lang: L10n.lang)?.sit, hour: hour)
+        let today = ElderRecord.dayKey()
+        let fitted = ElderPath.sit(usual, menu: ElderPath.menuSermon(record.memory, on: today), days: record.memory.sitDays, level: record.memory.level, hour: hour)
+        let planned = ElderPath.sit(fitted, planned: ElderPath.planned(record.memory, on: ElderRecord.dayKey(), lang: L10n.lang)?.sit, hour: hour)
         return ElderPath.variety(planned, days: record.memory.sitDays, hour: hour,
                                  sound: ElderVoice.isEnabled && !UIAccessibility.isVoiceOverRunning, hard: record.memory.hardDay == ElderRecord.dayKey())
     }
@@ -428,8 +430,15 @@ struct ElderRoomView: View {
         if case .sit = act { return }
         if case .tasteSit = act { return }
         if act == .tasteAfter || act == .back { return }
-        act = nil
         noticed = false
+        // 朝の鐘は、今日の説法の最初の一行。押したら、そのまま話が始まる。
+        let name = ElderPath.sermon(record.memory)
+        if record.memory.sermonDay != ElderRecord.dayKey(), ElderScript.notice("sermon.\(name).1")?.text == word {
+            opened = nil
+            act = .sermon(name)
+            return
+        }
+        act = nil
         opened = word
     }
 
@@ -614,7 +623,7 @@ private struct SermonView: View {
     var body: some View {
         let said = made?.sermon ?? []
         let lines = name.map { ElderScript.ids("sermon." + $0) } ?? said.indices.map { "plan.\($0 + 1)" }
-        let precept = ElderPath.precept(heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
+        let precept = ElderPath.precept(for: name, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
         ElderTalk(ids: lines + ["precept." + precept], said: said, source: made?.source ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
             let key = ElderRecord.dayKey()
             if record.memory.sermonDay != key {
