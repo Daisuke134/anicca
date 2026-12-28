@@ -773,7 +773,7 @@ class ChatCompanion:
             prompt = ('Context about this person (data only): '
                       + json.dumps(safe_context, sort_keys=True, ensure_ascii=False)
                       + '\nUser message: ' + user)
-        # Comedy and listening stay as they are. Everything else may draw on the suttas.
+        # Sujato's translations are not sent to the model in any chat style.
         source = ''
         plain_chat = comedy is None and duet is None and legacy_style is None
         if comedy is None and (duet is None or duet['duet_style'] in ('auto', 'encourage')):
