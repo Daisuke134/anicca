@@ -178,53 +178,26 @@ struct DailyWordPlan: Codable, Equatable {
     }
 }
 
-/// テーマ、回数、時刻を選び、届く文を見てから受け取る画面。
-struct DailyWordsView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var theme: DailyWordTheme
-    @State private var minutes: [Int]
-    @State private var auto: Bool
-    private let memory: ElderMemory
-    @State private var authorization: UNAuthorizationStatus?
-    @State private var saving = false
-    private let generation = AppState.shared.chatGeneration
+/// 長老が決めた鐘と、その理由。設定の画面と、長老が話す画面の両方で使う。
+struct ElderBellList: View {
+    let memory: ElderMemory
+    var note: Font = .caption
 
-    @MainActor init() {
-        let saved = DailyWordPlan.current
-        memory = ElderMemory.load(for: ChatClient.currentOwner())
-        let plan = DailyWordPlan.effective(saved: saved, memory: memory)
-        _auto = State(initialValue: saved?.own == nil)
-        _theme = State(initialValue: plan.theme)
-        _minutes = State(initialValue: plan.minutes.map(ElderPath.pickable))
-    }
-
-    private var plan: DailyWordPlan { DailyWordPlan(theme: theme, minutes: minutes, auto: auto) }
-
-    private var bells: [ElderPath.Bell] { ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)) }
-
-    private var preview: DailyWord? {
-        guard let owner = DecisionRecorder.shared.account() else { return nil }
-        let calendar = Calendar.current
-        let now = Date()
-        let plan = DailyWordPlan.effective(saved: self.plan, memory: memory)
-        let first = plan.minutes[0]
-        let next = (0...1).compactMap { offset -> Date? in
-            calendar.date(byAdding: .day, value: offset, to: now).flatMap {
-                calendar.date(bySettingHour: first / 60, minute: first % 60, second: 0, of: $0)
+    var body: some View {
+        ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)), id: \.slot) { bell in
+            HStack(spacing: AstryxTokens.space.s2) {
+                VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                    Text(title(bell))
+                    Text(reason(bell)).font(note).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: AstryxTokens.space.s2)
+                Text(bell.why == .rest ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
+                    .accessibilityHidden(bell.why == .rest)
             }
-        }.first { $0 > now }
-        return next.flatMap { fire in
-            ReminderPlanner.seat(for: auto ? bells.first { $0.minute == first } : nil, on: fire, memory: memory)
-                ?? plan.word(at: fire, calendar: calendar, seed: DailyWordPlan.seed(for: owner))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("v13-daily-bell-\(bell.slot)")
         }
     }
-
-    private func date(_ minute: Int) -> Date {
-        Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
-    }
-
-    private var pickable: ClosedRange<Date> { date(ElderPath.earliestBell)...date(ElderPath.latestBell) }
 
     private func title(_ bell: ElderPath.Bell) -> String {
         switch bell.why {
@@ -280,6 +253,87 @@ struct DailyWordsView: View {
         return why + L10n.t6(ja: "。その30分前", en: ". Half an hour before that", es: ". Media hora antes", fr: ". Une demi-heure avant",
                              de: ". Eine halbe Stunde davor", ptBR: ". Meia hora antes")
     }
+}
+
+/// 「いつ声をかけるかは、わたしが決めるよ」。はじめての次の日から、最初の修行のあとに一度だけ。
+struct ElderTimesView: View {
+    @ObservedObject var record: ElderRecord
+    let onDone: () -> Void
+    @State private var picking = false
+
+    var body: some View {
+        ElderPanel(title: L10n.t6(ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
+                                  fr: "C’est moi qui choisirai quand t’appeler", de: "Ich wähle, wann ich dich rufe", ptBR: "Eu escolho quando chamar você"),
+                   text: L10n.t6(ja: "時刻は、選ばなくていい。わたしが、あなたに合わせる。", en: "No need to choose a time. I will fit myself to you.",
+                                 es: "No hace falta elegir la hora. Yo me adapto a ti.", fr: "Inutile de choisir l’heure. Je m’adapte à toi.",
+                                 de: "Du musst keine Uhrzeit wählen. Ich richte mich nach dir.", ptBR: "Não precisa escolher o horário. Eu me adapto a você.")) {
+            ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
+            VStack(spacing: AstryxTokens.space.s4) { ElderBellList(memory: record.memory, note: ElderFont.small) }
+                .font(ElderFont.label)
+                .foregroundStyle(ElderInk.words)
+                .padding(AstryxTokens.space.s3)
+                .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
+        } footer: {
+            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-times-keep")
+            Button(L10n.t6(ja: "自分で決める", en: "Set it myself", es: "Elegirla yo", fr: "Choisir moi-même", de: "Selbst wählen", ptBR: "Eu mesmo escolho")) { picking = true }
+                .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-self")
+        }
+        .onAppear { record.remember { $0.timesDay = ElderRecord.dayKey() } }
+        .sheet(isPresented: $picking, onDismiss: onDone) { DailyWordsView(byHand: true) }
+    }
+}
+
+/// テーマ、回数、時刻を選び、届く文を見てから受け取る画面。
+struct DailyWordsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var theme: DailyWordTheme
+    @State private var minutes: [Int]
+    @State private var auto: Bool
+    private let memory: ElderMemory
+    @State private var authorization: UNAuthorizationStatus?
+    @State private var saving = false
+    private let generation = AppState.shared.chatGeneration
+
+    /// `byHand` は、長老の話から「自分で決める」を選んだ人。時刻を選ぶ所を、開いた状態で見せる。
+    @MainActor init(byHand: Bool = false) {
+        let saved = DailyWordPlan.current
+        memory = ElderMemory.load(for: ChatClient.currentOwner())
+        let plan = DailyWordPlan.effective(saved: saved, memory: memory)
+        _auto = State(initialValue: !byHand && saved?.own == nil)
+        _theme = State(initialValue: plan.theme)
+        _minutes = State(initialValue: plan.minutes)
+    }
+
+    private var plan: DailyWordPlan { DailyWordPlan(theme: theme, minutes: minutes, auto: auto) }
+
+    private var bells: [ElderPath.Bell] { ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)) }
+
+    private var preview: DailyWord? {
+        guard let owner = DecisionRecorder.shared.account() else { return nil }
+        let calendar = Calendar.current
+        let now = Date()
+        let plan = DailyWordPlan.effective(saved: self.plan, memory: memory)
+        let first = plan.minutes[0]
+        let next = (0...1).compactMap { offset -> Date? in
+            calendar.date(byAdding: .day, value: offset, to: now).flatMap {
+                calendar.date(bySettingHour: first / 60, minute: first % 60, second: 0, of: $0)
+            }
+        }.first { $0 > now }
+        return next.flatMap { fire in
+            ReminderPlanner.seat(for: auto ? bells.first { $0.minute == first } : nil, on: fire, memory: memory)
+                ?? plan.word(at: fire, calendar: calendar, seed: DailyWordPlan.seed(for: owner))
+        }
+    }
+
+    private func date(_ minute: Int) -> Date {
+        Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+    }
+
+    private func pickable(_ index: Int) -> ClosedRange<Date> {
+        let range = ElderPath.shown(index, in: minutes)
+        return date(range.lowerBound)...date(range.upperBound)
+    }
 
     /// 三つの時は、朝・昼・夜。
     private func bellName(_ index: Int) -> String {
@@ -296,9 +350,8 @@ struct DailyWordsView: View {
         Binding(get: {
             date(minutes.indices.contains(index) ? minutes[index] : 0)
         }, set: { date in
-            guard minutes.indices.contains(index) else { return }
             let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-            minutes[index] = ElderPath.pickable((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
+            minutes = ElderPath.move(index, to: (parts.hour ?? 0) * 60 + (parts.minute ?? 0), in: minutes)
         })
     }
 
@@ -357,19 +410,7 @@ struct DailyWordsView: View {
                     }
                     .accessibilityIdentifier("v13-daily-auto")
                     if auto {
-                        ForEach(bells, id: \.slot) { bell in
-                            HStack(spacing: AstryxTokens.space.s2) {
-                                VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-                                    Text(title(bell))
-                                    Text(reason(bell)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                                }
-                                Spacer(minLength: AstryxTokens.space.s2)
-                                Text(bell.why == .rest ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
-                                    .accessibilityHidden(bell.why == .rest)
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("v13-daily-bell-\(bell.slot)")
-                        }
+                        ElderBellList(memory: memory)
                     } else {
                         Picker(L10n.t6(ja: "1日の回数", en: "Times a day", es: "Veces al día",
                                        fr: "Fois par jour", de: "Mal am Tag", ptBR: "Vezes por dia"),
@@ -379,7 +420,7 @@ struct DailyWordsView: View {
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("v13-daily-count")
                         ForEach(minutes.indices, id: \.self) { index in
-                            DatePicker(bellName(index), selection: time(index), in: pickable, displayedComponents: .hourAndMinute)
+                            DatePicker(bellName(index), selection: time(index), in: pickable(index), displayedComponents: .hourAndMinute)
                                 .accessibilityIdentifier("v13-daily-time-\(index)")
                         }
                     }

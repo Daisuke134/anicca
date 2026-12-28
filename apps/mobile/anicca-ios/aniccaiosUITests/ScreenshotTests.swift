@@ -425,7 +425,7 @@ final class OfflineScreensTests: XCTestCase {
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
-                     ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"),
+                     ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -448,6 +448,13 @@ final class OfflineScreensTests: XCTestCase {
                 shot("67-relief-reply")
                 tap("elder-relief-next")
                 XCTAssertTrue(element("elder-hard-safe").waitForExistence(timeout: 10))
+            }
+            if scene == "times" {
+                tap("elder-times-self")
+                XCTAssertTrue(element("v13-daily-time-0").waitForExistence(timeout: 10), "The person cannot set the times.")
+                reveal(element("v13-daily-close"))
+                tap("v13-daily-close")
+                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Closing the times did not lead home.")
             }
             if scene == "reliefskip" {
                 tap("elder-relief-skip")

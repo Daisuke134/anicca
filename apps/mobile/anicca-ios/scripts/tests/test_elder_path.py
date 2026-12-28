@@ -334,9 +334,51 @@ check(old.goal == nil && old.goalAsked == nil, "old memory has no goal and needs
 // Marks come from the days already recorded, so someone who walked before this version has them at once.
 // The seventh day is celebrated once, on the day the row becomes seven.
 var glad = ElderMemory()
-check(!ElderPath.celebrates(glad, row: 6) && ElderPath.celebrates(glad, row: 7) && !ElderPath.celebrates(glad, row: 8), "only the seventh")
+check(!ElderPath.celebrates(glad, row: 6, today: true) && ElderPath.celebrates(glad, row: 7, today: true) && !ElderPath.celebrates(glad, row: 8, today: true), "only the seventh")
+check(!ElderPath.celebrates(glad, row: 7, today: false), "not the morning after, before today's practice")
 glad.sevenSeen = true
-check(!ElderPath.celebrates(glad, row: 7), "once")
+check(!ElderPath.celebrates(glad, row: 7, today: true), "once")
+
+// "I will choose when to call you": once, from the day after the start, never beside another one-time screen.
+func tells(_ memory: ElderMemory, day: Int = 2, row: Int = 2, mend: Int? = nil, byHand: Bool = false) -> Bool {
+    ElderPath.tellsTimes(memory, day: day, today: "2026-12-29", row: row, mend: mend, byHand: byHand)
+}
+var told = ElderMemory()
+check(tells(told) && !tells(told, day: 1), "from the second day")
+check(tells(told, day: 4, row: 1), "someone who missed the second day hears it on the next one")
+check(!tells(told, byHand: true), "not to someone who chose the times")
+check(!tells(told, row: 7) && !tells(told, row: 1, mend: 6), "not on the seventh day, nor when it can still be won back today")
+check(tells(told, row: 1, mend: 3), "another row to join is no reason to wait")
+told.hardDay = "2026-12-29"
+check(!tells(told), "not on a hard day")
+told.hardDay = "2026-12-28"
+told.relief = ElderRelief()
+check(told.relief!.claim(7, day: 7, worry: "work", today: "2026-12-29", hardDay: nil) && !tells(told, day: 7), "not on the day of the question")
+told.relief = ElderRelief()
+told.relief?.moneyDay = "2026-12-29"
+check(!tells(told), "not on a day a price was shown")
+told.relief = nil
+told.timesDay = "2026-12-28"
+check(!tells(told), "once")
+check(try! JSONDecoder().decode(ElderMemory.self, from: original).timesDay == nil, "old memory still opens, times")
+
+// By hand: the bells keep their order and an hour between them.
+check(ElderPath.move(0, to: 1080, in: [480, 750, 1200]) == [690, 750, 1200], "the morning cannot pass the midday")
+check(ElderPath.move(1, to: 480, in: [480, 750, 1200]) == [480, 540, 1200], "nor the midday the morning")
+check(ElderPath.move(2, to: 1435, in: [480, 750, 1200]) == [480, 750, 1290], "half past nine is the latest")
+check(ElderPath.move(0, to: 0, in: [480]) == [300], "five is the earliest")
+for index in 0..<3 {
+    for minute in stride(from: 0, to: 1440, by: 5) {
+        let moved = ElderPath.move(index, to: minute, in: [480, 750, 1200])
+        check(moved.count == 3 && zip(moved, moved.dropFirst()).allSatisfy { $1 - $0 >= 60 }, "order \(index) \(minute)")
+    }
+}
+// Times saved by an older version may be later than now allowed, or closer. They stay until touched, and nothing crashes.
+check(ElderPath.move(1, to: 1320, in: [480, 1320]) == [480, 1320], "ten o'clock stays when it is not touched")
+check(ElderPath.move(1, to: 1310, in: [480, 1320]) == [480, 1290], "once touched, today's limits hold")
+check(ElderPath.move(0, to: 500, in: [480, 1320]) == [500, 1320], "touching another bell leaves it alone")
+check(ElderPath.shown(1, in: [480, 1320]) == 540...1320, "the picker can show ten o'clock")
+check(ElderPath.move(1, to: 1000, in: [1260, 1290, 1320]) == [1260, 1290, 1320] && ElderPath.shown(1, in: [1260, 1290, 1320]).contains(1290), "no room, no move")
 check(try! JSONDecoder().decode(ElderMemory.self, from: original).sevenSeen == nil, "old memory still opens")
 
 func marks(_ days: Int, _ longest: Int, _ aware: Int) -> [ElderPath.Mark] { ElderPath.marks(practiceDays: days, longest: longest, aware: aware) }
@@ -415,6 +457,28 @@ class ElderPathTests(unittest.TestCase):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
+
+    def test_the_seventh_day_is_celebrated_however_it_came(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        after = room.split("private func afterPractice()", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("dropping: first || celebrates", after)
+        # Someone who only ever noticed sees the jar for the first time that day: the goal waits, the seven days are said.
+        jar = (V13 / "Elder/ElderPractices.swift").read_text().split("private var asksGoal: Bool {", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("!(glad && record.memory.goal == nil)", jar)
+        # Noticing never opens the jar by itself: the next button does, and so does coming back after a tap on the bell.
+        self.assertIn("if celebrates { afterPractice() } else { noticed = false }", room)
+        arrive = room.split("private func arrive(", 1)[1]
+        self.assertIn("} else if celebrates, memory.hardDay != ElderRecord.dayKey() {\n            afterPractice()", arrive)
+
+    def test_the_elder_tells_about_the_times_after_the_first_drop(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        self.assertIn("onDone: dropping ? afterDrop : finish", room)
+        after = room.split("private func afterDrop()", 1)[1].split("\n    }", 1)[0]
+        for condition in ("!ReminderPlanner.isPaused", "lastReviewRequestAt", "ElderPath.tellsTimes("):
+            self.assertIn(condition, after)
+        self.assertIn("memory.timesDay != today", room.split("private func askIfDue(", 1)[1].split("\n    }", 1)[0])
+        words = (V13 / "DailyWords.swift").read_text()
+        self.assertEqual(words.count("ElderBellList(memory:"), 2, "settings and the elder show the same rows")
 
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):

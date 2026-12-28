@@ -225,7 +225,7 @@
  },
  {
   "scene": "水がめ",
-  "what": "七日目に、一から七まで順に灯り、長老が喜ぶ。一度だけ",
+  "what": "七日目に、一から七まで順に灯り、長老が喜ぶ。気づきだけの日も、つなぎ直した日も。一度だけ",
   "file": "V13/Elder/ElderPractices.swift",
   "proof": "ElderPath.celebrates(",
   "picture": "70-seven"
@@ -267,7 +267,7 @@
  },
  {
   "scene": "メニュー",
-  "what": "長老にまかせない人は、朝・昼・夜の鐘の時刻を、5時から21時半の間で選べる。選んだ時刻は動かない",
+  "what": "長老にまかせない人は、朝・昼・夜の鐘の時刻を、5時から21時半の間で選べる。前後の鐘と60分あき、選んだ時刻は動かない",
   "file": "V13/DailyWords.swift",
   "proof": "in: pickable",
   "picture": "21-daily-words-preview"
@@ -278,6 +278,13 @@
   "file": "V13/DailyWords.swift",
   "proof": "v13-daily-auto",
   "picture": "21-daily-words-preview"
+ },
+ {
+  "scene": "水がめ",
+  "what": "はじめての次の日から、最初の修行のあとに一度だけ「いつ声をかけるかは、わたしが決めるよ」。自分で決める道もある",
+  "file": "V13/DailyWords.swift",
+  "proof": "elder-times-self",
+  "picture": "71-times"
  },
  {
   "scene": "アプリの外",

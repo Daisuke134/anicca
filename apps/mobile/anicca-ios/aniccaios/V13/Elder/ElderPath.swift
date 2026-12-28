@@ -87,6 +87,8 @@ struct ElderMemory: Codable, Equatable {
     var goalAsked: Bool?
     /// 七日のお祝いを見せたか。一度だけ。
     var sevenSeen: Bool?
+    /// 「いつ声をかけるかは、わたしが決めるよ」を見せた日。一度だけ。
+    var timesDay: String?
     /// 直近に修行した日の、最初の修行。「気づいた」を押しただけの日は入れない。
     var practised: Practised?
     /// 休みにした鐘の、いつもの時刻。先に休んだものが前。
@@ -433,8 +435,15 @@ enum ElderPath {
         row > 0 && !doneToday && hour >= 16 && !shown
     }
 
-    /// 七日のお祝い。つづく日が七になった、その一滴の時だけ。
-    static func celebrates(_ memory: ElderMemory, row: Int) -> Bool { row == 7 && memory.sevenSeen != true }
+    /// 七日のお祝い。つづく日が七になった、その日のうちに一度だけ。
+    static func celebrates(_ memory: ElderMemory, row: Int, today: Bool) -> Bool { today && row == 7 && memory.sevenSeen != true }
+
+    /// 「いつ声をかけるかは、わたしが決めるよ」を、今日見せるか。はじめての次の日からで、手で決めた人には見せない。
+    /// 七日のお祝い（今日つなぎ直して七日になりうる日も）、楽になったかの問い、値段の画面、つらい日とは重ねず、次の日へ回す。
+    static func tellsTimes(_ memory: ElderMemory, day: Int, today: String, row: Int, mend: Int?, byHand: Bool) -> Bool {
+        day >= 2 && memory.timesDay == nil && !byHand && row != 7 && mend != 6 && memory.hardDay != today
+            && memory.relief?.avoidsMoney(on: today) != true && memory.relief?.moneyDay != today
+    }
 
     // MARK: つづける日数
 
@@ -525,6 +534,28 @@ enum ElderPath {
     static func clock(_ minute: Int) -> String { String(format: "%d:%02d", minute / 60, minute % 60) }
 
     static func pickable(_ minute: Int) -> Int { min(latestBell, max(earliestBell, minute)) }
+
+    /// 手で決める時、その鐘を置ける範囲。前後の鐘と60分あける。前の版の時刻がつまっていて、置けない時は nil。
+    private static func room(_ index: Int, in minutes: [Int]) -> ClosedRange<Int>? {
+        let low = index > 0 ? max(earliestBell, minutes[index - 1] + 60) : earliestBell
+        let high = index + 1 < minutes.count ? min(latestBell, minutes[index + 1] - 60) : latestBell
+        return low <= high ? low...high : nil
+    }
+
+    /// 鐘を一つ動かす。前後の鐘は追いこせない。動かしていない鐘は、前の版で決めた22時などもそのまま。
+    static func move(_ index: Int, to minute: Int, in minutes: [Int]) -> [Int] {
+        guard minutes.indices.contains(index), minute != minutes[index], let room = room(index, in: minutes) else { return minutes }
+        var moved = minutes
+        moved[index] = min(room.upperBound, max(room.lowerBound, minute))
+        return moved
+    }
+
+    /// 時刻を選ぶ部品に見せる範囲。いまの時刻は、範囲の外でも見せる。
+    static func shown(_ index: Int, in minutes: [Int]) -> ClosedRange<Int> {
+        guard minutes.indices.contains(index) else { return earliestBell...latestBell } // 回数をへらした直後
+        let now = minutes[index], room = room(index, in: minutes) ?? now...now
+        return min(now, room.lowerBound)...max(now, room.upperBound)
+    }
 
     /// その鐘を、その時刻にした理由。画面の文と計測の両方に使う。
     enum Why: String { case practice, often, moved, watching, new, rest }

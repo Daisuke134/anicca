@@ -98,6 +98,11 @@ check(after(["2026-12-24":some(3)],"2026-12-28").mend == .init(days: 4, done: 0)
 check(after(["2026-12-24":some(1),"2026-12-25":some(3)],"2026-12-25").practice.current == 2, "only the day of return joins")
 check(after(["2026-12-23":some(1),"2026-12-24":some(3)],"2026-12-24").practice.current == 5, "two days off are covered without joining")
 check(PracticeProgress(entries: ["2026-12-20":some(1)], today:"2026-12-24").mend == nil, "one day is not a row to join")
+// "A second drop tomorrow" is only true on the day of the very first practice.
+let begun = ["2026-12-20":some(1)]
+check(PracticeProgress(entries: begun, today:"2026-12-20").firstDropToday, "the first day")
+check(!PracticeProgress(entries: begun, today:"2026-12-21").firstDropToday && !PracticeProgress(entries: begun, today:"2026-12-22").firstDropToday, "not after resting")
+check(!PracticeProgress(entries: begun.merging(["2026-12-22":some(1)]) { a, _ in a }, today:"2026-12-22").firstDropToday, "nor on the second practice")
 check(PracticeProgress(entries: ["2026-12-20":some(1)], today:"2026-12-22").practice.current == 1, "the first drop is covered too")
 // Offsets from a fixed day; the row is long enough to see passes come back.
 func civil(_ n: Int) -> String {

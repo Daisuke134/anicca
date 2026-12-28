@@ -223,9 +223,9 @@ struct ElderJarView: View {
             .filter { $0.0 }.map { $0.1 }.joined(separator: L10n.lang == "ja" ? "、" : ", ")
     }
 
-    /// 日数の札。最初の一滴のあとと、目標に届いた時だけ。つなぎ直す案内とは重ねない。
+    /// 日数の札。最初の一滴のあとと、目標に届いた時だけ。つなぎ直す案内とは重ねない。七日のお祝いの日は、たずねるのを次に回す。
     private var asksGoal: Bool {
-        progress.mend == nil && (landed || !dropping) && ElderPath.asksGoal(record.memory, row: row)
+        progress.mend == nil && !(glad && record.memory.goal == nil) && (landed || !dropping) && ElderPath.asksGoal(record.memory, row: row)
     }
 
     private var goalDetail: String {
@@ -250,7 +250,7 @@ struct ElderJarView: View {
     }
 
     /// 最初の一滴の日。明日どうなるかを、日数の札の中で言う。
-    private var firstDrop: Bool { progress.practiceDays == 1 }
+    private var firstDrop: Bool { progress.firstDropToday }
 
     /// 札が守った日のことを言う。日数や目標の話とは重ねない。
     private var restCard: (title: String, detail: String)? {
@@ -325,7 +325,7 @@ struct ElderJarView: View {
                 Text(shown == 1 ? ui("inrow.one") : ui("inrow")).font(ElderFont.count).elderThick()
             }
             .accessibilityElement(children: .combine)
-            ElderSteps(done: lit ?? (dropping && !landed ? week - 1 : week), all: 7, numbers: true, next: firstDrop && practisedToday ? 2 : nil)
+            ElderSteps(done: lit ?? (dropping && !landed ? week - 1 : week), all: 7, numbers: true, next: firstDrop ? 2 : nil)
                 .accessibilityIdentifier(dropping && !landed ? "elder-jar-dropping" : "elder-jar-steps")
             Text("\(ui("days")) \(days)")
                 .font(ElderFont.label.monospacedDigit())
@@ -371,7 +371,7 @@ struct ElderJarView: View {
         }
         .overlay { if dropping, landed { ElderJoy() } }
         .onAppear {
-            guard dropping, !landed, ElderPath.celebrates(record.memory, row: row) else { return }
+            guard dropping, !landed, ElderPath.celebrates(record.memory, row: row, today: practisedToday) else { return }
             glad = true
             if !reduceMotion { lit = 0 }
         }

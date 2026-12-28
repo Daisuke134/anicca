@@ -70,8 +70,10 @@ class DailyWords(unittest.TestCase):
         self.assertNotRegex(row["en"], r"(?i)streak|lose|lost|miss|hurry|last chance|before it|row|!")
 
     def test_the_person_picks_times_between_five_and_half_past_nine(self):
-        self.assertIn("in: pickable, displayedComponents: .hourAndMinute", self.swift)
-        self.assertIn("ElderPath.pickable(", self.swift)
+        self.assertIn("in: pickable(index), displayedComponents: .hourAndMinute", self.swift)
+        self.assertIn("minutes = ElderPath.move(index,", self.swift)
+        # A time saved by an older version is shown and saved as it is.
+        self.assertIn("_minutes = State(initialValue: plan.minutes)", self.swift)
         menu = (V13 / "MenuSheet.swift").read_text()
         self.assertIn('accessibilityIdentifier("v13-menu-last-call")', menu)
 

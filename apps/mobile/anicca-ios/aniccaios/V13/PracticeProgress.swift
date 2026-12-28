@@ -60,6 +60,8 @@ struct PracticeProgress {
     /// Days with any practice, whatever the kind. An honest "that was hard" counts too.
     let practice: Streak
     let mend: Mend?
+    /// Today holds the very first practice. Resting afterwards does not make another day the first.
+    var firstDropToday: Bool { practiceDays == 1 && practice.doneToday }
 
     init(entries: [String: Entry], today: String) {
         // Stored keys are civil Gregorian days, not UTC event timestamps.
