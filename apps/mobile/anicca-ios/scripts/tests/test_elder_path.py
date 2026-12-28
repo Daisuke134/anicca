@@ -472,7 +472,7 @@ class ElderPathTests(unittest.TestCase):
 
     def test_the_elder_tells_about_the_times_after_the_first_drop(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
-        self.assertIn("onDone: dropping ? afterDrop : finish", room)
+        self.assertIn("if dropping { afterDrop() } else { finish() }", room)
         after = room.split("private func afterDrop()", 1)[1].split("\n    }", 1)[0]
         for condition in ("!ReminderPlanner.isPaused", "lastReviewRequestAt", "ElderPath.tellsTimes("):
             self.assertIn(condition, after)
