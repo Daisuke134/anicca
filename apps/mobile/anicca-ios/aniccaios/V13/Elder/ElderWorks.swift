@@ -9,7 +9,7 @@ import SwiftUI
 /// `beat` は五秒ごとの音に合わせて押す。`gong` は同じで、おくれた時だけ鐘が鳴る。
 @MainActor
 struct ElderWorkView: View {
-    private enum Phase { case intro, running, done }
+    private enum Phase { case intro, running, asking, done }
 
     let plan: ElderPath.Sit
     @ObservedObject var record: ElderRecord
@@ -31,6 +31,8 @@ struct ElderWorkView: View {
     @State private var gongs = 0
     /// 音で呼ぶか、震えだけか。
     @State private var sign = "sound"
+    /// 終わりに、それていた時のことをどう聞くか。
+    @State private var group = "none"
     /// イヤホンのボタンで押した数。
     @State private var ear = 0
 
@@ -73,6 +75,15 @@ struct ElderWorkView: View {
                 if note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue { finish() }
             }
             .onDisappear { if phase == .running { finish() } }
+        case .asking:
+            ElderStage(face: "happy", text: ui("drift." + group)) {
+                VStack(spacing: AstryxTokens.space.s2) {
+                    ForEach(ElderNotices.choices(group), id: \.self) { choice in
+                        Button(ui("drift." + choice)) { V13Analytics.answered("drift_" + group, choice); phase = .done }
+                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-drift-" + choice)
+                    }
+                }
+            }
         case .done:
             ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: ElderScript.text(endLine)) {
                 if listens { path } else {
@@ -145,6 +156,14 @@ struct ElderWorkView: View {
         ElderVoice.shared.hush()
         fits = plan.kind == "fit" || (plan.kind == "notice" && open && !plan.chosen && Bool.random())
         wait = record.memory.bellWait ?? ElderNotices.firstWait
+        if !listens {
+            group = record.memory.driftGroup ?? ElderNotices.groups.randomElement()!
+            if record.memory.driftGroup == nil { record.remember { $0.driftGroup = group } }
+            #if DEBUG || ELDER_SCENES
+            // 写真のテストでは、くじを引かない。
+            if let scene = UserDefaults.standard.string(forKey: "elderScene") { group = scene == "fit" ? "feel" : "none" }
+            #endif
+        }
         // 音を消した人には、震えだけで呼ぶ。電車の中でもできる。
         sign = ElderVoice.isEnabled ? "sound" : "touch"
         // 音のワークは、最初の音を0秒とする。押す用意のために三秒あける。
@@ -255,7 +274,7 @@ struct ElderWorkView: View {
         ElderVoice.shared.bell()
         // まだ答えを待っている最後の音は、押せなかった数に入れない。
         if listens, seconds < Int(total), rung > 0, beats.taps[rung - 1] == nil { rung -= 1 }
-        phase = .done
+        phase = notices.returns.isEmpty || group == "none" ? .done : .asking
         record.sat(seconds: seconds)
         if seconds >= 30 {
             practised = true
@@ -272,7 +291,7 @@ struct ElderWorkView: View {
             if fits { record.remember { $0.bellWait = wait } }
             V13Analytics.worked(plan.kind, seconds: seconds, result: [
                 "own": notices.own, "called": notices.called, "passed": notices.passed, "returns": notices.log.suffix(200).joined(separator: ","),
-                "open": open, "ear": ear, "timing": fits ? "fit" : "random", "sign": sign, "chosen": plan.chosen,
+                "open": open, "ear": ear, "timing": fits ? "fit" : "random", "sign": sign, "chosen": plan.chosen, "asked": group,
                 "wait_first": Int(first), "wait_last": Int(wait)])
         }
     }

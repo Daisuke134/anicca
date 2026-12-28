@@ -253,6 +253,7 @@ var spokenTo = ElderNotices()
 spokenTo.call(at: 20, voice: true); spokenTo.tap(at: 22); spokenTo.call(at: 40, voice: true); spokenTo.call(at: 60); spokenTo.tap(at: 61)
 check(spokenTo.called == 2 && spokenTo.byVoice == 1 && spokenTo.log == ["22+2000v", "40-v", "61+1000"], "voice and bell are counted apart")
 check((0..<100).filter { ElderNotices.speaks(roll: Double($0) / 100) }.count == 25, "three bells for each voice")
+check(old.driftGroup == nil && ElderNotices.groups.filter { ElderNotices.choices($0).isEmpty } == ["none"], "only the third group is not asked")
 check(old.bellWait == nil, "old memory starts from the first wait")
 
 let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count
