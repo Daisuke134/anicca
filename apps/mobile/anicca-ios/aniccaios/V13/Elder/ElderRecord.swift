@@ -162,7 +162,7 @@ final class ElderRecord: ObservableObject {
     static func askPlan() {
         let owner = ChatClient.currentOwner(), today = dayKey(), lang = L10n.lang
         let memory = ElderMemory.load(for: owner)
-        guard !asking, memory.asksPlan(on: today), DailyWordPlan.current?.own == nil, owner != nil, let base = ManagerConfig.baseURL else { return }
+        guard !asking, memory.asksPlan(on: today), DailyWordPlan.current?.own == nil, let owner, let base = ManagerConfig.baseURL else { return }
         #if targetEnvironment(simulator)
         guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
         #endif
@@ -174,13 +174,19 @@ final class ElderRecord: ObservableObject {
             return answers.filter { $0 }.count
         }
         let known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
+        // 認証待ちの間に一度取り消して再びまかせた場合も、古い依頼は送らない。
+        let generation = AppState.shared.chatGeneration, revision = memory.lotRevision
+        let permitted: @MainActor () -> Bool = {
+            guard ChatClient.currentOwner() == owner, AppState.shared.chatGeneration == generation,
+                  dayKey() == today, DailyWordPlan.current?.own == nil else { return false }
+            let now = ElderMemory.load(for: owner)
+            return now.lotRevision == revision && now.asksPlan(on: today)
+        }
         asking = true
         Task { @MainActor in
             defer { asking = false }
-            let answer = await ChatClient(baseURL: base).elderPlan(known)
-            // つながらなかった時だけ、次に開いた時にもう一度たずねる。待つ間に、まかせるのをやめた人には使わない。
-            guard case let .answered(made) = answer, ChatClient.currentOwner() == owner,
-                  ElderMemory.load(for: owner).asksPlan(on: today) else { return }
+            let answer = await ChatClient(baseURL: base).elderPlan(known, for: owner, permitted: permitted)
+            guard case let .answered(made) = answer, permitted() else { return }
             remember {
                 $0.planAsked = today
                 guard var made, made.isFit else { return }
