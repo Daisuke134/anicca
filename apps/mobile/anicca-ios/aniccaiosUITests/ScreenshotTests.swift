@@ -552,7 +552,7 @@ final class OfflineScreensTests: XCTestCase {
         if put.waitForExistence(timeout: 10) { put.tap(); wait(3) }
         keep("85-placed")
         XCUIDevice.shared.press(.home); wait(3)
-        for i in 0..<36 { shot("w\(String(format: "%02d", i))-home"); wait(3.5) }
+        for i in 0..<64 { shot("w\(String(format: "%02d", i))-home"); wait(3.5) }
         XCTAssertGreaterThan(springboard.otherElements.matching(NSPredicate(format: "label CONTAINS[c] 'anicca'")).count
                              + springboard.icons.matching(NSPredicate(format: "label CONTAINS[c] 'anicca'")).count, 0)
     }
