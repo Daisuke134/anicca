@@ -70,6 +70,13 @@
   "picture": "73-seven-share"
  },
  {
+  "scene": "メニュー",
+  "what": "サーバーなしで「いっしょに座ろう」の絵とApp Storeへのリンクを友だちに送れる",
+  "file": "V13/Elder/ElderShare.swift",
+  "proof": "v13-menu-friend",
+  "picture": "40-menu"
+ },
+ {
   "scene": "はじめて開く",
   "what": "「明日の朝も来ていいかい」と聞いてから、通知の許可",
   "file": "V13/Elder/ElderFirstMinuteView.swift",

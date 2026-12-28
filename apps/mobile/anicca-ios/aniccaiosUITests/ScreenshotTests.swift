@@ -348,6 +348,8 @@ final class OfflineScreensTests: XCTestCase {
         for gone in ["v13-menu-practice", "v13-menu-interview", "v13-menu-share", "v13-tab-0", "v13-consent"] {
             XCTAssertFalse(element(gone).exists, "A retired screen can still be opened: \(gone)")
         }
+        reveal(element("v13-menu-friend"))
+        XCTAssertTrue(element("v13-menu-friend").exists, "The invite-a-friend row is missing from the menu.")
 
         // Daily words, without saving
         reveal(element("v13-menu-daily"))

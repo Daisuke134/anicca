@@ -249,6 +249,9 @@ struct V13MenuSheet: View {
                 }
                 if onLearned != nil { walked }
                 Section {
+                    ElderFriendInviteRow()
+                }
+                Section {
                     Button {
                         showFeedbackSheet = true
                     } label: {
