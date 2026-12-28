@@ -10,23 +10,23 @@ struct DailyDhammaEntry: TimelineEntry {
 
 // MARK: - Timeline Provider
 struct DailyDhammaProvider: TimelineProvider {
-    // Verse data matching verses.ts (free verses only, id 1-8)
+    // Verse data matching verses.ts (genuine F. Max Müller 1881 Dhammapada, free verses id 1-8)
     let defaultVerses = [
-        ("Hatred never ceases by hatred; by love alone is it healed.", "Dhammapada, Verse 5"),
-        ("All things are impermanent. Work out your salvation with diligence.", "Dhammapada, Verse 277"),
-        ("Wisdom springs from meditation; without meditation wisdom wanes.", "Dhammapada, Verse 282"),
-        ("The mind is everything. What you think, you become.", "Dhammapada, Verse 1-2"),
-        ("Better than a thousand hollow words is one word that brings peace.", "Dhammapada, Verse 100"),
-        ("Let go of the past, let go of the future. Live fully in the present.", "Dhammapada, Verse 348"),
-        ("Peace comes from within. Do not seek it without.", "Dhammapada"),
-        ("Wander alone like a rhinoceros horn.", "Khaggavisana Sutta")
+        ("For hatred does not cease by hatred at any time: hatred ceases by love, this is an old rule.", "Dhammapada, Verse 5"),
+        ("‘All created things perish,’ he who knows and sees this becomes passive in pain; this is the way to purity.", "Dhammapada, Verse 277"),
+        ("Through zeal knowledge is gotten, through lack of zeal knowledge is lost.", "Dhammapada, Verse 282"),
+        ("If a man speaks or acts with a pure thought, happiness follows him, like a shadow that never leaves him.", "Dhammapada, Verse 2"),
+        ("Even though a speech be a thousand, but made up of senseless words, one word of sense is better, which if a man hears, he becomes quiet.", "Dhammapada, Verse 100"),
+        ("If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors.", "Dhammapada, Verse 103"),
+        ("Self is the lord of self, who else could be the lord? With self well subdued, a man finds a lord such as few can find.", "Dhammapada, Verse 160"),
+        ("Let a man overcome anger by love, let him overcome evil by good; let him overcome the greedy by liberality, the liar by truth!", "Dhammapada, Verse 223")
     ]
 
     func placeholder(in context: Context) -> DailyDhammaEntry {
         DailyDhammaEntry(
             date: Date(),
-            verseText: "Peace comes from within.",
-            verseSource: "Dhammapada"
+            verseText: "For hatred does not cease by hatred at any time: hatred ceases by love, this is an old rule.",
+            verseSource: "Dhammapada, Verse 5"
         )
     }
 
@@ -224,5 +224,5 @@ struct DailyDhammaWidget: Widget {
 #Preview(as: .accessoryRectangular) {
     DailyDhammaWidget()
 } timeline: {
-    DailyDhammaEntry(date: .now, verseText: "Peace comes from within.", verseSource: "Dhammapada")
+    DailyDhammaEntry(date: .now, verseText: "For hatred does not cease by hatred at any time: hatred ceases by love, this is an old rule.", verseSource: "Dhammapada, Verse 5")
 }
