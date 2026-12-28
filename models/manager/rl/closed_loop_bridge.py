@@ -109,7 +109,7 @@ class GrpoTrainingRecord:
     ontology: Dict[str, str]
     intervention_spec_key: str
     target_outcome: str
-    target_outcome_verified: bool
+    target_outcome_verified: None  # No behavior is observed in a synthetic rollout.
     raw_reward: float
     grpo_advantage: float
     is_synthetic: bool = True
@@ -232,19 +232,12 @@ def rollout_ontology_bound_group(
             while not done:
                 action = policy_fn(obs)
                 decision = map_observation_to_ontology(obs, action)
-                next_obs, reward, terminated, truncated, info = env.step(action)
+                next_obs, reward, terminated, truncated, _ = env.step(action)
                 done = terminated or truncated
                 ontology_validated_steps += 1
                 total_return += reward
 
-                # Bind observed synthetic outcome: only positive non-interrupt helpful steps count as target outcome.
-                observed_outcome = (
-                    decision.target_outcome
-                    if (action.kind == "send" and reward > 0 and not info.get("false_interrupt"))
-                    else intervention_specs.OUTCOME_APP_OPEN
-                )
-                outcome_check = verify_outcome_against_spec(decision.intervention_spec_key, observed_outcome)
-
+                # A simulated response score cannot attest to logging or keeping a plan.
                 step_buffer.append(
                     {
                         "policy_name": policy_name,
@@ -262,7 +255,6 @@ def rollout_ontology_bound_group(
                         },
                         "intervention_spec_key": decision.intervention_spec_key,
                         "target_outcome": decision.target_outcome,
-                        "target_outcome_verified": bool(outcome_check["counts_as_success"]),
                         "raw_reward": round(float(reward), 4),
                     }
                 )
@@ -296,7 +288,7 @@ def rollout_ontology_bound_group(
             ontology=row["ontology"],
             intervention_spec_key=row["intervention_spec_key"],
             target_outcome=row["target_outcome"],
-            target_outcome_verified=row["target_outcome_verified"],
+            target_outcome_verified=None,
             raw_reward=row["raw_reward"],
             grpo_advantage=advantages_by_idx[idx],
             is_synthetic=True,
@@ -325,12 +317,17 @@ def rollout_ontology_bound_group(
 
 def export_grpo_posttraining_jsonl(records: Sequence[Dict[str, Any]], output_path: Path) -> Path:
     """Export ontology-bound GRPO training records as deterministic JSONL (strictly is_synthetic=True)."""
+    # Validate the full batch before replacing an existing export.
+    lines = []
+    for rec in records:
+        if rec.get("is_synthetic") is not True:
+            raise ValueError("Refusing to export record without explicit is_synthetic=True tag")
+        if "target_outcome_verified" not in rec or rec["target_outcome_verified"] is not None:
+            raise ValueError("Synthetic target outcomes must be explicitly unobserved")
+        lines.append(json.dumps(rec, ensure_ascii=False) + "\n")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as fh:
-        for rec in records:
-            if rec.get("is_synthetic") is not True:
-                raise ValueError("Refusing to export record without explicit is_synthetic=True tag")
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        fh.writelines(lines)
     return output_path
 
 
@@ -340,13 +337,22 @@ def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[s
     nibbling_audit = run_reward_hacking_audit()
     harbor_rows = verifiers_multiturn.build_multiturn_dataset()
 
+    collapse = rollout.get("grpo_collapse_audit")
+    audits = {"reward_hacking": nibbling_audit, "grpo_collapse": collapse}
+    failed_audits = [
+        name for name, audit in audits.items()
+        if not isinstance(audit, dict) or audit.get("passed") is not True
+    ]
+    if isinstance(collapse, dict) and not isinstance(collapse.get("passed"), bool):
+        collapse = {**collapse, "passed": None}
     exported_path: Optional[str] = None
-    if export_jsonl_path is not None:
+    if not failed_audits and export_jsonl_path is not None:
         exported = export_grpo_posttraining_jsonl(rollout["records"], export_jsonl_path)
         exported_path = str(exported)
 
     return {
-        "ok": True,
+        "ok": not failed_audits,
+        "failed_audits": failed_audits,
         "is_synthetic": True,
         "layers_connected": [
             "ontology:models/manager/ontology/taxonomy.py",
@@ -365,9 +371,10 @@ def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[s
         },
         "intervention_specs_connected": sorted(intervention_specs.SPECS.keys()),
         "policy_returns": rollout["policy_returns"],
-        "nibbling_audit_passed": bool(nibbling_audit["passed"]),
-        "grpo_collapse_audit": rollout["grpo_collapse_audit"],
+        "nibbling_audit_passed": "reward_hacking" not in failed_audits,
+        "grpo_collapse_audit": collapse if isinstance(collapse, dict) else None,
         "grpo_record_count": len(rollout["records"]),
+        "target_outcomes_unobserved": sum(r["target_outcome_verified"] is None for r in rollout["records"]),
         "harbor_managerbench_tasks": len(harbor_rows),
         "exported_jsonl": exported_path,
     }
@@ -381,13 +388,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     receipt = run_closed_loop_pipeline(export_jsonl_path=args.export_jsonl)
     if args.json:
         print(json.dumps(receipt, ensure_ascii=False, indent=2))
+    elif not receipt["ok"]:
+        print(f"Anicca Closed Loop FAILED | failed_audits={','.join(receipt['failed_audits'])}")
     else:
         print(
             f"Anicca Closed Loop OK | validated_steps={receipt['ontology_coverage']['validated_steps']} | "
             f"grpo_records={receipt['grpo_record_count']} | harbor_tasks={receipt['harbor_managerbench_tasks']} | "
             f"nibbling_passed={receipt['nibbling_audit_passed']}"
         )
-    return 0
+    return 0 if receipt["ok"] else 1
 
 
 if __name__ == "__main__":

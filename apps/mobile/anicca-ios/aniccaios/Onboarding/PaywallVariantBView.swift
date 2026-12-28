@@ -639,7 +639,7 @@ struct PaywallVariantBView: View {
                         flowID: flowID, attemptID: attemptID,
                         errorCode: String((error as NSError).code)
                     )
-                    errorMessage = error.localizedDescription
+                    errorMessage = String(localized: "paywall_b_purchase_failed")
                 }
             }
         }
@@ -669,7 +669,7 @@ struct PaywallVariantBView: View {
                         flowID: flowID,
                         errorCode: String((error as NSError).code)
                     )
-                    errorMessage = error.localizedDescription
+                    errorMessage = String(localized: "paywall_b_restore_failed")
                 }
             }
         }
