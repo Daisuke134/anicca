@@ -45,7 +45,6 @@ for name in ["arrows", "guest", "chou", "yoru"] {
 }
 check(ElderScript.talkNote(["return.1", "return.3"], at: 1, in: lines) == nil, "no source on the welcome")
 
-
 // The row stands beside the camera only in the evening, before today's drop, and once a day.
 check(ElderPath.showsRow(row: 12, doneToday: false, hour: 16, shown: false), "evening, no drop yet")
 check(ElderPath.showsRow(row: 1, doneToday: false, hour: 23, shown: false), "one day is a row to keep")
@@ -148,7 +147,9 @@ for days in 0...3000 {
 }
 
 check(ElderPath.jar(days: 0).fill == 0, "a broken row leaves an empty jar")
-check(ElderPath.jarLine(row: 1, today: true, mending: true) == nil, "do not send someone away while mending today")
+let mendingLine = ElderPath.jarLine(row: 1, today: true, mending: true)
+check(mendingLine == nil && ElderScript.text(mendingLine).isEmpty, "do not send someone away while mending today")
+check(ElderPath.jarLine(row: 1, today: true, mending: false) == "jar.more", "the normal words return after mending")
 check(ElderPath.jarLine(row: 0, today: false) == "jar.empty", "says it is empty")
 check(ElderPath.jarLine(row: 12, today: false) == "jar.none", "yesterday's water is still there")
 check(ElderPath.jarLine(row: 1, today: true) == "jar.more" && ElderPath.jarLine(row: 7, today: true) == "jar.more", "one more drop")

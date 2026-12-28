@@ -237,7 +237,7 @@ struct ElderJarView: View {
         let days = progress.practiceDays
         let shown = dropping && !landed ? max(0, row - 1) : row
         let jar = ElderPath.jar(days: shown)
-        ElderPanel(title: ui("jar"), text: line.map(ElderScript.text) ?? "") {
+        ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
             ElderJarArt(fill: jar.fill, falling: dropping && !landed)
                 // つなぎ直す案内が出る日は札が一枚ふえる。長老の言葉が隠れないよう、絵を小さくする。
                 .frame(maxWidth: progress.mend == nil ? 200 + CGFloat(min(jar.size, 6)) * 14 : 140)

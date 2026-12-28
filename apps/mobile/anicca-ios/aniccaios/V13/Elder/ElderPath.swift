@@ -27,7 +27,7 @@ enum ElderScript {
         return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    static func text(_ id: String) -> String { lines[id]?.text ?? "" }
+    static func text(_ id: String?) -> String { id.flatMap { lines[$0]?.text } ?? "" }
 
     /// 法話の結びと、次に続く戒には、それぞれ表示中の文の出典を添える。
     static func talkNote(_ ids: [String], at index: Int, in lines: [String: ElderLine] = ElderScript.lines) -> String? {
@@ -333,10 +333,14 @@ enum ElderPath {
     // MARK: 水がめ
 
     /// つづいた日が水になる。一日あくと空に戻る。つづいて、いっぱいになったら、器だけが大きくなる。
-    static func jarLine(row: Int, today: Bool, mending: Bool = false) -> String? {
-        guard !mending else { return nil }
+    static func jarLine(row: Int, today: Bool) -> String {
         guard today else { return row == 0 ? "jar.empty" : "jar.none" }
         return row > 1 && jar(days: row).size > jar(days: row - 1).size ? "jar.full" : "jar.more"
+    }
+
+    /// つなぎ直せる間は、今日することの案内だけを出す。
+    static func jarLine(row: Int, today: Bool, mending: Bool) -> String? {
+        mending ? nil : jarLine(row: row, today: today)
     }
 
     static func jar(days: Int) -> (size: Int, holds: Int, fill: Double) {
