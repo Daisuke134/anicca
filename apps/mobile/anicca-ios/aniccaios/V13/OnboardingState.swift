@@ -364,7 +364,19 @@ enum ReminderPlanner {
         if action == .later {
             let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text)
             let again = request(for: Date().addingTimeInterval(3600), calendar: calendar, word: words)
-            if (try? await UNUserNotificationCenter.current().add(again)) != nil { rememberChatReturn(again.identifier, owner: owner) }
+            guard !Task.isCancelled else { return }
+            let center = UNUserNotificationCenter.current()
+            let generation = AppState.shared.chatGeneration, revision = ConsentStore.revision()
+            do { try await center.add(again) } catch { return }
+            // OSの追加待ちの間に休止や本人の変更があれば、新しい予約だけを取り消す。
+            guard !Task.isCancelled, generation == AppState.shared.chatGeneration,
+                  revision == ConsentStore.revision(), DecisionRecorder.shared.account() == owner,
+                  isMine(id) else {
+                center.removePendingNotificationRequests(withIdentifiers: [again.identifier])
+                return
+            }
+            activeRequests.append(again)
+            rememberChatReturn(again.identifier, owner: owner)
             return
         }
         let minute = calendar.component(.hour, from: deliveredAt) * 60 + calendar.component(.minute, from: deliveredAt)

@@ -9,9 +9,9 @@ PLANNER = (APP / "V13/OnboardingState.swift").read_text()
 
 
 class ReminderChatReturn(unittest.TestCase):
-    def test_personal_one_shot(self):
+    def planner_fixture(self):
         planner = PLANNER[PLANNER.index("enum ReminderPlanner {"):PLANNER.index("    static func request(for fire:")]
-        source = """
+        return """
 import Foundation
 struct UNNotificationRequest {
     let identifier: String
@@ -35,10 +35,31 @@ final class DecisionRecorder {
     var owner: String? = "A"
     func account() -> String? { owner }
 }
+struct DailyWord {
+    var id, theme, ref, ja, en, es, fr, de, ptBR: String
+}
+@MainActor final class AppState {
+    static let shared = AppState()
+    var chatGeneration = UUID()
+}
+@MainActor final class UNUserNotificationCenter {
+    static let main = UNUserNotificationCenter()
+    static func current() -> UNUserNotificationCenter { main }
+    var pending = Set<String>()
+    var duringAdd: () throws -> Void = {}
+    func add(_ request: UNNotificationRequest) async throws {
+        try duringAdd()
+        pending.insert(request.identifier)
+    }
+    func removePendingNotificationRequests(withIdentifiers ids: [String]) {
+        pending.subtract(ids)
+    }
+}
 """ + planner.replace("UserDefaults = .standard", "UserDefaults = store").replace(
-            "UserDefaults.standard", "store").replace("UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: activeIDs)", "") + """
+            "UserDefaults.standard", "store") + """
     @MainActor static var activeRequests = [UNNotificationRequest]()
     static func scheduleNextDays() {}
+    // INSERT_LATER
 }
 let suite = UUID().uuidString
 var store = UserDefaults(suiteName: suite)!
@@ -46,6 +67,10 @@ defer { store.removePersistentDomain(forName: suite) }
 let morning = "anicca-dm" + UUID().uuidString
 let evening = "anicca-de" + UUID().uuidString
 typealias R = ReminderPlanner
+"""
+
+    def test_personal_one_shot(self):
+        source = self.planner_fixture() + """
 MainActor.assumeIsolated {
     R.rememberChatReturn(morning, owner: "A")
     R.rememberChatReturn(evening, owner: "A")
@@ -87,6 +112,54 @@ MainActor.assumeIsolated {
             script = Path(folder) / "main.swift"
             script.write_text(source)
             subprocess.run(["swift", str(script)], check=True)
+
+    def test_later_during_and_after_add(self):
+        branch = PLANNER[PLANNER.index("    @MainActor static func answerBell("):]
+        later = branch[:branch.index("        let minute = calendar.component")] + "    }"
+        source = self.planner_fixture().replace("// INSERT_LATER", """
+    enum BellAction { case later }
+    static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
+        precondition(abs(fire.timeIntervalSinceNow - 3600) < 10)
+        return .init(identifier: evening, trigger: UNCalendarNotificationTrigger(fire: fire))
+    }
+""" + later) + """
+@MainActor func run() async {
+    let center = UNUserNotificationCenter.current()
+    for step in ["pause", "resume", "account", "generation", "consent", "error", "normal"] {
+        DecisionRecorder.shared.owner = "A"
+        R.setPaused(false)
+        R.rememberChatReturn(morning, owner: "A")
+        center.duringAdd = {
+            switch step {
+            case "pause": R.setPaused(true)
+            case "resume": R.setPaused(true); R.setPaused(false)
+            case "account": DecisionRecorder.shared.owner = "B"
+            case "generation": AppState.shared.chatGeneration = UUID()
+            case "consent": ConsentStore.period = "replacement"
+            case "error": throw CancellationError()
+            default: break
+            }
+        }
+        await R.answerBell(.later, id: morning, text: "test", deliveredAt: Date())
+        DecisionRecorder.shared.owner = "A"
+        let pending = center.pending.contains(evening)
+        let valid = R.isMine(evening)
+        if pending != (step == "normal") || valid != (step == "normal") {
+            print("unexpected notification", step, pending, valid)
+        }
+        R.setPaused(true)
+        if !center.pending.isEmpty { print("not removed on pause", step) }
+        center.pending.removeAll()
+    }
+}
+await run()
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            script = Path(folder) / "later.swift"
+            script.write_text(source)
+            result = subprocess.run(["swift", str(script)], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr[:1600])
+            self.assertEqual(result.stdout.strip(), "")
 
     def test_route(self):
         delegate = (APP / "AppDelegate.swift").read_text()
