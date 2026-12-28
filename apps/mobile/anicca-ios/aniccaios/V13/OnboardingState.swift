@@ -434,7 +434,7 @@ enum ReminderPlanner {
         Task { @MainActor in
             _ = observer
             await replace(days: days)
-            ElderRecord.askPlan()
+            ElderRecord.choosePlan()
         }
     }
 

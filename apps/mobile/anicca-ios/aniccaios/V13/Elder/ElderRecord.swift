@@ -179,6 +179,65 @@ final class ElderRecord: ObservableObject {
         if saved { ReminderPlanner.scheduleNextDays() }
     }
 
+    static func choosePlan() {
+        guard !asking, let owner = ChatClient.currentOwner() else { return }
+        let memory = ElderMemory.load(for: owner)
+        guard memory.lots == true else { return }
+        // 以前の日次の委任だけでは週の記録を送らない。
+        guard let revision = memory.lotRevision, memory.weekConsent == revision else { askPlan(); return }
+        #if targetEnvironment(simulator)
+        guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
+        #endif
+        let day = dayKey(), language = L10n.lang, generation = AppState.shared.chatGeneration
+        if let failed = unsavedPlan, failed.generation == generation, failed.day == day { return }
+        let offset = TimeZone.current.secondsFromGMT() / 60
+        guard let base = ManagerConfig.baseURL, let worry = memory.worry, memory.asksPlan(on: day),
+              let requested = ElderWeek(day: day, language: language, consent: true,
+                                        automatic: DailyWordPlan.current?.own == nil, hard: memory.hardDay == day),
+              let days = log()?.days else { return }
+        let retry = memory.weekStart == day && memory.weekLanguage == language &&
+            memory.weekRetry == true && memory.weekReply == nil
+        if let start = memory.weekStart, !retry, start > day || ElderPath.week(ending: day).contains(start) { return }
+        guard let body = requested.request(worry: worry, utcOffset: offset, practice: { date in
+            let item = days[date]
+            return (item?.minutes, item?.deeds, item?.precepts ?? [:])
+        }) else { return }
+
+        // 保存を確認してから送る。通信が切れたときだけ同じ日の再取得を一度許す。
+        guard updateMemory({
+            $0.weekStart = day
+            $0.weekLanguage = language
+            $0.weekRetry = !retry
+            $0.weekReply = nil
+            $0.plan = nil
+        }) else { return }
+        let permitted: @MainActor () -> Bool = {
+            guard ChatClient.currentOwner() == owner, AppState.shared.chatGeneration == generation,
+                  dayKey() == day, L10n.lang == language, DailyWordPlan.current?.own == nil,
+                  TimeZone.current.secondsFromGMT() / 60 == offset else { return false }
+            let now = ElderMemory.load(for: owner)
+            return now.lots == true && now.lotRevision == revision && now.weekConsent == revision &&
+                now.weekStart == day && now.weekLanguage == language && now.worry == worry && now.asksPlan(on: day)
+        }
+        asking = true
+        Task { @MainActor in
+            defer { asking = false }
+            let answer = await ChatClient(baseURL: base).requestElderPlan(body, for: owner, permitted: permitted)
+            guard case let .answered(reply) = answer, permitted(),
+                  let current = ElderWeek(day: dayKey(), language: L10n.lang, consent: true,
+                                          automatic: DailyWordPlan.current?.own == nil, hard: false) else { return }
+            guard updateMemory({
+                $0.weekRetry = false
+                if let reply, current.accepts(reply, requested: requested, sermons: ElderPath.sermons) {
+                    $0.weekReply = reply
+                }
+            }) else {
+                unsavedPlan = (generation, day)
+                return
+            }
+        }
+    }
+
     private static var asking = false
     // 返事を保存できなくても、その日の一度は使った。本人の情報や返事は残さない。
     private static var unsavedPlan: (generation: UUID, day: String)?

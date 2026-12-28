@@ -341,11 +341,11 @@ struct ChatClient {
     }
 
     enum PlanAnswer { case unreachable, answered(ElderPlan?) }
+    enum PlanResponse { case unreachable, answered(Data?) }
 
-    /// AIの長老が考えた一日。送るのは記号と数だけ（ElderMemory.known）。考えるのに十秒ほどかかるので、長めに待つ。
-    @MainActor func elderPlan(_ known: [String: Any], for owner: Owner,
-                              permitted: @MainActor () -> Bool) async -> PlanAnswer {
-        guard let body = try? JSONSerialization.data(withJSONObject: known) else { return .unreachable }
+    /// 日次と週次が同じ認証・取り消し判定を通る。401以外では再送しない。
+    @MainActor func requestElderPlan(_ body: Data, for owner: Owner,
+                                     permitted: @MainActor () -> Bool) async -> PlanResponse {
         var req = URLRequest(url: baseURL.appendingPathComponent("manager/elder-plan"))
         req.httpMethod = "POST"
         req.timeoutInterval = 75
@@ -360,9 +360,19 @@ struct ChatClient {
                   !Task.isCancelled, identity() == owner, permitted(),
                   let status = (response as? HTTPURLResponse)?.statusCode else { return .unreachable }
             if status == 401 && attempt == 0 { continue }
-            return .answered(status == 200 ? try? JSONDecoder().decode(ElderPlan.self, from: data) : nil)
+            return .answered(status == 200 ? data : nil)
         }
         return .unreachable
+    }
+
+    @MainActor func elderPlan(_ known: [String: Any], for owner: Owner,
+                              permitted: @MainActor () -> Bool) async -> PlanAnswer {
+        guard let body = try? JSONSerialization.data(withJSONObject: known) else { return .unreachable }
+        switch await requestElderPlan(body, for: owner, permitted: permitted) {
+        case .unreachable: return .unreachable
+        case .answered(let data):
+            return .answered(data.flatMap { try? JSONDecoder().decode(ElderPlan.self, from: $0) })
+        }
     }
 
     /// ロケールを渡して Manager モデルが実行時に生成する UI 文言を取得する (固定翻訳なし)。

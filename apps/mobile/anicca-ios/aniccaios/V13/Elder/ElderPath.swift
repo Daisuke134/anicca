@@ -127,10 +127,24 @@ struct ElderMemory: Codable, Equatable {
             guard lots != true || oldValue != true else { return }
             // 同じ日のくじを引き直さない。古い draws だけが戻っても前回の比較は復活させない。
             lotRevision = UUID()
+            weekConsent = nil
+            weekStart = nil
+            weekLanguage = nil
+            weekRetry = nil
+            weekReply = nil
+            weekPractice = nil
             for day in (draws ?? [:]).keys { draws?[day]?.assignments = nil }
         }
     }
     private(set) var lotRevision: UUID?
+    /// 週の法話に同意した委任の世代。旧日次の委任とは区別する。
+    var weekConsent: UUID?
+    var weekStart: String?
+    var weekLanguage: String?
+    var weekRetry: Bool?
+    var weekReply: Data?
+    /// 端末内で法話の初表示と同日の実践を比べる。日次の送信項目に含めない。
+    var weekPractice: Data?
     /// 日ごとに引いたくじ。直近七日分。
     var draws: [String: Draw]?
     /// AIの長老が考えた一日。作った日と、その次の日に使う。
