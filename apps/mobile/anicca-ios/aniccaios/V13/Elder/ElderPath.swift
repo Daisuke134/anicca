@@ -86,6 +86,8 @@ struct ElderMemory: Codable, Equatable {
     var lastDay: String?
     var hardDay: String?
     var offeredTen = false
+    /// 二十の一座を、つかったか。一度きり。
+    var tasteUsed: Bool?
     var greetedHundred = false
     /// 瞑想の道を、どの段まで見せたか。
     var pathShown: Int?
@@ -296,6 +298,20 @@ enum ElderPath {
 
     static func canChooseLength(hour: Int, deep: Bool) -> Bool {
         deep && (4..<21).contains(hour)
+    }
+
+    static let tasteMinutes = 20
+    static let tasteDays = 3
+
+    /// 無料の人に、一度だけ二十の一座を開けるか。深い修行の人には要らない。
+    static func tasteAvailable(sitDays: Int, deep: Bool, used: Bool?) -> Bool {
+        !deep && sitDays >= tasteDays && used != true
+    }
+
+    /// 日が変わっても同じ長さで、夜でも横にならずに座れる二十の一座。
+    static func tasteSit(days: Int, level: String?, worry: String?) -> Sit {
+        let base = sit(days: days, level: level, worry: worry, hour: 12, deep: false)
+        return Sit(kind: base.kind, minutes: tasteMinutes, full: tasteMinutes)
     }
 
     struct Sit: Equatable {

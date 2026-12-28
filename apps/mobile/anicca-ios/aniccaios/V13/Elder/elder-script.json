@@ -4013,5 +4013,49 @@
   "fr": "Autre",
   "de": "Anderes",
   "pt-BR": "Outro"
+ },
+ {
+  "id": "ui.taste.offer",
+  "face": "happy",
+  "ref": "MN 62",
+  "ja": "三日、座ったね。今日は一度だけ、二十分の道を開けておくよ。お金はいらない。",
+  "en": "You have sat for three days. Today I open the 20-minute path for you, once. It costs nothing.",
+  "es": "Has meditado tres días. Hoy abro para ti el camino de veinte minutos, una sola vez. No cuesta nada.",
+  "fr": "Tu as médité trois jours. Aujourd’hui, j’ouvre pour toi le chemin de vingt minutes, une seule fois. C’est gratuit.",
+  "de": "Du hast drei Tage gesessen. Heute öffne ich dir einmal den Zwanzig-Minuten-Weg. Er kostet nichts.",
+  "pt-BR": "Você sentou por três dias. Hoje abro para você o caminho de vinte minutos, uma vez. Não custa nada."
+ },
+ {
+  "id": "ui.taste.sit",
+  "face": "happy",
+  "ref": "MN 62",
+  "ja": "二十分、座る",
+  "en": "Sit 20 minutes",
+  "es": "Sentarse 20 minutos",
+  "fr": "Méditer 20 minutes",
+  "de": "20 Minuten sitzen",
+  "pt-BR": "Sentar 20 minutos"
+ },
+ {
+  "id": "ui.taste.usual",
+  "face": "happy",
+  "ref": "MN 62",
+  "ja": "いつもの長さで",
+  "en": "My usual length",
+  "es": "Mi duración habitual",
+  "fr": "Ma durée habituelle",
+  "de": "Meine gewohnte Dauer",
+  "pt-BR": "Minha duração de sempre"
+ },
+ {
+  "id": "ui.taste.after",
+  "face": "happy",
+  "ref": "MN 62",
+  "ja": "静かだったね。こういう時間を、毎日もてる道もあるよ。",
+  "en": "That was quiet. There is a path where every day can hold this.",
+  "es": "Qué silencio. También hay un camino donde cada día puede tener este tiempo.",
+  "fr": "C’était paisible. Il existe aussi un chemin où chaque jour peut contenir ce temps.",
+  "de": "Das war still. Es gibt auch einen Weg, auf dem jeder Tag diese Zeit haben kann.",
+  "pt-BR": "Foi silencioso. Também existe um caminho em que cada dia pode ter esse tempo."
  }
 ]
