@@ -414,27 +414,6 @@ check(lastCall(at(28, 21, 40), row: 4, done: false, quiet: [at(28, 21)]) == at(2
 check(lastCall(at(28, 9), row: 4, done: false, bells: [480, 1320]) == nil, "an old bell at ten is not doubled")
 check(lastCall(at(28, 9), row: 4, done: false, bells: [1290]) == at(28, 22), "half past nine is still an evening bell")
 
-// How many days to walk. Only what is still ahead is offered, nothing is asked twice, and no answer is fine.
-check(ElderPath.goalChoices(row: 0) == [7, 14, 30, 50] && ElderPath.goalChoices(row: 7) == [14, 30, 50], "goals ahead")
-check(ElderPath.goalChoices(row: 50).isEmpty, "after fifty nothing is set")
-check(!ElderPath.goalMet(nil, row: 60) && !ElderPath.goalMet(7, row: 6) && ElderPath.goalMet(7, row: 7) && ElderPath.goalMet(7, row: 9), "the day it arrives")
-var walker = ElderMemory()
-check(!ElderPath.asksGoal(walker, row: 0) && ElderPath.asksGoal(walker, row: 1), "after the first drop")
-check(!ElderPath.asksGoal(walker, row: 50), "nothing left to offer")
-walker.leaveGoal(row: 1)
-check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 2), "left without choosing: not asked again")
-walker.choose(goal: 7)
-check(walker.goal == 7 && !ElderPath.asksGoal(walker, row: 6) && ElderPath.asksGoal(walker, row: 7), "glad on the seventh day")
-walker.leaveGoal(row: 6)
-check(walker.goal == 7, "closing the jar on the way keeps the goal")
-walker.leaveGoal(row: 7)
-check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 8), "glad only once")
-walker.choose(goal: 50)
-check(ElderPath.asksGoal(walker, row: 50), "glad on the fiftieth day too")
-walker.choose(goal: nil)
-check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 8), "no goal is a choice")
-check(old.goal == nil && old.goalAsked == nil, "old memory has no goal and needs no migration")
-
 // Marks come from the days already recorded, so someone who walked before this version has them at once.
 // The seventh day is celebrated once, on the day the row becomes seven.
 var glad = ElderMemory()
@@ -615,9 +594,6 @@ class ElderPathTests(unittest.TestCase):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         after = room.split("private func afterPractice()", 1)[1].split("\n    }", 1)[0]
         self.assertIn("dropping: first || celebrates", after)
-        # Someone who only ever noticed sees the jar for the first time that day: the goal waits, the seven days are said.
-        jar = (V13 / "Elder/ElderPractices.swift").read_text().split("private var asksGoal: Bool {", 1)[1].split("\n    }", 1)[0]
-        self.assertIn("!(glad && record.memory.goal == nil)", jar)
         # Noticing never opens the jar by itself: the next button does, and so does coming back after a tap on the bell.
         self.assertIn("if celebrates { afterPractice() } else { noticed = false }", room)
         arrive = room.split("private func arrive(", 1)[1]
@@ -631,15 +607,15 @@ class ElderPathTests(unittest.TestCase):
             self.assertIn(condition, after)
         self.assertIn("memory.timesDay != today", room.split("private func askIfDue(", 1)[1].split("\n    }", 1)[0])
         words = (V13 / "DailyWords.swift").read_text()
-        self.assertEqual(words.count("ElderBellList(memory:"), 2, "settings and the elder show the same rows")
-        # The draw is told before the yes, and only the yes starts it.
+        self.assertEqual(words.count("ElderBellList(memory:"), 1, "only the settings page lists the times")
+        # What goes to the AI companies, and that a bell may rest, is told in one line before the yes. Only the yes starts it.
         times = words.split("struct ElderTimesView", 1)[1].split("struct DailyWordsView", 1)[0]
-        self.assertIn("ElderBellList.lotsNote", times)
+        self.assertIn("ElderBellList.note", times)
         self.assertIn("$0.lots = true", times)
-        # What goes to the AI companies is told in the same place, and the same settings page stops it.
-        self.assertIn("ElderBellList.planNote", times)
+        for company in ("OpenRouter", "Anthropic"):
+            self.assertEqual(words.split("static var note: String {", 1)[1].split("\n    }", 1)[0].count(company), 6)
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
-        self.assertIn("ElderBellList.planNote", settings)
+        self.assertIn("ElderBellList.note", settings)
         self.assertIn("$0.lots = auto && lets", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
         self.assertEqual(app.count(".lots = true"), 1)

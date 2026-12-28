@@ -122,7 +122,7 @@ for trial in [true, false] {
         self.assertIn("progress.practice.current", jar)
         self.assertIn("(row - 1) % 7 + 1", jar)
         self.assertIn("all: 7, numbers: true", jar)
-        for goal in ("七日", "seven days", "siete días", "sept jours", "sieben Tage", "sete dias"):
+        for goal in ("七日", "Seven days", "Siete días", "Sept jours", "Sieben Tage", "Sete dias"):
             self.assertIn(goal, jar)
 
 

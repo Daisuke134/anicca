@@ -225,13 +225,6 @@
  },
  {
   "scene": "水がめ",
-  "what": "今日の一滴が、どの修行だったか",
-  "file": "V13/Elder/ElderPractices.swift",
-  "proof": "今日の一滴",
-  "picture": "12-first-drop"
- },
- {
-  "scene": "水がめ",
   "what": "三日までのあいだなら、同じ日の三種類の修行でつながる。しなくてもいいと言う",
   "file": "V13/Elder/ElderPractices.swift",
   "proof": "elder-jar-mend",
@@ -239,9 +232,9 @@
  },
  {
   "scene": "水がめ",
-  "what": "最初の一滴のあと、明日どうなるかを日数の札の中で言う",
+  "what": "最初の一滴のあと、明日の場所（二つ目の点）を見せる",
   "file": "V13/Elder/ElderPractices.swift",
-  "proof": "明日も修行すれば、二滴目。",
+  "proof": "next: firstDrop ? 2 : nil",
   "picture": "08-jar"
  },
  {
@@ -273,15 +266,8 @@
   "picture": "64-island"
  },
  {
-  "scene": "水がめ",
-  "what": "最初の一滴のあとと、届いた日に、つづける日数を選べる。選ばずに進める",
-  "file": "V13/Elder/ElderPractices.swift",
-  "proof": "elder-goal-",
-  "picture": "08-jar"
- },
- {
   "scene": "メニュー",
-  "what": "つづける日数、もらったしるし、次のしるしを、今の記録から見せる",
+  "what": "もらったしるし、次のしるしを、今の記録から見せる",
   "file": "V13/MenuSheet.swift",
   "proof": "v13-menu-next-mark",
   "picture": ""
@@ -309,9 +295,9 @@
  },
  {
   "scene": "水がめ",
-  "what": "鐘を一つ、くじで休ませることを先に話す。「まかせる」を押した人だけ、一日に一つまで。つらい日は休ませない。鳴らした確率と、そのあと修行したかを残す",
+  "what": "「まかせる」の前に、一行だけ見せる。AIの会社へ送ることと、鐘が休む日があること。押した人だけ始まる。休ませるのは一日に一つまで、つらい日は休ませない",
   "file": "V13/DailyWords.swift",
-  "proof": "lotsNote",
+  "proof": "static var note",
   "picture": "71-times"
  },
  {

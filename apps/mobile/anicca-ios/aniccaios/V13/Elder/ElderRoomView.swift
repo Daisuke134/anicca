@@ -168,8 +168,7 @@ struct ElderRoomView: View {
     private var jarLabel: String {
         let days = record.progress.practice.current
         guard days > 0 else { return ui("jar") }
-        let count = record.memory.goal.map { "\(days)/\($0)" } ?? "\(days)"
-        return "\(ui("jar")) \(count)\(L10n.lang == "ja" ? "日" : "")"
+        return "\(ui("jar")) \(days)\(L10n.lang == "ja" ? "日" : "")"
     }
 
     private var topBar: some View {

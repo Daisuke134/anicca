@@ -96,10 +96,6 @@ struct ElderMemory: Codable, Equatable {
     var learnedShown: Bool?
     var monthShown: Bool?
     var relief: ElderRelief?
-    /// 本人が決めた、つづける日数。決めない人と、届いたあとの人は nil。
-    var goal: Int?
-    /// 日数を一度たずねたか。選ばずに進んだ人に、くり返し聞かない。
-    var goalAsked: Bool?
     /// 七日のお祝いを見せたか。一度だけ。
     var sevenSeen: Bool?
     /// 「いつ声をかけるかは、わたしが決めるよ」を見せた日。一度だけ。
@@ -213,17 +209,6 @@ struct ElderMemory: Codable, Equatable {
         for minute in [back, back + 45, back - 45] { bells[minute] = nil }
         resting = rested
         cameDays = nil
-    }
-
-    mutating func choose(goal: Int?) {
-        self.goal = goal
-        goalAsked = true
-    }
-
-    /// 選ばずに水がめを閉じた。届いた目標は、一度だけ喜んで終わりにする。
-    mutating func leaveGoal(row: Int) {
-        guard ElderPath.asksGoal(self, row: row) else { return }
-        choose(goal: nil)
     }
 
     mutating func addSit(seconds: Int, on day: String) -> Int {
@@ -625,21 +610,6 @@ enum ElderPath {
     static func tellsTimes(_ memory: ElderMemory, day: Int, today: String, row: Int, mend: Int?, byHand: Bool) -> Bool {
         day >= 2 && (memory.timesDay == nil || memory.lots == nil && memory.timesDay != today) && !byHand && row != 7 && mend != 6 && memory.hardDay != today
             && memory.relief?.avoidsMoney(on: today) != true && memory.relief?.moneyDay != today
-    }
-
-    // MARK: つづける日数
-
-    static let goals = [7, 14, 30, 50]
-
-    /// もう歩いた日数は、目標として出さない。
-    static func goalChoices(row: Int) -> [Int] { goals.filter { $0 > row } }
-
-    static func goalMet(_ goal: Int?, row: Int) -> Bool { goal.map { row >= $0 } ?? false }
-
-    /// 水がめで、日数の札を出すか。最初の一滴のあとと、目標に届いた時だけ。
-    static func asksGoal(_ memory: ElderMemory, row: Int) -> Bool {
-        if memory.goal != nil { return goalMet(memory.goal, row: row) }
-        return memory.goalAsked != true && row > 0 && !goalChoices(row: row).isEmpty
     }
 
     // MARK: しるし

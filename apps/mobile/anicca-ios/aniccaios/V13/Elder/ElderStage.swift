@@ -309,11 +309,7 @@ struct ElderTalk: View {
     private var text: String { said.indices.contains(index) ? said[index] : ElderScript.text(id) }
 
     private var note: String? {
-        if index == 0, !said.isEmpty {
-            return L10n.t6(ja: "AIが、あなたに合わせて語る話", en: "Told for you by AI", es: "Contado para ti por la IA",
-                           fr: "Raconté pour toi par l’IA", de: "Von der KI für dich erzählt", ptBR: "Contado para você pela IA")
-        }
-        return index == said.count - 1 ? source : ElderScript.talkNote(ids, at: index)
+        index == said.count - 1 ? source : ElderScript.talkNote(ids, at: index)
     }
 
     var body: some View {

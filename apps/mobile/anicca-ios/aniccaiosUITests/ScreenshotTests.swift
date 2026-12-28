@@ -327,7 +327,6 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-next")
         tap("elder-jar")
         XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
-        XCTAssertTrue(element("elder-goal-7").waitForExistence(timeout: 5), "After the first drop the days to walk were not offered.")
         shot("08-jar")
         tap("elder-close")
         tap("elder-tile-sit")

@@ -186,25 +186,16 @@ struct DailyWordPlan: Codable, Equatable {
 /// 長老が決めた鐘と、その理由。設定の画面と、長老が話す画面の両方で使う。
 struct ElderBellList: View {
     let memory: ElderMemory
-    var note: Font = .caption
 
-    static var lotsNote: String {
-        L10n.t6(ja: "鐘が本当に役に立っているか、たしかめたい。だから、ときどき鐘を一つ休ませて、鳴らした時とくらべる。結果は、アプリをよくするために送る。",
-                en: "I want to know whether the bells really help. So now and then I let one rest, and compare with the times it rings. The result is sent to improve the app.",
-                es: "Quiero saber si las campanas ayudan de verdad. Por eso, a veces dejo descansar una y comparo con las veces que suena. El resultado se envía para mejorar la app.",
-                fr: "Je veux savoir si les cloches aident vraiment. Alors, parfois, j’en laisse une se reposer et je compare avec les fois où elle sonne. Le résultat est envoyé pour améliorer l’app.",
-                de: "Ich möchte wissen, ob die Glocken wirklich helfen. Darum lasse ich ab und zu eine ruhen und vergleiche mit den Malen, wenn sie läutet. Das Ergebnis wird gesendet, um die App zu verbessern.",
-                ptBR: "Quero saber se os sinos ajudam de verdade. Por isso, às vezes deixo um descansar e comparo com as vezes em que ele toca. O resultado é enviado para melhorar o app.")
-    }
-
-    /// AIの長老に送るもの。「まかせる」を押す前に読んでもらう。送るものを変える時は、プライバシーポリシーも直す。
-    static var planNote: String {
-        L10n.t6(ja: "明日の鐘と説法は、AIで、あなたに合わせて考える。そのために、選んだ答えと、修行と鐘の記録を、AIの会社（OpenRouterとAnthropic）へ送る。名前や日記は送らない。",
-                en: "AI plans tomorrow’s bells and teaching for you. For this, the answers you chose and your record of practice and bells go to AI companies (OpenRouter and Anthropic). Your name and diary are not sent.",
-                es: "La IA prepara para ti las campanas y la enseñanza de mañana. Para ello, las respuestas que elegiste y tu registro de práctica y campanas se envían a empresas de IA (OpenRouter y Anthropic). Tu nombre y tu diario no se envían.",
-                fr: "L’IA prépare pour toi les cloches et l’enseignement de demain. Pour cela, les réponses que tu as choisies et ton suivi de pratique et de cloches sont envoyés à des entreprises d’IA (OpenRouter et Anthropic). Ton nom et ton journal ne sont pas envoyés.",
-                de: "Die KI plant die Glocken und die Lehre von morgen für dich. Dafür gehen deine gewählten Antworten und deine Übungs- und Glockendaten an KI-Firmen (OpenRouter und Anthropic). Dein Name und dein Tagebuch werden nicht gesendet.",
-                ptBR: "A IA prepara para você os sinos e o ensinamento de amanhã. Para isso, as respostas que você escolheu e seu registro de prática e sinos vão para empresas de IA (OpenRouter e Anthropic). Seu nome e seu diário não são enviados.")
+    /// AIの会社へ送ることと、鐘が休む日があること。「まかせる」の前に、一行だけ見せる（App Review Guidelines 5.1.2(i)）。
+    /// くわしくはプライバシーポリシー。送るものを変える時は、そちらも直す。
+    static var note: String {
+        L10n.t6(ja: "答えと修行の記録を、AIの会社（OpenRouter、Anthropic）へ送ります。鐘は、ときどき休みます。",
+                en: "Your answers and practice record go to AI companies (OpenRouter, Anthropic). Some bells will rest.",
+                es: "Tus respuestas y tu registro de práctica van a empresas de IA (OpenRouter, Anthropic). Alguna campana descansará.",
+                fr: "Tes réponses et ton suivi de pratique vont à des entreprises d’IA (OpenRouter, Anthropic). Certaines cloches se reposeront.",
+                de: "Deine Antworten und Übungsdaten gehen an KI-Firmen (OpenRouter, Anthropic). Manche Glocken ruhen.",
+                ptBR: "Suas respostas e seu registro de prática vão para empresas de IA (OpenRouter, Anthropic). Alguns sinos vão descansar.")
     }
 
     /// 明日の分をAIの長老が考えていれば、それを見せる。
@@ -223,7 +214,9 @@ struct ElderBellList: View {
             HStack(spacing: AstryxTokens.space.s2) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                     Text(title(bell))
-                    Text(reason(bell)).font(note).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    if bell.why != .new {
+                        Text(reason(bell)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: AstryxTokens.space.s2)
                 Text(bell.why == .rest ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
@@ -305,15 +298,7 @@ struct ElderTimesView: View {
                                  es: "No hace falta elegir la hora. Yo me adapto a ti.", fr: "Inutile de choisir l’heure. Je m’adapte à toi.",
                                  de: "Du musst keine Uhrzeit wählen. Ich richte mich nach dir.", ptBR: "Não precisa escolher o horário. Eu me adapto a você.")) {
             ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
-            VStack(spacing: AstryxTokens.space.s4) { ElderBellList(memory: record.memory, note: ElderFont.small) }
-                .font(ElderFont.label)
-                .foregroundStyle(ElderInk.words)
-                .padding(AstryxTokens.space.s3)
-                .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
-            ForEach([ElderBellList.planNote, ElderBellList.lotsNote], id: \.self) { note in
-                Text(note).font(ElderFont.small).foregroundStyle(ElderInk.words).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Text(ElderBellList.note).font(ElderFont.small).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         } footer: {
             Button(L10n.t6(ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
                 record.remember { $0.lots = true }
@@ -440,16 +425,6 @@ struct DailyWordsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Text(L10n.t6(
-                        ja: "朝は気がかりに合わせた教え、昼は「いま、気づいていますか」、夜は五戒・善行・瞑想の振り返り。仏教の教えをもとに、こちらから声をかけます。",
-                        en: "A teaching for what is on your mind in the morning, “Are you aware right now?” at midday, and a look back at precepts, kind acts and meditation in the evening.",
-                        es: "Por la mañana, una enseñanza sobre lo que te preocupa; a mediodía, «¿Estás presente ahora?»; por la noche, un repaso de preceptos, buenas acciones y meditación.",
-                        fr: "Le matin, un enseignement selon ce qui te préoccupe. À midi, « Es-tu présent, là ? ». Le soir, un retour sur les préceptes, les bonnes actions et la méditation.",
-                        de: "Morgens eine Lehre zu dem, was dich beschäftigt, mittags „Bist du gerade achtsam?“, abends ein Rückblick auf Regeln, gute Taten und Meditation.",
-                        ptBR: "De manhã, um ensinamento sobre o que preocupa você; ao meio-dia, “Você está presente agora?”; à noite, uma revisão de preceitos, boas ações e meditação."))
-                        .font(.subheadline)
-                }
                 Section(L10n.t6(ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
                                 fr: "Quand je t’appellerai", de: "Wann ich dich rufe", ptBR: "Quando vou chamar você")) {
                     if byHand {
@@ -465,9 +440,7 @@ struct DailyWordsView: View {
                             VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                                 Text(L10n.t6(ja: "AIで、毎日あなたに合わせる", en: "Fit each day to you with AI", es: "Adaptar cada día a ti con IA",
                                              fr: "Adapter chaque jour à toi avec l’IA", de: "Jeden Tag mit KI auf dich abstimmen", ptBR: "Adaptar cada dia a você com IA"))
-                                ForEach([ElderBellList.planNote, ElderBellList.lotsNote], id: \.self) { note in
-                                    Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                                }
+                                Text(ElderBellList.note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .accessibilityIdentifier("v13-daily-ai")
@@ -527,14 +500,6 @@ struct DailyWordsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: AstryxTokens.space.s2, leading: 0, bottom: AstryxTokens.space.s3, trailing: 0))
                     .accessibilityIdentifier("v13-daily-save")
-                } footer: {
-                    Text(L10n.t6(
-                        ja: "ロック画面には、教えの言葉が出ます。相談の内容や名前は出ません。左上のメニューから、いつでも変更や停止ができます。",
-                        en: "The lock screen shows words of teaching, never your messages or name. Change or stop them anytime from the menu at the top left.",
-                        es: "La pantalla de bloqueo muestra palabras de enseñanza, nunca tus mensajes ni tu nombre. Cámbialo o páralo cuando quieras en el menú de arriba a la izquierda.",
-                        fr: "L’écran verrouillé affiche des mots d’enseignement, jamais tes messages ni ton nom. Tu peux modifier ou arrêter à tout moment dans le menu en haut à gauche.",
-                        de: "Auf dem Sperrbildschirm stehen Worte der Lehre, nie deine Nachrichten oder dein Name. Ändern oder stoppen kannst du sie jederzeit im Menü oben links.",
-                        ptBR: "A tela bloqueada mostra palavras de ensinamento, nunca suas mensagens nem seu nome. Mude ou pare quando quiser no menu no canto superior esquerdo."))
                 }
             }
             .navigationTitle(L10n.t6(ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
