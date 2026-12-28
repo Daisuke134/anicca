@@ -77,7 +77,7 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice])
     }
 
-    /// 長老の問いに押した答え（悩み、経験、いる場所、守れた戒の数）。守れなかった戒の名前は送らない。
+    /// 長老の問いに押した答え（悩み、経験、どこで知ったか、いる場所、守れた戒の数）。守れなかった戒の名前は送らない。
     /// 送るものを増やす時は、先にストアの文、プライバシーポリシー、App Store の申告を直す。
     static func answered(_ question: String, _ answer: String) {
         AnalyticsManager.shared.track(.elderAnswer, properties: ["flow": flow, "question": question, "answer": answer])
@@ -92,6 +92,17 @@ enum V13Analytics {
     /// すすめの種類と、声か字かだけを送る。
     static func offered(_ offer: String, textOnly: Bool = false) {
         AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
+    }
+
+    /// 「友だちに見せる」を押した。どこへ送ったか、送ったかどうかは、iPhoneが教えないので数えない。
+    static func shareTapped(_ surface: String) {
+        AnalyticsManager.shared.track(.elderShareTapped, properties: ["flow": flow, "surface": surface])
+    }
+
+    /// 鐘が鳴って二時間のうちに、修行したか。鐘の種類、文の番号、予定の分、時刻の理由だけを送る。
+    static func bell(_ rung: ElderMemory.Rung) {
+        AnalyticsManager.shared.track(.elderBell, properties: [
+            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why, "practised": rung.practised])
     }
 
     private static var elderVoice: String {

@@ -128,17 +128,14 @@ class BuildDiagnosticsTests(unittest.TestCase):
 
     def test_failure_artifact_upload_follows_each_job_and_keeps_its_log(self):
         source = WORKFLOW.read_text()
-        # Build and unit tests run on separate machines; each job must upload its own log.
-        for job, next_job, producer, artifact in [
-            ("build", "unit-tests", "Build app (unsigned)", "build-output.log"),
-            ("unit-tests", None, "Run unit tests (unsigned)", "test-output.log"),
+        # Build and unit tests share one Mac; each must still upload its own log.
+        body = source.split("\n  unit-tests:\n", 1)[1]
+        for producer, artifact in [
+            ("Build app (unsigned)", "build-output.log"),
+            ("Run unit tests (unsigned)", "test-output.log"),
         ]:
-            with self.subTest(job=job):
-                body = source.split(f"\n  {job}:\n", 1)[1]
-                if next_job:
-                    body = body.split(f"\n  {next_job}:\n", 1)[0]
-                upload = body.index("uses: actions/upload-artifact@")
-                self.assertGreater(upload, body.index(f"- name: {producer}"))
+            with self.subTest(producer=producer):
+                upload = body.index("uses: actions/upload-artifact@", body.index(f"- name: {producer}"))
                 step = body[body.rfind("- name:", 0, upload):]
                 self.assertIn("if: failure()", step)
                 self.assertIn("${{ runner.temp }}/" + artifact, step)

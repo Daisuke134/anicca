@@ -1320,7 +1320,7 @@
 "paywall_plan_privacy" = "Privacidad";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Siéntate más a fondo";
+"paywall_b_title" = "Seguir con el anciano";
 "paywall_b_subtitle" = "Preguntas cortas y metas pequeñas del día";
 "paywall_b_feature_nudges" = "Metas pequeñas del día";
 "paywall_b_feature_ai" = "Anicca te conoce con preguntas cortas";

@@ -1,10 +1,11 @@
 import SwiftUI
+import UserNotifications
 import UIKit
 
 /// ホーム。長老が、いまの時刻と今日の記録を見て、することを一つだけ渡す。
 struct ElderRoomView: View {
     private enum Act: Equatable {
-        case first, back, hundred, vessels, place, ten, stay, joined, path, month
+        case first, back, hundred, vessels, place, ten, stay, joined, path, month, times
         case renew(trial: Bool)
         case relief(ElderReliefView.Visit)
         case sermon(String), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
@@ -43,6 +44,7 @@ struct ElderRoomView: View {
         }
         .onDisappear { ElderVoice.shared.hush() }
         .sheet(isPresented: $showMenu, onDismiss: {
+            record.reload()   // メニューで選んだ日数を、水がめにも出す
             // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
             guard plansAfterMenu else { return }
             plansAfterMenu = false
@@ -148,7 +150,9 @@ struct ElderRoomView: View {
 
     private var jarLabel: String {
         let days = record.progress.practice.current
-        return days == 0 ? ui("jar") : "\(ui("jar")) \(L10n.lang == "ja" ? dayCount(days) : "\(days)")"
+        guard days > 0 else { return ui("jar") }
+        let count = record.memory.goal.map { "\(days)/\($0)" } ?? "\(days)"
+        return "\(ui("jar")) \(count)\(L10n.lang == "ja" ? "日" : "")"
     }
 
     private var topBar: some View {
@@ -174,7 +178,7 @@ struct ElderRoomView: View {
         if opened != nil {
             main(ui("aware")) { notice() }
         } else if noticed {
-            main(ui("next")) { noticed = false }
+            main(ui("next")) { if celebrates { afterPractice() } else { noticed = false } }
         } else {
             switch offer {
             case .sermon: main(ui("listen")) { act = .sermon(ElderPath.sermon(heard: record.memory.sermonsHeard, worry: record.memory.worry)) }
@@ -288,7 +292,11 @@ struct ElderRoomView: View {
         case .mirror:
             ElderMirrorView(record: record, onDone: afterPractice)
         case .jar(let dropping):
-            ElderJarView(record: record, dropping: dropping, onDone: finish)
+            ElderJarView(record: record, dropping: dropping) {
+                if dropping { afterDrop() } else { finish() }
+            }
+        case .times:
+            ElderTimesView(record: record, onDone: finish)
         case .hard:
             ElderHardView(record: record, onDone: finish)
         case .learned:
@@ -307,14 +315,35 @@ struct ElderRoomView: View {
         hour = Calendar.current.component(.hour, from: Date())
     }
 
-    /// 修行のあとは水がめ。落ちるしずくは、その日の最初の一滴だけ。
+    private var celebrates: Bool {
+        ElderPath.celebrates(record.memory, row: record.progress.practice.current, today: record.progress.practice.doneToday)
+    }
+
+    /// 修行のあとは水がめ。落ちるしずくは、その日の最初の一滴と、七日になった一滴だけ。
     private func afterPractice() {
         let key = "v13.elder.dropped"
         let today = ElderRecord.dayKey()
         let practised = record.progress.practice.doneToday
         let first = practised && UserDefaults.standard.string(forKey: key) != today
         if first { UserDefaults.standard.set(today, forKey: key) }
-        act = .jar(dropping: first)
+        act = .jar(dropping: first || celebrates)
+    }
+
+    /// その日の最初の一滴のあと、一度だけ、声をかける時刻の話をする。鐘を止めた人と、星をお願いした日には出さない。
+    private func afterDrop() {
+        let progress = record.progress
+        let asked = ReviewPromptCoordinator.shared.lastReviewRequestAt.map(Calendar.current.isDateInToday) ?? false
+        let tells = !ReminderPlanner.isPaused && !asked && ElderPath.tellsTimes(
+            record.memory, day: record.dayNumber, today: ElderRecord.dayKey(), row: progress.practice.current,
+            mend: progress.mend?.days, byHand: DailyWordPlan.current?.own != nil)
+        finish()
+        guard tells else { return }
+        // 通知を断っている人には、届かない時刻を約束しない。
+        Task { @MainActor in
+            let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            guard status == .authorized, act == nil, opened == nil, !showMenu, !showPlans else { return }
+            act = .times
+        }
     }
 
     /// 段が変わった時だけ、瞑想の道を見せる。途中でやめた日と、歩いた日には出さない。
@@ -368,7 +397,7 @@ struct ElderRoomView: View {
         awaitingBuild = false
         let memory = record.memory
         let today = ElderRecord.dayKey()
-        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu,
+        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu, memory.timesDay != today,
               phase == .active, !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil,
               let first = memory.firstDay, let worry = memory.worry,
               ElderFirstMinuteView.worries.contains(worry), let owner = ChatClient.currentOwner(),
@@ -399,7 +428,9 @@ struct ElderRoomView: View {
             case "ten": act = .ten
             case "month": act = .month
             case "vessels": act = .vessels
-            case "broken", "mend": act = .jar(dropping: false)
+            case "times": act = .times
+            case "broken", "mend", "rest": act = .jar(dropping: false)
+            case "seven": act = .jar(dropping: true)
             case "guest", "chou", "yoru", "arrows": act = .sermon(scene)
             case "renew": act = .renew(trial: false)
             case "plans", "begun": showPlans = true
@@ -413,6 +444,7 @@ struct ElderRoomView: View {
                     $0.worry = "blame"
                     $0.hardDay = nil
                     $0.relief = nil
+                    $0.timesDay = nil // the scene before this one asks about the times, and only one thing is asked a day
                 }
                 askIfDue(phase)
             #endif
@@ -429,6 +461,8 @@ struct ElderRoomView: View {
             act = .back
         } else if let trial = RenewalNotice.due() {
             act = .renew(trial: trial)
+        } else if celebrates, memory.hardDay != ElderRecord.dayKey() {
+            afterPractice() // 通知の「気づいた」で七日になった人は、開いた時に祝う
         } else if record.progress.practice.current >= 100, !memory.greetedHundred {
             act = .hundred
         } else if day >= 2, memory.place == nil, memory.level != nil {
@@ -513,7 +547,7 @@ private struct SermonView: View {
                     $0.sermonDay = key
                     $0.sermonsHeard += 1
                 }
-                V13Analytics.practiced(.sermon)
+                ElderRecord.practised(.sermon)
             }
             onDone()
         })

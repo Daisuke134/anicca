@@ -57,6 +57,20 @@
  },
  {
   "scene": "はじめて開く",
+  "what": "どこで知ったかを、一度だけ聞く。とばせる。前から使っている人には聞かない",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "\"ui.heard\"",
+  "picture": "72-heard"
+ },
+ {
+  "scene": "水がめ",
+  "what": "修行した日の数を絵にして、友だちに見せられる。悩みや答えは絵に入れない",
+  "file": "V13/Elder/ElderShare.swift",
+  "proof": "elder-share",
+  "picture": "73-seven-share"
+ },
+ {
+  "scene": "はじめて開く",
   "what": "「明日の朝も来ていいかい」と聞いてから、通知の許可",
   "file": "V13/Elder/ElderFirstMinuteView.swift",
   "proof": "first.promise",
@@ -217,11 +231,88 @@
   "picture": "59-mend"
  },
  {
+  "scene": "水がめ",
+  "what": "最初の一滴のあと、明日どうなるかを日数の札の中で言う",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "明日も修行すれば、二滴目。",
+  "picture": "08-jar"
+ },
+ {
+  "scene": "水がめ",
+  "what": "七日目に、一から七まで順に灯り、長老が喜ぶ。気づきだけの日も、つなぎ直した日も。一度だけ",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderPath.celebrates(",
+  "picture": "70-seven"
+ },
+ {
+  "scene": "水がめ",
+  "what": "休んだ日を休みの札が守り、つづく日が切れない",
+  "file": "V13/PracticeProgress.swift",
+  "proof": "static let passLimit = 2",
+  "picture": "69-rest"
+ },
+ {
+  "scene": "水がめ",
+  "what": "休みの札の残りと、ウィジェットの置き方がメニューにある",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-passes",
+  "picture": "40-menu"
+ },
+ {
   "scene": "アプリの外",
   "what": "夕方、今日の修行がまだなら、カメラの横に、つづく日が出る。修行すると消える",
   "file": "V13/Elder/ElderRecord.swift",
   "proof": "Activity<ElderRowAttributes>",
   "picture": "64-island"
+ },
+ {
+  "scene": "水がめ",
+  "what": "最初の一滴のあとと、届いた日に、つづける日数を選べる。選ばずに進める",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "elder-goal-",
+  "picture": "08-jar"
+ },
+ {
+  "scene": "メニュー",
+  "what": "つづける日数、もらったしるし、次のしるしを、今の記録から見せる",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-next-mark",
+  "picture": ""
+ },
+ {
+  "scene": "メニュー",
+  "what": "長老にまかせない人は、朝・昼・夜の鐘の時刻を、5時から21時半の間で選べる。前後の鐘と60分あき、選んだ時刻は動かない",
+  "file": "V13/DailyWords.swift",
+  "proof": "in: pickable",
+  "picture": "21-daily-words-preview"
+ },
+ {
+  "scene": "メニュー",
+  "what": "時刻は、長老にまかせる。いまの時刻と、その理由を、本当の記録から見せる",
+  "file": "V13/DailyWords.swift",
+  "proof": "v13-daily-auto",
+  "picture": "21-daily-words-preview"
+ },
+ {
+  "scene": "水がめ",
+  "what": "はじめての次の日から、最初の修行のあとに一度だけ「いつ声をかけるかは、わたしが決めるよ」。自分で決める道もある",
+  "file": "V13/DailyWords.swift",
+  "proof": "elder-times-self",
+  "picture": "71-times"
+ },
+ {
+  "scene": "アプリの外",
+  "what": "修行した次の日、その30分前に「昨日の席が、あいているよ」と声をかける",
+  "file": "V13/OnboardingState.swift",
+  "proof": "ElderScript.notice(\"seat\")",
+  "picture": ""
+ },
+ {
+  "scene": "アプリの外",
+  "what": "夜10時、続いた日があって今日がまだの時だけ、ひとこと。修行すると消える。設定で切れる",
+  "file": "V13/OnboardingState.swift",
+  "proof": "ElderPath.lastCall(",
+  "picture": ""
  },
  {
   "scene": "お試しが始まった直後",
