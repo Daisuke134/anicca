@@ -6,6 +6,10 @@ case "${CI_XCODEBUILD_ACTION:?Missing Xcode Cloud action}" in
   *) exit 1 ;;
 esac
 cd "$(dirname "$0")/.."
+if [ -f ci_scripts/release-profile.env ]; then
+  . ./ci_scripts/release-profile.env
+  sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $ANICCA_RELEASE_VERSION;/" aniccaios.xcodeproj/project.pbxproj
+fi
 python3 - <<'PYTHON'
 import hashlib
 import hmac
