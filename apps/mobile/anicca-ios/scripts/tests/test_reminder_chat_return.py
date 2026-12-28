@@ -11,6 +11,7 @@ PLANNER = (APP / "V13/OnboardingState.swift").read_text()
 class ReminderChatReturn(unittest.TestCase):
     def test_personal_one_shot(self):
         planner = PLANNER[PLANNER.index("enum ReminderPlanner {"):PLANNER.index("    static func request(for fire:")]
+        later = PLANNER[PLANNER.index("    @MainActor static func answerBell("):PLANNER.index("        let minute = calendar.component(.hour, from: deliveredAt)")]
         source = """
 import Foundation
 struct UNNotificationRequest {
@@ -20,6 +21,22 @@ struct UNNotificationRequest {
 struct UNCalendarNotificationTrigger {
     let fire: Date
     func nextTriggerDate() -> Date? { fire }
+}
+struct DailyWord {
+    let id, theme, ref, ja, en, es, fr, de, ptBR: String
+}
+@MainActor final class UNUserNotificationCenter {
+    static let center = UNUserNotificationCenter()
+    static func current() -> UNUserNotificationCenter { center }
+    var pending = Set(["unrelated"])
+    var attemptedID = ""
+    var duringAdd: () throws -> Void = {}
+    func add(_ request: UNNotificationRequest) async throws {
+        attemptedID = request.identifier
+        try duringAdd()
+        pending.insert(request.identifier)
+    }
+    func removePendingNotificationRequests(withIdentifiers ids: [String]) { pending.subtract(ids) }
 }
 enum DailyWordPlan { static func defaults(count: Int) -> [Int] { [480] } }
 enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
@@ -36,7 +53,13 @@ final class DecisionRecorder {
     func account() -> String? { owner }
 }
 """ + planner.replace("UserDefaults = .standard", "UserDefaults = store").replace(
-            "UserDefaults.standard", "store").replace("UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: activeIDs)", "") + """
+            "UserDefaults.standard", "store") + """
+    enum BellAction { case later }
+    static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
+        .init(identifier: "anicca-dm" + UUID().uuidString, trigger: UNCalendarNotificationTrigger(fire: fire))
+    }
+""" + later + """
+    }
     @MainActor static var activeRequests = [UNNotificationRequest]()
     static func scheduleNextDays() {}
 }
@@ -82,11 +105,39 @@ MainActor.assumeIsolated {
     R.rememberChatReturn(evening, owner: "A")
     precondition(R.consumeChatReturn(evening))
 }
+@MainActor func tryLater(_ event: String, _ change: @escaping () throws -> Void) async {
+    let center = UNUserNotificationCenter.current()
+    let original = "anicca-dm" + UUID().uuidString
+    DecisionRecorder.shared.owner = "A"
+    R.setPaused(false)
+    R.rememberChatReturn(original, owner: "A")
+    center.duringAdd = change
+    await R.answerBell(.later, id: original, text: "bell", deliveredAt: Date())
+    if event == "after" { R.setPaused(true) }
+    DecisionRecorder.shared.owner = "A"
+    let added = center.pending.subtracting(["unrelated"])
+    if R.isPaused { R.setPaused(false) }
+    let returns = R.consumeChatReturn(center.attemptedID)
+    precondition(!R.consumeChatReturn(center.attemptedID))
+    print(event, added.count, returns ? 1 : 0, center.pending.contains("unrelated"))
+    center.pending = ["unrelated"]
+}
+await tryLater("pause") { R.setPaused(true) }
+await tryLater("resume") { R.setPaused(true); R.setPaused(false) }
+await tryLater("switch") { DecisionRecorder.shared.owner = "B" }
+await tryLater("consent") { ConsentStore.period = "third" }
+await tryLater("error") { throw CocoaError(.fileWriteUnknown) }
+await tryLater("after") {}
+await tryLater("normal") {}
 """
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "main.swift"
             script.write_text(source)
-            subprocess.run(["swift", str(script)], check=True)
+            run = subprocess.run(["swift", str(script)], stdout=subprocess.PIPE, text=True, check=True)
+            self.assertEqual(run.stdout.splitlines(), [
+                "pause 0 0 true", "resume 0 0 true", "switch 0 0 true", "consent 0 0 true",
+                "error 0 0 true", "after 0 0 true", "normal 1 1 true",
+            ])
 
     def test_route(self):
         delegate = (APP / "AppDelegate.swift").read_text()
