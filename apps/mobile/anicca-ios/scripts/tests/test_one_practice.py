@@ -16,6 +16,30 @@ func at(_ day: Int, _ seconds: Double = 0) -> Date {
     start.addingTimeInterval(Double(day) * 86400 + seconds)
 }
 
+var clock = OnePractice(goal: .aware, now: start) { true }
+precondition(clock.markShown(id: clock.id, day: 0, now: start))
+precondition(clock.answer(.yes, id: clock.id, day: 0, now: at(1, 1)))
+let confirmed = OnePractice.Summary(ended: 1, shown: 1, answered: 1, achieved: 1)
+precondition(clock.summary(cue: true, at: at(1, 1)) == confirmed)
+let sameDay = clock.summary(cue: true, at: at(1))
+let earlier = clock.summary(cue: true, at: start)
+precondition(clock.cueDay(at: at(1)) == nil && !clock.markShown(id: clock.id, day: 1, now: at(1)))
+precondition(!clock.answer(.no, id: clock.id, day: 0, now: at(1)))
+let stopped = clock.setPaused(true, id: clock.id, now: start)
+if sameDay != confirmed || earlier != confirmed || !stopped {
+    print(sameDay, earlier, "paused", stopped)
+    exit(1)
+}
+clock = try JSONDecoder().decode(OnePractice.self, from: JSONEncoder().encode(clock))
+precondition(clock.updatedAt == at(1, 1))
+precondition(clock.isValid && clock.paused && clock.summary(cue: true, at: start) == confirmed)
+precondition(!clock.setPaused(false, id: clock.id, now: at(1)))
+precondition(clock.setPaused(false, id: clock.id, now: at(1, 1)))
+precondition(!clock.answer(.no, id: clock.id, day: 0, now: at(1, 1)))
+precondition(clock.cueDay(at: at(1, 1)) == 1 && clock.isValid)
+precondition(clock.answer(.yes, id: clock.id, day: 2, now: at(3, 1)))
+precondition(clock.questionDay(at: at(2)) == nil && !clock.answer(.yes, id: clock.id, day: 1, now: at(2)))
+
 var restart = OnePractice(goal: .aware, now: start) { true }
 precondition(restart.setPaused(true, id: restart.id, now: start))
 restart = try JSONDecoder().decode(OnePractice.self, from: JSONEncoder().encode(restart))

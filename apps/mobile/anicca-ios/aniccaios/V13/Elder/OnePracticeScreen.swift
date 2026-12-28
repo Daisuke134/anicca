@@ -22,7 +22,10 @@ struct OnePracticeScreen: View {
                 case .ready:
                     enrollment
                 case .active(let practice):
-                    TimelineView(.periodic(from: practice.startedAt, by: practice.interval(for: 0).duration)) { _ in
+                    // 日ごとの境界に加え、時計が最後の保存時刻に追いついた時も表示を更新する。
+                    let boundaries = (0..<15).map { practice.interval(for: $0).end }
+                    let updates = Set(boundaries + [practice.startedAt, practice.updatedAt]).sorted()
+                    TimelineView(.explicit(updates)) { _ in
                         review(practice, at: Date())
                     }
                 }
@@ -57,6 +60,10 @@ struct OnePracticeScreen: View {
                 }
             }
             Section {
+                if selected == .alcohol {
+                    Text(Words.alcoholSafety)
+                        .accessibilityIdentifier("one-practice-alcohol-safety")
+                }
                 Text(Words.consent)
                 Button(Words.start) {
                     guard let selected else { return }
@@ -71,12 +78,16 @@ struct OnePracticeScreen: View {
     }
 
     private func review(_ practice: OnePractice, at now: Date) -> some View {
-        Form {
+        let clockChanged = now < practice.updatedAt
+        return Form {
             Section {
                 Text(Words.goal(practice.goal))
                     .font(AstryxTokens.font.heading3)
                     .foregroundStyle(AstryxTokens.color.heading)
-                if practice.paused {
+                if clockChanged {
+                    Text(Words.clockChanged)
+                    if practice.paused { Text(Words.paused) }
+                } else if practice.paused {
                     Text(Words.paused)
                 } else if let day = practice.questionDay(at: now) {
                     let interval = practice.interval(for: day)
@@ -97,11 +108,12 @@ struct OnePracticeScreen: View {
                     Text(now >= practice.startedAt && practice.currentDay(at: now) == nil ? Words.finished : Words.waiting)
                 }
             }
-            if practice.paused || practice.currentDay(at: now) != nil || practice.questionDay(at: now) != nil {
+            if clockChanged || practice.paused || practice.currentDay(at: now) != nil || practice.questionDay(at: now) != nil {
                 Button(practice.paused ? Words.resume : Words.pause) {
                     store.update { $0.setPaused(!practice.paused, id: practice.id, now: Date()) }
                 }
                 .buttonStyle(AstryxButtonStyle(variant: .ghost))
+                .disabled(practice.paused && clockChanged)
                 .accessibilityIdentifier("one-practice-pause")
             }
             Section(Words.summary) { Text(Words.caution) }

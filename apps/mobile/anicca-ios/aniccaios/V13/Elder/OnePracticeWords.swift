@@ -29,6 +29,17 @@ enum OnePracticeWords {
         )
     }
 
+    static var alcoholSafety: String {
+        L10n.lang == "ko" ? "평소 술을 많이 마시거나 알코올 의존이 의심되면 갑자기 술을 끊는 것이 위험할 수 있어요. 먼저 의료진과 상담하세요." : L10n.t6(
+            ja: "ふだんからお酒を多く飲む方や、アルコール依存の可能性がある方は、急にやめると危険なことがあります。まず医療機関にご相談ください。",
+            en: "If you regularly drink heavily or may be dependent on alcohol, stopping suddenly can be dangerous. Talk to a healthcare professional first.",
+            es: "Si sueles beber mucho o podrías tener dependencia del alcohol, dejarlo de golpe puede ser peligroso. Consulta antes con un profesional de la salud.",
+            fr: "Si tu bois souvent beaucoup d’alcool ou si tu penses en dépendre, arrêter brusquement peut être dangereux. Parles-en d’abord à un médecin.",
+            de: "Wenn du regelmäßig viel Alkohol trinkst oder abhängig sein könntest, kann plötzliches Aufhören gefährlich sein. Hol dir vorher ärztlichen Rat.",
+            ptBR: "Se você costuma beber muito ou pode ter dependência de álcool, parar de repente pode ser perigoso. Converse antes com um profissional de saúde."
+        )
+    }
+
     static var start: String {
         L10n.lang == "ko" ? "시작하기" : L10n.t6(
             ja: "始める", en: "Start",
@@ -45,6 +56,17 @@ enum OnePracticeWords {
             fr: "Le bilan est indisponible pour le moment.",
             de: "Der Rückblick ist gerade nicht verfügbar.",
             ptBR: "Não é possível abrir a reflexão agora."
+        )
+    }
+
+    static var clockChanged: String {
+        L10n.lang == "ko" ? "기기의 시계가 마지막 기록보다 이전으로 돌아갔어요. 그 시각까지 질문과 한마디를 잠시 멈춰요. 저장한 기록은 그대로예요." : L10n.t6(
+            ja: "端末の時計が最後の記録より前に戻っています。その時刻に追いつくまで、質問とひと言をお休みします。保存した記録はそのままです。",
+            en: "Your device clock is behind your last entry. Questions and reminders will pause until it catches up. Your saved records are unchanged.",
+            es: "El reloj del dispositivo marca una hora anterior al último registro. Las preguntas y los recordatorios se pausarán hasta esa hora. Tus datos siguen intactos.",
+            fr: "L’horloge de ton appareil indique une heure antérieure à ta dernière entrée. Questions et rappels sont en pause jusque-là. Tes données restent intactes.",
+            de: "Deine Geräteuhr zeigt eine frühere Zeit als dein letzter Eintrag. Bis zu diesem Zeitpunkt pausieren Fragen und Hinweise. Deine Einträge bleiben unverändert.",
+            ptBR: "O relógio do aparelho marca um horário anterior ao último registro. As perguntas e os lembretes ficam em pausa até esse horário. Seus registros continuam intactos."
         )
     }
 

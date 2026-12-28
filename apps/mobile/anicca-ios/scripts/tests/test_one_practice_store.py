@@ -78,6 +78,19 @@ enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: Use
             damaged.erase()
             precondition(load().state == .ready)
         }
+        var adjusted = load()
+        adjusted.start(.aware, now: start)
+        guard case .active(let before) = adjusted.state else { fatalError("missing reflection") }
+        adjusted.update { $0.answer(.yes, id: before.id, day: 0, now: next.addingTimeInterval(1)) }
+        adjusted = load()
+        adjusted.update { $0.setPaused(true, id: before.id, now: next) }
+        guard case .active(let earlier) = load().state else { fatalError("clock rollback") }
+        precondition(earlier.paused && earlier.isValid)
+        let kept = [false, true].map { earlier.summary(cue: $0, at: next) }
+        precondition(kept.map(\.achieved).reduce(0, +) == 1)
+        precondition(kept.map(\.missing).reduce(0, +) == 0)
+        adjusted.erase()
+        precondition(load().state == .ready)
         ChatClient.owner = nil
         var unknown = load()
         unknown.start(.aware, now: next)

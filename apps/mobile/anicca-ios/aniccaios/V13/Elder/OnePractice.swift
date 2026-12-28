@@ -28,7 +28,7 @@ struct OnePractice: Codable, Equatable {
     let startedAt: Date
     private(set) var paused = false
     private var days: [Day]
-    private var updatedAt: Date
+    private(set) var updatedAt: Date
     private static let duration: TimeInterval = 86_400
 
     init(goal: Goal, now: Date, draw: () -> Bool = { Bool.random() }) {
@@ -108,25 +108,26 @@ struct OnePractice: Codable, Equatable {
 
     @discardableResult
     mutating func setPaused(_ paused: Bool, id: UUID, now: Date) -> Bool {
-        guard id == self.id, now >= updatedAt, self.paused != paused else { return false }
+        guard id == self.id, self.paused != paused, paused || now >= updatedAt else { return false }
         if !paused {
-            // 休止中は他の更新がないので、updatedAt が休止開始時刻。
+            // 時計を戻して休止したときも、最後に確定した記録より前へ戻らない。
             for day in days.indices {
                 let end = interval(for: day).end
                 if updatedAt < end && end <= now { days[day].endedWhilePaused = true }
             }
         }
         self.paused = paused
-        updatedAt = now
+        updatedAt = max(now, updatedAt)
         return true
     }
 
     func summary(cue: Bool, at now: Date) -> Summary {
+        let asOf = max(now, updatedAt)
         var result = Summary()
-        for (day, row) in days.enumerated() where row.cue == cue && interval(for: day).end <= now {
+        for (day, row) in days.enumerated() where row.cue == cue && interval(for: day).end <= asOf {
             result.ended += 1
             if row.shownAt != nil { result.shown += 1 }
-            guard let reply = row.reply, reply.at <= now else {
+            guard let reply = row.reply else {
                 result.missing += 1
                 continue
             }
