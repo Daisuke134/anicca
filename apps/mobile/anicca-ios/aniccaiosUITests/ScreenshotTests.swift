@@ -348,6 +348,9 @@ final class OfflineScreensTests: XCTestCase {
         for gone in ["v13-menu-practice", "v13-menu-interview", "v13-menu-share", "v13-tab-0", "v13-consent"] {
             XCTAssertFalse(element(gone).exists, "A retired screen can still be opened: \(gone)")
         }
+        reveal(element("v13-menu-friend"))
+        XCTAssertTrue(element("v13-menu-friend").exists, "The invite-a-friend row is missing from the menu.")
+        shot("41-friend")
 
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
@@ -573,12 +576,19 @@ final class OfflineScreensTests: XCTestCase {
     }
 
     /// Scrolls by about a third of the screen, toward the control when its position is known.
+    /// A row scrolled out of a List can leave the tree, so a missing position tries down first
+    /// and then sweeps up, instead of only scrolling down.
     @MainActor private func reveal(_ target: XCUIElement) {
-        for _ in 0..<15 {
+        var below = true
+        for attempt in 0..<18 {
             let frame = position(target)
             if let frame, isOnScreen(frame, clear: true) { return }
             guard alertsClear() else { return XCTFail("Unexpected alert during scroll.") }
-            let below = frame.map { $0.midY > app.frame.midY } ?? true
+            if let frame {
+                below = frame.midY > app.frame.midY
+            } else if attempt == 9 {
+                below = false
+            }
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.65 : 0.35))
             let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.35 : 0.65))
             from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)

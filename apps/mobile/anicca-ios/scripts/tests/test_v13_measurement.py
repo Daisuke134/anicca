@@ -150,7 +150,12 @@ class Measurement(unittest.TestCase):
         # The site counts the click and keeps ct (letters, numbers, _ and -, 40 at most) on the way to the App Store.
         self.assertIn('"https://aniccaai.com/go/anicca?ct=app_\\(rawValue)"', share)
         surfaces = re.search(r"enum Surface: String \{ case (.+?) *$", share, re.M).group(1).split(", ")
-        self.assertEqual(surfaces, ["seven", "jar"])
+        self.assertEqual(surfaces, ["seven", "jar", "friend"])
+        self.assertIn("v13-menu-friend", share)
+        self.assertIn("elder-share-friend", share)
+        self.assertNotIn("v13-menu-share", share)
+        self.assertIn("ElderFriendInviteRow()", (APP / "V13/MenuSheet.swift").read_text())
+        self.assertIn("ElderShareButton(surface: .friend)", (APP / "V13/Elder/ElderPractices.swift").read_text())
         # Nothing the person answered can reach the picture: it is not given the record or the memory.
         self.assertNotRegex(share, r"ElderMemory|ElderRecord|worry|hardDay|V13Analytics\.answered")
 

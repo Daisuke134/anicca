@@ -43,6 +43,9 @@ struct ElderSitView: View {
                         }
                         Button(ui(goesOn ? "enough" : "next")) { onDone(early) }
                             .buttonStyle(ElderButtonStyle(quiet: goesOn)).accessibilityIdentifier("elder-next")
+                        if !early, !goesOn, plan.full <= plan.minutes {
+                            ElderShareButton(surface: .friend)
+                        }
                     }
                 }
                 .task {
@@ -371,6 +374,8 @@ struct ElderJarView: View {
             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
             if days > 0, landed || !dropping, glad || (!asksGoal && progress.mend == nil) {
                 ElderShareButton(surface: glad ? .seven : .jar, days: glad ? row : days, fill: ElderPath.jar(days: row).fill)
+            } else if days == 0, !dropping, !asksGoal, progress.mend == nil {
+                ElderShareButton(surface: .friend)
             }
         }
         .overlay { if dropping, landed { ElderJoy() } }
