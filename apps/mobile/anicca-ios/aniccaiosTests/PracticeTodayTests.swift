@@ -102,4 +102,49 @@ final class PracticeTodayTests: XCTestCase {
             XCTAssertEqual(streaks[kind]?.doneToday, false)
         }
     }
+
+    func testTheLastCallRotatesSixLinesAndNeverRepeatsTwoDaysRunning() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "last-call", withExtension: "json"))
+        let lines = ElderLastCall.decode(try Data(contentsOf: url))
+        XCTAssertEqual(lines.map(\.id), ElderPath.callLines)
+        XCTAssertEqual(lines.count, 6)
+        for line in lines { XCTAssertFalse(line.text.isEmpty, line.id) }
+        var memory = ElderMemory()
+        let first = memory.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 })
+        let second = memory.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
+        XCTAssertTrue(first.new)
+        XCTAssertEqual(first.draw.line, "call.teeth")
+        XCTAssertEqual(first.draw.chance, 1.0 / 6.0, accuracy: 1e-9)
+        XCTAssertEqual(second.draw.line, "call.bed")
+        XCTAssertNotEqual(first.draw.line, second.draw.line)
+        XCTAssertEqual(memory.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 }).draw, second.draw, "planning the same day again keeps the line")
+        var seen: [String] = []
+        var cycle = ElderMemory()
+        for day in 1...7 {
+            seen.append(cycle.lastCallDraw(on: String(format: "2027-01-%02d", day), hard: false, shuffle: { $0 }).draw.line)
+        }
+        XCTAssertEqual(Set(seen.prefix(6)).count, 6, "six days show all six lines")
+        XCTAssertEqual(seen[6], seen[0], "the longest unseen line comes back")
+        var heavy = ElderMemory()
+        XCTAssertEqual(heavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw.line, "call.heavy", "a hard day shows only the heavy line")
+        var other = ElderMemory()
+        XCTAssertEqual(other.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0.reversed() }).draw.line, "call.good", "the first order is drawn per person")
+    }
+
+    func testTheLastCallKeepsTheLineTheChanceAndPracticeWithinTwoHours() {
+        let fire = Date(timeIntervalSince1970: 1_800_000_000)
+        var memory = ElderMemory()
+        memory.lastCalls = [ElderMemory.Rung(at: fire, kind: "last", text: "call.teeth", minute: 1320, why: "last",
+                                             lot: .init(id: "lot", sent: true, chance: 1))]
+        memory.practise(at: fire.addingTimeInterval(3 * 3600), day: "2026-12-30", minute: 60, sat: true)
+        XCTAssertEqual(memory.lastCalls?.first?.practised, false, "practice after two hours does not count")
+        memory.practise(at: fire.addingTimeInterval(600), day: "2026-12-29", minute: 1330, sat: true)
+        XCTAssertEqual(memory.lastCalls?.first?.practised, true, "practice within two hours counts")
+        let taken = memory.takeLastCalls(now: fire.addingTimeInterval(7200))
+        XCTAssertEqual(taken.count, 1)
+        XCTAssertEqual(taken.first?.text, "call.teeth")
+        XCTAssertEqual(taken.first?.lot?.chance, 1)
+        XCTAssertEqual(taken.first?.practised, true)
+        XCTAssertTrue(memory.lastCalls?.isEmpty ?? false, "the outcome is taken once")
+    }
 }

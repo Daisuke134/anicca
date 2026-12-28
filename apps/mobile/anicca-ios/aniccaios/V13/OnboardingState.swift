@@ -332,10 +332,13 @@ enum ReminderPlanner {
     private static let lastCallKey = "v13.lastCall.id"
 
     /// 通知のボタンから起きた時も、アプリがすぐ眠る前に取り消せるよう、番号を残しておく。
-    static func cancelLastCall() {
+    @MainActor static func cancelLastCall() {
         guard let id = UserDefaults.standard.string(forKey: lastCallKey) else { return }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
         UserDefaults.standard.removeObject(forKey: lastCallKey)
+        // 修行した日は、その晩の声をかけない。まだ来ていない声は結果を残さない。
+        let now = Date()
+        ElderRecord.remember { $0.lastCalls = ($0.lastCalls ?? []).filter { $0.at <= now } }
     }
 
     /// 前の日に修行した人の、修行の時刻の文。その日でなければ nil で、いつもの文になる。
@@ -442,8 +445,10 @@ enum ReminderPlanner {
             memory.countSilent(plan.reserved, now: now) { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
             memory.settle(usual: DailyWordPlan.defaults(count: 3))
             let results = memory.takeRung(now: now)
+            let lastResults = memory.takeLastCalls(now: now)
             memory.save(for: person)
             for bell in results { V13Analytics.bell(bell) }
+            for call in lastResults { V13Analytics.lastCall(call) }
             let words = DailyWordPlan.effective(saved: saved, memory: memory)
             let elder = saved?.own == nil ? ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)).filter { $0.why != .rest } : []
             var rung: [String: ElderMemory.Rung] = [:]
@@ -498,12 +503,31 @@ enum ReminderPlanner {
             let draws = memory.draws
             ElderRecord.remember { $0.draws = draws; $0.rung = ($0.rung ?? []) + held }
             let practice = ElderRecord.current.practice
-            let last = (authorized && !plan.paused && count > 0 && plan.lastCall != false
+            let lastAt = (authorized && !plan.paused && count > 0 && plan.lastCall != false
                 ? ElderPath.lastCall(now: now, row: practice.current, doneToday: practice.doneToday,
                                      quiet: [plan.lastUse, plan.proactive].compactMap { $0 }, bells: words.minutes, calendar: calendar) : nil)
-                .flatMap { fire in
-                    ElderScript.notice("last").map { (fire, request(for: fire, calendar: calendar, word: word($0, theme: "last"))) }
-                }
+            let lastDrawn: (fire: Date, draw: ElderMemory.LastDraw, new: Bool)? = lastAt.map { fire in
+                let day = ElderRecord.dayKey(fire)
+                let drawn = memory.lastCallDraw(on: day, hard: memory.hardDay == day)
+                return (fire: fire, draw: drawn.draw, new: drawn.new)
+            }
+            if lastDrawn != nil {
+                let draws = memory.lastDraws, shown = memory.lastShown, order = memory.lastOrder
+                ElderRecord.remember { $0.lastDraws = draws; $0.lastShown = shown; $0.lastOrder = order }
+            }
+            // 夜10時のひとことのくじは、同意した人だけ記録する。
+            let lastRung: (rung: ElderMemory.Rung, new: Bool)? = lastDrawn.flatMap { item in
+                guard memory.lots == true else { return nil }
+                let minute = calendar.component(.hour, from: item.fire) * 60 + calendar.component(.minute, from: item.fire)
+                let rung = ElderMemory.Rung(at: item.fire, kind: "last", text: item.draw.line, minute: minute, why: "last",
+                                            lot: .init(id: item.draw.id, sent: true, chance: item.draw.chance))
+                return (rung: rung, new: item.new)
+            }
+            if let lastRung = lastRung, lastRung.new { V13Analytics.lastCallDrawn(lastRung.rung) }
+            let last: (Date, UNNotificationRequest)? = lastDrawn.flatMap { item in
+                let line = ElderLastCall.word(item.draw.line) ?? ElderScript.notice("last").map { word($0, theme: "last") }
+                return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0)) }
+            }
             // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
             let planned = bells.prefix(54) + calls + (last.map { [$0] } ?? [])
             let requests = planned.map { $0.1 }
@@ -524,6 +548,12 @@ enum ReminderPlanner {
                 if notification.identifier == last?.1.identifier {
                     // 朝昼晩の鐘ではないので、返事のない鐘としては数えない。
                     UserDefaults.standard.set(notification.identifier, forKey: lastCallKey)
+                    if let lastRung = lastRung {
+                        ElderRecord.remember { memory in
+                            guard !(memory.lastCalls ?? []).contains(where: { $0.at == lastRung.rung.at }) else { return }
+                            memory.lastCalls = (memory.lastCalls ?? []) + [lastRung.rung]
+                        }
+                    }
                 } else {
                     plan.reserved.append(fire)
                     if let bell = rung[notification.identifier] { ElderRecord.remember { $0.rung = ($0.rung ?? []) + [bell] } }

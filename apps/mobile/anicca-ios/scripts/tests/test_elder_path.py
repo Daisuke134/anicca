@@ -515,6 +515,34 @@ check(lastCall(at(28, 21, 40), row: 4, done: false, quiet: [at(28, 21)]) == at(2
 check(lastCall(at(28, 9), row: 4, done: false, bells: [480, 1320]) == nil, "an old bell at ten is not doubled")
 check(lastCall(at(28, 9), row: 4, done: false, bells: [1290]) == at(28, 22), "half past nine is still an evening bell")
 
+// Ten o'clock's six lines: the longest since it was shown, a draw per person, and only the heavy line on a hard day.
+let lastLines = ElderLastCall.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3])))
+let callIDs = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]
+check(lastLines.map(\.id) == callIDs && lastLines.allSatisfy { !$0.text.isEmpty }, "six last-call lines")
+var last = ElderMemory()
+let l1 = last.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 })
+let l2 = last.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
+check(l1.new && l1.draw.line == "call.teeth" && l1.draw.chance == 1.0 / 6.0, "first line from the person's draw")
+check(l2.new && l2.draw.line == "call.bed" && l2.draw.line != l1.draw.line, "the next day shows a different line")
+check(last.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 }).draw == l2.draw, "the same day keeps the line")
+var cycle: [String] = []
+var cycling = ElderMemory()
+for day in 1...7 { cycle.append(cycling.lastCallDraw(on: String(format: "2027-01-%02d", day), hard: false, shuffle: { $0 }).draw.line) }
+check(Set(cycle.prefix(6)).count == 6 && cycle[6] == cycle[0], "all six, then the longest unseen comes back")
+var hardDay = ElderMemory()
+check(hardDay.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw.line == "call.heavy", "a hard day shows only the heavy line")
+var otherPerson = ElderMemory()
+check(otherPerson.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0.reversed() }).draw.line == "call.good", "the first order is drawn per person")
+let callAt = at(29, 22)
+var kept = ElderMemory()
+kept.lastCalls = [.init(at: callAt, kind: "last", text: "call.teeth", minute: 1320, why: "last", lot: .init(id: "lot", sent: true, chance: 1))]
+kept.practise(at: callAt.addingTimeInterval(3 * 3600), day: "2026-12-30", minute: 60, sat: true)
+check(kept.lastCalls?[0].practised == false, "practice after two hours does not count")
+kept.practise(at: callAt.addingTimeInterval(600), day: "2026-12-29", minute: 1330, sat: true)
+check(kept.lastCalls?[0].practised == true, "practice within two hours counts")
+let took = kept.takeLastCalls(now: callAt.addingTimeInterval(7200))
+check(took.map(\.text) == ["call.teeth"] && took[0].lot?.chance == 1 && took[0].practised, "the last call outcome keeps the line, chance and practice")
+
 // Marks come from the days already recorded, so someone who walked before this version has them at once.
 // The seventh day is celebrated once, on the day the row becomes seven.
 var glad = ElderMemory()
@@ -672,6 +700,24 @@ class ElderPathTests(unittest.TestCase):
         have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
         self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
 
+    def test_the_last_call_rotates_six_lines_and_records_them(self):
+        lines = json.loads((V13 / "Elder/last-call.json").read_text())
+        self.assertEqual([r["id"] for r in lines],
+                         ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"])
+        for r in lines:
+            for lang in LANGS:
+                self.assertTrue(r[lang].strip(), (r["id"], lang))
+        path = (V13 / "Elder/ElderPath.swift").read_text()
+        self.assertIn('static let callLines = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]', path)
+        self.assertIn("mutating func lastCallDraw(", path)
+        self.assertIn("mutating func takeLastCalls(", path)
+        plan = (V13 / "OnboardingState.swift").read_text()
+        self.assertIn("memory.lastCallDraw(on: day, hard: memory.hardDay == day)", plan)
+        self.assertIn("guard memory.lots == true else { return nil }", plan)
+        self.assertIn("V13Analytics.lastCallDrawn(lastRung.rung)", plan)
+        self.assertIn("V13Analytics.lastCall(call)", plan)
+        self.assertIn("let lastResults = memory.takeLastCalls(now: now)", plan)
+
     def test_practice_always_takes_the_last_call_away(self):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         practice = record.split("static func practice(", 1)[1].split("\n    }", 1)[0]
@@ -753,7 +799,7 @@ class ElderPathTests(unittest.TestCase):
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             words = ",".join(w["id"] for w in json.loads((V13 / "daily-words.json").read_text()))
-            run = subprocess.run([str(exe), str(SCRIPT), words], capture_output=True, text=True)
+            run = subprocess.run([str(exe), str(SCRIPT), words, str(V13 / "Elder/last-call.json")], capture_output=True, text=True)
             self.assertEqual(run.stdout.strip(), "ok", run.stderr[-500:])
 
 

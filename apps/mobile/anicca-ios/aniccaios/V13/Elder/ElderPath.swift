@@ -59,6 +59,33 @@ enum ElderScript {
     }
 }
 
+/// 夜10時のひとこと。文は last-call.json の6つ。
+struct LastCallLine: Codable, Equatable, Identifiable {
+    let id: String
+    let ja, en, es, fr, de, ptBR: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, ja, en, es, fr, de
+        case ptBR = "pt-BR"
+    }
+
+    var text: String { L10n.t6(ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
+}
+
+enum ElderLastCall {
+    static let lines: [LastCallLine] = {
+        guard let url = Bundle.main.url(forResource: "last-call", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return decode(data)
+    }()
+
+    static func decode(_ data: Data) -> [LastCallLine] {
+        (try? JSONDecoder().decode([LastCallLine].self, from: data)) ?? []
+    }
+
+    static func line(_ id: String) -> LastCallLine? { lines.first { $0.id == id } }
+}
+
 /// 本人の反応から覚えたこと。この端末に、本人ごとに置く。押した答えは V13Analytics.answered でも送る。
 struct ElderMemory: Codable, Equatable {
     var worry: String?
@@ -129,6 +156,23 @@ struct ElderMemory: Codable, Equatable {
     var bellWait: Double?
     /// 気づきのワークのあと、何を聞く組か。一度だけくじで決めて、変えない。
     var driftGroup: String?
+    /// 夜10時のひとことを、最後に見せた日。文の id → 日付。いちばん古い文から出す。
+    var lastShown: [String: String]?
+    /// 夜10時のひとことを、はじめに見せる順。人ごとに一度だけくじで決める。
+    var lastOrder: [String]?
+    /// 日ごとに引いた夜10時のひとことのくじ。直近七日分。
+    var lastDraws: [String: LastDraw]?
+    /// 予約した夜10時のひとこと。二時間たったら、練習したかを一度だけ送って消す。
+    var lastCalls: [Rung]?
+
+    /// 夜10時のひとことのくじ。一日に一度だけ引き、予約を作り直しても同じ文にする。
+    struct LastDraw: Codable, Equatable {
+        let id: String
+        /// 文の id（call.teeth など）。
+        let line: String
+        /// その文が選ばれる割合。はじめのくじで、まだ見せていない文が減るごとに上がる。
+        let chance: Double
+    }
 
     /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
     struct Draw: Codable, Equatable {
@@ -161,6 +205,26 @@ struct ElderMemory: Codable, Equatable {
         return (drawn, true)
     }
 
+    /// 夜10時のひとことのくじを引く。はじめの順は人ごとのくじで決め、最後に見せてからいちばん長くたった文を出す。
+    mutating func lastCallDraw(on day: String, hard: Bool, ids: [String] = ElderPath.callLines,
+                               shuffle: ([String]) -> [String] = { $0.shuffled() }) -> (draw: LastDraw, new: Bool) {
+        if let known = lastDraws?[day] { return (known, false) }
+        if lastOrder == nil { lastOrder = shuffle(ids) }
+        let order = lastOrder ?? ids
+        let shown = lastShown ?? [:]
+        let line = ElderPath.lastCallLine(hard: hard, order: order, shown: shown, ids: ids)
+        let unseen = ids.filter { shown[$0] == nil }.count
+        let drawn = LastDraw(id: UUID().uuidString, line: line, chance: hard || unseen == 0 ? 1 : 1 / Double(unseen))
+        var all = lastDraws ?? [:]
+        all[day] = drawn
+        for old in all.keys.sorted().dropLast(7) { all[old] = nil }
+        lastDraws = all
+        var seen = shown
+        seen[line] = day
+        lastShown = seen
+        return (drawn, true)
+    }
+
     struct Practised: Codable, Equatable {
         var day: String
         var minute: Int
@@ -185,12 +249,24 @@ struct ElderMemory: Codable, Equatable {
             if (0..<7200).contains(date.timeIntervalSince(bell.at)) { bell.practised = true }
             return bell
         }
+        lastCalls = lastCalls?.map { call in
+            var call = call
+            if (0..<7200).contains(date.timeIntervalSince(call.at)) { call.practised = true }
+            return call
+        }
     }
 
     /// 二時間たった鐘を取り出す。まだ鳴っていない鐘は、予約を作り直すのでここで捨てる。
     mutating func takeRung(now: Date) -> [Rung] {
         let past = (rung ?? []).filter { $0.at <= now }
         rung = past.filter { now.timeIntervalSince($0.at) < 7200 }
+        return past.filter { now.timeIntervalSince($0.at) >= 7200 }
+    }
+
+    /// 二時間たった夜10時のひとことを取り出す。結果は一度だけ送って消す。
+    mutating func takeLastCalls(now: Date) -> [Rung] {
+        let past = (lastCalls ?? []).filter { $0.at <= now }
+        lastCalls = past.filter { now.timeIntervalSince($0.at) < 7200 }
         return past.filter { now.timeIntervalSince($0.at) >= 7200 }
     }
 
@@ -959,6 +1035,21 @@ enum ElderPath {
               let fire = calendar.date(bySettingHour: 22, minute: 0, second: 0, of: day), fire > now,
               !quiet.contains(where: { fire.timeIntervalSince($0) < 3600 }) else { return nil }
         return fire
+    }
+
+    /// 夜10時のひとことの6つの文。last-call.json と同じ順。
+    static let callLines = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]
+
+    /// 最後に見せてからいちばん長くたった文を返す。はじめの順は人ごとのくじ（order）。
+    /// つらいと言った日は、重い文だけにする。
+    static func lastCallLine(hard: Bool, order: [String], shown: [String: String], ids: [String] = callLines) -> String {
+        if hard { return "call.heavy" }
+        let full = order.filter { ids.contains($0) } + ids.filter { !order.contains($0) }
+        if let never = full.first(where: { shown[$0] == nil }) { return never }
+        return full.min { a, b in
+            let (da, db) = (shown[a] ?? "", shown[b] ?? "")
+            return da != db ? da < db : (full.firstIndex(of: a) ?? 0) < (full.firstIndex(of: b) ?? 0)
+        } ?? ids[0]
     }
 
     /// 最初の日に押した重さを、朝の言葉の題に変える。

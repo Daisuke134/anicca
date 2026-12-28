@@ -140,6 +140,19 @@ class Measurement(unittest.TestCase):
         self.assertEqual(set(re.findall(r'"(\w+)":', lot)), {"lot", "sent", "chance"})
         self.assertIn('case elderBellDrawn = "elder_bell_drawn"', MANAGER)
 
+    def test_last_call_records_the_line_the_chance_and_practice(self):
+        self.assertIn('case elderLastCall = "elder_last_call"', MANAGER)
+        self.assertIn('case elderLastCallDrawn = "elder_last_call_drawn"', MANAGER)
+        drawn = V13.split("static func lastCallDrawn(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', drawn)), {"flow", "kind", "text", "minute", "why"})
+        self.assertIn("lot(call.lot)", drawn)
+        outcome = V13.split("static func lastCall(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', outcome)), {"flow", "kind", "text", "minute", "why", "practised"})
+        self.assertIn("lot(call.lot)", outcome)
+        plan = (APP / "V13/OnboardingState.swift").read_text()
+        for call in ("memory.takeLastCalls(", "memory.lastCallDraw(", "V13Analytics.lastCallDrawn(", "V13Analytics.lastCall("):
+            self.assertIn(call, plan)
+
     def test_a_work_sends_only_counts_and_how_it_was_called(self):
         self.assertIn('case elderWork = "elder_work"', MANAGER)
         payload = V13.split("static func worked(")[1].split("\n    }")[0]

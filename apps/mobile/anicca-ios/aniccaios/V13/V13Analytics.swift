@@ -129,6 +129,20 @@ enum V13Analytics {
         ].merging(lot(rung.lot)) { mine, _ in mine })
     }
 
+    /// 夜10時のひとことのくじを引いた。文の番号とくじの割合を、結果より先に送る。
+    static func lastCallDrawn(_ call: ElderMemory.Rung) {
+        AnalyticsManager.shared.track(.elderLastCallDrawn, properties: [
+            "flow": flow, "kind": call.kind, "text": call.text, "minute": call.minute, "why": call.why
+        ].merging(lot(call.lot)) { mine, _ in mine })
+    }
+
+    /// 夜10時のひとことのあと二時間のうちに、修行したか。文の番号とくじの割合も添える。
+    static func lastCall(_ call: ElderMemory.Rung) {
+        AnalyticsManager.shared.track(.elderLastCall, properties: [
+            "flow": flow, "kind": call.kind, "text": call.text, "minute": call.minute, "why": call.why, "practised": call.practised
+        ].merging(lot(call.lot)) { mine, _ in mine })
+    }
+
     /// AIの長老の計画が届いた。話の札、鐘の数、座る種類と長さ、AIの名前だけ。書かれた文は送らない。
     static func planned(_ plan: ElderPlan, practiceDays: Int) {
         AnalyticsManager.shared.track(.elderPlan, properties: [
