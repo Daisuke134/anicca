@@ -127,18 +127,26 @@ struct ElderMemory: Codable, Equatable {
             guard lots != true || oldValue != true else { return }
             // 同じ日のくじを引き直さない。古い draws だけが戻っても前回の比較は復活させない。
             lotRevision = UUID()
-            weekConsent = nil
-            weekStart = nil
-            weekLanguage = nil
-            weekRetry = nil
-            weekReply = nil
-            weekPractice = nil
+            setWeek(nil)
             for day in (draws ?? [:]).keys { draws?[day]?.assignments = nil }
         }
     }
     private(set) var lotRevision: UUID?
-    /// 週の法話に同意した委任の世代。旧日次の委任とは区別する。
+    /// 週だけを解除・再開しても、以前の週の返答と観測を戻さない。
+    mutating func setWeek(_ joined: String?) {
+        guard joined == nil || (lots == true && weekConsent == nil) else { return }
+        if joined != nil, lotRevision == nil { lotRevision = UUID() }
+        weekConsent = joined.map { _ in UUID() }
+        weekJoined = joined
+        weekStart = nil
+        weekLanguage = nil
+        weekRetry = nil
+        weekReply = nil
+        weekPractice = nil
+        plan = nil
+    }
     var weekConsent: UUID?
+    var weekJoined: String?
     var weekStart: String?
     var weekLanguage: String?
     var weekRetry: Bool?
@@ -699,7 +707,7 @@ extension ElderMemory {
     }
 
     /// まかせると言った人に、一日一度。つらいと言った日は、たずねない。
-    func asksPlan(on day: String) -> Bool { lots == true && planAsked != day && hardDay != day && worry != nil }
+    func asksPlan(on day: String) -> Bool { lots == true && weekConsent == nil && planAsked != day && hardDay != day && worry != nil }
 
     /// 説法を聞き終えた。どちらの長老の話でも、聞いた話として覚える。
     mutating func heard(_ name: String?, _ made: ElderPlan?, on day: String) {

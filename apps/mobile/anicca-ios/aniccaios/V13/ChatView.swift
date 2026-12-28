@@ -472,7 +472,9 @@ struct ChatView: View {
         guard active, var log = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration) else { return }
         var day = log.days[today] ?? .init()
         change(&day)
-        log.save(day, for: today, current: AppState.shared.chatGeneration)
+        if log.save(day, for: today, current: AppState.shared.chatGeneration) {
+            ElderRecord.recordedSermonPractice(on: today)
+        }
         practice = log
     }
 

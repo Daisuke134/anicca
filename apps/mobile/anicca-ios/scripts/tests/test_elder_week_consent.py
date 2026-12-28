@@ -34,6 +34,7 @@ struct PracticeLog { var days = ["2026-12-28":Day()] }
     static var log: PracticeLog? = PracticeLog()
     static func change(_ when: String) {
         if at == when + "-owner" { owner = "two" }
+        if at == when + "-week" { memory.weekConsent = UUID() }
         if at == when + "-revoked" { memory.lots = false }
         if at == when + "-renewed" { memory.lots = false; memory.lots = true }
         if at == when + "-generation" { AppState.shared.chatGeneration = UUID() }
@@ -104,7 +105,8 @@ extension ElderMemory {
             Mock.memory = ElderMemory()
             Mock.memory.worry = "work"
             Mock.memory.lots = true
-            Mock.memory.weekConsent = Mock.memory.lotRevision
+            Mock.memory.weekConsent = UUID()
+            Mock.memory.weekJoined = at == "first" ? Mock.day : "2026-12-27"
             Mock.log = PracticeLog()
             DailyWordPlan.current = nil
             AppState.shared.chatGeneration = UUID()
@@ -136,7 +138,7 @@ extension ElderMemory {
         precondition(Mock.memory.weekReply == nil && Mock.memory.weekPractice == nil &&
                      Mock.memory.weekConsent == nil && Mock.memory.weekStart == nil)
         await check("retry", 2, true)
-        for at in ["legacy", "refused", "unsupported", "empty", "earlier", "before-hard", "before-manual"] {
+        for at in ["first", "legacy", "refused", "unsupported", "empty", "earlier", "before-hard", "before-manual"] {
             await check(at, 0, false)
         }
         for at in ["denied", "broken", "unsaved"] {
@@ -144,7 +146,7 @@ extension ElderMemory {
             await run()
             precondition(Mock.sends == 1 && Mock.daily == 0)
         }
-        for cause in ["owner", "revoked", "renewed", "generation", "hard", "manual", "next", "lang", "worry"] {
+        for cause in ["owner", "revoked", "renewed", "generation", "hard", "manual", "next", "lang", "worry", "week"] {
             for phase in ["task", "auth", "retryResponse", "retryAuth", "answer"] {
                 await check(phase + "-" + cause, ["task","auth"].contains(phase) ? 0 : 1, false)
             }

@@ -121,6 +121,7 @@ final class ElderRecord: ObservableObject {
         if date != nil, (day.aware ?? 0) >= 999 { return false }
         change(&day)
         guard log.save(day, for: key, current: AppState.shared.chatGeneration) else { return false }
+        recordedSermonPractice(on: key)
         // 過去日への追記でつなぎ直しが外れても、すでに届いた七日は忘れない。
         if latest > key, before.practice.longest >= 7, let sevenKey {
             UserDefaults.standard.set(true, forKey: sevenKey)
@@ -176,7 +177,12 @@ final class ElderRecord: ObservableObject {
             $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0),
                         sat: kind == .sit, kind: name, minutes: minutes)
         }
-        if saved { ReminderPlanner.scheduleNextDays() }
+        if saved {
+            if kind == .sit || kind == .walk {
+                recordedSermonPractice(on: dayKey(start), session: (start, seconds, kind == .walk))
+            }
+            ReminderPlanner.scheduleNextDays()
+        }
     }
 
     static func choosePlan() {
@@ -184,14 +190,15 @@ final class ElderRecord: ObservableObject {
         let memory = ElderMemory.load(for: owner)
         guard memory.lots == true else { return }
         // 以前の日次の委任だけでは週の記録を送らない。
-        guard let revision = memory.lotRevision, memory.weekConsent == revision else { askPlan(); return }
+        guard let consent = memory.weekConsent else { askPlan(); return }
+        guard let revision = memory.lotRevision, let joined = memory.weekJoined, dayKey() > joined else { return }
         #if targetEnvironment(simulator)
         guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
         #endif
         let day = dayKey(), language = L10n.lang, generation = AppState.shared.chatGeneration
         if let failed = unsavedPlan, failed.generation == generation, failed.day == day { return }
         let offset = TimeZone.current.secondsFromGMT() / 60
-        guard let base = ManagerConfig.baseURL, let worry = memory.worry, memory.asksPlan(on: day),
+        guard let base = ManagerConfig.baseURL, let worry = memory.worry, memory.planAsked != day,
               let requested = ElderWeek(day: day, language: language, consent: true,
                                         automatic: DailyWordPlan.current?.own == nil, hard: memory.hardDay == day),
               let days = log()?.days else { return }
@@ -216,8 +223,9 @@ final class ElderRecord: ObservableObject {
                   dayKey() == day, L10n.lang == language, DailyWordPlan.current?.own == nil,
                   TimeZone.current.secondsFromGMT() / 60 == offset else { return false }
             let now = ElderMemory.load(for: owner)
-            return now.lots == true && now.lotRevision == revision && now.weekConsent == revision &&
-                now.weekStart == day && now.weekLanguage == language && now.worry == worry && now.asksPlan(on: day)
+            return now.lots == true && now.lotRevision == revision && now.weekConsent == consent &&
+                now.weekStart == day && now.weekLanguage == language && now.worry == worry &&
+                now.hardDay != day && now.planAsked != day
         }
         asking = true
         Task { @MainActor in
@@ -409,11 +417,18 @@ extension ElderMemory {
 
     /// 本人が選んだときだけ委任を変える。解除の保存が失敗しても、次の送信は止める。
     @discardableResult
-    static func setDelegation(_ allow: Bool, for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> Bool {
+    static func setDelegation(_ allow: Bool, for owner: ChatClient.Owner?, weekly: Bool? = nil,
+                              day: String? = nil, defaults: UserDefaults = .standard) -> Bool {
         guard let key = key(owner) else { return false }
         let marker = key + ".withdrawn"
         if var memory = read(for: owner, defaults: defaults) {
             memory.lots = allow
+            if allow, weekly == true, memory.weekConsent == nil {
+                guard let day else { return false }
+                memory.setWeek(day)
+            } else if weekly == false, memory.weekConsent != nil {
+                memory.setWeek(nil)
+            }
             if !allow { memory.plan = nil }
             if memory.write(key, defaults: defaults) {
                 if defaults.object(forKey: marker) != nil {
@@ -424,7 +439,7 @@ extension ElderMemory {
                 return true
             }
         }
-        if !allow {
+        if !allow || weekly == false {
             stops.set(key, true)
             defaults.set(Data([1]), forKey: marker)
         }
@@ -436,7 +451,8 @@ extension ElderMemory {
         // 通知の計画など、表示用の初期値を受け取った経路からも上書きしない。
         guard let key = Self.key(owner), let current = Self.read(for: owner, defaults: defaults) else { return false }
         // 取り消し前に読み込んだ写しから古い委任を復活させない。
-        guard lots == current.lots, lots != true || lotRevision == current.lotRevision else { return false }
+        guard lots == current.lots, weekConsent == current.weekConsent,
+              lots != true || lotRevision == current.lotRevision else { return false }
         return write(key, defaults: defaults)
     }
 

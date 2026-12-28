@@ -96,6 +96,7 @@ final class ElderRecord {
     var memory = ElderMemory()
     var days = [String: PracticeLog.Day]()
     func receivePracticeChange() { /* BELL_CHANGE */ }
+    static func recordedSermonPractice(on day: String) {}
     // BELL_RECORD
 }
 let record = ElderRecord()
@@ -1491,7 +1492,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("ElderBellList.note", settings)
         self.assertIn("ElderBellList.sentTo", settings)
         self.assertIn("let allow = auto && lets", settings)
-        self.assertIn("ElderMemory.setDelegation(allow, for: person)", settings)
+        self.assertIn("ElderMemory.setDelegation(allow, for: person, weekly:", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
         self.assertNotIn(".lots = true", app)
         self.assertEqual(app.count(".lots = allow"), 1)

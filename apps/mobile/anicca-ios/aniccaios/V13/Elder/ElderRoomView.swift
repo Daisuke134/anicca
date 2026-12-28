@@ -4,11 +4,35 @@ import UIKit
 
 /// ホーム。長老が、いまの時刻と今日の記録を見て、することを一つだけ渡す。
 struct ElderRoomView: View {
+    /// 同じ話を開き直しても、前の画面の表示状態を引き継がない。
+    private struct SermonVisit: Equatable {
+        let id = UUID()
+        let context: ElderSermonContext?
+        let owner: ChatClient.Owner?
+        let generation: UUID
+        let day: String
+
+        @MainActor init(context: ElderSermonContext?) {
+            self.context = context
+            owner = ChatClient.currentOwner()
+            generation = AppState.shared.chatGeneration
+            day = ElderRecord.dayKey()
+        }
+
+        @MainActor func isCurrent() -> Bool {
+            owner == ChatClient.currentOwner() && generation == AppState.shared.chatGeneration
+                && day == ElderRecord.dayKey()
+        }
+
+        static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+    }
+
     private enum Act: Equatable {
         case first, back, hundred, vessels, place, ten, stay, joined, path, month, times
         case renew(trial: Bool)
         case relief(ElderReliefView.Visit)
-        case sermon(String), told(ElderPlan), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
+        case sermon(String, SermonVisit), told(ElderPlan, SermonVisit)
+        case sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
         case taste, tasteSit(ElderPath.Sit), tasteAfter
     }
 
@@ -97,15 +121,24 @@ struct ElderRoomView: View {
                                  sound: ElderVoice.isEnabled && !UIAccessibility.isVoiceOverRunning, hard: record.memory.hardDay == ElderRecord.dayKey())
     }
 
-    /// 今日の説法。AIの長老が考えた話があれば、それ。
+    /// 「聴く」を押した時だけ選ぶ。週の話がなければ日次、端末の順。
     private var sermon: Act {
-        ElderPath.plannedSermon(record.memory, on: ElderRecord.dayKey(), lang: L10n.lang).map { .told($0) } ?? .sermon(ElderPath.sermon(record.memory))
+        record.reload(ifChanged: true)
+        let visit = SermonVisit(context: ElderRecord.sermonContext(manual: false))
+        if let name = visit.context?.weeklyName { return .sermon(name, visit) }
+        return ElderPath.plannedSermon(record.memory, on: ElderRecord.dayKey(), lang: L10n.lang)
+            .map { .told($0, visit) } ?? .sermon(ElderPath.sermon(record.memory), visit)
     }
 
     private var lastSermon: Act {
         let memory = record.memory
-        return memory.lastPlan.map { .told($0) }
-            ?? .sermon(memory.lastSermon ?? ElderPath.sermon(heard: max(0, memory.sermonsHeard - 1), worry: memory.worry))
+        let visit = SermonVisit(context: ElderRecord.sermonContext(manual: true))
+        return memory.lastPlan.map { .told($0, visit) }
+            ?? .sermon(memory.lastSermon ?? ElderPath.sermon(heard: max(0, memory.sermonsHeard - 1), worry: memory.worry), visit)
+    }
+
+    private var sermonVisible: Bool {
+        scenePhase == .active && !showMenu && !showBell && !showPlans
     }
 
     private var homeLine: String {
@@ -318,10 +351,14 @@ struct ElderRoomView: View {
                 showPlans = true
             }, onDone: finish)
                 .onAppear(perform: markMoneyDay)
-        case .sermon(let name):
-            SermonView(record: record, name: name, made: nil, onDone: finish)
-        case .told(let plan):
-            SermonView(record: record, name: nil, made: plan, onDone: finish)
+        case .sermon(let name, let visit):
+            SermonView(record: record, name: name, made: nil, onDone: finish,
+                       context: visit.context, visible: sermonVisible, isCurrent: { self.act == act && visit.isCurrent() })
+                .id(visit.id)
+        case .told(let plan, let visit):
+            SermonView(record: record, name: nil, made: plan, onDone: finish,
+                       context: visit.context, visible: sermonVisible, isCurrent: { self.act == act && visit.isCurrent() })
+                .id(visit.id)
         case .sit(let plan) where plan.isWork:
             ElderWorkView(plan: plan, record: record) { $0 ? afterPractice() : finish() }
         case .sit(let plan):
@@ -451,7 +488,7 @@ struct ElderRoomView: View {
         let name = ElderPath.sermon(record.memory)
         if record.memory.sermonDay != ElderRecord.dayKey(), ElderScript.notice("sermon.\(name).1")?.text == word {
             opened = nil
-            act = .sermon(name)
+            act = .sermon(name, .init(context: ElderRecord.sermonContext(manual: true)))
             return
         }
         act = nil
@@ -506,10 +543,10 @@ struct ElderRoomView: View {
             case "stand", "notice": act = .sit(.init(kind: scene, minutes: 2, full: 2))
             case "fit": act = .sit(.init(kind: scene, minutes: 0, full: 0, chosen: true))
             case "beat", "gong": act = .sit(.init(kind: scene, minutes: 5, full: 5))
-            case "told": act = .told(.shown)
+            case "told": act = .told(.shown, .init(context: nil))
             case "broken", "mend", "rest": act = .jar(dropping: false)
             case "seven": act = .jar(dropping: true)
-            case "guest", "chou", "yoru", "arrows": act = .sermon(scene)
+            case "guest", "chou", "yoru", "arrows": act = .sermon(scene, .init(context: nil))
             case "renew": act = .renew(trial: false)
             case "plans", "begun": showPlans = true
             #if targetEnvironment(simulator)
@@ -637,6 +674,10 @@ private struct SermonView: View {
     /// AIの長老が考えた話。
     let made: ElderPlan?
     let onDone: () -> Void
+    let context: ElderSermonContext?
+    let visible: Bool
+    let isCurrent: () -> Bool
+    @State private var showed = false
 
     var body: some View {
         let said = made?.sermon ?? []
@@ -644,12 +685,18 @@ private struct SermonView: View {
         let precept = ElderPath.precept(for: name, teaching: made?.teaching, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
         ElderTalk(ids: lines + ["precept." + precept], said: said, source: made?.source ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
             let key = ElderRecord.dayKey()
+            guard isCurrent() else { onDone(); return }
             if record.memory.sermonDay != key {
                 record.remember { $0.heard(name, made, on: key) }
                 ElderRecord.practised(.sermon)
             }
             onDone()
         }, carries: made == nil)
+        .task(id: visible) {
+            guard visible, !Task.isCancelled, isCurrent(), !lines.isEmpty, !showed, let context else { return }
+            showed = true
+            ElderRecord.showedSermon(context)
+        }
     }
 
     /// コップの話だけ、話に合わせて器がひび割れ、割れる。「使いなさい」で、また手に戻る。

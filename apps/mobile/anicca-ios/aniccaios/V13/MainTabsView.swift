@@ -424,7 +424,9 @@ struct PracticeView: View {
             guard selected == key else { return }
             var entry = day
             entry[keyPath: path] = value
-            log?.save(entry, for: selected, current: AppState.shared.chatGeneration)
+            if log?.save(entry, for: selected, current: AppState.shared.chatGeneration) == true {
+                ElderRecord.recordedSermonPractice(on: selected)
+            }
         })
     }
 

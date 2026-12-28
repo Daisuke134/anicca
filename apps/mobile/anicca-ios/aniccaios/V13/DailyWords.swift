@@ -376,21 +376,25 @@ struct DailyWordsView: View {
     @State private var auto: Bool
     /// AIの長老に考えてもらうか。くじも、いっしょに始まり、いっしょに止まる。
     @State private var lets: Bool
-    private let memory: ElderMemory
+    @State private var weekly: Bool
+    @State private var memory: ElderMemory
+    @ObservedObject private var account = AppState.shared
     @State private var authorization: UNAuthorizationStatus?
     @State private var saving = false
     @State private var saveFailed = false
-    private let generation = AppState.shared.chatGeneration
+    @State private var generation = AppState.shared.chatGeneration
 
     private let byHand: Bool
 
     @MainActor init() {
         let saved = DailyWordPlan.current
-        memory = ElderMemory.load(for: ChatClient.currentOwner())
+        let memory = ElderMemory.load(for: ChatClient.currentOwner())
+        _memory = State(initialValue: memory)
         let plan = DailyWordPlan.effective(saved: saved, memory: memory)
         byHand = saved?.own != nil
         _auto = State(initialValue: saved?.own == nil)
         _lets = State(initialValue: memory.lots == true)
+        _weekly = State(initialValue: saved?.own == nil && memory.lots == true && memory.weekConsent != nil && memory.lotRevision != nil)
         theme = plan.theme
         _minutes = State(initialValue: plan.minutes)
     }
@@ -461,13 +465,27 @@ struct DailyWordsView: View {
         defer { saving = false }
         guard let person = ChatClient.currentOwner() else { return }
         let allow = auto && lets
-        let savedTimes = plan.save(for: owner)
+        let wantsWeek = allow && weekly && (weekSupported || memory.weekConsent != nil)
+        let withdrawingWeek = memory.weekConsent != nil && !wantsWeek
+        let current = ElderMemory.load(for: person)
+        let sameChoice = current.lots == memory.lots && current.weekConsent == memory.weekConsent
+            && (current.lots != true || current.lotRevision == memory.lotRevision)
+        let canSave = !allow || sameChoice
+        let savedTimes = canSave && plan.save(for: owner)
         // 時刻を保存できなくても、委任の取り消しは必ず試す。失敗したら休止を解かず画面を残す。
-        guard (!allow || savedTimes), ElderMemory.setDelegation(allow, for: person), savedTimes else {
+        guard canSave, (!allow || savedTimes || withdrawingWeek),
+              ElderMemory.setDelegation(allow, for: person, weekly: wantsWeek, day: ElderRecord.dayKey()), savedTimes else {
             saveFailed = true
-            if !allow { ReminderPlanner.replanBells(for: person) }
+            memory = ElderMemory.load(for: person)
+            if !canSave {
+                lets = memory.lots == true
+                weekly = memory.weekConsent != nil
+            }
+            if !allow || withdrawingWeek { ReminderPlanner.replanBells(for: person) }
             return
         }
+        memory = ElderMemory.load(for: person)
+        weekly = memory.weekConsent != nil
         saveFailed = false
         // 動いている鐘を再開し直さない。再開は「いま話した」と数え、選んだ直後の一時間の鐘を控えてしまう。
         if ReminderPlanner.isPaused { ReminderPlanner.setPaused(false) }
@@ -514,6 +532,9 @@ struct DailyWordsView: View {
                                 .accessibilityIdentifier("v13-daily-time-\(index)")
                         }
                     }
+                }
+                if auto && lets && (weekSupported || memory.weekConsent != nil) && generation == account.chatGeneration {
+                    weekSettings
                 }
                 if let preview {
                     Section(L10n.t6(ko: "다음에 받을 한마디", ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
@@ -577,5 +598,106 @@ struct DailyWordsView: View {
             }
         }
         .accessibilityIdentifier("v13-daily")
+        .onChange(of: account.authStatus) { _ in
+            if generation != account.chatGeneration { dismiss() }
+        }
+    }
+}
+
+extension DailyWordsView {
+    private var weekSupported: Bool {
+        ["ja", "en", "es", "fr", "de", "pt-BR"].contains(L10n.lang)
+    }
+
+    private var weekSettings: some View {
+        Section {
+            Toggle(L10n.t6(ko: "한 주의 법문", ja: "週の法話", en: "Weekly talks", es: "Charlas semanales",
+                           fr: "Enseignements de la semaine", de: "Vorträge der Woche", ptBR: "Palestras da semana"), isOn: $weekly)
+                .disabled(!weekSupported && !weekly)
+                .accessibilityIdentifier("v13-weekly")
+            VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
+                Text(L10n.t6(
+                    ko: "첫날은 기기가 법문을 골라요. 다음 날부터 AI가 매일 대신 한 주씩 녹음을 골라요. 한국어에서는 잠시 쉬어요.",
+                    ja: "初日は端末が法話を選びます。翌日からは、毎日のAIへの依頼をやめ、週ごとにAIが録音から7話を選びます。",
+                    en: "Your device picks the first talk. Starting the next day, AI picks seven recordings a week instead of planning each day.",
+                    es: "El primer día elige tu dispositivo. A partir del siguiente, la IA elige siete grabaciones por semana en vez de planificar cada día.",
+                    fr: "Le premier jour, ton appareil choisit. Dès le lendemain, l’IA choisit sept enregistrements par semaine au lieu de préparer chaque journée.",
+                    de: "Am ersten Tag wählt dein Gerät. Ab dem nächsten Tag wählt die KI wöchentlich sieben Aufnahmen statt täglich zu planen.",
+                    ptBR: "No primeiro dia, seu aparelho escolhe. A partir do dia seguinte, a IA escolhe sete gravações por semana em vez de planejar cada dia."))
+                Text(L10n.t6(
+                    ko: "선택한 고민과 언어, 어제까지 7일간 매일의 좌선·걷기 합계 시간(분), 선행 여부, 오계에 모두 답했을 때 지킨 수를 OpenRouter를 통해 Anthropic에 보내요. 시차와 오늘이 힘든 날이 아니라는 정보는 저희 서버에만 보내요.",
+                    ja: "選んだ気がかりと言語、昨日までの7日間の各日の記録（座る・歩くの合計分数、善行の有無、五戒をすべて振り返ったときの守れた数）を、OpenRouter経由でAnthropicに送ります。時差と、今日はつらい日ではないことは自社サーバーにだけ送ります。",
+                    en: "We send your chosen concern, language and daily records for the seven days through yesterday to Anthropic via OpenRouter. Records include total minutes sitting and walking, whether you did a good deed and how many precepts you kept if you reviewed all five. Only our server receives your UTC offset and that today isn’t a hard day.",
+                    es: "Enviamos a Anthropic a través de OpenRouter tu preocupación, idioma y registros diarios de los siete días hasta ayer. Incluyen minutos totales de meditación sentada y caminando, si hiciste una buena acción y cuántos preceptos cumpliste si revisaste los cinco. Solo nuestro servidor recibe la diferencia con UTC y que hoy no es un día difícil.",
+                    fr: "Nous envoyons à Anthropic via OpenRouter le souci choisi, ta langue et le bilan de chacun des sept jours jusqu’à hier. Il comprend le total des minutes de méditation assise et marchée, la présence d’une bonne action et le nombre de préceptes respectés si tu as revu les cinq. Seul notre serveur reçoit le décalage horaire et le fait que ce n’est pas un jour difficile.",
+                    de: "Wir senden dein gewähltes Anliegen, deine Sprache und die Tageswerte der sieben Tage bis gestern über OpenRouter an Anthropic. Dazu zählen die gesamten Sitz- und Gehminuten, ob du etwas Gutes getan hast und wie viele Regeln du eingehalten hast, wenn du alle fünf geprüft hast. Nur unser Server erfährt die Zeitverschiebung und dass heute kein schwerer Tag ist.",
+                    ptBR: "Enviamos à Anthropic via OpenRouter a preocupação escolhida, o idioma e os registros diários dos sete dias até ontem. Incluem os minutos totais de meditação sentada e caminhando, se fez uma boa ação e quantos preceitos cumpriu se reviu os cinco. Só nosso servidor recebe a diferença em relação a UTC e a informação de que hoje não é um dia difícil."))
+                Text(L10n.t6(
+                    ko: "효과를 보장하지 않아요. 법문을 본 뒤의 수행 비교는 기기에만 28일간 남아요. 이 옵션을 끄고 저장하면 비교가 삭제되고 일일 설정으로 돌아가요.",
+                    ja: "効果は保証されません。法話を見た後の実践の比較は、この端末だけに28日間残ります。週の法話をオフにして保存すると、比較を消して毎日の設定に戻ります。",
+                    en: "Results aren’t guaranteed. Your practice comparison after talks stays on this device for 28 days. Switch this off and save to erase it and return to daily planning.",
+                    es: "No se garantizan resultados. La comparación de tu práctica tras las charlas se guarda solo aquí durante 28 días. Desactiva esta opción y guarda para borrarla y volver al plan diario.",
+                    fr: "L’effet n’est pas garanti. La comparaison de tes pratiques après les enseignements reste 28 jours sur cet appareil uniquement. Désactive cette option et enregistre pour l’effacer et revenir au rythme quotidien.",
+                    de: "Eine Wirkung ist nicht garantiert. Der Vergleich deiner Übungen nach den Vorträgen bleibt 28 Tage nur auf diesem Gerät. Schalte die Option aus und speichere, um ihn zu löschen und zur Tagesplanung zurückzukehren.",
+                    ptBR: "Não há garantia de resultados. A comparação da prática após as palestras fica só neste aparelho por 28 dias. Desative e salve para apagá-la e voltar ao plano diário."))
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            if let consent = memory.weekConsent, let person = ChatClient.currentOwner() {
+                let current = ElderMemory.load(for: person)
+                if current.weekConsent == consent, current.lotRevision == memory.lotRevision, current.lots == true {
+                    if let data = current.weekPractice {
+                        if let practice = try? JSONDecoder().decode(ElderWeekPractice.self, from: data) {
+                            comparison(practice)
+                        }
+                    } else {
+                        comparison(ElderWeekPractice())
+                    }
+                }
+            }
+        }
+    }
+
+    private func comparison(_ practice: ElderWeekPractice) -> some View {
+        DisclosureGroup(L10n.t6(ko: "법문을 본 뒤의 수행 · 최근 28일", ja: "法話を見た後の実践日数（直近28日）", en: "Days of practice after talks · Last 28 days",
+                                es: "Días de práctica tras las charlas · Últimos 28 días", fr: "Jours de pratique après les enseignements · 28 derniers jours",
+                                de: "Übungstage nach Vorträgen · Letzte 28 Tage", ptBR: "Dias de prática após as palestras · Últimos 28 dias")) {
+            let summary = practice.summary(at: Date())
+            days(L10n.t6(ko: "기기 · 첫날", ja: "端末が選んだ日（初日）", en: "Device · First day", es: "Dispositivo · Primer día",
+                         fr: "Appareil · Premier jour", de: "Gerät · Erster Tag", ptBR: "Aparelho · Primeiro dia"), summary[.device])
+            days(L10n.t6(ko: "주간 AI · 다음 날부터", ja: "週ごとにAIが選んだ日（翌日以降）", en: "Weekly AI · Later days", es: "IA semanal · Días siguientes",
+                         fr: "IA hebdomadaire · Jours suivants", de: "Wochen-KI · Folgetage", ptBR: "IA semanal · Dias seguintes"), summary[.weekly])
+            Text(L10n.t6(
+                ko: "기록이 없어도 수행했을 수 있어요. 첫날과 이후의 차이는 시간이 지나서 생길 수도 있어 효과를 입증하지 않아요.",
+                ja: "記録がなくても実践したかもしれません。初日とその後では慣れも違うため、日数の差だけでは効果はわかりません。",
+                en: "Practice can go unrecorded. You may get used to the routine after day one, so a difference doesn’t establish an effect.",
+                es: "Puede haber práctica sin registrar. Con el tiempo te familiarizas con la rutina, así que una diferencia no demuestra un efecto.",
+                fr: "Certaines pratiques échappent au suivi. L’habitude vient avec le temps, donc une différence ne prouve pas un effet.",
+                de: "Übungen können unerfasst bleiben. Nach dem ersten Tag kann Gewöhnung eine Rolle spielen. Ein Unterschied belegt keine Wirkung.",
+                ptBR: "Pode haver prática sem registro. Você pode se habituar após o primeiro dia, então a diferença não comprova um efeito."))
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+
+    private func days(_ title: String, _ count: ElderWeekPractice.Counts?) -> some View {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+            Text(title).font(.subheadline.bold())
+            if let count, count.shown > 0 {
+                LabeledContent(L10n.t6(ko: "본 날", ja: "表示日", en: "Viewed", es: "Vistas", fr: "Consultations", de: "Angezeigt", ptBR: "Visualizações"), value: String(count.shown))
+                LabeledContent(L10n.t6(ko: "수행 확인", ja: "実践を確認", en: "Practice confirmed", es: "Práctica confirmada", fr: "Pratique confirmée", de: "Übung bestätigt", ptBR: "Prática confirmada"), value: String(count.confirmed))
+                LabeledContent(L10n.t6(ko: "알 수 없음", ja: "不明", en: "Unknown", es: "Sin datos", fr: "Sans données", de: "Unbekannt", ptBR: "Sem dados"), value: String(count.unknown))
+                LabeledContent(L10n.t6(ko: "오늘 진행 중", ja: "当日途中", en: "Today in progress", es: "Hoy en curso", fr: "Aujourd’hui en cours", de: "Heute noch offen", ptBR: "Hoje em andamento"), value: String(count.observing))
+                Divider()
+                LabeledContent(L10n.t6(ko: "좌선", ja: "座る", en: "Sitting", es: "Meditación sentada", fr: "Méditation assise", de: "Sitzen", ptBR: "Meditação sentada"), value: String(count.sit))
+                LabeledContent(L10n.t6(ko: "걷기", ja: "歩く", en: "Walking", es: "Caminata", fr: "Marche", de: "Gehen", ptBR: "Caminhada"), value: String(count.walk))
+                LabeledContent(L10n.t6(ko: "오계 돌아보기", ja: "五戒の振り返り", en: "Five precepts reviewed", es: "Repaso de los cinco preceptos", fr: "Bilan des cinq préceptes", de: "Rückblick auf die fünf Regeln", ptBR: "Revisão dos cinco preceitos"), value: String(count.precepts))
+                LabeledContent(L10n.t6(ko: "선행", ja: "善行", en: "Good deeds", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações"), value: String(count.deed))
+            } else {
+                Text(L10n.t6(ko: "미측정", ja: "未測定", en: "Not measured", es: "Sin medición", fr: "Non mesuré", de: "Nicht gemessen", ptBR: "Sem medição"))
+            }
+        }
+        .font(.footnote.monospacedDigit())
+        .padding(.vertical, AstryxTokens.space.s1)
     }
 }
