@@ -76,7 +76,8 @@ enum RenewalNotice {
         center.removePendingNotificationRequests(withIdentifiers: [id])
         let store = UserDefaults.standard
         store.removeObject(forKey: Saved.end)
-        guard let plan = info.entitlements.active.values.first, plan.willRenew, let end = plan.expirationDate else { return }
+        // 始まりの1枚と同じ契約だけを見る。ほかの権利の期限で知らせない。
+        guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew, let end = plan.expirationDate else { return }
         let trial = plan.periodType == .trial
         let yearly = (plan.latestPurchaseDate.map { end.timeIntervalSince($0) } ?? 0) > 300 * 86_400
         guard trial || yearly else { return }
