@@ -14,7 +14,11 @@ class ElderShareStages(unittest.TestCase):
         self.assertIn('V13Analytics.shareTapped(surface.rawValue)', action)
         self.assertIn('sharing = true', action)
         self.assertNotIn('simultaneousGesture', SHARE)
-        self.assertIn('ShareSheet(items: [picture, message], onComplete:', sheet)
+        self.assertIn('ShareSheet(items: items, onComplete:', sheet)
+        self.assertIn('return [picture, ElderShareButton.message(for: surface)]', SHARE)
+        self.assertIn('return [url, ElderShareButton.friendPrompt]', SHARE)
+        self.assertEqual(SHARE.count("ElderShareAction(surface: surface, picture: picture)"), 2)
+        self.assertNotIn("ShareLink(", SHARE)
         complete, presented = sheet.split('onPresented:', 1)
         self.assertIn('V13Analytics.shareCompleted(surface.rawValue)', complete)
         self.assertIn('V13Analytics.sharePresented(surface.rawValue)', presented)
@@ -36,7 +40,9 @@ class ElderShareStages(unittest.TestCase):
         self.assertIn('func render() -> Image?', SHARE)
         self.assertIn(r'https://aniccaai.com/go/anicca?ct=app_\(rawValue)', SHARE)
         self.assertIn(r'+ "\n" + surface.link', SHARE)
-        self.assertIn('.accessibilityIdentifier("elder-share")', SHARE)
+        self.assertIn('surface == .friend ? "elder-share-friend" : "elder-share"', SHARE)
+        self.assertIn('.accessibilityIdentifier(buttonID)', SHARE)
+        self.assertIn('.accessibilityIdentifier("v13-menu-friend")', SHARE)
 
     def test_launch_buffers_share_stages_until_store_context(self):
         manager = (APP / "Services/AnalyticsManager.swift").read_text()
