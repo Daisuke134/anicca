@@ -136,6 +136,24 @@ class TestDecisionIdBinding(unittest.TestCase):
                 self.assertEqual(report['opened_count'], 0)
                 self.assertEqual(report['action_or_relief_count'], 0)
 
+    def test_withdrawal_excludes_the_person_across_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / 'journal.jsonl'
+            for person, rid in (('u1', 'a'), ('u2', 'b')):
+                decision = _decision_body(rid * 64, 'c1')
+                decision['record']['surface'] = 'chat'
+                ingest(journal, person, decision)
+            ingest(journal, 'u1', _event_body('c' * 64, 'c1', 'shown', 1700000010.0))
+            ingest(journal, 'u1', _decision_body('d' * 64, 'c2', treatment_assigned=False))
+            ingest(journal, 'u1', _event_body('e' * 64, 'c2', 'consent_revoked', 1700000020.0))
+
+            report = audit_id_binding_join_rate(journal)
+            self.assertEqual(report['treated_decisions'], 1)
+            self.assertEqual(report['no_send_control_decisions'], 0)
+            self.assertEqual(report['delivered_count'], 0)
+            self.assertEqual(report['orphan_events'], 0)
+            self.assertEqual(report['revoked_excluded'], 3)
+
     def test_orphan_events_and_zero_delivery_binding_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             j = Path(tmp) / 'broken.jsonl'
