@@ -41,7 +41,8 @@ check(next.tasteUsed == true, "used taste survives a restart")
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
-for worry in [nil, "words", "none"] as [String?] {
+check(ElderPath.sermon(heard: 13, worry: "future") == "glass", "the glass that must break comes last for someone afraid of what comes")
+for worry in [nil, "words", "none", "future"] as [String?] {
     check(Set((0..<14).map { ElderPath.sermon(heard: $0, worry: worry) }).count == 14, "fourteen different sermons")
 }
 for name in ElderPath.sermons { check(ElderScript.ids("sermon." + name, in: lines).count >= 4, "sermon has words: " + name) }

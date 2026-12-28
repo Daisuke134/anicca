@@ -329,7 +329,9 @@ enum ElderPath {
     static func sermon(heard: Int, worry: String?) -> String {
         let opening = ["words": "arrows", "work": "lute", "future": "isogi", "blame": "mother", "sleep": "yoru", "none": "chou"]
         let first = worry.flatMap { opening[$0] } ?? "glass"
-        let order = [first] + sermons.filter { $0 != first }
+        // 先のことが不安な人に、「必ず割れる」のコップの話は最後にする。
+        let late = worry == "future" ? ["glass"] : []
+        let order = [first] + sermons.filter { $0 != first && !late.contains($0) } + late
         return order[((heard % order.count) + order.count) % order.count]
     }
 
