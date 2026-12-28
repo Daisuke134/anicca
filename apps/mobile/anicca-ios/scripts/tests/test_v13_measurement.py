@@ -136,6 +136,9 @@ class Measurement(unittest.TestCase):
         self.assertIn('case elderBell = "elder_bell"', MANAGER)
         payload = V13.split("static func bell(")[1].split("\n    }")[0]
         self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "kind", "text", "minute", "why", "practised"})
+        lot = V13.split("static func lot(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', lot)), {"lot", "sent", "chance"})
+        self.assertIn('case elderBellDrawn = "elder_bell_drawn"', MANAGER)
 
     def test_sharing_counts_the_tap_and_the_screen_only(self):
         """iOS does not say where a picture went, so nothing may claim it was sent."""

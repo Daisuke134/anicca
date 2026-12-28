@@ -108,6 +108,41 @@ struct ElderMemory: Codable, Equatable {
     var cameDays: [String]?
     /// 予約した鐘。二時間たったら結果を一度だけ送って消す。
     var rung: [Rung]?
+    /// 鐘のくじを聞いたうえで「まかせる」を押したか。押していない人の鐘は、くじで休ませない。
+    var lots: Bool?
+    /// 日ごとに引いたくじ。直近七日分。
+    var draws: [String: Draw]?
+
+    /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
+    struct Draw: Codable, Equatable {
+        let id: String
+        /// 0から9。0〜5なら、朝・昼・夜のどれか一つを休ませる。
+        let roll: Int
+        /// 一つの鐘が鳴る確率。
+        static let chance = 0.8
+
+        /// つらいと言った日は、必ず鳴らす。
+        func lot(_ slot: Int, hard: Bool) -> Lot {
+            Lot(id: "\(id).\(slot)", sent: hard || roll / 2 != slot, chance: hard ? 1 : Self.chance)
+        }
+    }
+
+    struct Lot: Codable, Equatable {
+        let id: String
+        let sent: Bool
+        let chance: Double
+    }
+
+    mutating func draw(on day: String, id: String = UUID().uuidString, roll: Int = .random(in: 0..<10)) -> (draw: Draw, new: Bool)? {
+        guard lots == true else { return nil }
+        if let known = draws?[day] { return (known, false) }
+        let drawn = Draw(id: id, roll: roll)
+        var all = draws ?? [:]
+        all[day] = drawn
+        for old in all.keys.sorted().dropLast(7) { all[old] = nil }
+        draws = all
+        return (drawn, true)
+    }
 
     struct Practised: Codable, Equatable {
         var day: String
@@ -122,6 +157,7 @@ struct ElderMemory: Codable, Equatable {
         let minute: Int
         let why: String
         var practised = false
+        var lot: Lot?
     }
 
     mutating func practise(at date: Date, day: String, minute: Int, sat: Bool) {
@@ -455,9 +491,10 @@ enum ElderPath {
     static func celebrates(_ memory: ElderMemory, row: Int, today: Bool) -> Bool { today && row == 7 && memory.sevenSeen != true }
 
     /// 「いつ声をかけるかは、わたしが決めるよ」を、今日見せるか。はじめての次の日からで、手で決めた人には見せない。
+    /// くじの話がなかった版で見た人には、もう一度だけ見せる。
     /// 七日のお祝い（今日つなぎ直して七日になりうる日も）、楽になったかの問い、値段の画面、つらい日とは重ねず、次の日へ回す。
     static func tellsTimes(_ memory: ElderMemory, day: Int, today: String, row: Int, mend: Int?, byHand: Bool) -> Bool {
-        day >= 2 && memory.timesDay == nil && !byHand && row != 7 && mend != 6 && memory.hardDay != today
+        day >= 2 && (memory.timesDay == nil || memory.lots == nil && memory.timesDay != today) && !byHand && row != 7 && mend != 6 && memory.hardDay != today
             && memory.relief?.avoidsMoney(on: today) != true && memory.relief?.moneyDay != today
     }
 

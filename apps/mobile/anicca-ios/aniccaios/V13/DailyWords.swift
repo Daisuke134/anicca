@@ -183,6 +183,15 @@ struct ElderBellList: View {
     let memory: ElderMemory
     var note: Font = .caption
 
+    static var lotsNote: String {
+        L10n.t6(ja: "ときどき、鐘を一つ、くじで休ませる。役に立つ鐘かを、たしかめるため。結果は、アプリをよくするために送る。",
+                en: "Now and then a draw lets one bell rest, to learn whether the bells help. The result is sent to improve the app.",
+                es: "De vez en cuando, un sorteo deja descansar una campana, para saber si ayudan. El resultado se envía para mejorar la app.",
+                fr: "Parfois, un tirage laisse une cloche se reposer, pour savoir si elles aident. Le résultat est envoyé pour améliorer l’app.",
+                de: "Ab und zu lässt ein Los eine Glocke ruhen, um zu sehen, ob sie hilft. Das Ergebnis wird gesendet, um die App zu verbessern.",
+                ptBR: "Às vezes, um sorteio deixa um sino descansar, para saber se eles ajudam. O resultado é enviado para melhorar o app.")
+    }
+
     var body: some View {
         ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)), id: \.slot) { bell in
             HStack(spacing: AstryxTokens.space.s2) {
@@ -273,8 +282,14 @@ struct ElderTimesView: View {
                 .foregroundStyle(ElderInk.words)
                 .padding(AstryxTokens.space.s3)
                 .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
+            Text(ElderBellList.lotsNote).font(ElderFont.small).foregroundStyle(ElderInk.words).fixedSize(horizontal: false, vertical: true)
         } footer: {
-            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-times-keep")
+            Button(L10n.t6(ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
+                record.remember { $0.lots = true }
+                ReminderPlanner.scheduleNextDays()
+                onDone()
+            }
+            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-times-keep")
             Button(L10n.t6(ja: "自分で決める", en: "Set it myself", es: "Elegirla yo", fr: "Choisir moi-même", de: "Selbst wählen", ptBR: "Eu mesmo escolho")) { picking = true }
                 .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-self")
         }
@@ -411,6 +426,7 @@ struct DailyWordsView: View {
                     .accessibilityIdentifier("v13-daily-auto")
                     if auto {
                         ElderBellList(memory: memory)
+                        if memory.lots == true { Text(ElderBellList.lotsNote).font(.caption).foregroundStyle(.secondary) }
                     } else {
                         Picker(L10n.t6(ja: "1日の回数", en: "Times a day", es: "Veces al día",
                                        fr: "Fois par jour", de: "Mal am Tag", ptBR: "Vezes por dia"),

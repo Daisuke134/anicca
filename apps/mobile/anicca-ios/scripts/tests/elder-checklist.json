@@ -301,6 +301,13 @@
   "picture": "71-times"
  },
  {
+  "scene": "水がめ",
+  "what": "鐘を一つ、くじで休ませることを先に話す。「まかせる」を押した人だけ、一日に一つまで。つらい日は休ませない。鳴らした確率と、そのあと修行したかを残す",
+  "file": "V13/DailyWords.swift",
+  "proof": "lotsNote",
+  "picture": "71-times"
+ },
+ {
   "scene": "アプリの外",
   "what": "修行した次の日、その30分前に「昨日の席が、あいているよ」と声をかける",
   "file": "V13/OnboardingState.swift",

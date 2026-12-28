@@ -302,6 +302,31 @@ check(heard.rung?.count == 1, "a bell under two hours old waits, a later one was
 heard.practise(at: at0.addingTimeInterval(7 * 3600), day: "2026-12-27", minute: 455, sat: true)
 check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).map(\.practised) == [false], "two hours later is too late")
 check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).isEmpty, "reported once")
+
+// The draw: only for someone who said yes, one bell a day at most, and the same answer however often the bells are planned again.
+var lots = ElderMemory()
+check(lots.draw(on: "2026-12-29", id: "a", roll: 0) == nil && lots.draws == nil, "no draw without a yes")
+lots.lots = true
+let first = lots.draw(on: "2026-12-29", id: "a", roll: 0)!
+check(first.new && first.draw.lot(0, hard: false) == .init(id: "a.0", sent: false, chance: 0.8), "a bell held back keeps its chance")
+let second = lots.draw(on: "2026-12-29", id: "b", roll: 9)!
+check(!second.new && second.draw == first.draw, "planning again does not draw again")
+check(first.draw.lot(0, hard: true) == .init(id: "a.0", sent: true, chance: 1), "a hard day holds nothing back")
+for slot in 0..<3 {
+    let sent = (0..<10).filter { ElderMemory.Draw(id: "x", roll: $0).lot(slot, hard: false).sent }.count
+    check(Double(sent) / 10 == ElderMemory.Draw.chance, "the written chance is the real one \(slot)")
+}
+for roll in 0..<10 { check((0..<3).filter { !ElderMemory.Draw(id: "x", roll: roll).lot($0, hard: false).sent }.count <= 1, "one a day at most") }
+for day in 1...20 { _ = lots.draw(on: String(format: "2027-01-%02d", day), id: "c", roll: 5) }
+check(lots.draws!.count == 7 && lots.draws!["2027-01-20"] != nil, "old draws are dropped")
+var held = rung(0)
+held.lot = first.draw.lot(0, hard: false)
+var after = ElderMemory()
+after.rung = [held]
+after.practise(at: at0.addingTimeInterval(600), day: "2026-12-29", minute: 490, sat: true)
+let outcome = after.takeRung(now: at0.addingTimeInterval(3 * 3600))
+check(outcome.map(\.practised) == [true] && outcome[0].lot?.sent == false, "practice without the bell counts in the same way")
+check(old.lots == nil && old.draws == nil, "old memory never said yes")
 check(old.practised == nil && old.resting == nil && old.rung == nil, "old memory needs no migration")
 check([0, 299, 300, 750, 1290, 1291, 1439].map(ElderPath.pickable) == [300, 300, 300, 750, 1290, 1290, 1290], "from 5:00 to 21:30")
 
@@ -371,6 +396,11 @@ told.relief?.moneyDay = "2026-12-29"
 check(!tells(told), "not on a day a price was shown")
 told.relief = nil
 told.timesDay = "2026-12-28"
+check(tells(told), "someone who heard it before the draw existed hears it again")
+told.timesDay = "2026-12-29"
+check(!tells(told), "not twice a day")
+told.timesDay = "2026-12-28"
+told.lots = true
 check(!tells(told), "once")
 check(try! JSONDecoder().decode(ElderMemory.self, from: original).timesDay == nil, "old memory still opens, times")
 
@@ -495,6 +525,14 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("memory.timesDay != today", room.split("private func askIfDue(", 1)[1].split("\n    }", 1)[0])
         words = (V13 / "DailyWords.swift").read_text()
         self.assertEqual(words.count("ElderBellList(memory:"), 2, "settings and the elder show the same rows")
+        # The draw is told before the yes, and only the yes starts it.
+        times = words.split("struct ElderTimesView", 1)[1].split("struct DailyWordsView", 1)[0]
+        self.assertIn("ElderBellList.lotsNote", times)
+        self.assertIn("$0.lots = true", times)
+        app = "".join(p.read_text() for p in V13.rglob("*.swift"))
+        self.assertEqual(app.count(".lots = true"), 1)
+        plan = (V13 / "OnboardingState.swift").read_text()
+        self.assertIn("guard lot?.sent != false else", plan)
 
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):
