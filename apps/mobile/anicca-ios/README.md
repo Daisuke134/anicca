@@ -16,7 +16,22 @@ files and must remain outside Git.
 The Xcode project and test targets use paths relative to this directory. No
 external checkout is required for source editing.
 
-## Member requests
+## Current iOS experience
+
+On an ordinary launch, `V13Root` presents the first practice or the Elder's
+room. In the room, people follow short prompts to notice, meditate, do a
+kind deed or reflect on the precepts. The jar tracks their practice. The
+mascot guides these activities. There is no free-form chat tab or call button.
+
+In Menu → Send feedback, people can comment on the Elder's guidance.
+Keep the existing `replies` topic ID for analytics. The thank-you button
+dismisses the sheet and returns to its presenter. Use the sheet's own
+localized close label in every entry point. Before submission, explain that
+the app records the rating, topic and whether a note was written. The note
+text only reaches the team if the person sends the email. Do not change
+what is sent.
+
+## Member requests for retained features
 
 When a signed-in member has no access token or an empty one, use the existing
 refresh flow even if expiry is unknown. Chat and live voice share this check.
@@ -40,9 +55,9 @@ and session. After it succeeds, let the person retry their message or
 recheck call permission. Never send a message, grant consent or dial as a
 side effect of signing back in.
 
-## Initial affirmation experience
+## Legacy affirmation questionnaire
 
-The active first-run journey is welcome → goal → optional name → optional birth
+The previous questionnaire sequence was welcome → goal → optional name → optional birth
 context → mood baseline → pain points → up to two selected deep-dive modules →
 frequency → belief themes → tone → life context → routine anchors → prior attempts
 → an optional follow-up on unhelpful methods → starting reason → quiet hours → a
