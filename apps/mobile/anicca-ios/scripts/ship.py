@@ -138,8 +138,11 @@ def problems(version: str, build: str) -> list:
 def submit(version: str, build: str) -> None:
     if wrong := problems(version, build):
         raise SystemExit("Not submitted.\n- " + "\n- ".join(wrong))
-    run("gh", "workflow", "run", "anicca-ios-submit-appstore.yml", "-R", REPO,
-        "-f", f"marketing_version={version}", "-f", f"build_number={build}", "-f", "release_type=AFTER_APPROVAL")
+    rows = json.loads(run("asc", "versions", "list", "--app", APP, "--output", "json"))["data"]
+    target = next(v["id"] for v in rows if v["attributes"]["versionString"] == version)
+    run("asc", "versions", "update", "--version-id", target, "--release-type", "AFTER_APPROVAL")
+    # Straight to Apple: the fastlane route refuses while any other page of ours waits, such as a custom product page.
+    run("asc", "review", "submit", "--app", APP, "--version", version, "--build-number", build, "--confirm")
     for _ in range(40):
         time.sleep(30)
         rows = json.loads(run("asc", "versions", "list", "--app", APP, "--output", "json"))["data"]
