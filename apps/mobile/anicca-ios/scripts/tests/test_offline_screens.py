@@ -21,6 +21,16 @@ class OfflineScreens(unittest.TestCase):
     def test_the_test_and_the_export_name_the_same_screens(self):
         self.assertEqual(tuple(re.findall(r'"(\d\d-[a-z-]+)"', SWIFT)), NAMES)
 
+    def test_share_sheet_waits_for_a_usable_control_without_selecting_it(self):
+        capture = SWIFT.split('shot("73-seven-share")', 1)[1].split('shot("74-share-sheet")', 1)[0]
+        self.assertEqual(re.findall(r'\btap\((.*?)\)', capture), ['"elder-share"'])
+        self.assertIn('app.otherElements["ActivityListView"]', capture)
+        self.assertRegex(capture, r'sheet\.(cells|buttons)\.')
+        self.assertIn('isOnScreen(', capture)
+        self.assertIn('.isHittable', capture)
+        self.assertIn('Date() < deadline', capture)
+        self.assertIn('return XCTFail(', capture)
+
     def test_sermon_end_notes_have_named_screens_and_a_positive_control(self):
         script = json.loads((APP / "aniccaios/V13/Elder/elder-script.json").read_text())
         names = ("60-guest", "61-chou", "62-yoru", "63-arrows")

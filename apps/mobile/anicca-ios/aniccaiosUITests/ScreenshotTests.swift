@@ -449,7 +449,22 @@ final class OfflineScreensTests: XCTestCase {
                 shot("73-seven-share")
                 tap("elder-share")
                 let sheet = app.otherElements["ActivityListView"].firstMatch
-                XCTAssertTrue(sheet.waitForExistence(timeout: 20), "The share sheet did not open.")
+                // The container appears while only the dimmed background is visible.
+                let controls = [sheet.cells.firstMatch, sheet.buttons.firstMatch]
+                let deadline = Date().addingTimeInterval(20)
+                var previous = [CGRect?](repeating: nil, count: controls.count)
+                var ready = false
+                while Date() < deadline {
+                    let frames = controls.map { position($0) }
+                    ready = controls.indices.contains { index in
+                        guard let frame = frames[index], frame == previous[index], isOnScreen(frame) else { return false }
+                        return controls[index].isEnabled && controls[index].isHittable
+                    }
+                    if ready { break }
+                    previous = frames
+                    RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+                }
+                guard ready else { return XCTFail("No share sheet control became usable.") }
                 shot("74-share-sheet")
             }
             if scene == "relief" {
