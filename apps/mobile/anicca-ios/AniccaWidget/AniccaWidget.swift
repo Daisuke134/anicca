@@ -89,11 +89,11 @@ struct ElderCountsView: View {
             .minimumScaleFactor(0.7)
             .foregroundStyle(WidgetAppearance.label)
         default:
-            VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: AstryxTokens.space.s1) {
                     amount
                     Spacer(minLength: 0)
-                    face(56)
+                    face(48)
                 }
                 // 顔の横では、「日つづいた修行」が途中で切れる。
                 Text(unit).font(AstryxTokens.font.supporting).lineLimit(1)
