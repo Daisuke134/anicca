@@ -348,6 +348,10 @@ struct PaywallBegunStepView: View {
     private func date(_ day: Date) -> String {
         day.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: L10n.lang)))
     }
+    private func from(_ day: Date) -> String {
+        let d = date(day)
+        return L10n.t6(ja: "\(d)から", en: "From \(d)", es: "Desde \(d)", fr: "Dès le \(d)", de: "Ab \(d)", ptBR: "A partir de \(d)")
+    }
     private var title: String {
         let days = PaywallIntro.spelled(max(1, Int((trial.end.timeIntervalSince(trial.start) / 86_400).rounded())))
         return L10n.t6(ja: "\(days)日間が、はじまったよ", en: "Your \(days) days have begun", es: "Tus \(days) días han empezado",
@@ -355,27 +359,27 @@ struct PaywallBegunStepView: View {
     }
 
     var body: some View {
-        PaywallPage(title: title, go: ui("next"), goID: "paywall-begun-continue", onGo: next) {
+        PaywallPage(title: title, go: L10n.t6(ja: "いま、座ってみる", en: "Sit now", es: "Siéntate ahora", fr: "Assieds-toi maintenant", de: "Jetzt sitzen", ptBR: "Sente-se agora"), goID: "paywall-begun-continue", onGo: next) {
             ElderFace(face: "excited").frame(width: 170, height: 200)
         } content: {
             VStack(spacing: AstryxTokens.space.s2) {
                 PaywallDayRow(day: ui("d.today"), detail: L10n.t6(
-                    ja: "日中は、1時間まで好きな長さで座れる", en: "In the daytime, sit any length up to 1 hour",
-                    es: "De día, siéntate el tiempo que quieras, hasta 1 hora", fr: "En journée, assieds-toi le temps que tu veux, jusqu’à 1 heure",
-                    de: "Tagsüber sitzt du, so lange du willst, bis zu 1 Stunde", ptBR: "De dia, sente o tempo que quiser, até 1 hora"))
+                    ja: "今日：1時間まで、好きな長さで座れる", en: "Today: sit any length, up to 1 hour",
+                    es: "Hoy: siéntate el tiempo que quieras, hasta 1 hora", fr: "Aujourd’hui : assieds-toi le temps que tu veux, jusqu’à 1 heure",
+                    de: "Heute: sitze so lange du willst, bis zu 1 Stunde", ptBR: "Hoje: sente o tempo que quiser, até 1 hora"))
                 if let ask = RenewalNotice.fires(end: trial.end, trial: true), ask > Date() {
-                    PaywallDayRow(day: date(ask), detail: told
-                        ? L10n.t6(ja: "もうすぐ終わると、わたしが知らせる", en: "I will tell you it is ending soon", es: "Te avisaré de que termina pronto",
-                                  fr: "Je te préviendrai que la fin approche", de: "Ich sage dir, dass es bald endet", ptBR: "Vou avisar que está acabando")
-                        : L10n.t6(ja: "この日から、アプリを開いた時に聞く", en: "From this day, I will ask when you open the app",
-                                  es: "Desde ese día, te preguntaré al abrir la app", fr: "Dès ce jour, je te demanderai à l’ouverture de l’app",
-                                  de: "Ab diesem Tag frage ich, wenn du die App öffnest", ptBR: "A partir desse dia, vou perguntar ao abrir o app"),
+                    PaywallDayRow(day: told ? date(ask) : from(ask), detail: told
+                        ? L10n.t6(ja: "わたしが知らせる", en: "I will tell you", es: "Te lo diré",
+                                  fr: "Je te le dirai", de: "Ich sage es dir", ptBR: "Eu te aviso")
+                        : L10n.t6(ja: "アプリを開いた時に、わたしが聞く", en: "I will ask when you open the app",
+                                  es: "Te preguntaré al abrir la app", fr: "Je te demanderai à l’ouverture de l’app",
+                                  de: "Ich frage dich, wenn du die App öffnest", ptBR: "Vou perguntar quando você abrir o app"),
                         lit: true)
                 }
                 PaywallDayRow(day: date(trial.end), detail: L10n.t6(
-                    ja: "ここから有料。24時間前までに止めれば、お金はかからない", en: "Paid from here. Cancel at least 24 hours before and you pay nothing",
-                    es: "Desde aquí se paga. Si cancelas al menos 24 horas antes, no pagas nada", fr: "Payant à partir d’ici. Annule au moins 24 heures avant et tu ne paies rien",
-                    de: "Ab hier kostet es. Kündige mindestens 24 Stunden vorher und du zahlst nichts", ptBR: "A partir daqui é pago. Cancele pelo menos 24 horas antes e não paga nada"))
+                    ja: "ここから有料。24時間前までに止めれば、お金はかからない", en: "Paid from here. Stop 24 hours before and pay nothing",
+                    es: "Desde aquí es de pago. Si lo detienes 24 horas antes, no pagas nada", fr: "Payant à partir d’ici. Arrête 24 heures avant et tu ne paies rien",
+                    de: "Ab hier kostet es. Kündige 24 Stunden vorher und du zahlst nichts", ptBR: "A partir daqui é pago. Cancele 24 horas antes e não paga nada"))
             }
         } extra: { EmptyView() }
         .task {
