@@ -27,7 +27,18 @@ enum ElderScript {
         return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    static func text(_ id: String) -> String { lines[id]?.text ?? "" }
+    static func text(_ id: String?) -> String { id.flatMap { lines[$0]?.text } ?? "" }
+
+    /// 法話の結びと、次に続く戒には、それぞれ表示中の文の出典を添える。
+    static func talkNote(_ ids: [String], at index: Int, in lines: [String: ElderLine] = ElderScript.lines) -> String? {
+        guard ids.indices.contains(index) else { return nil }
+        if ids.last?.hasPrefix("precept.") == true, index >= ids.count - 2 {
+            let ref = lines[ids[index]]?.ref
+            return ref?.isEmpty == false ? ref : nil
+        }
+        return ids.count > 2 && index < ids.count - 1 ? "\(index + 1) / \(ids.count)" : nil
+    }
+
     static func ui(_ id: String) -> String { text("ui." + id) }
     /// 通知で出す文。声で話す文が長い時は、枠におさまる短い文を使う。
     static func notice(_ id: String) -> ElderLine? { lines["ui.push." + id] ?? lines[id] }
@@ -333,6 +344,11 @@ enum ElderPath {
     static func jarLine(row: Int, today: Bool) -> String {
         guard today else { return row == 0 ? "jar.empty" : "jar.none" }
         return row > 1 && jar(days: row).size > jar(days: row - 1).size ? "jar.full" : "jar.more"
+    }
+
+    /// つなぎ直せる間は、今日することの案内だけを出す。
+    static func jarLine(row: Int, today: Bool, mending: Bool) -> String? {
+        mending ? nil : jarLine(row: row, today: today)
     }
 
     static func jar(days: Int) -> (size: Int, holds: Int, fill: Double) {

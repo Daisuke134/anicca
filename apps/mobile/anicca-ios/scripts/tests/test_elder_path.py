@@ -44,6 +44,15 @@ for name in ElderPath.sermons { check(ElderScript.ids("sermon." + name, in: line
 check(ElderPath.precept(heard: 0, hard: nil) == "lie", "first precept")
 check(ElderPath.precept(heard: 2, hard: "harm") == "harm", "a hard precept comes back")
 check(Set((0..<5).map { ElderPath.precept(heard: $0, hard: nil) }).count == 5, "all five precepts")
+// Each source belongs to the words on screen, including when a modern story has no reference.
+for name in ["arrows", "guest", "chou", "yoru"] {
+    let ids = ElderScript.ids("sermon." + name, in: lines) + ["precept.lie"]
+    let sermon = ElderScript.talkNote(ids, at: ids.count - 2, in: lines)
+    check(sermon == (name == "arrows" ? "SN 36.6" : nil), name + " ends with its own source")
+    check(ElderScript.talkNote(ids, at: ids.count - 1, in: lines) == "AN 8.39", "the precept cites its own source")
+    check(ElderScript.talkNote(ids, at: 0, in: lines) == "1 / \(ids.count)", "keep the line counter")
+}
+check(ElderScript.talkNote(["return.1", "return.3"], at: 1, in: lines) == nil, "no source on the welcome")
 
 // The row stands beside the camera only in the evening, before today's drop, and once a day.
 check(ElderPath.showsRow(row: 12, doneToday: false, hour: 16, shown: false), "evening, no drop yet")
@@ -157,6 +166,9 @@ for days in 0...3000 {
 }
 
 check(ElderPath.jar(days: 0).fill == 0, "a broken row leaves an empty jar")
+let mendingLine = ElderPath.jarLine(row: 1, today: true, mending: true)
+check(mendingLine == nil && ElderScript.text(mendingLine).isEmpty, "do not send someone away while mending today")
+check(ElderPath.jarLine(row: 1, today: true, mending: false) == "jar.more", "the normal words return after mending")
 check(ElderPath.jarLine(row: 0, today: false) == "jar.empty", "says it is empty")
 check(ElderPath.jarLine(row: 12, today: false) == "jar.none", "yesterday's water is still there")
 check(ElderPath.jarLine(row: 1, today: true) == "jar.more" && ElderPath.jarLine(row: 7, today: true) == "jar.more", "one more drop")
@@ -234,6 +246,10 @@ class ElderPathTests(unittest.TestCase):
             self.assertTrue(lines, key)
             for line in lines:
                 self.assertEqual(line["ref"], "", line["id"])
+
+    def test_a_one_day_streak_in_french_is_distinct_from_all_practice_days(self):
+        rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
+        self.assertEqual(rows["ui.inrow.one"]["fr"], "jour de suite")
 
     def test_every_word_in_six_languages(self):
         rows = json.loads(SCRIPT.read_text())
