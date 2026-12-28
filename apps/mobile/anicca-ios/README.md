@@ -26,7 +26,10 @@ mascot guides these activities. There is no free-form chat tab or call button.
 In Menu → Send feedback, people can comment on the Elder's guidance.
 Keep the existing `replies` topic ID for analytics. The thank-you button
 dismisses the sheet and returns to its presenter. Use the sheet's own
-localized close label in every entry point. Do not change what is sent.
+localized close label in every entry point. Before submission, explain that
+the app records the rating, topic and whether a note was written. The note
+text only reaches the team if the person sends the email. Do not change
+what is sent.
 
 ## Member requests for retained features
 
