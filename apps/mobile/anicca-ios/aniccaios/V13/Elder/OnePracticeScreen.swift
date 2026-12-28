@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct OnePracticeView: View {
+struct OnePracticeScreen: View {
     private typealias Words = OnePracticeWords
     @Environment(\.scenePhase) private var phase
     @ObservedObject private var account = AppState.shared
@@ -28,6 +28,8 @@ struct OnePracticeView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(AstryxTokens.color.backgroundBody)
         .navigationTitle(Words.title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: account.chatGeneration) { _ in
@@ -44,13 +46,14 @@ struct OnePracticeView: View {
             Section {
                 ForEach(OnePractice.Goal.allCases, id: \.rawValue) { goal in
                     Button { selected = goal } label: {
-                        HStack {
+                        HStack(spacing: AstryxTokens.space.s2) {
                             Text(Words.goal(goal))
                             Spacer()
                             if selected == goal { Image(systemName: "checkmark") }
                         }
                     }
-                    .accessibilityAddTraits(selected == goal ? .isSelected : [])
+                    .buttonStyle(AstryxSelectableStyle(isSelected: selected == goal))
+                    .accessibilityIdentifier("one-practice-goal-" + goal.rawValue)
                 }
             }
             Section {
@@ -60,7 +63,9 @@ struct OnePracticeView: View {
                     store.start(selected, now: Date())
                     self.selected = nil
                 }
+                .buttonStyle(AstryxButtonStyle(variant: .primary))
                 .disabled(selected == nil)
+                .accessibilityIdentifier("one-practice-start")
             }
         }
     }
@@ -68,7 +73,9 @@ struct OnePracticeView: View {
     private func review(_ practice: OnePractice, at now: Date) -> some View {
         Form {
             Section {
-                Text(Words.goal(practice.goal)).font(.headline)
+                Text(Words.goal(practice.goal))
+                    .font(AstryxTokens.font.heading3)
+                    .foregroundStyle(AstryxTokens.color.heading)
                 if practice.paused {
                     Text(Words.paused)
                 } else if let day = practice.questionDay(at: now) {
@@ -94,6 +101,8 @@ struct OnePracticeView: View {
                 Button(practice.paused ? Words.resume : Words.pause) {
                     store.update { $0.setPaused(!practice.paused, id: practice.id, now: Date()) }
                 }
+                .buttonStyle(AstryxButtonStyle(variant: .ghost))
+                .accessibilityIdentifier("one-practice-pause")
             }
             Section(Words.summary) { Text(Words.caution) }
             totals(Words.withCue, practice.summary(cue: true, at: now))
@@ -107,6 +116,8 @@ struct OnePracticeView: View {
             store.update { $0.answer(answer, id: practice.id, day: day, now: Date()) }
             store.reload()
         }
+        .buttonStyle(AstryxButtonStyle(variant: .secondary))
+        .accessibilityIdentifier("one-practice-answer-" + answer.rawValue)
     }
 
     private func totals(_ title: String, _ counts: OnePractice.Summary) -> some View {
@@ -122,6 +133,7 @@ struct OnePracticeView: View {
 
     private var eraseButton: some View {
         Button(Words.erase, role: .destructive) { confirmingErase = true }
+            .accessibilityIdentifier("one-practice-erase")
             .confirmationDialog(Words.confirmErase, isPresented: $confirmingErase, titleVisibility: .visible) {
                 Button(Words.erase, role: .destructive) { store.erase() }
                 Button(Words.cancel, role: .cancel) {}

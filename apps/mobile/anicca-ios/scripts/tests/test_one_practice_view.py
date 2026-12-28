@@ -5,13 +5,15 @@ import unittest
 
 class OnePracticeViewTests(unittest.TestCase):
     def test_local_review(self):
-        path = Path(__file__).resolve().parents[2] / "aniccaios/V13/Elder/OnePracticeView.swift"
+        path = Path(__file__).resolve().parents[2] / "aniccaios/V13/Elder/OnePracticeScreen.swift"
         self.assertTrue(path.exists(), "missing local review screen")
         view = path.read_text()
         self.assertIn("@ObservedObject private var account = AppState.shared", view)
         self.assertIn("switch store.state", view)
         for forbidden in ("Analytics", "URLSession", "ReminderPlanner", "NavigationStack", "NavigationLink"):
             self.assertNotIn(forbidden, view)
+        self.assertIn("AstryxSelectableStyle(isSelected:", view)
+        self.assertEqual(view.count("AstryxButtonStyle(variant: .primary)"), 1)
         self.assertLess(view.index("Words.consent"), view.index("store.start("))
         self.assertLess(view.index("questionDay(at:"), view.index("else if let day = practice.cueDay("))
         self.assertLess(view.index("interval.start"), view.index("Words.question("))

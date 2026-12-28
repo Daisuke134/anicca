@@ -162,7 +162,7 @@ struct V13MenuSheet: View {
                     Section {
                         destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned)
                         NavigationLink {
-                            OnePracticeView()
+                            OnePracticeScreen()
                         } label: {
                             Label(OnePracticeWords.title, systemImage: "calendar.badge.checkmark")
                         }
