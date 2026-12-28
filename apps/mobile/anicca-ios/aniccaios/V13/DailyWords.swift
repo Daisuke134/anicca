@@ -190,7 +190,7 @@ struct ElderBellList: View {
     /// AIの会社へ送ることと、鐘が休む日があること。「まかせる」の前に、一行だけ見せる（App Review Guidelines 5.1.2(i)）。
     /// くわしくはプライバシーポリシー。送るものを変える時は、そちらも直す。
     static var note: String {
-        L10n.t6(ja: "答えと修行の記録を、AIの会社（OpenRouter、Anthropic）へ送ります。鐘は、ときどき休みます。",
+        L10n.t6(ja: "答えと修行の記録を、AIの会社（OpenRouter、Anthropic）に送って考えるよ。鐘は、ときどき休むよ。",
                 en: "Your answers and practice record go to AI companies (OpenRouter, Anthropic). Some bells will rest.",
                 es: "Tus respuestas y tu registro de práctica van a empresas de IA (OpenRouter, Anthropic). Alguna campana descansará.",
                 fr: "Tes réponses et ton suivi de pratique vont à des entreprises d’IA (OpenRouter, Anthropic). Certaines cloches se reposeront.",
@@ -293,10 +293,7 @@ struct ElderTimesView: View {
 
     var body: some View {
         ElderPanel(title: L10n.t6(ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
-                                  fr: "C’est moi qui choisirai quand t’appeler", de: "Ich wähle, wann ich dich rufe", ptBR: "Eu escolho quando chamar você"),
-                   text: L10n.t6(ja: "時刻は、選ばなくていい。わたしが、あなたに合わせる。", en: "No need to choose a time. I will fit myself to you.",
-                                 es: "No hace falta elegir la hora. Yo me adapto a ti.", fr: "Inutile de choisir l’heure. Je m’adapte à toi.",
-                                 de: "Du musst keine Uhrzeit wählen. Ich richte mich nach dir.", ptBR: "Não precisa escolher o horário. Eu me adapto a você.")) {
+                                  fr: "C’est moi qui choisirai quand t’appeler", de: "Ich wähle, wann ich dich rufe", ptBR: "Eu escolho quando chamar você")) {
             ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
             Text(ElderBellList.note).font(ElderFont.small).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         } footer: {
