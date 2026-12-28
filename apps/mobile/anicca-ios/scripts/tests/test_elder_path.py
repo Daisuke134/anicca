@@ -59,6 +59,16 @@ for (name, menu) in ElderPath.menus {
     check(lines["ui.push.recall." + name] != nil, "the evening asks about the morning: " + name)
 }
 check(Set(ElderPath.menus.values.map(\.precept)) == Set(ElderPath.precepts), "all five precepts come around")
+// AI tells its own story. Only the closing precept uses the matching menu.
+check(Set(ElderPlan.cards.values).count == ElderPlan.cards.count, "one menu per AI teaching")
+for (name, teaching) in ElderPlan.cards {
+    let menu = ElderPath.menus[name]!
+    for heard in 0..<5 {
+        check(ElderPath.precept(for: nil, teaching: teaching, heard: heard, hard: nil) == menu.precept, "precept for \(teaching)")
+        check(ElderPath.precept(for: nil, teaching: teaching, heard: heard, hard: "body") == "body", "last night's precept has priority")
+    }
+}
+check(ElderPath.precept(for: nil, teaching: "unmapped", heard: 2, hard: nil) == ElderPath.precept(heard: 2, hard: nil), "unknown teaching keeps the old order")
 func fortnight(_ worry: String?, _ place: String?, hard: String? = nil) -> [String] {
     var memory = ElderMemory(); memory.worry = worry; memory.place = place
     return (0..<28).map { day in
@@ -740,6 +750,12 @@ class ElderPathTests(unittest.TestCase):
         self.assertEqual(app.count(".lots = true"), 1)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
+
+    def test_ai_teaching_reaches_the_closing_precept_only(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        self.assertIn("SermonView(record: record, name: nil, made: plan", room)
+        self.assertIn("ElderPath.precept(for: name, teaching: made?.teaching,", room)
+        self.assertIn("$0.heard(name, made, on: key)", room)
 
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):

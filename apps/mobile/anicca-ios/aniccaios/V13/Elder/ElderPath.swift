@@ -511,9 +511,10 @@ enum ElderPath {
     }
 
     /// 前の夜に難しかった戒があれば、それ。なければ、その日の説法に合う戒。
-    static func precept(for name: String?, heard: Int, hard: String?) -> String {
+    static func precept(for name: String?, teaching: String? = nil, heard: Int, hard: String?) -> String {
         if let hard, precepts.contains(hard) { return hard }
-        return name.flatMap { menus[$0]?.precept } ?? precept(heard: heard, hard: nil)
+        let sermon = name ?? teaching.flatMap { card in ElderPlan.cards.first { $0.value == card }?.key }
+        return sermon.flatMap { menus[$0]?.precept } ?? precept(heard: heard, hard: nil)
     }
 
     /// その日に使ってよい、AIの長老の計画。作った日と次の日だけ。まかせていない人と、つらい日には使わない。

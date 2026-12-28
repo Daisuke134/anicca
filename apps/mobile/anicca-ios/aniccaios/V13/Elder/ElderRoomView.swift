@@ -630,7 +630,7 @@ private struct SermonView: View {
     var body: some View {
         let said = made?.sermon ?? []
         let lines = name.map { ElderScript.ids("sermon." + $0) } ?? said.indices.map { "plan.\($0 + 1)" }
-        let precept = ElderPath.precept(for: name, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
+        let precept = ElderPath.precept(for: name, teaching: made?.teaching, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
         ElderTalk(ids: lines + ["precept." + precept], said: said, source: made?.source ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
             let key = ElderRecord.dayKey()
             if record.memory.sermonDay != key {
