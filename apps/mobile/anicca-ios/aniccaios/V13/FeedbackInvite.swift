@@ -268,7 +268,7 @@ struct V13FeedbackSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.t("ひとことメモ (任意)", "Quick note (optional)"))
+                Text(L10n.t("ひとことメモ（任意）", "Quick note (optional)"))
                     .font(.subheadline.bold())
                     .foregroundStyle(Theme.ink)
                 TextField(
@@ -282,12 +282,18 @@ struct V13FeedbackSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.edge, lineWidth: 1))
                 .accessibilityIdentifier("v13-feedback-note")
+                Text(L10n.t(
+                    "アプリでは評価・項目・メモの有無を記録します。メモの本文を届けたいときは、メールで送ってください。",
+                    "The app records your rating, topic and whether you wrote a note. We only receive the note itself if you send the email."
+                ))
+                .font(.footnote)
+                .foregroundStyle(Theme.grey)
             }
 
             Button {
                 submit()
             } label: {
-                Text(L10n.t("感想を送る", "Submit feedback"))
+                Text(L10n.t("評価と項目を送る", "Submit rating and topic"))
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -323,8 +329,10 @@ struct V13FeedbackSheet: View {
             Text(L10n.t("ありがとうございます!", "Thank you!"))
                 .font(.title3.bold())
                 .foregroundStyle(Theme.ink)
-            Text(L10n.t("いただいた反応は、次のアップデートに活かします。もし詳しいエピソードや15分ほどお話しいただける場合は、下のボタンからそのままメールを送れます。",
-                        "Your feedback goes straight into our next update. If you have more details or are open to a 15-minute chat with the founders, tap below."))
+            Text(L10n.t(
+                "詳しいご感想やメモは、下のボタンでメールを開き、内容を確認してから送信できます。",
+                "To share more details or your note, open the email below, review it and send it."
+            ))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
 
