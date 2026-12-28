@@ -344,6 +344,7 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 10), "The menu has no daily word row.")
         XCTAssertFalse(element("v13-menu-talk").exists, "The retired chat row is visible.")
+        XCTAssertTrue(element("v13-menu-notice").exists, "The noticing work cannot be started from the menu.")
         shot("40-menu")
 
         for gone in ["v13-menu-practice", "v13-menu-interview", "v13-menu-share", "v13-tab-0", "v13-consent"] {
@@ -407,6 +408,14 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-forget-hard")
         XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
         tap("elder-close")
+
+        // The noticing work starts from the menu at any time.
+        tap("elder-menu")
+        reveal(element("v13-menu-notice"))
+        tap("v13-menu-notice")
+        XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
+        tap("elder-work-later")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
 
         // The one thing handed over now depends on the hour: a sermon in the morning, a walk or a sit later.
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The elder's room did not return.")
