@@ -71,6 +71,10 @@ enum V13Analytics {
         ])
     }
 
+    static func milestone(_ milestone: PracticeProgress.Milestone) {
+        AnalyticsManager.shared.track(.elderMilestone, properties: ["flow": flow, "milestone": milestone.rawValue])
+    }
+
     /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
     static func practiced(_ practice: Practice) {

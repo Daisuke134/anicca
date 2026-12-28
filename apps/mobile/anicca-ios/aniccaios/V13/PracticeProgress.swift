@@ -50,6 +50,18 @@ struct PracticeProgress {
     let practice: Streak
     let mend: Mend?
 
+    enum Milestone: String {
+        case firstDrop = "first_drop"
+        case firstSeven = "first_seven"
+    }
+
+    func milestone(since before: PracticeProgress, onLatestDay: Bool) -> Milestone? {
+        guard onLatestDay, practice.doneToday else { return nil }
+        if before.practiceDays == 0 && practiceDays == 1 { return .firstDrop }
+        if before.practice.longest < 7 && practice.current == 7 { return .firstSeven }
+        return nil
+    }
+
     init(entries: [String: Entry], today: String) {
         // Stored keys are civil Gregorian days, not UTC event timestamps.
         // Use UTC only as a stable arithmetic coordinate system for those civil labels.

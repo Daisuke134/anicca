@@ -68,6 +68,24 @@ check(runs[.deeds]!.current == 4 && runs[.deeds]!.doneToday, "kind acts run")
 check(runs[.aware]!.current == 1 && runs[.meditation]!.current == 0, "separate runs")
 // A gap of up to three days is joined by three kinds of practice on one day. Missed days are never counted.
 func some(_ kinds: Int) -> PracticeProgress.Entry { .init(precepts: kinds > 3 ? [0:false] : [:], deeds: kinds > 1 ? 1 : 0, minutes: kinds > 2 ? 5 : nil, aware: 1) }
+func milestone(_ earlier: [Int], _ today: Int, from: Int = 0, to: Int = 1) -> String? {
+    func progress(_ kinds: Int) -> PracticeProgress {
+        let key = String(format: "2026-12-%02d", today)
+        var days = Dictionary(uniqueKeysWithValues: earlier.map { (String(format: "2026-12-%02d", $0), some(1)) })
+        if kinds > 0 { days[key] = some(kinds) }
+        return PracticeProgress(entries: days, today: key)
+    }
+    return progress(to).milestone(since: progress(from), onLatestDay: !earlier.contains { $0 > today })?.rawValue
+}
+check(milestone([], 1) == "first_drop", "first saved practice")
+check(milestone([], 1, to: 0) == nil && milestone([], 1, from: 1, to: 2) == nil, "unchanged or more practice today")
+check(milestone(Array(1...5), 6) == nil, "six days")
+check(milestone(Array(1...6), 7) == "first_seven", "seventh day")
+check(milestone(Array(1...6), 7, from: 1, to: 2) == nil, "seventh day counted once")
+check(milestone(Array(1...7) + Array(15...20), 21) == nil, "a second run of seven")
+check(milestone(Array(1...6), 10, from: 2, to: 3) == "first_seven", "mending on the third practice kind")
+check(milestone([2], 1) == nil, "moving back a day does not repeat the first drop")
+check(milestone(Array(1...6) + [8], 7) == nil, "moving back after a joined seventh day does not repeat it")
 let run = ["2026-12-18":some(1),"2026-12-19":some(1),"2026-12-20":some(1)]
 func after(_ more: [String: PracticeProgress.Entry], _ today: String) -> PracticeProgress {
     PracticeProgress(entries: run.merging(more) { $1 }, today: today)

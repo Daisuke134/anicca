@@ -101,9 +101,16 @@ final class ElderRecord: ObservableObject {
     static func practice(_ change: (inout PracticeLog.Day) -> Void) {
         guard var log = log() else { return }
         let key = dayKey()
+        let before = PracticeProgress(days: log.days, today: key)
         var day = log.days[key] ?? .init()
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
+        // 保存が見送られた場合や、書き込みに失敗した場合は数えない。
+        let after = PracticeProgress(days: log.days, today: key)
+        if let milestone = after.milestone(since: before, onLatestDay: log.days.keys.max() == key),
+           Self.log()?.days == log.days {
+            V13Analytics.milestone(milestone)
+        }
         showOutside(log.days)
     }
 
