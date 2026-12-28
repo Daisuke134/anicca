@@ -1305,6 +1305,7 @@
 "paywall_b_retry" = "Recarregar planos";
 "paywall_b_load_failed" = "Não foi possível carregar os planos. Verifique sua conexão e tente novamente.";
 "paywall_b_purchase_failed" = "Não foi possível concluir a compra. Se você foi cobrado, toque em “Restaurar compras”.";
+"paywall_b_restore_empty" = "Nenhuma compra ativa para restaurar.";
 "paywall_b_restore_failed" = "Não foi possível restaurar as compras. Verifique sua conexão e tente novamente.";
 "paywall_b_lifetime_badge" = "ÚNICO";
 "paywall_b_per_lifetime" = " · pagamento único";

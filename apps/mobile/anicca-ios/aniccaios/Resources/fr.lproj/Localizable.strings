@@ -1305,6 +1305,7 @@
 "paywall_b_retry" = "Recharger les offres";
 "paywall_b_load_failed" = "Impossible de charger les offres. Vérifiez votre connexion et réessayez.";
 "paywall_b_purchase_failed" = "Impossible de finaliser l'achat. Si vous avez été débité, touchez « Restaurer les achats ».";
+"paywall_b_restore_empty" = "Aucun achat actif à restaurer.";
 "paywall_b_restore_failed" = "Impossible de restaurer les achats. Vérifiez votre connexion et réessayez.";
 "paywall_b_lifetime_badge" = "UNIQUE";
 "paywall_b_per_lifetime" = " · paiement unique";

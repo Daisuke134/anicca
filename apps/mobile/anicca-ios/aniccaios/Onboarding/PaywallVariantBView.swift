@@ -671,6 +671,8 @@ struct PaywallVariantBView: View {
                     AnalyticsManager.shared.trackRestoreResult(restored ? "restored" : "no_entitlement", source: "paywall", flowID: flowID)
                     if restored {
                         (onRestored ?? onPurchaseSuccess)(customerInfo)
+                    } else {
+                        errorMessage = String(localized: "paywall_b_restore_empty")
                     }
                 }
             } catch {
