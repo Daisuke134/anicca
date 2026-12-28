@@ -1424,7 +1424,7 @@
 "paywall_plan_privacy" = "Privacy";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Sit deeper";
+"paywall_b_title" = "Keep going with the elder";
 "paywall_b_subtitle" = "Short questions and small daily goals";
 "paywall_b_feature_nudges" = "Small daily goals";
 "paywall_b_feature_personalized" = "Anicca learns you from short questions";
