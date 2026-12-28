@@ -141,5 +141,7 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used to save the picture of your jar to Photos.</string>
 </dict>
 </plist>

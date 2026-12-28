@@ -166,6 +166,13 @@ class Measurement(unittest.TestCase):
         for key in keys:
             self.assertIn("ui.h." + key, script)
 
+    def test_sharing_a_picture_can_save_it(self):
+        # iOS closes the app when "Save Image" is pressed in the share sheet and this text is missing.
+        key = "NSPhotoLibraryAddUsageDescription"
+        self.assertIn(key, (APP / "Info.plist").read_text())
+        for folder in ("ja", "en", "es", "fr", "de", "pt-BR"):
+            self.assertIn(key, (APP / f"Resources/{folder}.lproj/InfoPlist.strings").read_text(), folder)
+
     def test_first_observed_is_not_install(self):
         delegate = (APP / 'AppDelegate.swift').read_text()
         self.assertIn('V13Analytics.recordFirstObservedOpen()', delegate)
