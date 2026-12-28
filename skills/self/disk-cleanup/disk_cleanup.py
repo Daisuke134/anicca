@@ -637,6 +637,15 @@ def _exact_upstream_head(
     if symbolic.stdout.strip() != f"refs/heads/{branch}":
         return None
     remote_ref = f"refs/heads/{branch}"
+    # A custom fetch refspec may map a different upstream branch into the expected
+    # local tracking name. Require Git's actual configured remote and remote ref.
+    metadata = _run_git(worktree, "for-each-ref",
+                        "--format=%(refname)%00%(upstream)%00%(upstream:remotename)%00%(upstream:remoteref)",
+                        remote_ref, deadline=deadline, clock=clock)
+    if metadata is None or metadata.stdout.splitlines() != [
+        f"{remote_ref}\0refs/remotes/origin/{branch}\0origin\0{remote_ref}"
+    ]:
+        return None
     upstream = _run_git(worktree, "rev-parse", "--verify", "--quiet", "@{upstream}^{commit}",
                         deadline=deadline, clock=clock)
     if upstream is None or upstream.stdout.strip() != head_sha:
@@ -660,8 +669,11 @@ def _pushed_and_stale(
     ``_content_in_main``'s merge attempt conflicts forever (70 worktrees, ~9 GiB, 2026-10-26)
     while the work itself is long merged.
     """
-    if _exact_upstream_head(worktree, deadline=deadline, clock=clock) is None:
-        return False
+    return (_exact_upstream_head(worktree, deadline=deadline, clock=clock) is not None
+            and _worktree_stale(worktree))
+
+
+def _worktree_stale(worktree: Path) -> bool:
     try:
         age = time.time() - worktree.stat().st_mtime
     except OSError:
@@ -1414,38 +1426,6 @@ class HostDiskGovernor:
                 return None
         return remote
 
-    def _target_branch_matches_remote(
-        self, worktree: Path, repository: Path, head: str, *, deadline: float | None,
-    ) -> bool:
-        """Require an attached checkout's target branch to still exist at exactly HEAD on origin.
-
-        A detached checkout has no target branch to disappear and keeps the ancestry/content
-        proof. An attached one needs the same branch on fresh origin: a cached tracking ref
-        cannot prove the branch was not deleted or rewritten.
-        """
-        symbolic = _run_git(worktree, "rev-parse", "--symbolic-full-name", "HEAD",
-                            deadline=deadline, clock=self.clock)
-        if symbolic is None:
-            return False
-        ref = symbolic.stdout.strip()
-        if ref == "HEAD":
-            return True
-        if not ref.startswith("refs/heads/"):
-            return False
-        branch = ref[len("refs/heads/"):]
-        if not re.fullmatch(r"[A-Za-z0-9_./-]+", branch) or branch.endswith("/") or ".." in branch:
-            return False
-        upstream_ref = _run_git(worktree, "rev-parse", "--symbolic-full-name", "@{upstream}",
-                                deadline=deadline, clock=self.clock)
-        if upstream_ref is not None:
-            upstream = _run_git(worktree, "rev-parse", "--verify", "--quiet", "@{upstream}^{commit}",
-                                deadline=deadline, clock=self.clock)
-            if (upstream is None or upstream.stdout.strip() != head
-                    or upstream_ref.stdout.strip() != f"refs/remotes/origin/{branch}"):
-                return False
-        refs = self._fresh_remote_refs(repository, deadline=deadline)
-        return refs is not None and refs.get(f"refs/heads/{branch}") == head
-
     def _worktree_identity(
         self,
         path: Path,
@@ -1519,6 +1499,10 @@ class HostDiskGovernor:
         else:
             if not _lease_expired(lease):
                 return None
+        # Always establish the exact current target-branch proof before any
+        # main ancestry, merge-content or stale-pushed retirement path.
+        if _exact_upstream_head(lexical, deadline=deadline, clock=self.clock) != head:
+            return None
         if deadline is not None and self.clock() >= deadline:
             return None
         ancestry_timeout = 5.0 if deadline is None else min(5.0, deadline - self.clock())
@@ -1540,10 +1524,7 @@ class HostDiskGovernor:
             ancestry.returncode == 0
             or _content_in_main(repository, head, remote_head, deadline=deadline, clock=self.clock)
         )
-        if ancestor_or_content:
-            if not self._target_branch_matches_remote(lexical, repository, head, deadline=deadline):
-                return None
-        elif not _pushed_and_stale(lexical, deadline=deadline, clock=self.clock):
+        if not ancestor_or_content and not _worktree_stale(lexical):
             return None
         if deadline is not None and self.clock() >= deadline:
             return None
