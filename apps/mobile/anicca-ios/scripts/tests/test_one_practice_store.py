@@ -30,6 +30,12 @@ struct ElderMemory {
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) { hint = nil }
 }
 
+final class CorruptingDefaults: UserDefaults {
+    override func set(_ value: Any?, forKey key: String) {
+        super.set(Data([42]), forKey: key)
+    }
+}
+
 @main struct Test {
     @MainActor static func main() {
         let suite = "one-practice." + UUID().uuidString
@@ -44,7 +50,11 @@ struct ElderMemory {
         guard case let .active(original) = first.state else { fatalError("consented start") }
         stale.start(.alcohol, now: start)
         precondition(load().state == first.state)
-        first.update { $0.answer(.no, id: original.id, day: 0, now: next) }
+        let deadline = start.addingTimeInterval(15 * 86400)
+        precondition(original.questionDay(at: deadline.addingTimeInterval(-1)) == 13)
+        precondition(!first.update { $0.answer(.yes, id: original.id, day: 13, now: deadline) })
+        precondition(load().state == .active(original))
+        precondition(first.update { $0.answer(.no, id: original.id, day: 0, now: next) })
         guard case let .active(answered) = load().state else { fatalError("reload") }
         precondition(answered != original && answered.questionDay(at: next) == nil)
         stale.erase()
@@ -72,6 +82,7 @@ struct ElderMemory {
         precondition(load().state == initial, "the chosen goal stays the same for all 14 days")
         AppState.shared.chatGeneration = UUID()
         precondition(member.state == .unavailable, "old display survived generation change")
+        precondition(!member.update { $0.answer(.yes, id: enrolled.id, day: 0, now: next) })
         member.erase()
         precondition(member.state == .unavailable && load().state == initial)
         PracticeLog.erase(for: ChatClient.owner, defaults: db)
@@ -90,6 +101,11 @@ struct ElderMemory {
         let stored = db.persistentDomain(forName: suite)!
         precondition(stored.count == 1)
         let key = stored.keys.first!
+        var corrupting = OnePracticeStore(defaults: CorruptingDefaults(suiteName: suite)!)
+        precondition(!corrupting.update { $0.answer(.skip, id: newRun.id, day: 0, now: next.addingTimeInterval(86400)) })
+        precondition(corrupting.state == .damaged && load().state == .damaged)
+        precondition(!reopened.update { $0.answer(.no, id: newRun.id, day: 0, now: next.addingTimeInterval(86400)) })
+        precondition(load().state == .damaged)
         for invalid: Any in [Data([42]), "damaged"] {
             db.set(invalid, forKey: key)
             var damaged = load()

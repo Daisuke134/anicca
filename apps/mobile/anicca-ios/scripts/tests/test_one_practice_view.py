@@ -30,6 +30,13 @@ class OnePracticeViewTests(unittest.TestCase):
         self.assertLess(view.index("interval.end"), view.index("Words.question("))
         self.assertRegex(view, r"(?s)Words\.cue\(.*?\.onAppear\s*\{.*?markShown\(")
         self.assertIn("answer(answer, id: practice.id, day: day, now: Date())", view)
+        self.assertEqual(view.count("answerSaveFailed = !store.update"), 1)
+        self.assertIn("answerSaveFailed = !store.update { $0.answer(", view)
+        self.assertIn(".alert(Words.answerSaveFailed, isPresented: $answerSaveFailed)", view)
+        words = path.with_name("OnePracticeWords.swift").read_text()
+        warning = words.split("static var answerSaveFailed: String {")[1].split("}")[0]
+        for language in ('L10n.lang == "ko"', "ja:", "en:", "es:", "fr:", "de:", "ptBR:"):
+            self.assertIn(language, warning)
         self.assertLess(view.index(".confirmationDialog("), view.index("store.erase()"))
         for label in ("pending", "pausedDays", "missing", "skipped"):
             self.assertIn(f"LabeledContent(Words.{label}, value: String(counts.{label}))", view)
