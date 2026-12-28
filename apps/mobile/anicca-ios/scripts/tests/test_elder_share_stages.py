@@ -19,6 +19,20 @@ class ElderShareStages(unittest.TestCase):
         self.assertIn("scenePhase == .active && enabled", SHARE)
         self.assertEqual(SHARE.count("V13Analytics.shareButtonShown("), 1)
 
+    def test_fixed_buttons_use_the_uncovered_room_safe_area(self):
+        room = (APP / "V13/Elder/ElderRoomView.swift").read_text()
+        self.assertNotIn("UIScreen.main.bounds", SHARE.split("if let picture {", 1)[1].split(".onAppear", 1)[0])
+        self.assertIn(r"@Environment(\.elderShareViewport)", SHARE)
+        self.assertIn("ElderShareProbe(surface: surface, viewport: viewport,", SHARE)
+        self.assertIn("static let defaultValue = CGRect.zero", SHARE)
+        self.assertIn("proxy.safeAreaInsets", room)
+        self.assertIn("proxy.frame(in: .global).inset(by: UIEdgeInsets(", room)
+        self.assertIn(".onChange(of: frame) { roomViewport = $0 }", room)
+        viewport = room.split(r".environment(\.elderShareViewport,", 1)[1].split(")", 1)[0]
+        for cover in ("showMenu", "showPlans", "plansAfterMenu", "choosingLength"):
+            self.assertIn("!" + cover, viewport)
+        self.assertIn("? roomViewport : .zero", viewport)
+
     @unittest.skipUnless(shutil.which("swift"), "Swift required")
     def test_visible_once_across_redraw_and_sheet_return(self):
         start = SHARE.index("struct ElderShareExposure {")
@@ -38,6 +52,9 @@ func show(_ frame: CGRect, _ active: Bool = true, _ surface: String = "friend") 
     return exposure.record(visible ? surface : nil)
 }
 precondition(!show(.zero))
+precondition(!ElderShareExposure.visible(frame: row, viewport: .zero, active: true))
+precondition(!show(row.offsetBy(dx: 11, dy: 0)))
+precondition(!show(row.offsetBy(dx: 0, dy: 307)))
 precondition(!show(row.offsetBy(dx: 0, dy: -100)))
 precondition(!show(row.offsetBy(dx: 0, dy: -51)))
 precondition(!show(row.offsetBy(dx: 0, dy: 350)))

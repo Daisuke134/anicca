@@ -25,6 +25,7 @@ struct ElderRoomView: View {
     @State private var showMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
+    @State private var roomViewport = CGRect.zero
     @State private var plansFlowID = "v13-elder"
     @State private var awaitingBuild = false
     @State private var hour = Calendar.current.component(.hour, from: Date())
@@ -34,6 +35,18 @@ struct ElderRoomView: View {
             if let act { stage(act).transition(.opacity) } else { home.transition(.opacity) }
         }
         .environmentObject(record)
+        .environment(\.elderShareViewport,
+                     !showMenu && !showPlans && !plansAfterMenu && !choosingLength ? roomViewport : .zero)
+        .background {
+            GeometryReader { proxy in
+                let safe = proxy.safeAreaInsets
+                let frame = proxy.frame(in: .global).inset(by: UIEdgeInsets(
+                    top: safe.top, left: safe.leading, bottom: safe.bottom, right: safe.trailing))
+                Color.clear
+                    .onAppear { roomViewport = frame }
+                    .onChange(of: frame) { roomViewport = $0 }
+            }
+        }
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: act)
         .onAppear { arrive(scenePhase) }
         .onChange(of: onboarding.sevenDropsRequested) { requested in

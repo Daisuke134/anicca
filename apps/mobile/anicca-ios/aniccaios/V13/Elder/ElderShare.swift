@@ -74,6 +74,17 @@ struct ElderSharePicture: View {
     }
 }
 
+private struct ElderShareViewportKey: EnvironmentKey {
+    static let defaultValue = CGRect.zero
+}
+
+extension EnvironmentValues {
+    var elderShareViewport: CGRect {
+        get { self[ElderShareViewportKey.self] }
+        set { self[ElderShareViewportKey.self] = newValue }
+    }
+}
+
 /// 「友だちに見せる」と「いっしょに座ろう」。絵と、店へのリンクが入った文を、iPhoneの共有の画面へ渡す。
 struct ElderShareButton: View {
     /// 押した画面。リンクの ct と計測を、この名前で分ける。
@@ -88,6 +99,7 @@ struct ElderShareButton: View {
     var fill: Double = 0
     @State private var picture: UIImage?
     @State private var exposure = ElderShareExposure()
+    @Environment(\.elderShareViewport) private var viewport
 
     static var friendHeadline: String {
         L10n.t6(ja: "いっしょに座ろう", en: "Sit with me", es: "Siéntate conmigo",
@@ -139,7 +151,7 @@ struct ElderShareButton: View {
                 }
                 .buttonStyle(ElderButtonStyle(quiet: true))
                 .accessibilityIdentifier(buttonID)
-                .background(ElderShareProbe(surface: surface, viewport: UIScreen.main.bounds, exposure: $exposure))
+                .background(ElderShareProbe(surface: surface, viewport: viewport, exposure: $exposure))
             }
         }
         .onAppear { picture = ElderSharePicture(surface: surface, days: days, fill: fill).renderUIImage() }
