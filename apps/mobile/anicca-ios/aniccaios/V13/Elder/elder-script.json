@@ -3531,6 +3531,54 @@
   "pt-BR": "Momentos notados por semana"
  },
  {
+  "id": "ui.month.none",
+  "face": "",
+  "ref": "",
+  "ja": "記録なし",
+  "en": "No record",
+  "es": "Sin registro",
+  "fr": "Pas de relevé",
+  "de": "Kein Eintrag",
+  "pt-BR": "Sem registro",
+  "ko": "기록 없음"
+ },
+ {
+  "id": "ui.month.unanswered",
+  "face": "",
+  "ref": "",
+  "ja": "5問すべてに答えた日なし",
+  "en": "No days with all five answers",
+  "es": "Ningún día con las cinco respuestas",
+  "fr": "Aucun jour avec les cinq réponses",
+  "de": "Kein Tag mit allen fünf Antworten",
+  "pt-BR": "Nenhum dia com as cinco respostas",
+  "ko": "다섯 문항에 모두 답한 날 없음"
+ },
+ {
+  "id": "ui.month.logged",
+  "face": "",
+  "ref": "",
+  "ja": "記録した日数",
+  "en": "Days logged",
+  "es": "Días con registro",
+  "fr": "Jours renseignés",
+  "de": "Tage mit Eintrag",
+  "pt-BR": "Dias com registro",
+  "ko": "기록한 날"
+ },
+ {
+  "id": "ui.month.answered",
+  "face": "",
+  "ref": "",
+  "ja": "5問すべてに答えた日数",
+  "en": "Days with all five answers",
+  "es": "Días con las cinco respuestas",
+  "fr": "Jours avec les cinq réponses",
+  "de": "Tage mit allen fünf Antworten",
+  "pt-BR": "Dias com as cinco respostas",
+  "ko": "다섯 문항에 모두 답한 날"
+ },
+ {
   "id": "ui.vessels",
   "face": "",
   "ref": "",
