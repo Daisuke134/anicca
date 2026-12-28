@@ -107,9 +107,9 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 記録を一つ足す。通知のボタンからも、画面からも、ここを通る。
-    static func practice(_ change: (inout PracticeLog.Day) -> Void) {
+    static func practice(on dateKey: String? = nil, _ change: (inout PracticeLog.Day) -> Void) {
         guard var log = log() else { return }
-        let key = dayKey()
+        let key = dateKey ?? dayKey()
         var day = log.days[key] ?? .init()
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
@@ -169,8 +169,8 @@ final class ElderRecord: ObservableObject {
         memory.save(for: owner)
     }
 
-    func practice(_ change: (inout PracticeLog.Day) -> Void) {
-        Self.practice(change)
+    func practice(on key: String? = nil, _ change: (inout PracticeLog.Day) -> Void) {
+        Self.practice(on: key, change)
         reload()
     }
 
@@ -187,7 +187,7 @@ final class ElderRecord: ObservableObject {
         let key = Self.dayKey()
         remember { minutes = $0.addSit(seconds: seconds, on: key) }
         if minutes.journal > 0 {
-            practice { $0.minutes = PracticeCheckIn.adding(minutes.journal, to: $0.minutes) }
+            practice(on: key) { $0.minutes = PracticeCheckIn.adding(minutes.journal, to: $0.minutes) }
         }
         return minutes.history
     }

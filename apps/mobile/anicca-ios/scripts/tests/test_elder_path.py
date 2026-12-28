@@ -725,6 +725,10 @@ class ElderPathTests(unittest.TestCase):
         sat = record.split("func sat(seconds:", 1)[1].split("\n    }", 1)[0]
         self.assertIn("return minutes.history", sat)
         self.assertIn("adding(minutes.journal,", sat)
+        self.assertIn("addSit(seconds: seconds, on: key)", sat)
+        self.assertIn("practice(on: key)", sat)
+        self.assertIn("Self.practice(on: key, change)", record)
+        self.assertIn("let key = dateKey ?? dayKey()", record)
         for view in ("ElderPractices", "ElderWorks"):
             source = (V13 / f"Elder/{view}.swift").read_text()
             self.assertIn("let minutes = record.sat(seconds: seconds)", source)
