@@ -386,6 +386,7 @@ func checkGongAndFitting() {
     check(closed.adjusted(20, since: 0) == 20, "no answer is not a bell-assisted return")
 }
 checkGongAndFitting()
+check(old.driftGroup == nil && ElderNotices.groups.filter { ElderNotices.choices($0).isEmpty } == ["none"], "only the third group is not asked")
 check(old.bellWait == nil, "old memory starts from the first wait")
 
 let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count

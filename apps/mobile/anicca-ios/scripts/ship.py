@@ -103,7 +103,8 @@ def walked_on_xcode_cloud(checks: dict) -> bool:
 
 def problems(version: str, build: str) -> list:
     wrong = []
-    source = api(f"commits/{tag(version, build)}")["parents"][0]["sha"]
+    # Xcode Cloud counts its builds in four digits. Its source is the release branch itself.
+    source = api(f"commits/release/{version}")["sha"] if len(build) == 4 else api(f"commits/{tag(version, build)}")["parents"][0]["sha"]
     for name in (WALK, GATE):
         if name == WALK and walked_on_xcode_cloud(api(f"commits/{source}/check-runs?per_page=100")):
             continue
@@ -137,8 +138,11 @@ def problems(version: str, build: str) -> list:
 def submit(version: str, build: str) -> None:
     if wrong := problems(version, build):
         raise SystemExit("Not submitted.\n- " + "\n- ".join(wrong))
-    run("gh", "workflow", "run", "anicca-ios-submit-appstore.yml", "-R", REPO,
-        "-f", f"marketing_version={version}", "-f", f"build_number={build}", "-f", "release_type=AFTER_APPROVAL")
+    rows = json.loads(run("asc", "versions", "list", "--app", APP, "--output", "json"))["data"]
+    target = next(v["id"] for v in rows if v["attributes"]["versionString"] == version)
+    run("asc", "versions", "update", "--version-id", target, "--release-type", "AFTER_APPROVAL")
+    # Straight to Apple: the fastlane route refuses while any other page of ours waits, such as a custom product page.
+    run("asc", "review", "submit", "--app", APP, "--version", version, "--build-number", build, "--confirm")
     for _ in range(40):
         time.sleep(30)
         rows = json.loads(run("asc", "versions", "list", "--app", APP, "--output", "json"))["data"]
@@ -151,7 +155,7 @@ def submit(version: str, build: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 4 or sys.argv[1] not in ("testflight", "check", "submit") \
-            or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[2]) or not re.fullmatch(r"\d{12}", sys.argv[3]):
+            or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[2]) or not re.fullmatch(r"\d{4}|\d{12}", sys.argv[3]):
         raise SystemExit(__doc__)
     if sys.argv[1] == "check":
         found = problems(*sys.argv[2:])
