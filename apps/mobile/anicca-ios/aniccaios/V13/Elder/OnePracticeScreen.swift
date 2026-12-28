@@ -7,9 +7,10 @@ struct OnePracticeScreen: View {
     @State private var store = OnePracticeStore()
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingErase = false
+    @State private var answerSaveFailed = false
 
     var body: some View {
-        Group {
+        ZStack {
             if phase == .active {
                 switch store.state {
                 case .unavailable:
@@ -35,8 +36,10 @@ struct OnePracticeScreen: View {
         .background(AstryxTokens.color.backgroundBody)
         .navigationTitle(Words.title)
         .navigationBarTitleDisplayMode(.inline)
+        .alert(Words.answerSaveFailed, isPresented: $answerSaveFailed) {}
         .onChange(of: account.chatGeneration) { _ in
             confirmingErase = false
+            answerSaveFailed = false
             store.reload()
         }
         .onChange(of: phase) { if $0 == .active { store.reload() } }
@@ -115,8 +118,7 @@ struct OnePracticeScreen: View {
 
     private func response(_ title: String, _ answer: OnePractice.Answer, _ practice: OnePractice, _ day: Int) -> some View {
         Button(title) {
-            store.update { $0.answer(answer, id: practice.id, day: day, now: Date()) }
-            store.reload()
+            answerSaveFailed = !store.update { $0.answer(answer, id: practice.id, day: day, now: Date()) }
         }
         .buttonStyle(AstryxButtonStyle(variant: .secondary))
         .accessibilityIdentifier("one-practice-answer-" + answer.rawValue)

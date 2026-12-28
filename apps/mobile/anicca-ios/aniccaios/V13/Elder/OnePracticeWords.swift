@@ -48,6 +48,17 @@ enum OnePracticeWords {
         )
     }
 
+    static var answerSaveFailed: String {
+        L10n.lang == "ko" ? "답변이 저장되었는지 확인할 수 없어요." : L10n.t6(
+            ja: "回答が保存されたことを確認できませんでした。",
+            en: "We couldn’t confirm that your response was saved.",
+            es: "No pudimos confirmar que se guardara tu respuesta.",
+            fr: "Nous n’avons pas pu confirmer que ta réponse a été enregistrée.",
+            de: "Wir konnten nicht bestätigen, dass deine Antwort gespeichert wurde.",
+            ptBR: "Não foi possível confirmar se sua resposta foi salva."
+        )
+    }
+
     static var unavailable: String {
         L10n.lang == "ko" ? "지금은 기록을 열 수 없어요." : L10n.t6(
             ja: "今は振り返りを開けません。",

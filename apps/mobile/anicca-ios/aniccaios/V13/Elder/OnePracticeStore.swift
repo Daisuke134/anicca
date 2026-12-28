@@ -56,17 +56,20 @@ struct OnePracticeStore {
         save(OnePractice(goal: goal, now: now), key: key)
     }
 
-    mutating func update(_ change: (inout OnePractice) -> Bool) {
-        guard let key = unchangedKey(), case .active(var practice) = state else { return }
+    @discardableResult
+    mutating func update(_ change: (inout OnePractice) -> Bool) -> Bool {
+        guard let key = unchangedKey(), case .active(var practice) = state else { return false }
         let original = practice.id
-        guard change(&practice), practice.id == original else { return }
-        save(practice, key: key)
+        guard change(&practice), practice.id == original else { return false }
+        return save(practice, key: key)
     }
 
-    private mutating func save(_ practice: OnePractice, key: String) {
-        guard practice.isValid, let data = try? JSONEncoder().encode(practice) else { return }
+    @discardableResult
+    private mutating func save(_ practice: OnePractice, key: String) -> Bool {
+        guard current, practice.isValid, let data = try? JSONEncoder().encode(practice) else { return false }
         defaults.set(data, forKey: key)
         reload()
+        return state == .active(practice)
     }
 
     mutating func erase() {
