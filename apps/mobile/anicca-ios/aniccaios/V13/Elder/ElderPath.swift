@@ -210,9 +210,11 @@ struct ElderMemory: Codable, Equatable {
         }
     }
 
-    func comparable(_ bell: Rung, on day: String) -> Bool {
-        guard lots == true, let lot = bell.lot, lot.chance == Draw.chance,
-              let draw = draws?[day], draw.revision == lotRevision,
+    /// 移動後の現地日付で引き直さず、保存時の割付を探す。複数の日に同じIDがあれば使わない。
+    func comparable(_ bell: Rung) -> Bool {
+        guard lots == true, let lot = bell.lot, lot.chance == Draw.chance, let draws else { return false }
+        let matches = draws.values.filter { $0.assignments?[lot.id] != nil }
+        guard matches.count == 1, let draw = matches.first, draw.revision == lotRevision,
               let slot = draw.assignments?[lot.id] else { return false }
         return !slot.excluded && slot.matches(bell)
     }

@@ -448,7 +448,7 @@ enum ReminderPlanner {
                     if bell.lot != nil {
                         guard let person, person == ChatClient.currentOwner(),
                               stored.draws == memory.draws, stored.rung == memory.rung,
-                              stored.comparable(bell, on: ElderRecord.dayKey(bell.at)) else { continue }
+                              stored.comparable(bell) else { continue }
                     }
                     V13Analytics.bell(bell)
                 }
@@ -514,7 +514,7 @@ enum ReminderPlanner {
             // 保存を確認できないときは送らない。予約の成否や端末への到達とは別。
             if !initial.isEmpty, let person, person == ChatClient.currentOwner() {
                 let savedDraws = ElderMemory.load(for: person)
-                for bell in initial where savedDraws.comparable(bell, on: ElderRecord.dayKey(bell.at)) {
+                for bell in initial where savedDraws.comparable(bell) {
                     V13Analytics.bellDrawn(bell)
                 }
             }
