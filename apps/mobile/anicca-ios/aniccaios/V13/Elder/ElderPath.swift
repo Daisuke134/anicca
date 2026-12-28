@@ -139,8 +139,8 @@ struct ElderMemory: Codable, Equatable {
     var lastPlan: ElderPlan?
     /// 直近の修行。時刻と種類と長さだけ。
     var recent: [ElderPlan.Did]?
-    /// 心がそれたと自分で気づくまでの秒。直近二十回。合図をいつ出すかに使う。
-    var drifts: [Int]?
+    /// 「あなたに合っていく鐘」の、次の鐘までの秒。前の回の続きから始める。
+    var bellWait: Double?
 
     /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
     struct Draw: Codable, Equatable {
@@ -346,6 +346,25 @@ struct ElderBeats: Equatable {
         return true
     }
 
+    /// おくれを知らせる鐘も、拍を実際に頼んだ時点の速さと出力の遅れに合わせる。
+    func gongTime(_ beat: Int, latency: Double) -> Double? {
+        requested[beat].map { $0 + limit + latency }
+    }
+
+    private var checkedBeat: Int?
+    private var unanswered = 0
+
+    /// 三回続いたら休む。鳴らなかった拍を挟んでも、直前の音への遅い押下で再開する。
+    mutating func shouldRing(_ beat: Int, at second: Double) -> Bool {
+        guard requested[beat] != nil, beat > (checkedBeat ?? -1) else { return false }
+        if let previous = checkedBeat, taps[previous] != nil { unanswered = 0 }
+        checkedBeat = beat
+        guard taps[beat] == nil, unanswered < 3,
+              second < Double(beat + 1) * Self.gap - Self.lead else { return false }
+        unanswered += 1
+        return true
+    }
+
     /// 速さは音を頼んだ時刻から測る。先押しは実際に音を頼んでから範囲内の最初の一回を確定する。
     @discardableResult
     mutating func tap(at second: Double) -> Int? {
@@ -394,8 +413,10 @@ struct ElderBeats: Equatable {
     func speeds(_ count: Int) -> [Int?] { (0..<count).map { taps[$0].map { Int(($0 * 1000).rounded()) } } }
 
     /// いつもより0.3秒おくれたら「おくれた」。ただし0.7秒までは、おくれにしない。1.3秒をすぎたら、いつも遅い人でもおくれ。
+    var limit: Double { max(0.7, min(usual, 1) + 0.3) }
+
     func marks(_ count: Int) -> [Mark] {
-        let limit = max(0.7, min(usual, 1) + 0.3)
+        let limit = self.limit
         return (0..<count).map { beat in taps[beat].map { $0 > limit ? .late : .now } ?? .missed }
     }
 
@@ -415,8 +436,6 @@ struct ElderNotices: Equatable {
     private(set) var called = 0
     /// `called` のうち、声でもどった数。
     private(set) var byVoice = 0
-    /// 始まり、または前にもどった時から、自分で気づくまでの秒。
-    private(set) var gaps: [Int] = []
     /// 気づかれずに過ぎた合図。
     private(set) var passed = 0
     /// 一回ごとの記録。始まりからの秒。合図でもどった時は、合図から押すまでのミリ秒を足す（33+2100）。
@@ -456,7 +475,6 @@ struct ElderNotices: Equatable {
         if mine {
             pass()
             own += 1
-            gaps.append(Int(second - last))
         } else {
             called += 1
             if voice { byVoice += 1 }
@@ -468,10 +486,21 @@ struct ElderNotices: Equatable {
         return mine
     }
 
-    /// 次の合図までの秒。ふつうは15〜35秒のどこか。その人のそれやすい間がわかれば、その少し前。
-    static func wait(learned: [Int]?, roll: Double) -> Double {
-        guard let learned, !learned.isEmpty else { return 15 + 20 * roll }
-        return min(35, max(10, Double(learned.sorted()[learned.count / 2]) * 0.8))
+    /// 次の合図までの秒。15〜35秒のどこか。
+    static func wait(roll: Double) -> Double { 15 + 20 * roll }
+
+    /// 人に合わせる時の、初めの秒。
+    static let firstWait = 20.0
+
+    /// 自分で気づけたら、次の鐘を10%遠く。鐘でもどったら20%近く（MediTrain、Ziegler 2019 と同じ割合）。
+    static func fitted(_ wait: Double, own: Bool) -> Double { min(600, max(10, wait * (own ? 1.1 : 0.8))) }
+
+    /// 無回答・中断や連打では変えない。七秒の境界は tap と同じ判定を使う。
+    func adjusted(_ wait: Double, since index: Int) -> Double {
+        guard returns.indices.contains(index) else { return wait }
+        let first = returns[index]
+        guard first.after >= 5 else { return wait }
+        return Self.fitted(wait, own: first.own)
     }
 
     /// 合図は、四回に三回が鐘、一回が声。一回ごとのくじなので、どちらでもどりやすいかも比べられる。
@@ -771,6 +800,11 @@ enum ElderPath {
         let full: Int
         /// 「もう五分」で足した一座。続けて何度も聞かない。
         var more = false
+        /// メニューから本人が選んだ。くじを引かず、選んだとおりに動かす。
+        var chosen = false
+
+        /// 音のワーク。
+        var isWork: Bool { ["notice", "fit", "beat", "gong"].contains(kind) }
     }
 
     static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool, chosenMinutes: Int? = nil) -> Sit {

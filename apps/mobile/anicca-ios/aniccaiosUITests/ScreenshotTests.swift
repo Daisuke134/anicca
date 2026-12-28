@@ -344,7 +344,9 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 10), "The menu has no daily word row.")
         XCTAssertFalse(element("v13-menu-talk").exists, "The retired chat row is visible.")
-        XCTAssertTrue(element("v13-menu-notice").exists, "The noticing work cannot be started from the menu.")
+        for work in ["notice", "fit", "beat", "gong"] {
+            XCTAssertTrue(element("v13-menu-" + work).exists, "A work cannot be started from the menu: \(work)")
+        }
         shot("40-menu")
 
         for gone in ["v13-menu-practice", "v13-menu-interview", "v13-menu-share", "v13-tab-0", "v13-consent"] {
@@ -445,7 +447,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-begin"), ("80-beat", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-begin"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-begin"), ("84-gong", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -462,7 +464,8 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'SN 36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
                 shot("76-told-source")
             }
-            if scene == "notice" || scene == "beat" {
+            let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
+            if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
                 tap("elder-work-begin")
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
@@ -470,7 +473,7 @@ final class OfflineScreensTests: XCTestCase {
                 tap("elder-work-tap")
                 tap("elder-work-stop")
                 XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
-                shot(scene == "notice" ? "79-notice-end" : "81-beat-end")
+                shot(end)
             }
             if scene == "seven" {
                 XCTAssertTrue(element("elder-share").waitForExistence(timeout: 20), "The seventh day cannot be shown to a friend.")

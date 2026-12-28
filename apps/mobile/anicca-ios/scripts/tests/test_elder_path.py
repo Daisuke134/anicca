@@ -294,10 +294,10 @@ check(expired.finish(played: 0, at: 60) == 0, "nothing played")
 
 // Tap when you notice: by yourself and by the call are counted apart.
 var notices = ElderNotices()
-check(notices.tap(at: 14) && notices.own == 1 && notices.gaps == [14], "noticed alone")
+check(notices.tap(at: 14) && notices.own == 1, "noticed alone")
 notices.call(at: 30)
 check(!notices.tap(at: 33) && notices.called == 1, "came back with the call")
-check(notices.tap(at: 36) && notices.own == 2 && notices.gaps == [14, 3], "one call brings back once")
+check(notices.tap(at: 36) && notices.own == 2, "one call brings back once")
 notices.call(at: 50)
 check(notices.tap(at: 60) && notices.called == 1, "long after the call is one's own")
 check(notices.passed == 1, "a call nobody answered")
@@ -306,9 +306,9 @@ check(notices.passed == 2, "the next call closes the last one")
 // Every return is kept: when, and how long after the call.
 check(notices.log == ["14", "33+3000", "36", "50-", "60", "80-"], "the record of each return")
 check(notices.returns.map(\.own) == [true, false, true, true] && notices.returns.map(\.after) == [14, 19, 3, 24], "time until each return")
-check(ElderNotices.wait(learned: nil, roll: 0) == 15 && ElderNotices.wait(learned: nil, roll: 1) == 35, "random wait")
-check(ElderNotices.wait(learned: [30, 40, 50], roll: 0.5) == 32, "just before the mind usually leaves")
-check(ElderNotices.wait(learned: [2, 2, 2], roll: 0) == 10 && ElderNotices.wait(learned: [500], roll: 0) == 35, "never too often, never too late")
+check(ElderNotices.wait(roll: 0) == 15 && ElderNotices.wait(roll: 1) == 35, "random wait")
+check(abs(ElderNotices.fitted(20, own: true) - 22) < 0.001 && ElderNotices.fitted(20, own: false) == 16, "further when noticed alone, closer when called")
+check(ElderNotices.fitted(10, own: false) == 10 && ElderNotices.fitted(600, own: true) == 600, "never too often, never too late")
 var spokenTo = ElderNotices()
 spokenTo.call(at: 20, voice: true); spokenTo.tap(at: 22); spokenTo.call(at: 40, voice: true); spokenTo.call(at: 60); spokenTo.tap(at: 61)
 check(spokenTo.called == 2 && spokenTo.byVoice == 1 && spokenTo.log == ["22+2000v", "40-v", "61+1000"], "voice and bell are counted apart")
@@ -350,7 +350,43 @@ overlapped.call(at: 40, voice: true)
 overlapped.call(at: 46)
 overlapped.tap(at: 47)
 check(overlapped.log == ["47+1000"] && overlapped.called == 1 && overlapped.byVoice == 0 && overlapped.passed == 0, "a superseded short window is unmeasured")
-check(old.drifts == nil, "old memory has no drifts")
+func checkGongAndFitting() {
+    var g = ElderBeats()
+    for beat in 0..<3 {
+        check(g.shouldPlay(beat, at: Double(beat) * 5 + 0.30), "request the beat")
+        let due = g.gongTime(beat, latency: 0.2) ?? 0
+        check(abs(due - (Double(beat) * 5 + 1.20)) < 0.000001, "wait from issue, including latency")
+        check(g.shouldRing(beat, at: due), "first three gongs")
+        check(!g.shouldRing(beat, at: due), "no double gong")
+    }
+    check(g.shouldPlay(3, at: 15) && !g.shouldRing(3, at: 16), "quiet after three")
+    check(g.tap(at: 16.5) == 3, "a late tap can resume gongs")
+    check(!g.shouldPlay(4, at: 20.5) && g.gongTime(4, latency: 0) == nil, "skip a stale beat")
+    check(g.shouldPlay(5, at: 25.25) && g.shouldRing(5, at: 26.6), "resume across skipped beats")
+    check(g.shouldPlay(6, at: 30), "next beat")
+    check(g.tap(at: 30.7) == 6 && !g.shouldRing(6, at: 30.8), "a tap stops the gong")
+    check(g.shouldPlay(7, at: 35) && !g.shouldRing(7, at: 39.6), "do not catch up at the next beat")
+    var slow = ElderBeats()
+    check(slow.shouldPlay(0, at: 0) && slow.tap(at: 0.95) == 0, "first response")
+    check(slow.shouldPlay(1, at: 5.25), "second beat")
+    check(abs((slow.gongTime(1, latency: 0.1) ?? 0) - 6.60) < 0.000001, "use current pace")
+    for d in [6.999, 7.0, 7.001] {
+        var notice = ElderNotices()
+        notice.call(at: 30)
+        check(notice.adjusted(20, since: 0) == 20, "neither silence nor truncation is a return")
+        notice.tap(at: 30 + d)
+        notice.tap(at: 30 + d + 0.01)
+        let expected = d < 7 ? 16.0 : 22.0
+        check(abs(notice.adjusted(20, since: 0) - expected) < 0.00001, "fit only the first actual response")
+        check(notice.adjusted(20, since: 1) == 20, "ignore repeated tapping")
+    }
+    var closed = ElderNotices()
+    closed.call(at: 20)
+    closed.finish(at: 27)
+    check(closed.adjusted(20, since: 0) == 20, "no answer is not a bell-assisted return")
+}
+checkGongAndFitting()
+check(old.bellWait == nil, "old memory starts from the first wait")
 
 let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count
 let long = ElderPath.cues(kind: "breath", minutes: 60, lines: lines, length: speak).count

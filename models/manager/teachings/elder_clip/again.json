@@ -1,68 +1,26 @@
 {
  "ja": [
-  "sit_stand_1",
-  "sit_stand_2",
-  "sit_stand_3",
-  "work_notice",
-  "work_beat",
-  "work_call",
-  "work_returned",
-  "work_late",
-  "work_here"
+  "work_fit",
+  "work_gong"
  ],
  "en": [
-  "sit_stand_1",
-  "sit_stand_2",
-  "sit_stand_3",
-  "work_notice",
-  "work_beat",
-  "work_call",
-  "work_returned",
-  "work_late",
-  "work_here"
+  "work_fit",
+  "work_gong"
  ],
  "es": [
-  "sit_stand_1",
-  "sit_stand_2",
-  "sit_stand_3",
-  "work_notice",
-  "work_beat",
-  "work_call",
-  "work_returned",
-  "work_late",
-  "work_here"
+  "work_fit",
+  "work_gong"
  ],
  "fr": [
-  "sit_stand_1",
-  "sit_stand_2",
-  "sit_stand_3",
-  "work_notice",
-  "work_beat",
-  "work_call",
-  "work_returned",
-  "work_late",
-  "work_here"
+  "work_fit",
+  "work_gong"
  ],
  "de": [
-  "sit_stand_1",
-  "sit_stand_2",
-  "sit_stand_3",
-  "work_notice",
-  "work_beat",
-  "work_call",
-  "work_returned",
-  "work_late",
-  "work_here"
+  "work_fit",
+  "work_gong"
  ],
  "pt-BR": [
-  "sit_stand_1",
-  "sit_stand_2",
-  "sit_stand_3",
-  "work_notice",
-  "work_beat",
-  "work_call",
-  "work_returned",
-  "work_late",
-  "work_here"
+  "work_fit",
+  "work_gong"
  ]
 }
