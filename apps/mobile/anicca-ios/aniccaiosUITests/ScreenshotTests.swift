@@ -464,7 +464,8 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'SN 36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
                 shot("76-told-source")
             }
-            if ["notice", "beat", "fit", "gong"].contains(scene) {
+            let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
+            if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
                 tap("elder-work-begin")
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
@@ -472,7 +473,7 @@ final class OfflineScreensTests: XCTestCase {
                 tap("elder-work-tap")
                 tap("elder-work-stop")
                 XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
-                shot(["notice": "79", "beat": "81", "fit": "83", "gong": "85"][scene]! + "-\(scene)-end")
+                shot(end)
             }
             if scene == "seven" {
                 XCTAssertTrue(element("elder-share").waitForExistence(timeout: 20), "The seventh day cannot be shown to a friend.")

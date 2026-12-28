@@ -181,7 +181,8 @@ struct ElderWorkView: View {
                 // おくれたら、その場で鐘。三回続けて押さなければ、押すまで静かに待つ。
                 let late = Double(beat) * ElderBeats.gap + beats.limit + AVAudioSession.sharedInstance().outputLatency
                 guard await reach(late, unless: { beats.taps[beat] != nil }) else { return }
-                if beats.taps[beat] != nil { row = 0 } else if row < 3 {
+                if beat > 0, beats.taps[beat - 1] != nil { row = 0 }   // おくれても、押せばもどった
+                if beats.taps[beat] == nil, row < 3 {
                     row += 1
                     gongs += 1
                     ElderVoice.shared.bell()
