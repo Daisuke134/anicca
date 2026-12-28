@@ -27,27 +27,27 @@ struct V13MenuSheet: View {
     private func permissionText(_ status: UNAuthorizationStatus) -> String {
         switch status {
         case .authorized:
-            return L10n.t6(ja: "iOSで許可済み", en: "Allowed in iOS",
+            return L10n.t6(ko: "iOS에서 허용됨", ja: "iOSで許可済み", en: "Allowed in iOS",
                            es: "Permitidas en iOS", fr: "Autorisées dans iOS",
                            de: "In iOS erlaubt", ptBR: "Permitidas no iOS")
         case .notDetermined:
-            return L10n.t6(ja: "iOSの許可は未選択", en: "iOS permission not requested yet",
+            return L10n.t6(ko: "iOS 허용을 아직 선택하지 않음", ja: "iOSの許可は未選択", en: "iOS permission not requested yet",
                            es: "Permiso de iOS aún sin solicitar", fr: "Autorisation iOS pas encore demandée",
                            de: "iOS-Erlaubnis noch nicht angefragt", ptBR: "Permissão do iOS ainda não solicitada")
         case .denied:
-            return L10n.t6(ja: "iOSの設定でオフ", en: "Off in iOS Settings",
+            return L10n.t6(ko: "iOS 설정에서 꺼짐", ja: "iOSの設定でオフ", en: "Off in iOS Settings",
                            es: "Desactivadas en Ajustes de iOS", fr: "Désactivées dans les réglages iOS",
                            de: "In den iOS-Einstellungen deaktiviert", ptBR: "Desativadas nos Ajustes do iOS")
         case .provisional:
-            return L10n.t6(ja: "iOSで仮許可", en: "Provisional permission in iOS",
+            return L10n.t6(ko: "iOS에서 임시 허용", ja: "iOSで仮許可", en: "Provisional permission in iOS",
                            es: "Permiso provisional en iOS", fr: "Autorisation provisoire dans iOS",
                            de: "In iOS vorläufig erlaubt", ptBR: "Permissão provisória no iOS")
         case .ephemeral:
-            return L10n.t6(ja: "iOSで期間限定の許可", en: "Time-limited permission in iOS",
+            return L10n.t6(ko: "iOS에서 기간 한정 허용", ja: "iOSで期間限定の許可", en: "Time-limited permission in iOS",
                            es: "Permiso temporal en iOS", fr: "Autorisation temporaire dans iOS",
                            de: "In iOS zeitlich begrenzt erlaubt", ptBR: "Permissão temporária no iOS")
         @unknown default:
-            return L10n.t6(ja: "iOSの許可状態は不明", en: "iOS permission unknown",
+            return L10n.t6(ko: "iOS 허용 상태를 알 수 없음", ja: "iOSの許可状態は不明", en: "iOS permission unknown",
                            es: "Permiso de iOS desconocido", fr: "Autorisation iOS inconnue",
                            de: "iOS-Berechtigung unbekannt", ptBR: "Permissão do iOS desconhecida")
         }
@@ -74,14 +74,14 @@ struct V13MenuSheet: View {
 
     private var widgetSteps: String {
         if #available(iOS 18.0, *) {
-            return L10n.t6(ja: "ホーム画面の何もない所を長く押し、左上の「編集」から「ウィジェットを追加」。「Anicca」を選びます。",
+            return L10n.t6(ko: "홈 화면의 빈 곳을 길게 누르고, 왼쪽 위 ‘편집’에서 ‘위젯 추가’를 누른 뒤 Anicca를 고르세요.", ja: "ホーム画面の何もない所を長く押し、左上の「編集」から「ウィジェットを追加」。「Anicca」を選びます。",
                            en: "Touch and hold an empty part of the Home Screen. Tap Edit, then Add Widget, and choose Anicca.",
                            es: "Mantén pulsado un hueco de la pantalla de inicio. Toca Editar, Añadir widget y elige Anicca.",
                            fr: "Touche longuement une zone vide de l’écran d’accueil. Touche Modifier, Ajouter un widget, puis choisis Anicca.",
                            de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt. Tippe auf „Bearbeiten“, „Widget hinzufügen“ und wähle Anicca.",
                            ptBR: "Toque e segure uma área vazia da Tela de Início. Toque em Editar, Adicionar Widget e escolha Anicca.")
         }
-        return L10n.t6(ja: "ホーム画面の何もない所を長く押し、左上の「＋」を押して「Anicca」を選びます。",
+        return L10n.t6(ko: "홈 화면의 빈 곳을 길게 누르고, 왼쪽 위 ‘+’를 누른 뒤 Anicca를 고르세요.", ja: "ホーム画面の何もない所を長く押し、左上の「＋」を押して「Anicca」を選びます。",
                        en: "Touch and hold an empty part of the Home Screen. Tap + at the top left and choose Anicca.",
                        es: "Mantén pulsado un hueco de la pantalla de inicio. Toca + arriba a la izquierda y elige Anicca.",
                        fr: "Touche longuement une zone vide de l’écran d’accueil. Touche + en haut à gauche, puis choisis Anicca.",
@@ -101,21 +101,21 @@ struct V13MenuSheet: View {
     private func name(_ mark: ElderPath.Mark) -> String {
         let n = mark.count
         switch mark.kind {
-        case .drop: return L10n.t6(ja: "最初の一滴", en: "First drop", es: "Primera gota", fr: "Première goutte", de: "Erster Tropfen", ptBR: "Primeira gota")
-        case .row: return L10n.t6(ja: "\(n)日つづいた", en: "\(n) days in a row", es: "\(n) días seguidos", fr: "\(n) jours de suite", de: "\(n) Tage in Folge", ptBR: "\(n) dias seguidos")
-        case .aware: return L10n.t6(ja: "気づき \(n)回", en: "Noticed \(n) times", es: "Notado \(n) veces", fr: "Remarqué \(n) fois", de: "\(n)-mal bemerkt", ptBR: "Notou \(n) vezes")
+        case .drop: return L10n.t6(ko: "첫 한 방울", ja: "最初の一滴", en: "First drop", es: "Primera gota", fr: "Première goutte", de: "Erster Tropfen", ptBR: "Primeira gota")
+        case .row: return L10n.t6(ko: "\(n)일 연속", ja: "\(n)日つづいた", en: "\(n) days in a row", es: "\(n) días seguidos", fr: "\(n) jours de suite", de: "\(n) Tage in Folge", ptBR: "\(n) dias seguidos")
+        case .aware: return L10n.t6(ko: "알아차림 \(n)번", ja: "気づき \(n)回", en: "Noticed \(n) times", es: "Notado \(n) veces", fr: "Remarqué \(n) fois", de: "\(n)-mal bemerkt", ptBR: "Notou \(n) vezes")
         }
     }
 
     private var walked: some View {
-        Section(L10n.t6(ja: "つづける日としるし", en: "Days and marks", es: "Días y señales", fr: "Jours et marques", de: "Tage und Zeichen", ptBR: "Dias e marcas")) {
+        Section(L10n.t6(ko: "이어 갈 날과 징표", ja: "つづける日としるし", en: "Days and marks", es: "Días y señales", fr: "Jours et marques", de: "Tage und Zeichen", ptBR: "Dias e marcas")) {
             if !goals.isEmpty {
-                Picker(L10n.t6(ja: "何日つづける", en: "Days to walk", es: "Días por caminar", fr: "Jours à marcher", de: "Tage, die ich gehe", ptBR: "Dias para caminhar"),
+                Picker(L10n.t6(ko: "며칠 이어 가기", ja: "何日つづける", en: "Days to walk", es: "Días por caminar", fr: "Jours à marcher", de: "Tage, die ich gehe", ptBR: "Dias para caminhar"),
                        selection: Binding(get: { goal }, set: { days in
                            goal = days
                            ElderRecord.remember { $0.choose(goal: days) }
                        })) {
-                    Text(L10n.t6(ja: "決めない", en: "No goal", es: "Sin meta", fr: "Sans objectif", de: "Kein Ziel", ptBR: "Sem meta")).tag(Int?.none)
+                    Text(L10n.t6(ko: "정하지 않기", ja: "決めない", en: "No goal", es: "Sin meta", fr: "Sans objectif", de: "Kein Ziel", ptBR: "Sem meta")).tag(Int?.none)
                     ForEach(goals, id: \.self) { Text(dayCount($0)).tag(Int?.some($0)) }
                 }
                 .pickerStyle(.menu)
@@ -123,10 +123,10 @@ struct V13MenuSheet: View {
             }
             if row > 0 {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-                    Label(L10n.t6(ja: "休みの札　あと\(passes)枚", en: "Rest passes left: \(passes)", es: "Pases de descanso: \(passes)",
+                    Label(L10n.t6(ko: "쉼표 \(passes)장 남음", ja: "休みの札　あと\(passes)枚", en: "Rest passes left: \(passes)", es: "Pases de descanso: \(passes)",
                                   fr: "Pauses restantes : \(passes)", de: "Ruhekarten übrig: \(passes)", ptBR: "Passes de descanso: \(passes)"), systemImage: "leaf")
                     Text(L10n.t6(
-                        ja: "休んだ日を、一枚が守る。七日つづくごとに、一枚もどる。二枚まで。", en: "One pass covers a day off. Every seven days in a row brings one back, up to two.",
+                        ko: "쉼표 한 장이 쉬는 날 하루를 지켜 줍니다. 7일을 이어 갈 때마다 한 장이 돌아옵니다. 두 장까지.", ja: "休んだ日を、一枚が守る。七日つづくごとに、一枚もどる。二枚まで。", en: "One pass covers a day off. Every seven days in a row brings one back, up to two.",
                         es: "Un pase cubre un día de descanso. Cada siete días seguidos vuelve uno, hasta dos.", fr: "Une pause couvre un jour de repos. Tous les sept jours de suite, une revient, jusqu’à deux.",
                         de: "Eine Ruhekarte trägt einen freien Tag. Alle sieben Tage in Folge kommt eine zurück, bis zu zwei.", ptBR: "Um passe cobre um dia de descanso. A cada sete dias seguidos volta um, até dois."))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -138,7 +138,7 @@ struct V13MenuSheet: View {
                 Label(name(mark), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.green)
             }
             if let next = ElderPath.nextMark(after: marks) {
-                Label(L10n.t6(ja: "次のしるし：", en: "Next: ", es: "Siguiente: ", fr: "Prochaine : ", de: "Als Nächstes: ", ptBR: "Próxima: ") + name(next), systemImage: "seal")
+                Label(L10n.t6(ko: "다음 징표: ", ja: "次のしるし：", en: "Next: ", es: "Siguiente: ", fr: "Prochaine : ", de: "Als Nächstes: ", ptBR: "Próxima: ") + name(next), systemImage: "seal")
                     .foregroundStyle(Theme.grey)
                     .accessibilityIdentifier("v13-menu-next-mark")
             }
@@ -171,7 +171,7 @@ struct V13MenuSheet: View {
                         proactive = !ReminderPlanner.isPaused
                     })) {
                         Text(L10n.t6(
-                            ja: "アニッチャからの声かけ", en: "Let Anicca check in",
+                            ko: "아니짜가 말 걸기", ja: "アニッチャからの声かけ", en: "Let Anicca check in",
                             es: "Dejar que Anicca me escriba", fr: "Autoriser Anicca à m’écrire",
                             de: "Anicca darf mich ansprechen", ptBR: "Permitir que Anicca me chame"))
                     }
@@ -179,7 +179,7 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-proactive")
                     Button { showDailyWords = true } label: {
                         Label(L10n.t6(
-                            ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
+                            ko: "매일의 한마디(주제와 시간)", ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
                             es: "Palabra del día (tema y hora)", fr: "Mot du jour (thème et heure)",
                             de: "Wort des Tages (Thema und Uhrzeit)", ptBR: "Palavra do dia (tema e horário)"),
                               systemImage: "text.bubble")
@@ -191,7 +191,7 @@ struct V13MenuSheet: View {
                         lastCall = ReminderPlanner.callsLast
                     })) {
                         Text(L10n.t6(
-                            ja: "夜10時、まだの日だけひとこと", en: "A word at 10 pm if today is still open",
+                            ko: "밤 10시, 아직인 날에만 한마디", ja: "夜10時、まだの日だけひとこと", en: "A word at 10 pm if today is still open",
                             es: "Unas palabras a las 22:00 si hoy aún no practiqué", fr: "Un mot à 22 h si je n’ai pas encore pratiqué",
                             de: "Ein Wort um 22 Uhr, wenn ich heute noch nicht geübt habe", ptBR: "Uma palavra às 22h se eu ainda não pratiquei hoje"))
                     }
@@ -200,7 +200,7 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-last-call")
                     Label {
                         VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-                            Text(L10n.t6(ja: "長老をホーム画面に置く", en: "Keep the elder on your Home Screen", es: "Pon al anciano en la pantalla de inicio",
+                            Text(L10n.t6(ko: "노스님을 홈 화면에 두기", ja: "長老をホーム画面に置く", en: "Keep the elder on your Home Screen", es: "Pon al anciano en la pantalla de inicio",
                                          fr: "Garder l’ancien sur l’écran d’accueil", de: "Den Alten auf den Home-Bildschirm legen", ptBR: "Deixar o ancião na Tela de Início"))
                             Text(widgetSteps).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
@@ -213,7 +213,7 @@ struct V13MenuSheet: View {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
-                                    ja: "通知設定", en: "Notification settings",
+                                    ko: "알림 설정", ja: "通知設定", en: "Notification settings",
                                     es: "Ajustes de notificaciones", fr: "Réglages des notifications",
                                     de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")))
                                 if let authorization {
@@ -234,11 +234,11 @@ struct V13MenuSheet: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Label(L10n.t6(
-                                ja: "Proプランを見る", en: "View Pro plans",
+                                ko: "Pro 플랜 보기", ja: "Proプランを見る", en: "View Pro plans",
                                 es: "Ver planes Pro", fr: "Voir les offres Pro",
                                 de: "Pro-Abos ansehen", ptBR: "Ver planos Pro"), systemImage: "sparkles")
                             Text(L10n.t6(
-                                ja: "次の画面で料金を確認できます", en: "Check prices on the next screen",
+                                ko: "다음 화면에서 가격을 확인할 수 있습니다", ja: "次の画面で料金を確認できます", en: "Check prices on the next screen",
                                 es: "Consulta los precios en la siguiente pantalla", fr: "Consultez les tarifs sur l’écran suivant",
                                 de: "Preise auf der nächsten Seite ansehen", ptBR: "Confira os preços na próxima tela"))
                                 .font(.caption)
@@ -256,14 +256,14 @@ struct V13MenuSheet: View {
                         showFeedbackSheet = true
                     } label: {
                         Label(copy.text(UICopyIntent.menuFeedback, fallback: L10n.t6(
-                            ja: "感想を送る", en: "Send feedback",
+                            ko: "의견 보내기", ja: "感想を送る", en: "Send feedback",
                             es: "Enviar comentarios", fr: "Donner mon avis",
                             de: "Feedback senden", ptBR: "Enviar feedback")), systemImage: "bubble.left.and.text.bubble.right")
                     }
                     .accessibilityIdentifier("v13-menu-feedback")
                 }
                 Section(L10n.t6(
-                    ja: "アニッチャの配信を見る", en: "Watch Anicca",
+                    ko: "아니짜 영상 보기", ja: "アニッチャの配信を見る", en: "Watch Anicca",
                     es: "Ver a Anicca", fr: "Regarder Anicca",
                     de: "Anicca ansehen", ptBR: "Assistir à Anicca")) {
                     if let twitch = URL(string: "https://www.twitch.tv/anicca_ai_live") {
@@ -281,7 +281,7 @@ struct V13MenuSheet: View {
                     if let activities = URL(string: L10n.t("https://aniccaai.com/ja#surfaces", "https://aniccaai.com/en#surfaces")) {
                         Link(destination: activities) {
                             Label(L10n.t6(
-                                ja: "コントとTikTokの投稿を見る", en: "Watch a sketch and see a TikTok post",
+                                ko: "콩트와 TikTok 게시물 보기", ja: "コントとTikTokの投稿を見る", en: "Watch a sketch and see a TikTok post",
                                 es: "Ver un sketch y una publicación de TikTok", fr: "Voir un sketch et un post TikTok",
                                 de: "Sketch und TikTok-Beitrag ansehen", ptBR: "Ver um esquete e um post no TikTok"),
                                 systemImage: "arrow.up.right.square")
@@ -293,7 +293,7 @@ struct V13MenuSheet: View {
                 #if !DEBUG
                 if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
                     Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
-                        ja: "データの利用", en: "Data use",
+                        ko: "데이터 이용", ja: "データの利用", en: "Data use",
                         es: "Uso de datos", fr: "Utilisation des données",
                         de: "Datennutzung", ptBR: "Uso de dados"))) {
                         VoiceConsentWithdrawal(owner: .member(id)).id(id)
@@ -301,17 +301,17 @@ struct V13MenuSheet: View {
                 }
                 #endif
                 Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
-                    ja: "アプリについて", en: "About",
+                    ko: "앱 정보", ja: "アプリについて", en: "About",
                     es: "Acerca de", fr: "À propos",
                     de: "Über die App", ptBR: "Sobre o app"))) {
                     Text(L10n.t6(
-                        ja: "アニッチャは、仏の教えで話すAIの長老です。", en: "Anicca is an AI elder who speaks from the Buddha’s teachings.",
+                        ko: "아니짜는 부처님의 가르침으로 이야기하는 AI 노스님입니다.", ja: "アニッチャは、仏の教えで話すAIの長老です。", en: "Anicca is an AI elder who speaks from the Buddha’s teachings.",
                         es: "Anicca es un anciano de IA que habla desde las enseñanzas de Buda.", fr: "Anicca est un ancien, une IA qui parle à partir des enseignements du Bouddha.",
                         de: "Anicca ist ein KI-Ältester, der aus den Lehren Buddhas spricht.", ptBR: "Anicca é um ancião de IA que fala a partir dos ensinamentos de Buda."))
                         .font(.footnote).foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-menu-sources")
                     // 日本語の声を使う条件：この名前を、アプリの中で読めるようにしておく。
-                    Text(L10n.t6(ja: "長老の声もAIです。日本語の声：VOICEVOX:麒ヶ島宗麟", en: "The elder’s voice is AI too. Japanese voice: VOICEVOX (Kigashima Sourin)",
+                    Text(L10n.t6(ko: "노스님의 목소리도 AI입니다. 일본어 음성: VOICEVOX:麒ヶ島宗麟", ja: "長老の声もAIです。日本語の声：VOICEVOX:麒ヶ島宗麟", en: "The elder’s voice is AI too. Japanese voice: VOICEVOX (Kigashima Sourin)",
                                  es: "La voz del anciano también es IA. Voz japonesa: VOICEVOX (Kigashima Sourin)", fr: "La voix de l’ancien est aussi une IA. Voix japonaise : VOICEVOX (Kigashima Sourin)",
                                  de: "Auch die Stimme des Ältesten ist KI. Japanische Stimme: VOICEVOX (Kigashima Sourin)", ptBR: "A voz do ancião também é IA. Voz japonesa: VOICEVOX (Kigashima Sourin)"))
                         .font(.footnote).foregroundStyle(Theme.grey)
@@ -319,16 +319,16 @@ struct V13MenuSheet: View {
                 }
                 Section {
                     Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(
-                        ja: "プライバシーポリシー", en: "Privacy policy",
+                        ko: "개인정보 처리방침", ja: "プライバシーポリシー", en: "Privacy policy",
                         es: "Política de privacidad", fr: "Confidentialité",
                         de: "Datenschutz", ptBR: "Política de privacidade")), destination: AppConfig.privacyURL)
                     Link(copy.text(UICopyIntent.menuTerms, fallback: L10n.t6(
-                        ja: "利用規約", en: "Terms",
+                        ko: "이용약관", ja: "利用規約", en: "Terms",
                         es: "Condiciones de uso", fr: "Conditions d’utilisation",
                         de: "Nutzungsbedingungen", ptBR: "Termos de uso")), destination: AppConfig.termsURL)
                     HStack {
                         Text(copy.text(UICopyIntent.menuVersion, fallback: L10n.t6(
-                            ja: "バージョン", en: "Version",
+                            ko: "버전", ja: "バージョン", en: "Version",
                             es: "Versión", fr: "Version",
                             de: "Version", ptBR: "Versão")))
                         Spacer()
@@ -343,11 +343,11 @@ struct V13MenuSheet: View {
                 authorization = settings.authorizationStatus
             }
             .navigationTitle(copy.text(UICopyIntent.menuTitle, fallback: L10n.t6(
-                ja: "メニュー", en: "Menu",
+                ko: "메뉴", ja: "メニュー", en: "Menu",
                 es: "Menú", fr: "Menu",
                 de: "Menü", ptBR: "Menu")))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() }.accessibilityIdentifier("v13-menu-close") } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ko: "닫기", ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() }.accessibilityIdentifier("v13-menu-close") } }
             .onAppear {
                 V13Analytics.menuOpened()
                 Task { await copy.refresh() }

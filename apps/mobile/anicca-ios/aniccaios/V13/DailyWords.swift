@@ -9,13 +9,14 @@ struct DailyWord: Codable, Equatable, Identifiable {
     let theme: String
     let ref: String
     let ja, en, es, fr, de, ptBR: String
+    let ko: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, theme, ref, ja, en, es, fr, de
+        case id, theme, ref, ja, en, es, fr, de, ko
         case ptBR = "pt-BR"
     }
 
-    var text: String { L10n.t6(ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
+    var text: String { L10n.t6(ko: ko, ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
 
     /// 「法句経 5」のような、教えの場所の読み方。
     var source: String {
@@ -24,6 +25,11 @@ struct DailyWord: Codable, Equatable, Identifiable {
         let japanese = ["Dhp": "法句経", "MN": "中部", "SN": "相応部", "AN": "増支部",
                         "DN": "長部", "Snp": "スッタニパータ", "Iti": "如是語経"]
         if L10n.lang == "ja" { return (japanese[parts[0]] ?? parts[0]) + " " + parts[1] }
+        if L10n.lang == "ko" {
+            let korean = ["Dhp": "법구경", "MN": "맛지마 니까야", "SN": "상윳따 니까야", "AN": "앙굿따라 니까야",
+                          "DN": "디가 니까야", "Snp": "숫따니빠따", "Iti": "이띠붓따까"]
+            return (korean[parts[0]] ?? parts[0]) + " " + parts[1]
+        }
         return parts[0] == "Dhp" ? "Dhammapada " + parts[1] : ref
     }
 
@@ -43,22 +49,22 @@ enum DailyWordTheme: String, CaseIterable, Codable, Identifiable {
     var label: String {
         switch self {
         case .worry:
-            return L10n.t6(ja: "不安・考えすぎ", en: "Worry and overthinking", es: "Preocupación y darle vueltas a todo",
+            return L10n.t6(ko: "걱정이 많고 생각이 꼬리를 물 때", ja: "不安・考えすぎ", en: "Worry and overthinking", es: "Preocupación y darle vueltas a todo",
                            fr: "Inquiétude et ruminations", de: "Sorgen und Grübeln", ptBR: "Preocupação e pensar demais")
         case .anger:
-            return L10n.t6(ja: "怒り・いらいら", en: "Anger and irritation", es: "Ira e irritación",
+            return L10n.t6(ko: "화가 나고 짜증이 날 때", ja: "怒り・いらいら", en: "Anger and irritation", es: "Ira e irritación",
                            fr: "Colère et agacement", de: "Wut und Gereiztheit", ptBR: "Raiva e irritação")
         case .regret:
-            return L10n.t6(ja: "後悔・自分を責める", en: "Regret and self-blame", es: "Arrepentimiento y culpa",
+            return L10n.t6(ko: "후회하며 나를 탓할 때", ja: "後悔・自分を責める", en: "Regret and self-blame", es: "Arrepentimiento y culpa",
                            fr: "Regrets et culpabilité", de: "Reue und Selbstvorwürfe", ptBR: "Arrependimento e culpa")
         case .clinging:
-            return L10n.t6(ja: "手放せない気持ち", en: "Things I can’t let go of", es: "Lo que no consigo soltar",
+            return L10n.t6(ko: "마음을 놓기 어려울 때", ja: "手放せない気持ち", en: "Things I can’t let go of", es: "Lo que no consigo soltar",
                            fr: "Ce que je n’arrive pas à lâcher", de: "Was ich nicht loslassen kann", ptBR: "O que não consigo soltar")
         case .lonely:
-            return L10n.t6(ja: "さみしさ・人との関係", en: "Loneliness and relationships", es: "Soledad y relaciones",
+            return L10n.t6(ko: "외롭거나 관계가 힘들 때", ja: "さみしさ・人との関係", en: "Loneliness and relationships", es: "Soledad y relaciones",
                            fr: "Solitude et relations", de: "Einsamkeit und Beziehungen", ptBR: "Solidão e relacionamentos")
         case .any:
-            return L10n.t6(ja: "いろいろ聞きたい", en: "A bit of everything", es: "Un poco de todo",
+            return L10n.t6(ko: "여러 가지 이야기를 듣고 싶어요", ja: "いろいろ聞きたい", en: "A bit of everything", es: "Un poco de todo",
                            fr: "Un peu de tout", de: "Von allem etwas", ptBR: "Um pouco de tudo")
         }
     }
@@ -203,11 +209,11 @@ struct ElderBellList: View {
         switch bell.why {
         case .practice: return ElderScript.ui("k.seat")
         case .rest:
-            return [L10n.t6(ja: "朝の鐘は、休み", en: "No morning bell", es: "Sin campana por la mañana", fr: "Pas de cloche le matin", de: "Keine Morgenglocke", ptBR: "Sem sino de manhã"),
-                    L10n.t6(ja: "昼の鐘は、休み", en: "No midday bell", es: "Sin campana a mediodía", fr: "Pas de cloche à midi", de: "Keine Mittagsglocke", ptBR: "Sem sino ao meio-dia"),
-                    L10n.t6(ja: "夜の鐘は、休み", en: "No evening bell", es: "Sin campana por la noche", fr: "Pas de cloche le soir", de: "Keine Abendglocke", ptBR: "Sem sino à noite")][bell.slot]
+            return [L10n.t6(ko: "아침 종은 쉬어 가요", ja: "朝の鐘は、休み", en: "No morning bell", es: "Sin campana por la mañana", fr: "Pas de cloche le matin", de: "Keine Morgenglocke", ptBR: "Sem sino de manhã"),
+                    L10n.t6(ko: "한낮의 종은 쉬어 가요", ja: "昼の鐘は、休み", en: "No midday bell", es: "Sin campana a mediodía", fr: "Pas de cloche à midi", de: "Keine Mittagsglocke", ptBR: "Sem sino ao meio-dia"),
+                    L10n.t6(ko: "저녁 종은 쉬어 가요", ja: "夜の鐘は、休み", en: "No evening bell", es: "Sin campana por la noche", fr: "Pas de cloche le soir", de: "Keine Abendglocke", ptBR: "Sem sino à noite")][bell.slot]
         default:
-            return L10n.t6(ja: "気づきの鐘", en: "Noticing bell", es: "Campana para darte cuenta", fr: "Cloche de l’attention",
+            return L10n.t6(ko: "알아차림의 종", ja: "気づきの鐘", en: "Noticing bell", es: "Campana para darte cuenta", fr: "Cloche de l’attention",
                            de: "Achtsamkeitsglocke", ptBR: "Sino da atenção")
         }
     }
@@ -217,21 +223,21 @@ struct ElderBellList: View {
         switch bell.why {
         case .practice: return memory.practised.map { practiceReason($0, bell: bell.minute) } ?? ""
         case .often:
-            return L10n.t6(ja: "この時刻に、よく気づいているから", en: "You often notice at this hour", es: "A esta hora te das cuenta a menudo",
+            return L10n.t6(ko: "이 시간에 자주 알아차렸거든요", ja: "この時刻に、よく気づいているから", en: "You often notice at this hour", es: "A esta hora te das cuenta a menudo",
                            fr: "À cette heure, tu remarques souvent", de: "Um diese Zeit merkst du es oft", ptBR: "Neste horário você percebe com frequência")
         case .moved:
             let usual = ElderPath.clock(DailyWordPlan.defaults(count: 3)[bell.slot])
-            return L10n.t6(ja: "\(usual)は、返事がなかった。45分ずらして試す", en: "No answer at \(usual). I try 45 minutes later",
+            return L10n.t6(ko: "\(usual)에는 답이 없어서 45분 옮겨 볼게요", ja: "\(usual)は、返事がなかった。45分ずらして試す", en: "No answer at \(usual). I try 45 minutes later",
                            es: "Sin respuesta a las \(usual). Pruebo 45 minutos después", fr: "Pas de réponse à \(usual). J’essaie 45 minutes plus tard",
                            de: "Keine Antwort um \(usual). Ich versuche es 45 Minuten später", ptBR: "Sem resposta às \(usual). Tento 45 minutos depois")
         case .watching:
-            return L10n.t6(ja: "この時刻の返事を、見ているところ", en: "I am still watching how you answer at this hour", es: "Aún miro cómo respondes a esta hora",
+            return L10n.t6(ko: "이 시간이 잘 맞는지 살펴보고 있어요", ja: "この時刻の返事を、見ているところ", en: "I am still watching how you answer at this hour", es: "Aún miro cómo respondes a esta hora",
                            fr: "J’observe encore tes réponses à cette heure", de: "Ich schaue noch, wie du um diese Zeit antwortest", ptBR: "Ainda observo como você responde neste horário")
         case .new:
-            return L10n.t6(ja: "まだ、あなたのことを知らない。ここから始める", en: "I do not know you yet. I start here", es: "Aún no te conozco. Empiezo aquí",
+            return L10n.t6(ko: "아직 서로 알아 가는 중이니 이 시간부터 시작할게요", ja: "まだ、あなたのことを知らない。ここから始める", en: "I do not know you yet. I start here", es: "Aún no te conozco. Empiezo aquí",
                            fr: "Je ne te connais pas encore. Je commence ici", de: "Ich kenne dich noch nicht. Ich fange hier an", ptBR: "Ainda não conheço você. Começo por aqui")
         case .rest:
-            return L10n.t6(ja: "五回続けて、返事がなかった。へらすのも、わたしの仕事", en: "Five with no answer. Sending less is my job too", es: "Cinco sin respuesta. Enviar menos también es mi tarea",
+            return L10n.t6(ko: "다섯 번 연달아 답이 없었네요. 종을 덜 울리는 것도 제 몫이지요", ja: "五回続けて、返事がなかった。へらすのも、わたしの仕事", en: "Five with no answer. Sending less is my job too", es: "Cinco sin respuesta. Enviar menos también es mi tarea",
                            fr: "Cinq sans réponse. En envoyer moins, c’est aussi mon rôle", de: "Fünfmal keine Antwort. Weniger zu senden ist auch meine Aufgabe", ptBR: "Cinco sem resposta. Enviar menos também é minha tarefa")
         }
     }
@@ -239,18 +245,18 @@ struct ElderBellList: View {
     private func practiceReason(_ practised: ElderMemory.Practised, bell: Int) -> String {
         let time = ElderPath.clock(practised.minute), today = ElderRecord.dayKey()
         let day = practised.day == today
-            ? L10n.t6(ja: "今日", en: "today", es: "Hoy", fr: "Aujourd’hui", de: "Heute", ptBR: "Hoje")
+            ? L10n.t6(ko: "오늘", ja: "今日", en: "today", es: "Hoy", fr: "Aujourd’hui", de: "Heute", ptBR: "Hoje")
             : ElderPath.seatIsOpen(memory, on: today)
-            ? L10n.t6(ja: "昨日", en: "yesterday", es: "Ayer", fr: "Hier", de: "Gestern", ptBR: "Ontem")
-            : L10n.t6(ja: "このまえ", en: "last time", es: "La última vez", fr: "La dernière fois", de: "Letztes Mal", ptBR: "Da última vez")
+            ? L10n.t6(ko: "어제", ja: "昨日", en: "yesterday", es: "Ayer", fr: "Hier", de: "Gestern", ptBR: "Ontem")
+            : L10n.t6(ko: "지난번", ja: "このまえ", en: "last time", es: "La última vez", fr: "La dernière fois", de: "Letztes Mal", ptBR: "Da última vez")
         let why = practised.sat
-            ? L10n.t6(ja: "\(day)、\(time)に座ったから", en: "You sat at \(time) \(day)", es: "\(day) te sentaste a las \(time)",
+            ? L10n.t6(ko: "\(day) \(time)에 앉아 명상하셨지요", ja: "\(day)、\(time)に座ったから", en: "You sat at \(time) \(day)", es: "\(day) te sentaste a las \(time)",
                       fr: "\(day), tu as médité à \(time)", de: "\(day) hast du um \(time) gesessen", ptBR: "\(day) você se sentou às \(time)")
-            : L10n.t6(ja: "\(day)、\(time)に修行したから", en: "You practised at \(time) \(day)", es: "\(day) practicaste a las \(time)",
+            : L10n.t6(ko: "\(day) \(time)에 수행하셨지요", ja: "\(day)、\(time)に修行したから", en: "You practised at \(time) \(day)", es: "\(day) practicaste a las \(time)",
                       fr: "\(day), tu as pratiqué à \(time)", de: "\(day) hast du um \(time) geübt", ptBR: "\(day) você praticou às \(time)")
         // 5時や21時半に丸めた時は、30分前とは言わない。
         guard bell == practised.minute - 30 else { return why }
-        return why + L10n.t6(ja: "。その30分前", en: ". Half an hour before that", es: ". Media hora antes", fr: ". Une demi-heure avant",
+        return why + L10n.t6(ko: ". 그보다 30분 먼저 종을 울려요", ja: "。その30分前", en: ". Half an hour before that", es: ". Media hora antes", fr: ". Une demi-heure avant",
                              de: ". Eine halbe Stunde davor", ptBR: ". Meia hora antes")
     }
 }
@@ -262,9 +268,9 @@ struct ElderTimesView: View {
     @State private var picking = false
 
     var body: some View {
-        ElderPanel(title: L10n.t6(ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
+        ElderPanel(title: L10n.t6(ko: "언제 말을 건넬지는 내가 정해 보마", ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
                                   fr: "C’est moi qui choisirai quand t’appeler", de: "Ich wähle, wann ich dich rufe", ptBR: "Eu escolho quando chamar você"),
-                   text: L10n.t6(ja: "時刻は、選ばなくていい。わたしが、あなたに合わせる。", en: "No need to choose a time. I will fit myself to you.",
+                   text: L10n.t6(ko: "시간은 고르지 않아도 된단다. 내가 네게 맞추마.", ja: "時刻は、選ばなくていい。わたしが、あなたに合わせる。", en: "No need to choose a time. I will fit myself to you.",
                                  es: "No hace falta elegir la hora. Yo me adapto a ti.", fr: "Inutile de choisir l’heure. Je m’adapte à toi.",
                                  de: "Du musst keine Uhrzeit wählen. Ich richte mich nach dir.", ptBR: "Não precisa escolher o horário. Eu me adapto a você.")) {
             ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
@@ -275,7 +281,7 @@ struct ElderTimesView: View {
                 .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
         } footer: {
             Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-times-keep")
-            Button(L10n.t6(ja: "自分で決める", en: "Set it myself", es: "Elegirla yo", fr: "Choisir moi-même", de: "Selbst wählen", ptBR: "Eu mesmo escolho")) { picking = true }
+            Button(L10n.t6(ko: "직접 정하기", ja: "自分で決める", en: "Set it myself", es: "Elegirla yo", fr: "Choisir moi-même", de: "Selbst wählen", ptBR: "Eu mesmo escolho")) { picking = true }
                 .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-self")
         }
         .onAppear { record.remember { $0.timesDay = ElderRecord.dayKey() } }
@@ -338,12 +344,12 @@ struct DailyWordsView: View {
     /// 三つの時は、朝・昼・夜。
     private func bellName(_ index: Int) -> String {
         guard minutes.count == 3 else {
-            return L10n.t6(ja: "\(index + 1)回目", en: "Time \(index + 1)", es: "Hora \(index + 1)",
+            return L10n.t6(ko: "\(index + 1)번째 알림", ja: "\(index + 1)回目", en: "Time \(index + 1)", es: "Hora \(index + 1)",
                            fr: "Heure \(index + 1)", de: "Uhrzeit \(index + 1)", ptBR: "Horário \(index + 1)")
         }
-        return [L10n.t6(ja: "朝の鐘", en: "Morning bell", es: "Campana de la mañana", fr: "Cloche du matin", de: "Morgenglocke", ptBR: "Sino da manhã"),
-                L10n.t6(ja: "昼の鐘", en: "Midday bell", es: "Campana del mediodía", fr: "Cloche de midi", de: "Mittagsglocke", ptBR: "Sino do meio-dia"),
-                L10n.t6(ja: "夜の鐘", en: "Evening bell", es: "Campana de la noche", fr: "Cloche du soir", de: "Abendglocke", ptBR: "Sino da noite")][index]
+        return [L10n.t6(ko: "아침 종", ja: "朝の鐘", en: "Morning bell", es: "Campana de la mañana", fr: "Cloche du matin", de: "Morgenglocke", ptBR: "Sino da manhã"),
+                L10n.t6(ko: "한낮의 종", ja: "昼の鐘", en: "Midday bell", es: "Campana del mediodía", fr: "Cloche de midi", de: "Mittagsglocke", ptBR: "Sino do meio-dia"),
+                L10n.t6(ko: "저녁 종", ja: "夜の鐘", en: "Evening bell", es: "Campana de la noche", fr: "Cloche du soir", de: "Abendglocke", ptBR: "Sino da noite")][index]
     }
 
     private func time(_ index: Int) -> Binding<Date> {
@@ -376,7 +382,7 @@ struct DailyWordsView: View {
             Form {
                 Section {
                     Text(L10n.t6(
-                        ja: "朝は気がかりに合わせた教え、昼は「いま、気づいていますか」、夜は五戒・善行・瞑想の振り返り。仏教の教えをもとに、こちらから声をかけます。",
+                        ko: "불교의 가르침을 바탕으로 먼저 말을 건넬게요. 아침에는 걱정에 맞는 가르침을 전하고, 낮에는 ‘지금 알아차리고 있나요?’ 하고 물어요. 저녁에는 오계와 선행, 명상을 함께 돌아봐요.", ja: "朝は気がかりに合わせた教え、昼は「いま、気づいていますか」、夜は五戒・善行・瞑想の振り返り。仏教の教えをもとに、こちらから声をかけます。",
                         en: "A teaching for what is on your mind in the morning, “Are you aware right now?” at midday, and a look back at precepts, kind acts and meditation in the evening.",
                         es: "Por la mañana, una enseñanza sobre lo que te preocupa; a mediodía, «¿Estás presente ahora?»; por la noche, un repaso de preceptos, buenas acciones y meditación.",
                         fr: "Le matin, un enseignement selon ce qui te préoccupe. À midi, « Es-tu présent, là ? ». Le soir, un retour sur les préceptes, les bonnes actions et la méditation.",
@@ -385,7 +391,7 @@ struct DailyWordsView: View {
                         .font(.subheadline)
                 }
                 Section(L10n.t6(
-                    ja: "いま、いちばん気になること", en: "What is on your mind most?",
+                    ko: "지금 가장 마음에 걸리는 일", ja: "いま、いちばん気になること", en: "What is on your mind most?",
                     es: "¿Qué te preocupa más ahora?", fr: "Qu’est-ce qui te préoccupe le plus ?",
                     de: "Was beschäftigt dich gerade am meisten?", ptBR: "O que mais preocupa você agora?")) {
                     ForEach(DailyWordTheme.allCases) { option in
@@ -402,17 +408,17 @@ struct DailyWordsView: View {
                         .accessibilityIdentifier("v13-daily-theme-\(option.rawValue)")
                     }
                 }
-                Section(L10n.t6(ja: "回数と時刻", en: "How often and when", es: "Cuántas veces y cuándo",
+                Section(L10n.t6(ko: "알림 횟수와 시간", ja: "回数と時刻", en: "How often and when", es: "Cuántas veces y cuándo",
                                 fr: "Combien de fois et quand", de: "Wie oft und wann", ptBR: "Quantas vezes e quando")) {
                     Toggle(isOn: $auto) {
-                        Text(L10n.t6(ja: "時刻は、長老にまかせる", en: "Let the elder choose the time", es: "Que el anciano elija la hora",
+                        Text(L10n.t6(ko: "알림 시간을 노스님께 맡기기", ja: "時刻は、長老にまかせる", en: "Let the elder choose the time", es: "Que el anciano elija la hora",
                                      fr: "Laisser l’ancien choisir l’heure", de: "Der Alte wählt die Uhrzeit", ptBR: "Deixar o ancião escolher o horário"))
                     }
                     .accessibilityIdentifier("v13-daily-auto")
                     if auto {
                         ElderBellList(memory: memory)
                     } else {
-                        Picker(L10n.t6(ja: "1日の回数", en: "Times a day", es: "Veces al día",
+                        Picker(L10n.t6(ko: "하루 알림 횟수", ja: "1日の回数", en: "Times a day", es: "Veces al día",
                                        fr: "Fois par jour", de: "Mal am Tag", ptBR: "Vezes por dia"),
                                selection: Binding(get: { minutes.count }, set: { minutes = DailyWordPlan.defaults(count: $0) })) {
                             ForEach(DailyWordPlan.countChoices, id: \.self) { Text("\($0)").tag($0) }
@@ -426,13 +432,13 @@ struct DailyWordsView: View {
                     }
                 }
                 if let preview {
-                    Section(L10n.t6(ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
+                    Section(L10n.t6(ko: "다음에 받을 한마디", ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
                                     fr: "Ton prochain mot", de: "Dein nächstes Wort", ptBR: "Sua próxima mensagem")) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(preview.text).fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("v13-daily-preview")
                             if !preview.ref.isEmpty {
-                                Text(L10n.t6(ja: "もとにした教え：", en: "Based on: ", es: "Basado en: ",
+                                Text(L10n.t6(ko: "바탕이 된 가르침 · ", ja: "もとにした教え：", en: "Based on: ", es: "Basado en: ",
                                              fr: "D’après : ", de: "Nach: ", ptBR: "Baseado em: ") + preview.source)
                                     .font(.caption).foregroundStyle(.secondary)
                             }
@@ -443,7 +449,7 @@ struct DailyWordsView: View {
                 Section {
                     if authorization == .denied {
                         Text(L10n.t6(
-                            ja: "iOSの設定で通知がオフです。オンにすると届きます。",
+                            ko: "iOS 설정에서 알림이 꺼져 있어요. 알림을 켜면 받아 보실 수 있어요.", ja: "iOSの設定で通知がオフです。オンにすると届きます。",
                             en: "Notifications are off in iOS Settings. Turn them on to receive these.",
                             es: "Las notificaciones están desactivadas en Ajustes de iOS. Actívalas para recibirlos.",
                             fr: "Les notifications sont désactivées dans les réglages iOS. Active-les pour les recevoir.",
@@ -451,14 +457,14 @@ struct DailyWordsView: View {
                             ptBR: "As notificações estão desativadas nos Ajustes do iOS. Ative-as para receber."))
                             .font(.footnote)
                         if let url = URL(string: UIApplication.openSettingsURLString) {
-                            Link(L10n.t6(ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
+                            Link(L10n.t6(ko: "설정 열기", ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
                                          fr: "Ouvrir les réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes"),
                                  destination: url)
                                 .accessibilityIdentifier("v13-daily-settings")
                         }
                     }
                     Button { Task { await save() } } label: {
-                        Text(L10n.t6(ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
+                        Text(L10n.t6(ko: "매일 받기", ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
                                      fr: "Les recevoir chaque jour", de: "Täglich erhalten", ptBR: "Receber todos os dias"))
                             .font(.body.bold())
                     }
@@ -469,7 +475,7 @@ struct DailyWordsView: View {
                     .accessibilityIdentifier("v13-daily-save")
                 } footer: {
                     Text(L10n.t6(
-                        ja: "ロック画面には選んだテーマの言葉が出ます。相談の内容や名前は出ません。左上のメニューから、いつでも変更や停止ができます。",
+                        ko: "잠금 화면에는 선택한 주제의 글이 표시돼요. 상담 내용이나 이름은 나오지 않아요. 왼쪽 위 메뉴에서 언제든지 알림을 바꾸거나 끌 수 있어요.", ja: "ロック画面には選んだテーマの言葉が出ます。相談の内容や名前は出ません。左上のメニューから、いつでも変更や停止ができます。",
                         en: "The lock screen shows words for the theme you chose, never your messages or name. Change or stop them anytime from the menu at the top left.",
                         es: "La pantalla de bloqueo muestra palabras del tema elegido, nunca tus mensajes ni tu nombre. Cámbialo o páralo cuando quieras en el menú de arriba a la izquierda.",
                         fr: "L’écran verrouillé affiche des mots du thème choisi, jamais tes messages ni ton nom. Tu peux modifier ou arrêter à tout moment dans le menu en haut à gauche.",
@@ -477,12 +483,12 @@ struct DailyWordsView: View {
                         ptBR: "A tela bloqueada mostra palavras do tema escolhido, nunca suas mensagens nem seu nome. Mude ou pare quando quiser no menu no canto superior esquerdo."))
                 }
             }
-            .navigationTitle(L10n.t6(ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
+            .navigationTitle(L10n.t6(ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
                                      fr: "Mot du jour", de: "Wort des Tages", ptBR: "Palavra do dia"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.t6(ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar")) { dismiss() }
+                    Button(L10n.t6(ko: "닫기", ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar")) { dismiss() }
                         .accessibilityIdentifier("v13-daily-close")
                 }
             }

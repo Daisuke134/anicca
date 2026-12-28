@@ -172,7 +172,7 @@ struct PaywallVariantBView: View {
             } else if let package = selectedPackage ?? featuredPackages.first ?? packages.first {
                 // What stays free, above the plans: a one-star review said the app
                 // looked paid-only. Same facts as the store listing, no price claim.
-                Text(L10n.t6(ja: "無料のまま：15分までの瞑想、説法、鐘、善いこと、五戒、記録",
+                Text(L10n.t6(ko: "계속 무료: 15분까지의 명상, 법문, 종, 선행, 오계, 기록", ja: "無料のまま：15分までの瞑想、説法、鐘、善いこと、五戒、記録",
                              en: "Free forever: meditation up to 15 minutes, talks, the bell, good deeds, the five precepts, your records",
                              es: "Gratis para siempre: meditación de hasta 15 minutos, charlas, la campana, buenas acciones, los cinco preceptos, tus registros",
                              fr: "Gratuit pour toujours : méditation jusqu’à 15 minutes, enseignements, la cloche, bonnes actions, les cinq préceptes, tes notes",
@@ -203,7 +203,7 @@ struct PaywallVariantBView: View {
     private var title: String {
         guard let days = trialDays, let product = selectedPackage?.storeProduct else { return String(localized: "paywall_b_title") }
         let d = PaywallIntro.spelled(days), zero = product.priceFormatter?.string(from: 0) ?? "0"
-        return L10n.t6(ja: "\(d)日間は、\(zero)", en: "\(d) days, \(zero)", es: "\(d) días, \(zero)",
+        return L10n.t6(ko: "\(d)일 동안 \(zero)", ja: "\(d)日間は、\(zero)", en: "\(d) days, \(zero)", es: "\(d) días, \(zero)",
                        fr: "\(d) jours, \(zero)", de: "\(d) Tage, \(zero)", ptBR: "\(d) dias, \(zero)")
     }
 
@@ -211,7 +211,7 @@ struct PaywallVariantBView: View {
         if selectedPackage?.packageType == .lifetime { return String(localized: "paywall_cta_lifetime") }
         guard let days = trialDays else { return String(localized: "paywall_plan_cta_subscribe") }
         let d = PaywallIntro.spelled(days)
-        return L10n.t6(ja: "\(d)日間、無料ではじめる", en: "Start \(d) days free", es: "Empezar \(d) días gratis",
+        return L10n.t6(ko: "\(d)일 무료로 시작하기", ja: "\(d)日間、無料ではじめる", en: "Start \(d) days free", es: "Empezar \(d) días gratis",
                        fr: "Commencer \(d) jours gratuits", de: "\(d) Tage kostenlos starten", ptBR: "Começar \(d) dias grátis")
     }
 
@@ -466,7 +466,7 @@ struct PaywallVariantBView: View {
         }
         let renewal = String(format: NSLocalizedString("paywall_subscription_disclosure", comment: ""), billedAmount(for: package))
         guard let day = days.map({ $0 + 1 }) else { return renewal }
-        return L10n.t6(ja: "", en: "From day \(day): ", es: "Desde el día \(day): ", fr: "À partir du jour \(day) : ",
+        return L10n.t6(ko: "\(day)일째부터 ", ja: "", en: "From day \(day): ", es: "Desde el día \(day): ", fr: "À partir du jour \(day) : ",
                        de: "Ab Tag \(day): ", ptBR: "A partir do dia \(day): ") + renewal
     }
 
@@ -480,7 +480,7 @@ struct PaywallVariantBView: View {
         formatter.currencyCode = package.storeProduct.currencyCode
         let monthlyPrice = package.storeProduct.price / Decimal(period.value * 12)
         guard let price = formatter.string(from: monthlyPrice as NSDecimalNumber) else { return nil }
-        return L10n.t6(ja: "ひと月あたり\(price)", en: "\(price) a month", es: "\(price) al mes",
+        return L10n.t6(ko: "한 달에 \(price)", ja: "ひと月あたり\(price)", en: "\(price) a month", es: "\(price) al mes",
                        fr: "\(price) par mois", de: "\(price) im Monat", ptBR: "\(price) por mês")
     }
 

@@ -219,10 +219,10 @@ struct ElderJarView: View {
     /// 今日の一滴になった修行。
     private var today: String {
         let day = record.day
-        return [((day.aware ?? 0) > 0, L10n.t6(ja: "気づき", en: "Noticing", es: "Notar", fr: "Remarquer", de: "Bemerken", ptBR: "Notar")),
-                ((day.minutes ?? 0) > 0, L10n.t6(ja: "瞑想", en: "Sitting", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar")),
-                ((day.deeds ?? 0) > 0, L10n.t6(ja: "善行", en: "Good deed", es: "Buena acción", fr: "Bonne action", de: "Gute Tat", ptBR: "Boa ação")),
-                (!day.precepts.isEmpty, L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"))]
+        return [((day.aware ?? 0) > 0, L10n.t6(ko: "알아차림", ja: "気づき", en: "Noticing", es: "Notar", fr: "Remarquer", de: "Bemerken", ptBR: "Notar")),
+                ((day.minutes ?? 0) > 0, L10n.t6(ko: "명상", ja: "瞑想", en: "Sitting", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar")),
+                ((day.deeds ?? 0) > 0, L10n.t6(ko: "선행", ja: "善行", en: "Good deed", es: "Buena acción", fr: "Bonne action", de: "Gute Tat", ptBR: "Boa ação")),
+                (!day.precepts.isEmpty, L10n.t6(ko: "오계", ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"))]
             .filter { $0.0 }.map { $0.1 }.joined(separator: L10n.lang == "ja" ? "、" : ", ")
     }
 
@@ -233,11 +233,11 @@ struct ElderJarView: View {
 
     private var goalDetail: String {
         if ElderPath.goalChoices(row: row).isEmpty {
-            return L10n.t6(ja: "ここからは、数えなくても歩けるよ。", en: "From here you can walk without counting.", es: "Desde aquí puedes caminar sin contar.",
+            return L10n.t6(ko: "이제부터는 세지 않아도 걸을 수 있단다.", ja: "ここからは、数えなくても歩けるよ。", en: "From here you can walk without counting.", es: "Desde aquí puedes caminar sin contar.",
                            fr: "À partir d’ici, tu peux marcher sans compter.", de: "Ab hier kannst du gehen, ohne zu zählen.", ptBR: "Daqui em diante, dá para caminhar sem contar.")
         }
         if record.memory.goal == nil, firstDrop {
-            return L10n.t6(ja: "明日も修行すれば、二滴目。休んでも、札が二枚まで守るよ。決めなくても、いい。",
+            return L10n.t6(ko: "내일도 수행하면 두 번째 한 방울. 쉬어도 쉼표 두 장까지는 지켜 준단다. 정하지 않아도 돼.", ja: "明日も修行すれば、二滴目。休んでも、札が二枚まで守るよ。決めなくても、いい。",
                            en: "Practise tomorrow for a second drop. If you rest, two passes cover you. You don’t have to choose.",
                            es: "Practica mañana y caerá la segunda gota. Si descansas, dos pases te cubren. No hace falta elegir.",
                            fr: "Pratique demain pour une deuxième goutte. Si tu te reposes, deux pauses te couvrent. Tu n’es pas obligé de choisir.",
@@ -245,10 +245,10 @@ struct ElderJarView: View {
                            ptBR: "Pratique amanhã para a segunda gota. Se descansar, dois passes cobrem você. Não precisa escolher.")
         }
         if record.memory.goal == nil {
-            return L10n.t6(ja: "決めなくても、いい。", en: "You don’t have to choose.", es: "No hace falta elegir.",
+            return L10n.t6(ko: "정하지 않아도 돼.", ja: "決めなくても、いい。", en: "You don’t have to choose.", es: "No hace falta elegir.",
                            fr: "Tu n’es pas obligé de choisir.", de: "Du musst nichts wählen.", ptBR: "Não precisa escolher.")
         }
-        return L10n.t6(ja: "次は、どこまで歩こうか。決めなくても、いい。", en: "How far next? You don’t have to choose.", es: "¿Hasta dónde ahora? No hace falta elegir.",
+        return L10n.t6(ko: "다음은 어디까지 걸을까? 정하지 않아도 돼.", ja: "次は、どこまで歩こうか。決めなくても、いい。", en: "How far next? You don’t have to choose.", es: "¿Hasta dónde ahora? No hace falta elegir.",
                        fr: "Jusqu’où maintenant ? Tu n’es pas obligé de choisir.", de: "Wie weit als Nächstes? Du musst nichts wählen.", ptBR: "Até onde agora? Não precisa escolher.")
     }
 
@@ -259,12 +259,12 @@ struct ElderJarView: View {
     private var restCard: (title: String, detail: String)? {
         let off = progress.practice.rested
         guard off > 0, progress.mend == nil, !asksGoal else { return nil }
-        let title = L10n.t6(ja: "休みの札　あと\(progress.practice.passes)枚", en: "Rest passes left: \(progress.practice.passes)", es: "Pases de descanso: \(progress.practice.passes)",
+        let title = L10n.t6(ko: "쉼표 \(progress.practice.passes)장 남음", ja: "休みの札　あと\(progress.practice.passes)枚", en: "Rest passes left: \(progress.practice.passes)", es: "Pases de descanso: \(progress.practice.passes)",
                             fr: "Pauses restantes : \(progress.practice.passes)", de: "Ruhekarten übrig: \(progress.practice.passes)", ptBR: "Passes de descanso: \(progress.practice.passes)")
-        let one = L10n.t6(ja: "昨日は、札が守ってくれた。休むのも、修行のうちだよ。", en: "A pass covered yesterday. Rest is part of practice too.",
+        let one = L10n.t6(ko: "어제는 쉼표가 지켜 주었단다. 쉬는 것도 수행이야.", ja: "昨日は、札が守ってくれた。休むのも、修行のうちだよ。", en: "A pass covered yesterday. Rest is part of practice too.",
                           es: "Un pase cubrió el día de ayer. Descansar también es practicar.", fr: "Une pause a couvert hier. Se reposer, c’est aussi pratiquer.",
                           de: "Eine Ruhekarte hat gestern getragen. Auch Ruhen gehört zum Üben.", ptBR: "Um passe cobriu o dia de ontem. Descansar também é praticar.")
-        let two = L10n.t6(ja: "休んだ二日を、札が守ってくれた。休むのも、修行のうちだよ。", en: "Two passes covered your two days off. Rest is part of practice too.",
+        let two = L10n.t6(ko: "쉬었던 이틀을 쉼표가 지켜 주었단다. 쉬는 것도 수행이야.", ja: "休んだ二日を、札が守ってくれた。休むのも、修行のうちだよ。", en: "Two passes covered your two days off. Rest is part of practice too.",
                           es: "Dos pases cubrieron tus dos días de descanso. Descansar también es practicar.", fr: "Deux pauses ont couvert tes deux jours. Se reposer, c’est aussi pratiquer.",
                           de: "Zwei Ruhekarten haben deine zwei Tage getragen. Auch Ruhen gehört zum Üben.", ptBR: "Dois passes cobriram os seus dois dias. Descansar também é praticar.")
         return (title, off == 1 ? one : two)
@@ -287,20 +287,20 @@ struct ElderJarView: View {
 
     private var goalTitle: String {
         guard let days = record.memory.goal else {
-            return L10n.t6(ja: "何日、つづけてみようか", en: "How many days shall we walk?", es: "¿Cuántos días caminamos?",
+            return L10n.t6(ko: "며칠 동안 걸어 볼까?", ja: "何日、つづけてみようか", en: "How many days shall we walk?", es: "¿Cuántos días caminamos?",
                            fr: "Combien de jours allons-nous marcher ?", de: "Wie viele Tage gehen wir?", ptBR: "Quantos dias vamos caminhar?")
         }
-        return L10n.t6(ja: "\(days)日、つづいたね。うれしいよ。", en: "\(days) days in a row. I am glad.", es: "\(days) días seguidos. Me alegro.",
+        return L10n.t6(ko: "\(days)일을 이어 왔구나. 기쁘단다.", ja: "\(days)日、つづいたね。うれしいよ。", en: "\(days) days in a row. I am glad.", es: "\(days) días seguidos. Me alegro.",
                        fr: "\(days) jours de suite. Je m’en réjouis.", de: "\(days) Tage in Folge. Das freut mich.", ptBR: "\(days) dias seguidos. Fico feliz.")
     }
 
     private func mendTitle(_ days: Int) -> String {
-        L10n.t6(ja: "前の\(days)日と、つながる道があるよ", en: "Your \(days) days can still join up",
+        L10n.t6(ko: "지난 \(days)일과 다시 이어질 수 있단다", ja: "前の\(days)日と、つながる道があるよ", en: "Your \(days) days can still join up",
                 es: "Tus \(days) días aún pueden unirse", fr: "Tes \(days) jours peuvent encore se rejoindre",
                 de: "Deine \(days) Tage können sich noch verbinden", ptBR: "Seus \(days) dias ainda podem se unir")
     }
     private var mendDetail: String {
-        L10n.t6(ja: "気づき、瞑想、善行、五戒。今日、三つするとつながる。しなくても、いい。",
+        L10n.t6(ko: "알아차림, 명상, 선행, 오계. 오늘 세 가지를 하면 이어진단다. 하지 않아도 괜찮아.", ja: "気づき、瞑想、善行、五戒。今日、三つするとつながる。しなくても、いい。",
                 en: "Noticing, sitting, a good deed, the precepts. Any three today will join them. It is fine not to.",
                 es: "Notar, sentarte, una buena acción, los preceptos. Tres hoy los unen. También está bien no hacerlo.",
                 fr: "Remarquer, t’asseoir, une bonne action, les préceptes. Trois aujourd’hui les relient. Ne pas le faire est bien aussi.",
@@ -338,7 +338,7 @@ struct ElderJarView: View {
             if asksGoal {
                 goalCard
             } else if let goal = record.memory.goal {
-                Text(L10n.t6(ja: "目標 \(shown) / \(goal)日", en: "Goal \(shown) / \(goal) days", es: "Meta \(shown) / \(goal) días",
+                Text(L10n.t6(ko: "목표 \(shown) / \(goal)일", ja: "目標 \(shown) / \(goal)日", en: "Goal \(shown) / \(goal) days", es: "Meta \(shown) / \(goal) días",
                              fr: "Objectif \(shown) / \(goal) jours", de: "Ziel \(shown) / \(goal) Tage", ptBR: "Meta \(shown) / \(goal) dias"))
                     .font(ElderFont.small.monospacedDigit()).foregroundStyle(ElderInk.soft)
                     .accessibilityIdentifier("elder-jar-goal")
@@ -355,12 +355,12 @@ struct ElderJarView: View {
                 ElderCard(title: rest.title, detail: rest.detail).accessibilityIdentifier("elder-jar-rest")
             }
             if glad, landed, !asksGoal {
-                ElderCard(title: L10n.t6(ja: "七日、つづいたね。", en: "Seven days in a row.", es: "Siete días seguidos.", fr: "Sept jours de suite.", de: "Sieben Tage in Folge.", ptBR: "Sete dias seguidos."),
-                          detail: L10n.t6(ja: "水がめが、いっぱいになったよ。", en: "Your jar is full.", es: "Tu cántaro está lleno.", fr: "Ta jarre est pleine.", de: "Dein Krug ist voll.", ptBR: "O seu jarro está cheio."), lit: true)
+                ElderCard(title: L10n.t6(ko: "이레를 이어 왔구나.", ja: "七日、つづいたね。", en: "Seven days in a row.", es: "Siete días seguidos.", fr: "Sept jours de suite.", de: "Sieben Tage in Folge.", ptBR: "Sete dias seguidos."),
+                          detail: L10n.t6(ko: "물독이 가득 찼구나.", ja: "水がめが、いっぱいになったよ。", en: "Your jar is full.", es: "Tu cántaro está lleno.", fr: "Ta jarre est pleine.", de: "Dein Krug ist voll.", ptBR: "O seu jarro está cheio."), lit: true)
                     .accessibilityIdentifier("elder-jar-seven")
             }
             if !today.isEmpty, !asksGoal, !glad {
-                ElderCard(title: L10n.t6(ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
+                ElderCard(title: L10n.t6(ko: "오늘의 한 방울", ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
                           detail: today, lit: true)
             }
             // 案内が出る日は、棚卸しを休む。長老の言葉が、ボタンの下に隠れないように。

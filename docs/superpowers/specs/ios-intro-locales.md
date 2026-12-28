@@ -2,7 +2,7 @@
 
 Use the selected app language for the onboarding questions, examples, choices,
 navigation, notification preview, and the Premium/free entry and comparison.
-Spanish, French, German and Brazilian Portuguese must not fall back to English.
+Spanish, French, German, Brazilian Portuguese and Korean must not fall back to English.
 Keep Japanese and English text, step order, option IDs, answer values, and
 all navigation and consent behavior unchanged. Premium is a shared product name.
 Use the same language for the reminder screen, its two relative day choices,
@@ -17,7 +17,20 @@ From apps/mobile/anicca-ios run
 The Swift check exercises the strings and answer structure. Check wrapping and
 tap targets in the simulator separately using -ANICCA_LANG with each locale.
 
-## Six-language simulator evidence
+## Korean practice path
+
+Resolve ko and ko-KR to ko, and bundle Korean system strings. Use the Korean
+elder script, practice and record screens, share sheet copy and Premium steps.
+Keep all existing message IDs, choices, entitlements and notification times.
+Each daily word and the selected notification must use the same Korean wording.
+A Korean-language UI does not establish the user's region for crisis support.
+In Korea provide the local 109 and 1577-0199 options. Preserve medication and
+immediate-safety routing. Do not add a call or chat surface. Keep recorded
+narration independent of the displayed language. Offer silent start even when
+only the bell is available. Korean audio, device checks
+and store availability each need their own evidence before claiming delivery.
+
+## Simulator evidence
 
 Use one unsigned build from main on a standard GitHub-hosted macOS runner.
 Run the existing gate journey on a fresh iOS 26.2 simulator per language.

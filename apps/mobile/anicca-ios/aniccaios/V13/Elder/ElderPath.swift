@@ -6,13 +6,14 @@ struct ElderLine: Codable, Equatable, Identifiable {
     let face: String
     let ref: String
     let ja, en, es, fr, de, ptBR: String
+    var ko: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, face, ref, ja, en, es, fr, de
+        case id, face, ref, ja, en, es, fr, de, ko
         case ptBR = "pt-BR"
     }
 
-    var text: String { L10n.t6(ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
+    var text: String { L10n.t6(ko: ko, ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
 }
 
 enum ElderScript {

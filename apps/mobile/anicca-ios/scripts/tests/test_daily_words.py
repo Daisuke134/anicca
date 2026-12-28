@@ -1,13 +1,15 @@
-"""The daily words themselves: tailored, sourced, in six languages, safe for a lock screen."""
+"""Daily words: tailored, sourced, localized and safe for a lock screen."""
 from collections import Counter
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import unittest
 
 APP = Path(__file__).resolve().parents[2]
 V13 = APP / "aniccaios/V13"
-LOCALES = ("ja", "en", "es", "fr", "de", "pt-BR")
+LOCALES = ("ja", "en", "es", "fr", "de", "pt-BR", "ko")
 THEMES = ("worry", "anger", "regret", "clinging", "lonely")
 
 
@@ -33,6 +35,40 @@ class DailyWords(unittest.TestCase):
         evening = " ".join(word["ja"] for word in self.words if word["theme"] == "review")
         for practice in ("五戒", "善い", "瞑想"):
             self.assertIn(practice, evening)
+        korean = " ".join(word["ko"] for word in self.words if word["theme"] == "review")
+        for practice in ("오계", "선행", "명상"):
+            self.assertIn(practice, korean)
+
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_korean_words_and_notification_use_the_selected_language(self):
+        state = (V13 / "OnboardingState.swift").read_text()
+        self.assertNotRegex(self.swift, r"L10n\.t6\(\s*ja:")
+        self.assertIn("content.body = word.text", state)
+        self.assertIn('content.title = L10n.lang == "ko" ? "아니짜"', state)
+        self.assertIn('ko: "매일의 한마디"', self.swift)
+        self.assertIn('ko: text', state.split("if action == .later {", 1)[1].split("let again", 1)[0])
+        self.assertIn(".accessibilityAddTraits(theme == option ? .isSelected : [])", self.swift)
+        locale = (V13 / "OnboardingConfig.swift").read_text().split("enum L10n {", 1)[1].split("\n}", 1)[0]
+        line = (V13 / "Elder/ElderPath.swift").read_text().split("enum ElderScript", 1)[0]
+        models = self.swift[self.swift.index("struct DailyWord:"):self.swift.index("struct DailyWordPlan:")]
+        bridge = state.split("private static func word(", 1)[1].split("\n    }", 1)[0]
+        source = line + "\nenum L10n {" + locale + "\n}\n" + models + "\nfunc word(" + bridge + "\n}\n"
+        run = subprocess.run(["swift", "-", str(V13 / "daily-words.json"), str(V13 / "Elder/elder-script.json")],
+                             input=source + """
+let words = try JSONDecoder().decode([DailyWord].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+let lines = try JSONDecoder().decode([ElderLine].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2])))
+for tag in ["ko", "ko-KR", "ko_KR"] {
+    L10n.lang = L10n.resolveLocale(tag)
+    precondition(L10n.lang == "ko" && words.count == 63)
+    precondition(words.allSatisfy { $0.text == $0.ko && !$0.text.isEmpty })
+    precondition(DailyWordTheme.worry.label.contains("걱정"))
+    precondition(words.first { $0.ref == "Dhp 5" }?.source == "법구경 5")
+    precondition(lines.allSatisfy { word($0, theme: "bell").text == $0.ko })
+}
+L10n.lang = "ja"
+precondition(words.allSatisfy { $0.text == $0.ja })
+""", text=True, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr[:1200])
 
     def test_every_word_is_complete_and_short_in_each_language(self):
         for locale in LOCALES:

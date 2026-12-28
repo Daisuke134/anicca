@@ -1,4 +1,4 @@
-"""Exercise the production Swift strings in all six supported languages."""
+"""Exercise the production Swift strings in all seven supported languages."""
 import shutil
 import subprocess
 import tempfile
@@ -18,7 +18,7 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     let question = Copy.prompt(worry: worry)
     let general = Copy.prompt(worry: nil)
     precondition(question.contains(worry) && !general.contains(worry), lang)
-    precondition(!general.contains(where: { "『“«„".contains($0) }), lang)
+    precondition(!general.contains(where: { "『“«„‘".contains($0) }), lang)
     for prompt in [question, general] {
         precondition(prompt.lowercased().contains(firstDay), lang)
         precondition(prompt.hasSuffix(lang == "ja" ? "？" : "?"), lang)
@@ -32,6 +32,8 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     precondition(Copy.trialNotice.contains("Mixpanel") && Copy.trialNotice.contains("ID"), lang)
 }
 
+check("ko", "나를 탓해요", "첫날", ["가벼워졌어요", "조금 가벼워졌어요", "그대로예요", "무거워졌어요"],
+      ["가볍게", "조금 가볍게", "그대로", "무겁"], "답하지 않고 넘어가기", "선택", "답은 전송되지 않습니다.")
 check("ja", "自分を責める", "初日", ["軽くなった", "少し軽くなった", "変わらない", "重くなった"],
       ["軽く感じる", "少し軽く", "変わらない", "重い"], "答えずに進む", "任意", "回答は送信されません。")
 check("en", "Blaming myself", "first day", ["Less", "A little less", "About the same", "More"],
@@ -49,7 +51,7 @@ check("pt-BR", "Eu me culpo", "primeiro dia", ["Menos", "Um pouco menos", "O mes
 
 class ElderReliefCopyTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
-    def test_six_languages(self):
+    def test_seven_languages(self):
         with tempfile.TemporaryDirectory() as tmp:
             main = Path(tmp) / "main.swift"
             main.write_text(HARNESS, encoding="utf-8")
