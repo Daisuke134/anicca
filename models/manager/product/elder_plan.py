@@ -4,12 +4,17 @@ An existing LLM is the elder's head. It never recalls scripture: it picks one of
 SuttaCentral translation (Bhikkhu Sujato, CC0) on 2026-12-28, and tells it for this person. The source shown to the
 person comes from the card. Nothing the person wrote is sent, only the codes in clean_known. On a hard day the phone's
 own fixed words are used, not a model. When anything here fails, the phone keeps its rules.
+A new or cached plan must still respect today's unanswered times and previously heard teachings.
+A person gets at most one plan per local day. The shared limit counts reservations by UTC day,
+including failed generations. Returning a cached plan never consumes another reservation.
+If the reservation is erased during generation, discard that reply even if a new request has taken its place.
 """
 import json
 import re
 import sqlite3
 import time
 import urllib.request
+import uuid
 from contextlib import closing
 
 from .interventions import ELDER_ANSWER_RULES
@@ -126,7 +131,7 @@ def check(plan, known):
         times = []
         wrong = []
         for bell in plan['bells']:
-            hour, minute = re.fullmatch(r'(\d{1,2}):(\d\d)', bell['time']).groups()
+            hour, minute = re.fullmatch(r'([0-9]{1,2}):([0-5][0-9])', bell['time']).groups()
             times.append(int(hour) * 60 + int(minute))
             if not 4 <= len(bell['text'].strip()) <= length:
                 wrong.append(f'a bell is over {length} characters or empty')
@@ -201,6 +206,11 @@ class ElderDays:
         self.path, self.planner, self.daily_limit, self.clock = str(path), planner, daily_limit, clock
         with closing(self.connect()) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS plans (owner TEXT, day INTEGER, plan TEXT, PRIMARY KEY (owner, day))')
+            db.execute('CREATE TABLE IF NOT EXISTS daily_usage (utc_day INTEGER PRIMARY KEY, used INTEGER NOT NULL)')
+            # Old reservations only carry the local date. Count every date that could overlap today once.
+            today = int(self.clock() // 86400)
+            db.execute('INSERT OR IGNORE INTO daily_usage SELECT ?, COUNT(*) FROM plans WHERE day BETWEEN ? AND ? '
+                       'HAVING NOT EXISTS (SELECT 1 FROM daily_usage)', (today, today - 1, today + 1))
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
@@ -209,20 +219,34 @@ class ElderDays:
         known = clean_known(body)
         if known['hard']:
             raise ValueError('a hard day is kept on the phone')
-        day = int((self.clock() + body.get('utc_offset', 0) * 60) // 86400)
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
+            now = self.clock()
+            day = int((now + body.get('utc_offset', 0) * 60) // 86400)
+            utc_day = int(now // 86400)
             row = db.execute('SELECT plan FROM plans WHERE owner = ? AND day = ?', (owner, day)).fetchone()
-            if row and row[0]:
-                return json.loads(row[0])
-            if row or db.execute('SELECT COUNT(*) FROM plans WHERE day = ?', (day,)).fetchone()[0] >= self.daily_limit:
+            if row and row[0] and not row[0].startswith('pending:'):
+                plan = json.loads(row[0])
+                # Stored bells use minutes. Reapply the same checks as new proposals, without paying twice.
+                bells = [dict(time=clock(b['minute']), text=b['text']) for b in plan['bells']]
+                if check({**plan, 'bells': bells}, known):
+                    raise ValueError('stored plan no longer fits')
+                return plan
+            usage = db.execute('SELECT used FROM daily_usage WHERE utc_day = ?', (utc_day,)).fetchone()
+            if row or (usage[0] if usage else 0) >= self.daily_limit:
                 raise OSError('no more plans today')
             # The place is taken before the model is asked: a retry or a failure cannot spend twice.
-            db.execute('INSERT INTO plans VALUES (?, ?, NULL)', (owner, day))
+            reservation = 'pending:' + uuid.uuid4().hex
+            db.execute('INSERT INTO plans VALUES (?, ?, ?)', (owner, day, reservation))
+            db.execute('INSERT INTO daily_usage VALUES (?, 1) ON CONFLICT(utc_day) DO UPDATE SET used = used + 1',
+                       (utc_day,))
         plan = self.planner(body)
         with closing(self.connect()) as db, db:
-            # Nothing is written back for somebody who asked to be deleted in the meantime.
-            db.execute('UPDATE plans SET plan = ? WHERE owner = ? AND day = ?', (json.dumps(plan, ensure_ascii=False), owner, day))
+            # Erasure can be followed by a new reservation for the same person and day.
+            saved = db.execute('UPDATE plans SET plan = ? WHERE owner = ? AND day = ? AND plan = ?',
+                               (json.dumps(plan, ensure_ascii=False), owner, day, reservation))
+            if saved.rowcount != 1:
+                raise ValueError('reservation no longer active')
             db.execute('DELETE FROM plans WHERE day < ?', (day - 30,))
         return plan
 
