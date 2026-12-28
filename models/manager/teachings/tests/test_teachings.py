@@ -37,6 +37,9 @@ def test_quotes_and_operators_in_a_message_are_only_words():
     assert isinstance(teachings.search('raft" OR text:* NEAR( simile'), list)
 
 
-def test_notes_stay_short_and_forbid_invented_quotations():
-    text = teachings.notes('怒りと呼吸と四諦と八正道について')
-    assert len(text) < 2600 and 'Do not attribute it to any modern teacher' in text
+def test_sujato_search_results_are_not_model_notes(monkeypatch):
+    def forbidden(*args):
+        pytest.fail("Chat must not retrieve Sujato translations")
+
+    monkeypatch.setattr(teachings, 'search', forbidden)
+    assert teachings.notes('瞑想すると眠くなります') == ''
