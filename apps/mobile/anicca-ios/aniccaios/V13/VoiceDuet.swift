@@ -11,7 +11,7 @@ struct MemberRecoveryButton: View {
 
     var body: some View {
         if let recovery = app.memberRecovery {
-            Text(L10n.t6(ja: "同じApple Accountでサインインし直してから、もう一度お試しください。",
+            Text(L10n.t6(ko: "같은 Apple 계정으로 다시 로그인한 후 다시 시도해 주세요.", ja: "同じApple Accountでサインインし直してから、もう一度お試しください。",
                          en: "Sign in again with the same Apple Account, then retry.",
                          es: "Vuelve a iniciar sesión con la misma cuenta de Apple e inténtalo de nuevo.",
                          fr: "Reconnectez-vous avec le même compte Apple, puis réessayez.",
@@ -60,7 +60,7 @@ private struct VoiceWithdrawalHold: DynamicProperty {
 }
 
 private var revokeLabel: String {
-    L10n.t6(ja: "音声送信への同意を取り消す", en: "Withdraw live-audio consent", es: "Retirar el permiso de audio",
+    L10n.t6(ko: "음성 전송 동의 철회", ja: "音声送信への同意を取り消す", en: "Withdraw live-audio consent", es: "Retirar el permiso de audio",
             fr: "Retirer l’accord audio", de: "Audio-Einwilligung widerrufen", ptBR: "Retirar consentimento de áudio")
 }
 
@@ -468,21 +468,21 @@ struct VoiceConsentWithdrawal: View {
         if checking {
             ProgressView()
         } else if granted == false {
-            Text(L10n.t6(ja: "音声送信への同意はありません", en: "No active audio consent",
+            Text(L10n.t6(ko: "음성 전송에 동의하지 않은 상태예요.", ja: "音声送信への同意はありません", en: "No active audio consent",
                 es: "No hay consentimiento de audio activo", fr: "Aucun accord audio actif",
                 de: "Keine aktive Audio-Einwilligung", ptBR: "Sem consentimento de áudio ativo"))
         } else if granted == true {
             Button(revokeLabel, role: .destructive) { update(withdraw: true) }
                 .accessibilityIdentifier("v13-audio-withdraw")
         } else {
-            Button(L10n.t6(ja: "音声送信への同意を確認", en: "Check audio consent",
+            Button(L10n.t6(ko: "음성 전송 동의 여부 확인", ja: "音声送信への同意を確認", en: "Check audio consent",
                 es: "Consultar el consentimiento de audio", fr: "Vérifier l’accord audio",
                 de: "Audio-Einwilligung prüfen", ptBR: "Verificar consentimento de áudio")) {
                 update(withdraw: false)
             }
             .accessibilityIdentifier("v13-audio-consent-check")
             if failed {
-                Text(L10n.t6(ja: "同意の状態を確認できませんでした。", en: "Couldn’t verify audio consent.",
+                Text(L10n.t6(ko: "동의 여부를 확인할 수 없었어요.", ja: "同意の状態を確認できませんでした。", en: "Couldn’t verify audio consent.",
                     es: "No se pudo verificar el consentimiento.", fr: "Impossible de vérifier l’accord.",
                     de: "Einwilligung konnte nicht geprüft werden.", ptBR: "Não foi possível verificar o consentimento."))
                 MemberRecoveryButton()

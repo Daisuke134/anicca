@@ -10,6 +10,7 @@
 - 成田さんへの報告は日本語。承認は不要（全部承認済み）。
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
+- [x] [Codex / of-app-1228] 鐘の初回割付を保ち、再計画・許可の取り消し・救済時の比較を検証。
 - [Codex] 公開入口の会社、iPhoneアプリ、研究、Life Managerの説明を日英でそろえる。
 - 12/15 Codex R-02 本番中継503時の自動再送と手動復旧を検証（ChatClient、ChatDeadlineTests）。
 - [Codex] R-07 日英の時点判断144問と現在のみ72問の再生・比較。eval/current-context-1215
@@ -77,14 +78,18 @@
 - [Codex / Manager] D011: 公開OSS成果物と公表Paidの限定source接続。products/managerのadapter/test/資料を所有。既存owner・配信・応募は変更しない。
 - [Codex] 1.12.5 / キーボード送信後の入力欄の再表示を再現・修正。fix/ios-return-duplicate-1215
 - [Codex / Manager] prepared shadowの既存host/CLI/Actions接続。所有: feat/manager-host-shadow-connection-20261023の限定host/CLI/workflow/tests/docs。既定・schedule OFF、単一owner、P0比較のみ。本番推論・新規課金・他laneは変更しない。
+- [x] [Codex / codex-oneflesh-rl] 長老に一日をまかせる時、五戒の途中回答と全回答で守れた数0を分ける。[分担](https://github.com/Daisuke134/anicca-ops/issues/4528#issuecomment-8154703950)。askPlan と回帰試験を担当。
 - [Codex] R-10 iOS受信先の集計と記録欠落の判定。fix/r10-ios-coverage-1215 で担当。
 - [Codex / Anicca distribution goal] claim: `codex-anicca-distribution-goal` / branch `fix/anicca-distribution-end-to-end-20261025` / PR #9003 (new head checks pending after refresh). Own: unified SSOT TODO, notification/paywall fix and six-app measurement cursor. Current cursor=(1): one Affirmation pre-effect occurrence is resolved from run-bound proof; remaining 4,432 Affirmation rows are `history_incomplete`, Widget retains 858 unknown (856 `history_incomplete`, 2 `effect_ref_present`). Preserve all remaining fences; classify 3 unmanaged doctor labels before release/apply.
 - [Codex / Open dashboard evidence] claim: Life Manager PR #9242 and Products PR #868 merged. Own read-only Capafy/ASC evidence, Open snapshot, and this SSOT/BOARD; do not mutate provider accounts, listings, or payments. Products PR #869 merged as `a515fb50280ec76640979a9f1b24e5d26dcda565`; push run #42085389983 completed Capafy/ASC collection, snapshot stage, validation, Netlify deploy and money-path smoke (event=push, success at 18:40:17Z). Public `data.json`=03:07 JST (32 platform rows, 13 product rows, 48 social rows, 5 apps, 4 activity rows, 119 handoffs; reconciliation incomplete), embedded ASC measured_at=18:37:52.864Z, Capafy/Developer Overview observed_at=18:37:43Z. At 03:45 JST, fresh rendered desktop and mobile views showed current Capafy 7/30-day detail metrics and the business dashboard; 7d impressions 33,030, detail views 1,959, conversion 0.04%, 5 orders, 4 new users; 30d impressions 126,886, detail views 8,768, conversion 0.03%, 15 orders, 14 new users. Capafy marketplace sales row still reports a Nov 4 basis, separate from this fresh analytics feed. `metrics.json` remains 02:18 JST with 53 loops/11 businesses/10 agents and is not fetched by `/open/index.html`. Latest natural schedule receipt remains 42055109453 at 15:27:09Z; no 18:32Z receipt was visible by 18:45:13Z. The successful push run does not prove schedule behavior. Dashboard live UI is verified, but feed freshness and provider coverage remain incomplete.
 ## ログ
+- 2026-12-28 22:01 JST [Codex / of-app-1228] 鐘の初回割付を保持し、変更・重複・撤回・救済時の比較を除外。Linux 合成試験32件と予約条件6件を確認。割付から配信は判定しない。実機未検証。
+- 2026-12-28 22:44 JST [Codex / of-app-1228] #10472 で時差をまたぐ初回割付を照合し、音のワークの終了時に未発音と途中終了を除外。合成33試験と終了21例を照合。実機・配布・効果は未確認。
 - 2026-12-27 10:45 JST [Codex] R-08 合成評価で発話要求3件のp95は2300ms、遮断後2件は1100ms。関連38件合格。実機・実送出は未測定。
 - 2026-12-15 00:50 JST [Codex] 最小中継のチャットで DNS 一時障害時の再利用と POST 再送防止を追加。対象15件合格、既存12件失敗。次は配備元と実機の確認。
 - 2026-12-15 [Codex] R-07 時点判断の共通採点を実装。日英288判断の再計算で既存集計に一致。公開の合成診断、実ケース追加0件。
 - 2026-12-14 11:24 JST [Codex] Manager v2.8 §15と詳細仕様を追加。苦しさと追加効果、Tinker RL、4市場。2文書のGit blob一致・既存§1〜14維持を確認。次は独立レビュー、計測実装は未着手。
+- 2026-12-29 00:23 JST [Codex / codex-oneflesh-rl] 計画用の五戒を直近7暦日の完答だけに限定。未回答と途中回答を除き完答の0を保持。Swiftの回帰試験と既存の実践・計画を照合。実機配信と効果は未確認。
 - 2026-12-15 02:20 JST / Codex / R-10、iOSの受信先を選択し、記録不明と同意後0件を区別。製品191件成功、3件スキップ。本番件数は未測定。
 - 2026-11-28 22:19 JST / Cursor cloud / anicca-ops#731: ペイウォール初期画面を年額1カード＋トライアルに変更し、週額・買い切りは「その他のプラン」へ折りたたみ。信頼表示1行をCTA直下に追加。RevenueCatの商品・価格・バージョンは未変更、未マージ。次: PRレビュー。シミュレータ撮影とASC提出は対象外。
 - 2026-11-22 JST / Codex / #9414: Living Homeブランド画像共有・起動/完了計測を実装、既定OFF。Python回帰4件PASS、Xcode/E2E/TestFlight未実施。次: PRレビューと#520/readback後の出荷検証。

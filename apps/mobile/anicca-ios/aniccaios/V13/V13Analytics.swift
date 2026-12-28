@@ -71,6 +71,10 @@ enum V13Analytics {
         ])
     }
 
+    static func milestone(_ milestone: PracticeProgress.Milestone) {
+        AnalyticsManager.shared.track(.elderMilestone, properties: ["flow": flow, "milestone": milestone.rawValue])
+    }
+
     /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
     /// `by` は「気づいた」だけに付ける。自分で開いて押したか、鐘に気づかされて押したか。

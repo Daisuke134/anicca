@@ -19,7 +19,7 @@ enum PaywallIntro {
     }
 
     static func inDays(_ days: Int) -> String {
-        L10n.t6(ja: "\(days)日後", en: "In \(days) days", es: "En \(days) días", fr: "Dans \(days) jours", de: "In \(days) Tagen", ptBR: "Em \(days) dias")
+        L10n.t6(ko: "\(days)일 후", ja: "\(days)日後", en: "In \(days) days", es: "En \(days) días", fr: "Dans \(days) jours", de: "In \(days) Tagen", ptBR: "Em \(days) dias")
     }
 
     /// ストアが実際にこの人へ出す無料期間の日数。出ない人、確かめられない人には nil。日数をコードに書かない。
@@ -88,7 +88,7 @@ enum RenewalNotice {
         store.set(trial, forKey: Saved.trial)
         guard fire > Date() else { return }
         let content = UNMutableNotificationContent()
-        content.title = L10n.t("アニッチャ", "Anicca")
+        content.title = L10n.t("アニッチャ", "Anicca", ko: "아니짜")
         content.body = ElderScript.notice(trial ? "offer.ending" : "offer.renew")?.text ?? ""
         content.sound = ReminderPlanner.bellSound
         let trigger = UNCalendarNotificationTrigger(
@@ -212,7 +212,7 @@ struct PaywallEntryStepView: View {
     private var go: String {
         guard let trialDays else { return ui("d.try") }
         let d = PaywallIntro.spelled(trialDays)
-        return L10n.t6(ja: "\(d)日間、無料でためす", en: "Try \(d) days free", es: "Probar \(d) días gratis",
+        return L10n.t6(ko: "\(d)일 무료로 해 보기", ja: "\(d)日間、無料でためす", en: "Try \(d) days free", es: "Probar \(d) días gratis",
                        fr: "Essayer \(d) jours gratuits", de: "\(d) Tage kostenlos testen", ptBR: "Testar \(d) dias grátis")
     }
 
@@ -287,8 +287,8 @@ struct PaywallReminderStepView: View {
             if trialDays > 3 {
                 Button { chosen = notice == 2 ? 3 : 2 } label: {
                     Text(notice == 2
-                         ? L10n.t6(ja: "3日前がいい", en: "Make it 3 days before", es: "Mejor 3 días antes", fr: "Plutôt 3 jours avant", de: "Lieber 3 Tage vorher", ptBR: "Prefiro 3 dias antes")
-                         : L10n.t6(ja: "2日前がいい", en: "Make it 2 days before", es: "Mejor 2 días antes", fr: "Plutôt 2 jours avant", de: "Lieber 2 Tage vorher", ptBR: "Prefiro 2 dias antes"))
+                         ? L10n.t6(ko: "3일 전이 좋아요", ja: "3日前がいい", en: "Make it 3 days before", es: "Mejor 3 días antes", fr: "Plutôt 3 jours avant", de: "Lieber 3 Tage vorher", ptBR: "Prefiro 3 dias antes")
+                         : L10n.t6(ko: "2일 전이 좋아요", ja: "2日前がいい", en: "Make it 2 days before", es: "Mejor 2 días antes", fr: "Plutôt 2 jours avant", de: "Lieber 2 Tage vorher", ptBR: "Prefiro 2 dias antes"))
                         .underline()
                         .font(.system(.footnote, design: .rounded).weight(.bold))
                         .foregroundStyle(PaywallLook.glow)
@@ -350,7 +350,7 @@ struct PaywallBegunStepView: View {
     }
     private var title: String {
         let days = PaywallIntro.spelled(max(1, Int((trial.end.timeIntervalSince(trial.start) / 86_400).rounded())))
-        return L10n.t6(ja: "\(days)日間が、はじまったよ", en: "Your \(days) days have begun", es: "Tus \(days) días han empezado",
+        return L10n.t6(ko: "\(days)일이 시작됐단다", ja: "\(days)日間が、はじまったよ", en: "Your \(days) days have begun", es: "Tus \(days) días han empezado",
                        fr: "Tes \(days) jours ont commencé", de: "Deine \(days) Tage haben begonnen", ptBR: "Seus \(days) dias começaram")
     }
 
@@ -360,20 +360,20 @@ struct PaywallBegunStepView: View {
         } content: {
             VStack(spacing: AstryxTokens.space.s2) {
                 PaywallDayRow(day: ui("d.today"), detail: L10n.t6(
-                    ja: "日中は、1時間まで好きな長さで座れる", en: "In the daytime, sit any length up to 1 hour",
+                    ko: "낮에는 1시간까지 원하는 만큼 앉을 수 있단다", ja: "日中は、1時間まで好きな長さで座れる", en: "In the daytime, sit any length up to 1 hour",
                     es: "De día, siéntate el tiempo que quieras, hasta 1 hora", fr: "En journée, assieds-toi le temps que tu veux, jusqu’à 1 heure",
                     de: "Tagsüber sitzt du, so lange du willst, bis zu 1 Stunde", ptBR: "De dia, sente o tempo que quiser, até 1 hora"))
                 if let ask = RenewalNotice.fires(end: trial.end, trial: true), ask > Date() {
                     PaywallDayRow(day: date(ask), detail: told
-                        ? L10n.t6(ja: "もうすぐ終わると、わたしが知らせる", en: "I will tell you it is ending soon", es: "Te avisaré de que termina pronto",
+                        ? L10n.t6(ko: "곧 끝난다고 내가 알려 줄게", ja: "もうすぐ終わると、わたしが知らせる", en: "I will tell you it is ending soon", es: "Te avisaré de que termina pronto",
                                   fr: "Je te préviendrai que la fin approche", de: "Ich sage dir, dass es bald endet", ptBR: "Vou avisar que está acabando")
-                        : L10n.t6(ja: "この日から、アプリを開いた時に聞く", en: "From this day, I will ask when you open the app",
+                        : L10n.t6(ko: "이날부터 앱을 열면 물어볼게", ja: "この日から、アプリを開いた時に聞く", en: "From this day, I will ask when you open the app",
                                   es: "Desde ese día, te preguntaré al abrir la app", fr: "Dès ce jour, je te demanderai à l’ouverture de l’app",
                                   de: "Ab diesem Tag frage ich, wenn du die App öffnest", ptBR: "A partir desse dia, vou perguntar ao abrir o app"),
                         lit: true)
                 }
                 PaywallDayRow(day: date(trial.end), detail: L10n.t6(
-                    ja: "ここから有料。24時間前までに止めれば、お金はかからない", en: "Paid from here. Cancel at least 24 hours before and you pay nothing",
+                    ko: "여기부터 유료. 24시간 전까지 해지하면 요금이 없습니다", ja: "ここから有料。24時間前までに止めれば、お金はかからない", en: "Paid from here. Cancel at least 24 hours before and you pay nothing",
                     es: "Desde aquí se paga. Si cancelas al menos 24 horas antes, no pagas nada", fr: "Payant à partir d’ici. Annule au moins 24 heures avant et tu ne paies rien",
                     de: "Ab hier kostet es. Kündige mindestens 24 Stunden vorher und du zahlst nichts", ptBR: "A partir daqui é pago. Cancele pelo menos 24 horas antes e não paga nada"))
             }
