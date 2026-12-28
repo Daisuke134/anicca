@@ -119,10 +119,37 @@ final class ElderRecord: ObservableObject {
         ReminderPlanner.scheduleNextDays()
     }
 
-    /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。`seconds` は座った・歩いた長さで、始めた時刻を出すため。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, as sitting: String? = nil) {
+    /// 休止や画面復帰があっても、終了時刻から開始を推定しない。識別子と開始時刻は保存・送信しない。
+    private struct Sitting {
+        let at: Date
+        let owner: ChatClient.Owner
+        let generation: UUID
+    }
+    private static var running: [UUID: Sitting] = [:]
+
+    static func beginSitting(at date: Date = Date()) -> UUID? {
+        guard let owner = ChatClient.currentOwner() else { return nil }
+        let id = UUID()
+        running[id] = Sitting(at: date, owner: owner, generation: AppState.shared.chatGeneration)
+        remember { $0.beginSitting(at: date) }
+        return id
+    }
+
+    static var activeStarts: [Date] {
+        let owner = ChatClient.currentOwner(), generation = AppState.shared.chatGeneration
+        return running.values.compactMap { $0.owner == owner && $0.generation == generation ? $0.at : nil }
+    }
+
+    static func endSitting(_ id: UUID?, seconds: Int) -> Date? {
+        guard let id, let session = running.removeValue(forKey: id),
+              session.owner == ChatClient.currentOwner(), session.generation == AppState.shared.chatGeneration else { return nil }
+        if seconds < 30 { remember { $0.cancelSitting(at: session.at) } }
+        return session.at
+    }
+
+    /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。座る・歩くときは実際に始めた時刻を渡す。
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, as sitting: String? = nil, start: Date = Date()) {
         V13Analytics.practiced(kind)
-        let start = Date().addingTimeInterval(-Double(seconds))
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
         remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: max(kind == .sit || kind == .walk ? 1 : 0, seconds / 60)) }
@@ -135,20 +162,31 @@ final class ElderRecord: ObservableObject {
     static func askPlan() {
         let owner = ChatClient.currentOwner(), today = dayKey(), lang = L10n.lang
         let memory = ElderMemory.load(for: owner)
-        guard !asking, memory.asksPlan(on: today), DailyWordPlan.current?.own == nil, owner != nil, let base = ManagerConfig.baseURL else { return }
+        guard !asking, memory.asksPlan(on: today), DailyWordPlan.current?.own == nil, let owner, let base = ManagerConfig.baseURL else { return }
         #if targetEnvironment(simulator)
         guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
         #endif
         let practice = current
-        let kept = ElderPath.week(ending: today).compactMap { log()?.days[$0]?.precepts }.filter { !$0.isEmpty }.map { $0.values.filter { $0 }.count }
+        let history = log()?.days ?? [:]
+        let kept = ElderPath.week(ending: today).compactMap { key -> Int? in
+            let answers = ElderPath.precepts.indices.compactMap { history[key]?.precepts[$0] }
+            guard answers.count == ElderPath.precepts.count else { return nil }
+            return answers.filter { $0 }.count
+        }
         let known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
+        // 認証待ちの間に一度取り消して再びまかせた場合も、古い依頼は送らない。
+        let generation = AppState.shared.chatGeneration, revision = memory.lotRevision
+        let permitted: @MainActor () -> Bool = {
+            guard ChatClient.currentOwner() == owner, AppState.shared.chatGeneration == generation,
+                  dayKey() == today, DailyWordPlan.current?.own == nil else { return false }
+            let now = ElderMemory.load(for: owner)
+            return now.lotRevision == revision && now.asksPlan(on: today)
+        }
         asking = true
         Task { @MainActor in
             defer { asking = false }
-            let answer = await ChatClient(baseURL: base).elderPlan(known)
-            // つながらなかった時だけ、次に開いた時にもう一度たずねる。待つ間に、まかせるのをやめた人には使わない。
-            guard case let .answered(made) = answer, ChatClient.currentOwner() == owner,
-                  ElderMemory.load(for: owner).asksPlan(on: today) else { return }
+            let answer = await ChatClient(baseURL: base).elderPlan(known, for: owner, permitted: permitted)
+            guard case let .answered(made) = answer, permitted() else { return }
             remember {
                 $0.planAsked = today
                 guard var made, made.isFit else { return }
@@ -165,8 +203,12 @@ final class ElderRecord: ObservableObject {
     static func remember(_ change: (inout ElderMemory) -> Void) {
         let owner = ChatClient.currentOwner()
         var memory = ElderMemory.load(for: owner)
+        let previous = memory.hardDay
         change(&memory)
         memory.save(for: owner)
+        if let day = memory.hardDay, day != previous, day == dayKey(), let owner {
+            ReminderPlanner.replanBells(for: owner)
+        }
     }
 
     func practice(_ change: (inout PracticeLog.Day) -> Void) {

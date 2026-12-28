@@ -548,7 +548,7 @@ struct ElderRoomView: View {
         } else if day >= 10, !memory.offeredTen, memory.hardDay != ElderRecord.dayKey(),
                   memory.relief?.avoidsMoney(on: ElderRecord.dayKey()) != true, !ChatView.isEntitled() {
             act = .ten
-        } else if day >= 30, memory.monthShown != true, MonthView.rows(record).contains(where: { $0.last > 0 }) {
+        } else if day >= 30, memory.monthShown != true, MonthView.rows(record).contains(where: { $0.last.positive }) {
             act = .month
         } else {
             askIfDue(phase)
@@ -752,18 +752,39 @@ private struct MonthView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
 
-    struct Row: Identifiable { let id: String; let first, last: Int }
+    struct Row: Identifiable {
+        let id: String
+        let first, last: Week
+        var comparable: Bool { first.recordedDays > 0 && first.recordedDays == last.recordedDays }
+    }
+
+    struct Week {
+        let value: Int?
+        let recordedDays: Int
+        var positive: Bool { (value ?? 0) > 0 }
+
+        init(sum: Int, days: Int) {
+            value = days > 0 ? sum : nil
+            recordedDays = days
+        }
+    }
 
     @MainActor static func rows(_ record: ElderRecord) -> [Row] {
         guard let start = record.memory.firstDay else { return [] }
-        func row(_ id: String, _ value: (PracticeLog.Day) -> Int) -> Row {
-            let sums = ElderPath.month(from: start) { record.days[$0].map(value) ?? 0 }
-            return Row(id: id, first: sums.first, last: sums.last)
+        func row(_ id: String, _ value: (PracticeLog.Day) -> Int?) -> Row {
+            let sums = ElderPath.month(from: start) { record.days[$0].flatMap(value) ?? 0 }
+            let days = ElderPath.month(from: start) { record.days[$0].flatMap(value) == nil ? 0 : 1 }
+            return Row(id: id, first: Week(sum: sums.first, days: days.first),
+                       last: Week(sum: sums.last, days: days.last))
         }
-        return [row("month.sit") { $0.minutes ?? 0 },
-                row("month.kept") { day in (0..<5).allSatisfy { day.precepts[$0] == true } ? 1 : 0 },
-                row("month.deeds") { $0.deeds ?? 0 },
-                row("month.aware") { $0.aware ?? 0 }]
+        return [row("month.sit") { $0.minutes },
+                row("month.kept") { day in
+                    let answers = ElderPath.precepts.indices.compactMap { day.precepts[$0] }
+                    guard answers.count == ElderPath.precepts.count else { return nil }
+                    return answers.allSatisfy { $0 } ? 1 : 0
+                },
+                row("month.deeds") { $0.deeds },
+                row("month.aware") { $0.aware }]
     }
 
     var body: some View {
@@ -771,8 +792,8 @@ private struct MonthView: View {
             ForEach(Self.rows(record)) { row in
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                     Text(ui(row.id)).font(ElderFont.small).foregroundStyle(ElderInk.soft)
-                    bar(ui("pa.1"), row.first, of: max(row.first, row.last), lit: false)
-                    bar(ui("wk.4"), row.last, of: max(row.first, row.last), lit: true)
+                    weekLine(ui("pa.1"), row.first, in: row, lit: false)
+                    weekLine(ui("wk.4"), row.last, in: row, lit: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
@@ -783,18 +804,35 @@ private struct MonthView: View {
         .task { ElderVoice.shared.say("month.look") }
     }
 
-    private func bar(_ name: String, _ value: Int, of top: Int, lit: Bool) -> some View {
-        HStack(spacing: AstryxTokens.space.s2) {
-            Text(name).font(ElderFont.small)
-            GeometryReader { space in
-                Capsule().fill(ElderInk.veil).overlay(alignment: .leading) {
-                    Capsule().fill(lit ? ElderInk.lamp : ElderInk.soft)
-                        .frame(width: value == 0 ? 0 : max(space.size.height, space.size.width * Double(value) / Double(max(top, 1))))
+    private func weekLine(_ name: String, _ week: Week, in row: Row, lit: Bool) -> some View {
+        let precepts = row.id == "month.kept"
+        return VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+            HStack(spacing: AstryxTokens.space.s2) {
+                Text(name).font(ElderFont.small)
+                if let value = week.value {
+                    if row.comparable {
+                        let top = max(row.first.value ?? 0, row.last.value ?? 0, 1)
+                        GeometryReader { space in
+                            Capsule().fill(ElderInk.veil).overlay(alignment: .leading) {
+                                Capsule().fill(lit ? ElderInk.lamp : ElderInk.soft)
+                                    .frame(width: value == 0 ? 0 : max(space.size.height, space.size.width * Double(value) / Double(top)))
+                            }
+                        }
+                        .frame(height: AstryxTokens.space.s5)
+                        .accessibilityHidden(true)
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                    Text("\(value)").font(ElderFont.label.monospacedDigit())
+                } else {
+                    Spacer(minLength: 0)
+                    Text(ui(precepts ? "month.unanswered" : "month.none")).font(ElderFont.small)
                 }
             }
-            .frame(height: AstryxTokens.space.s5)
-            .accessibilityHidden(true)
-            Text("\(value)").font(ElderFont.label.monospacedDigit())
+            if week.recordedDays > 0 {
+                let coverage = ui(precepts ? "month.answered" : "month.logged")
+                Text("\(coverage) \(week.recordedDays)/7").font(ElderFont.small).foregroundStyle(ElderInk.soft)
+            }
         }
     }
 }

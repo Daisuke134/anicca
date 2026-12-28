@@ -86,7 +86,13 @@ struct ElderMemory: Codable, Equatable {
     var lastSitDay: String?
     var firstDay: String?
     var lastDay: String?
-    var hardDay: String?
+    var hardDay: String? {
+        didSet {
+            // 再予約が走る前にアプリを閉じても、これからの鐘だけを比較から外す。
+            guard let day = hardDay, day != oldValue else { return }
+            excludeUnplanned(after: Date(), keeping: [], only: day)
+        }
+    }
     var offeredTen = false
     /// 二十の一座を、つかったか。一度きり。
     var tasteUsed: Bool?
@@ -111,7 +117,15 @@ struct ElderMemory: Codable, Equatable {
     /// 予約した鐘。二時間たったら結果を一度だけ送って消す。
     var rung: [Rung]?
     /// 鐘のくじを聞いたうえで「まかせる」を押したか。押していない人の鐘は、くじで休ませない。
-    var lots: Bool?
+    var lots: Bool? {
+        didSet {
+            guard lots != true || oldValue != true else { return }
+            // 同じ日のくじを引き直さない。古い draws だけが戻っても前回の比較は復活させない。
+            lotRevision = UUID()
+            for day in (draws ?? [:]).keys { draws?[day]?.assignments = nil }
+        }
+    }
+    private(set) var lotRevision: UUID?
     /// 日ごとに引いたくじ。直近七日分。
     var draws: [String: Draw]?
     /// AIの長老が考えた一日。作った日と、その次の日に使う。
@@ -137,6 +151,9 @@ struct ElderMemory: Codable, Equatable {
         let roll: Int
         /// 一つの鐘が鳴る確率。
         static let chance = 0.8
+        // 旧版のくじには初回の割付がない。再予約から補わない。
+        var assignments: [String: Assignment]?
+        var revision: UUID?
 
         /// つらいと言った日は、必ず鳴らす。
         func lot(_ slot: Int, hard: Bool) -> Lot {
@@ -146,6 +163,7 @@ struct ElderMemory: Codable, Equatable {
 
     struct Lot: Codable, Equatable {
         let id: String
+        /// 送る側への割付。予約の成功・端末への配信・本人の受領を表さない。
         let sent: Bool
         let chance: Double
     }
@@ -153,12 +171,59 @@ struct ElderMemory: Codable, Equatable {
     mutating func draw(on day: String, id: String = UUID().uuidString, roll: Int = .random(in: 0..<10)) -> (draw: Draw, new: Bool)? {
         guard lots == true else { return nil }
         if let known = draws?[day] { return (known, false) }
-        let drawn = Draw(id: id, roll: roll)
+        let drawn = Draw(id: id, roll: roll, assignments: [:], revision: lotRevision)
         var all = draws ?? [:]
         all[day] = drawn
         for old in all.keys.sorted().dropLast(7) { all[old] = nil }
         draws = all
         return (drawn, true)
+    }
+
+    /// 初回の割付と、比較から外すかを端末内にだけ残す。理由は記録しない。
+    struct Assignment: Codable, Equatable {
+        let original: Rung
+        var excluded: Bool
+        var taken = false
+        /// 再予約で古い鐘を外してから新しい鐘を保存するまでの未完数。
+        var replacing: Int?
+
+        func matches(_ bell: Rung) -> Bool {
+            var plan = bell
+            plan.practised = original.practised
+            return plan == original
+        }
+    }
+
+    /// 今回の予約は従来どおり lot.sent で決め、変更後に元へ戻しても比較には戻さない。
+    mutating func register(_ bell: Rung, on day: String, firstPlan: Bool, duplicate: Bool = false) -> Bool {
+        guard lots == true, let lot = bell.lot, let draw = draws?[day],
+              draw.revision == lotRevision, let slots = draw.assignments else { return false }
+        if let prior = slots[lot.id] {
+            if firstPlan || duplicate || !prior.matches(bell) { draws?[day]?.assignments?[lot.id]?.excluded = true }
+            return false
+        }
+        guard firstPlan, !duplicate else { return false }
+        let eligible = lot.chance == Draw.chance && hardDay != day
+        draws?[day]?.assignments?[lot.id] = Assignment(original: bell, excluded: !eligible)
+        return eligible
+    }
+
+    mutating func excludeUnplanned(after now: Date, keeping ids: Set<String>, only date: String? = nil) {
+        for (day, draw) in draws ?? [:] where date == nil || day == date {
+            for (id, slot) in draw.assignments ?? [:] where slot.original.at > now && !ids.contains(id) {
+                draws?[day]?.assignments?[id]?.excluded = true
+            }
+        }
+    }
+
+    /// 移動後の現地日付で引き直さず、保存時の割付を探す。複数の日に同じIDがあれば使わない。
+    func comparable(_ bell: Rung) -> Bool {
+        guard lots == true, bell.unfinished == nil, let lot = bell.lot,
+              lot.chance == Draw.chance, let draws else { return false }
+        let matches = draws.values.filter { $0.assignments?[lot.id] != nil }
+        guard matches.count == 1, let draw = matches.first, draw.revision == lotRevision,
+              let slot = draw.assignments?[lot.id] else { return false }
+        return !slot.excluded && slot.replacing == nil && slot.matches(bell)
     }
 
     struct Practised: Codable, Equatable {
@@ -175,6 +240,59 @@ struct ElderMemory: Codable, Equatable {
         let why: String
         var practised = false
         var lot: Lot?
+        /// この鐘の後、始めたが結果がまだ分からない一座の数。端末だけ。開始時刻は保存しない。
+        var unfinished: Int?
+
+        func includes(_ date: Date) -> Bool { (0..<7200).contains(date.timeIntervalSince(at)) }
+    }
+
+    /// 三秒の準備中に、開始予定より早い鐘の予約が作り直されることもある。
+    mutating func appendRung(_ bells: [Rung], activeStarts: [Date]) {
+        for var bell in bells {
+            var unfinished = activeStarts.filter(bell.includes).count
+            if let id = bell.lot?.id {
+                for (day, draw) in draws ?? [:] {
+                    guard let slot = draw.assignments?[id], let previous = slot.replacing,
+                          slot.matches(bell) else { continue }
+                    unfinished = max(unfinished, previous)
+                    draws?[day]?.assignments?[id]?.replacing = nil
+                }
+            }
+            if unfinished > 0 { bell.unfinished = unfinished }
+            if rung == nil { rung = [] }
+            rung?.append(bell)
+        }
+    }
+
+    /// 通知の再予約を端末に頼んでいる間にも、準備中の開始・停止が起こり得る。
+    private mutating func adjustReplacement(at start: Date, by delta: Int) {
+        for (day, draw) in draws ?? [:] {
+            for (id, slot) in draw.assignments ?? [:] {
+                guard let n = slot.replacing, slot.original.includes(start) else { continue }
+                draws?[day]?.assignments?[id]?.replacing = n + delta > 0 ? n + delta : nil
+            }
+        }
+    }
+
+    mutating func beginSitting(at start: Date) {
+        adjustReplacement(at: start, by: 1)
+        rung = rung?.map { bell in
+            guard !bell.practised, bell.includes(start) else { return bell }
+            var bell = bell
+            bell.unfinished = (bell.unfinished ?? 0) + 1
+            return bell
+        }
+    }
+
+    /// 三十秒に満たない停止が確かめられた分だけを取り消す。強制終了した前の一座は未確認のまま。
+    mutating func cancelSitting(at start: Date) {
+        adjustReplacement(at: start, by: -1)
+        rung = rung?.map { bell in
+            guard let n = bell.unfinished, bell.includes(start) else { return bell }
+            var bell = bell
+            bell.unfinished = n > 1 ? n - 1 : nil
+            return bell
+        }
     }
 
     mutating func practise(at date: Date, day: String, minute: Int, sat: Bool, kind: String? = nil, minutes: Int = 0) {
@@ -182,16 +300,47 @@ struct ElderMemory: Codable, Equatable {
         if let kind { recent = Array(((recent ?? []) + [.init(minute: minute, kind: kind, minutes: minutes)]).suffix(14)) }
         rung = rung?.map { bell in
             var bell = bell
-            if (0..<7200).contains(date.timeIntervalSince(bell.at)) { bell.practised = true }
+            if bell.includes(date) {
+                bell.practised = true
+                bell.unfinished = nil
+            }
             return bell
         }
     }
 
     /// 二時間たった鐘を取り出す。まだ鳴っていない鐘は、予約を作り直すのでここで捨てる。
-    mutating func takeRung(now: Date) -> [Rung] {
-        let past = (rung ?? []).filter { $0.at <= now }
-        rung = past.filter { now.timeIntervalSince($0.at) < 7200 }
-        return past.filter { now.timeIntervalSince($0.at) >= 7200 }
+    /// 期限内に始めた一座が終わるまでは、実践の有無を確定しない。判定の二時間は延ばさない。
+    mutating func takeRung(now: Date, activeStarts: [Date] = []) -> [Rung] {
+        func ready(_ bell: Rung) -> Bool {
+            now.timeIntervalSince(bell.at) >= 7200 &&
+                !activeStarts.contains(where: bell.includes)
+        }
+        let pending = rung ?? []
+        let past = pending.filter { $0.at <= now }
+        rung = past.filter { !ready($0) }
+        for bell in pending where bell.at > now {
+            guard let n = bell.unfinished, let id = bell.lot?.id else { continue }
+            for (day, draw) in draws ?? [:] where draw.assignments?[id] != nil {
+                draws?[day]?.assignments?[id]?.replacing = n
+            }
+        }
+        let byID = Dictionary(grouping: pending.compactMap { $0.lot?.id }, by: { $0 })
+        var taken = Set<String>()
+        for (day, draw) in draws ?? [:] {
+            for (id, slot) in draw.assignments ?? [:] {
+                if slot.taken { taken.insert(id) }
+                if (byID[id]?.count ?? 0) > 1 { draws?[day]?.assignments?[id]?.excluded = true }
+                if byID[id] != nil && ready(slot.original) {
+                    draws?[day]?.assignments?[id]?.taken = true
+                }
+            }
+        }
+        return past.filter { bell in
+            // 再起動で進行中の座が途切れた場合、無実践とみなさず結果を欠測にする。
+            guard ready(bell), bell.unfinished == nil else { return false }
+            guard let id = bell.lot?.id else { return true }
+            return byID[id]?.count == 1 && !taken.contains(id)
+        }
     }
 
     /// ずらした先でも五回続けて返事のない鐘を、休みにする。修行の時刻を知らない人には、鐘を一つは残す。
@@ -249,16 +398,66 @@ struct ElderMemory: Codable, Equatable {
 struct ElderBeats: Equatable {
     enum Mark: Equatable { case now, late, missed }
     static let gap = 5.0
+    private static let lead = 0.45
     private(set) var taps: [Int: Double] = [:]
+    private var skipped: Set<Int> = []
 
-    /// `second` は最初の音からの秒。音のすぐ前に押した時は、その音の分。同じ音に二度目は数えない。
+    private var requested: [Int: Double] = [:]
+    private var pending: [Int: [Double]] = [:]
+
+    /// 五秒の間隔を保つ。先押し幅以上に遅れた音を追いかけて鳴らすと、次の音の反応と混ざる。
+    mutating func shouldPlay(_ beat: Int, at second: Double) -> Bool {
+        guard requested[beat] == nil, !skipped.contains(beat) else { return false }
+        let early = pending.removeValue(forKey: beat) ?? []
+        guard second < Double(beat) * Self.gap + Self.lead else {
+            skipped.insert(beat)
+            taps[beat] = nil
+            return false
+        }
+        requested[beat] = second
+        taps[beat] = early.first { $0 >= second - Self.lead }.map { $0 - second }
+        return true
+    }
+
+    /// おくれを知らせる鐘も、拍を実際に頼んだ時点の速さと出力の遅れに合わせる。
+    func gongTime(_ beat: Int, latency: Double) -> Double? {
+        requested[beat].map { $0 + limit + latency }
+    }
+
+    /// 実際に出した音から、次の音の先押しが始まるまで。
+    fileprivate func contains(_ beat: Int, at second: Double) -> Bool {
+        guard let start = requested[beat] else { return false }
+        return start <= second && second < Double(beat + 1) * Self.gap - Self.lead
+    }
+
+    /// 速さは音を頼んだ時刻から測る。先押しは実際に音を頼んでから範囲内の最初の一回を確定する。
     @discardableResult
     mutating func tap(at second: Double) -> Int? {
-        guard second >= -0.45 else { return nil }
-        let beat = Int(((second + 0.45) / Self.gap).rounded(.down))
+        guard second >= -Self.lead else { return nil }
+        let beat = Int(((second + Self.lead) / Self.gap).rounded(.down))
+        guard !skipped.contains(beat) else { return nil }
+        if requested[beat] == nil { pending[beat, default: []].append(second) }
         guard taps[beat] == nil else { return nil }
-        taps[beat] = second - Double(beat) * Self.gap
+        let start = requested[beat] ?? Double(beat) * Self.gap
+        guard second >= start - Self.lead else { return nil }
+        taps[beat] = second - start
         return beat
+    }
+
+    /// 鳴らなかった音への先押しは、速さの集計にも含めない。
+    /// まだ押せる最後の音だけを未判定にする。時刻は tap と同じく音の遅れを引いた値。
+    mutating func finish(played: Int, at second: Double) -> Int {
+        var issued = (0..<played).filter { !skipped.contains($0) }
+        if let last = issued.last, taps[last] == nil, second < Double(last + 1) * Self.gap - Self.lead {
+            issued.removeLast()
+        }
+        var answers: [Int: Double] = [:]
+        for (index, beat) in issued.enumerated() { answers[index] = taps[beat] }
+        taps = answers
+        skipped.removeAll()
+        requested.removeAll()
+        pending.removeAll()
+        return issued.count
     }
 
     /// その人の、いつもの速さ（まん中の値）。
@@ -285,26 +484,39 @@ struct ElderBeats: Equatable {
         let limit = self.limit
         return (0..<count).map { beat in taps[beat].map { $0 > limit ? .late : .now } ?? .missed }
     }
+
+    /// 無反応や中断だけでは、遅れたとも、ずっと集中できたとも言わない。
+    func endLine(_ count: Int) -> String? {
+        let results = marks(count)
+        if results.contains(.late) { return "work.late" }
+        guard !results.isEmpty, !results.contains(.missed) else { return nil }
+        return "work.here"
+    }
 }
 
-/// おくれた時の鐘。その場で鳴らすか、同じ数だけ10〜30秒あとに鳴らす。ちがいは「いつ」だけなので、二つをくらべられる。
+/// おくれた時の鐘。その場か、2〜6拍あとに鳴らす。終了や拍の見送りで鳴らないこともある。
 struct ElderGongs: Equatable {
     let later: Bool
     private(set) var rung: [Int] = []
+    private var checkedBeat: Int?
     private var row = 0
     private var due: Set<Int> = []
 
     init(later: Bool) { self.later = later }
 
-    /// この音で鐘を鳴らすか。`lapsed` は、いまの音に間に合わなかった。`back` は、前の音には押した。
-    /// 三回続けて押さなければ、押すまで静かに待つ。
-    mutating func rings(_ beat: Int, of count: Int, lapsed: Bool, back: Bool, roll: Double) -> Bool {
-        if back { row = 0 }
-        let calls = lapsed && row < 3
+    /// 両群とも待ち時間を終えてから一度だけ判定し、直後に呼び出す鐘だけを記録する。
+    mutating func rings(_ beat: Int, of count: Int, beats: ElderBeats, at second: Double, roll: Double) -> Bool {
+        guard beat > (checkedBeat ?? -1), beat < count, beats.contains(beat, at: second) else { return false }
+        // 拍が飛んでも、直前に鳴らした音を遅れて押していれば再開する。
+        if let previous = checkedBeat, beats.taps[previous] != nil { row = 0 }
+        checkedBeat = beat
+        let calls = beats.taps[beat] == nil && row < 3
         if calls { row += 1 }
         if calls, later {
-            // ponytail: 終わりの近くでおくれた分は鳴らずに終わる。数の差は `gongs` で見える。
-            if let free = (beat + 2 + Int(roll * 5)..<max(count, beat + 7)).first(where: { !due.contains($0) }) { due.insert(free) }
+            let target = beat + 2 + Int(roll * 5)
+            if target < count, let free = (target..<count).first(where: { !due.contains($0) }) {
+                due.insert(free)
+            }
         }
         let rings = later ? due.remove(beat) != nil : calls
         if rings { rung.append(beat) }
@@ -314,6 +526,7 @@ struct ElderGongs: Equatable {
 
 /// 気づいたら押すワーク。自分で気づいた数と、合図で気づいた数を分けて数える。
 struct ElderNotices: Equatable {
+    static let responseWindow = 7.0
     private(set) var own = 0
     private(set) var called = 0
     /// `called` のうち、声でもどった数。
@@ -332,7 +545,7 @@ struct ElderNotices: Equatable {
     struct Return: Equatable { let own: Bool; let after: Double }
 
     mutating func call(at second: Double, voice: Bool = false) {
-        pass()
+        finish(at: second)
         call = second
         self.voice = voice
     }
@@ -344,10 +557,16 @@ struct ElderNotices: Equatable {
         self.call = nil
     }
 
+    /// 次の合図が来ないまま終わっても、七秒待てた合図だけを一度数える。
+    mutating func finish(at second: Double) {
+        if let call, second - call >= Self.responseWindow { pass() }
+        call = nil
+    }
+
     /// 押した。自分で気づいたのなら true。合図から七秒のうちなら、合図で気づいた分。
     @discardableResult
     mutating func tap(at second: Double) -> Bool {
-        let mine = call.map { second - $0 >= 7 } ?? true
+        let mine = call.map { second - $0 >= Self.responseWindow } ?? true
         if mine {
             pass()
             own += 1
@@ -380,6 +599,14 @@ struct ElderNotices: Equatable {
 
     /// 自分で気づけたら、次の鐘を10%遠く。鐘でもどったら20%近く（MediTrain、Ziegler 2019 と同じ割合）。
     static func fitted(_ wait: Double, own: Bool) -> Double { min(600, max(10, wait * (own ? 1.1 : 0.8))) }
+
+    /// 無回答・中断や連打では変えない。七秒の境界は tap と同じ判定を使う。
+    func adjusted(_ wait: Double, since index: Int) -> Double {
+        guard returns.indices.contains(index) else { return wait }
+        let first = returns[index]
+        guard first.after >= 5 else { return wait }
+        return Self.fitted(wait, own: first.own)
+    }
 
     /// 合図は、四回に三回が鐘、一回が声。一回ごとのくじなので、どちらでもどりやすいかも比べられる。
     static func speaks(roll: Double) -> Bool { roll < 0.25 }
