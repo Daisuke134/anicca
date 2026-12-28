@@ -11,6 +11,31 @@ V13 = (APP / "V13/V13Analytics.swift").read_text()
 
 
 class Measurement(unittest.TestCase):
+    def test_milestone_waits_only_for_unresolved_store_and_never_sends_unknown(self):
+        launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("switch event")[0]
+        self.assertIn('if event == .elderMilestone { return p["app_environment"] as? String == "unknown" }', launch)
+        track = MANAGER.split("func track(_ event:")[1].split("private static func isLaunchMeasurement")[0]
+        self.assertLess(track.index('launchEvents?.append'), track.index('if event == .elderMilestone'))
+        self.assertIn('if event == .elderMilestone, merged["app_environment"] as? String == "unknown" { return }', track)
+        flush = MANAGER.split("private func flushLaunchEvents()")[1].split("Mixpanel.mainInstance().track")[0]
+        self.assertIn('if event == .elderMilestone, store["app_environment"] as? String == "unknown" { continue }', flush)
+
+    def test_milestone_uses_saved_progress_and_only_the_milestone_name(self):
+        self.assertIn('case elderMilestone = "elder_milestone"', MANAGER)
+        launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("default:")[0]
+        self.assertIn('.elderMilestone', launch)
+        payload = V13.split("static func milestone(")[1].split("\n    }")[0]
+        self.assertIn('track(.elderMilestone, properties: ["flow": flow, "milestone": milestone.rawValue])', payload)
+        record = (APP / "V13/Elder/ElderRecord.swift").read_text()
+        self.assertEqual(record.count("V13Analytics.milestone("), 1)
+        save = record.split("static func practice(")[1].split("\n    }")[0]
+        order = ["let key = dayKey()", "let before = PracticeProgress(days: log.days, today: latest)",
+                 "log.save(day, for: key, current: AppState.shared.chatGeneration)",
+                 "let after = PracticeProgress(days: log.days, today: key)",
+                 "after.milestone(since: before, onLatestDay: latest == key)",
+                 "Self.log()?.days == log.days", "V13Analytics.milestone("]
+        self.assertEqual([save.index(part) for part in order], sorted(save.index(part) for part in order))
+
     def test_limit_notice_and_plan_tap_share_only_the_current_notice(self):
         self.assertIn('case chatLimitShown = "chat_limit_shown"', MANAGER)
         self.assertIn('case chatLimitPlansTapped = "chat_limit_plans_tapped"', MANAGER)

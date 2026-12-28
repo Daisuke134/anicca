@@ -68,6 +68,24 @@ check(runs[.deeds]!.current == 4 && runs[.deeds]!.doneToday, "kind acts run")
 check(runs[.aware]!.current == 1 && runs[.meditation]!.current == 0, "separate runs")
 // A gap of up to three days is joined by three kinds of practice on one day. Missed days are never counted.
 func some(_ kinds: Int) -> PracticeProgress.Entry { .init(precepts: kinds > 3 ? [0:false] : [:], deeds: kinds > 1 ? 1 : 0, minutes: kinds > 2 ? 5 : nil, aware: 1) }
+func milestone(_ earlier: [Int], _ today: Int, from: Int = 0, to: Int = 1) -> String? {
+    func progress(_ kinds: Int) -> PracticeProgress {
+        let key = String(format: "2026-12-%02d", today)
+        var days = Dictionary(uniqueKeysWithValues: earlier.map { (String(format: "2026-12-%02d", $0), some(1)) })
+        if kinds > 0 { days[key] = some(kinds) }
+        return PracticeProgress(entries: days, today: key)
+    }
+    return progress(to).milestone(since: progress(from), onLatestDay: !earlier.contains { $0 > today })?.rawValue
+}
+check(milestone([], 1) == "first_drop", "first saved practice")
+check(milestone([], 1, to: 0) == nil && milestone([], 1, from: 1, to: 2) == nil, "unchanged or more practice today")
+check(milestone(Array(1...5), 6) == nil, "six days")
+check(milestone(Array(1...6), 7) == "first_seven", "seventh day")
+check(milestone(Array(1...6), 7, from: 1, to: 2) == nil, "seventh day counted once")
+check(milestone(Array(1...7) + Array(15...20), 21) == nil, "a second run of seven")
+check(milestone(Array(1...6), 10, from: 2, to: 3) == "first_seven", "mending on the third practice kind")
+check(milestone([2], 1) == nil, "moving back a day does not repeat the first drop")
+check(milestone(Array(1...6) + [8], 7) == nil, "moving back after a joined seventh day does not repeat it")
 let run = ["2026-12-18":some(1),"2026-12-19":some(1),"2026-12-20":some(1)]
 func after(_ more: [String: PracticeProgress.Entry], _ today: String) -> PracticeProgress {
     PracticeProgress(entries: run.merging(more) { $1 }, today: today)
@@ -138,6 +156,78 @@ print("practice-progress actual Swift checks passed")
 '''
 
 class PracticeProgressContract(unittest.TestCase):
+    def test_saved_seven_survives_backdating(self):
+        if shutil.which("swiftc") is None:
+            self.skipTest("Native Swift compiler unavailable")
+        v13 = SOURCE.parent
+        record = (v13 / "Elder/ElderRecord.swift").read_text()
+        log = (v13 / "MainTabsView.swift").read_text()
+        today = (v13 / "PracticeToday.swift").read_text()
+        # Use the actual log and save path with an isolated defaults suite and a local event sink.
+        harness = r'''
+import Foundation
+let suite = "practice-test-" + UUID().uuidString
+let storage = UserDefaults(suiteName: suite)!
+defer { storage.removePersistentDomain(forName: suite) }
+enum ChatClient {
+    enum Owner { case guest(String), member(String) }
+    static var owner = Owner.guest("one")
+    static func currentOwner() -> Owner? { owner }
+}
+enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
+struct AppState { static let shared = AppState(); let chatGeneration = UUID() }
+struct ElderMemory: Codable {}
+enum V13Analytics {
+    static var sevens = 0
+    static func milestone(_ m: PracticeProgress.Milestone) { if m == .firstSeven { sevens += 1 } }
+}
+''' + log[log.index("struct PracticeLog {"):].split("\n}", 1)[0] + "\n}\n" + today.split("import SwiftUI")[1].split("\n}", 1)[0] + r'''
+}
+enum ElderRecord {
+    static var date = ""
+    static func dayKey() -> String { date }
+''' + record[record.index("    private static func log()"):record.index("    var day:")] + record[
+            record.index("    static func practice("):record.index("        showOutside(log.days)", record.index("    static func practice("))
+        ] + "    }\n}\n" + record[record.index("extension ElderMemory {"):] + r'''
+func save(_ day: Int) {
+    ElderRecord.date = String(format: "2026-12-%02d", day)
+    ElderRecord.practice {
+        $0.aware = 1
+        if day == 10 { $0.deeds = 1; $0.minutes = 5 }
+    }
+}
+(1...6).forEach(save)
+save(10)
+precondition(V13Analytics.sevens == 1, "first mend")
+save(9)
+(11...15).forEach(save)
+precondition(V13Analytics.sevens == 1, "backdated practice counted seven twice")
+ChatClient.owner = .member("one")
+(1...7).forEach(save)
+precondition(V13Analytics.sevens == 2, "independent owner")
+ChatClient.owner = .guest("one")
+PracticeLog.erase(for: ChatClient.owner)
+(1...7).forEach(save)
+precondition(V13Analytics.sevens == 3, "erasing history resets milestone")
+// Existing history predating measurement has no separate achievement flag.
+ChatClient.owner = .guest("existing")
+let generation = AppState.shared.chatGeneration
+var existing = PracticeLog(owner: ChatClient.owner, generation: generation)!
+for day in 1...6 { existing.save(.init(aware: 1), for: "2026-12-0\(day)", current: generation) }
+existing.save(.init(deeds: 1, minutes: 5, aware: 1), for: "2026-12-10", current: generation)
+save(9)
+(11...15).forEach(save)
+precondition(V13Analytics.sevens == 3, "existing achievement is not sent retroactively")
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            main = Path(temp) / "main.swift"
+            main.write_text(harness.replace("UserDefaults.standard", "storage").replace("UserDefaults = .standard", "UserDefaults = storage"))
+            exe = Path(temp) / "backdating"
+            compiled = subprocess.run(["swiftc", str(SOURCE), str(main), "-o", str(exe)], capture_output=True, text=True)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            result = subprocess.run([str(exe)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_real_swift_derivation(self):
         self.assertTrue(SOURCE.is_file(), "Missing pure PracticeProgress implementation")
         if shutil.which("swiftc") is None:
