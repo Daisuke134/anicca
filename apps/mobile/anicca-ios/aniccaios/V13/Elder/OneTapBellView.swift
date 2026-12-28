@@ -23,7 +23,7 @@ struct OneTapBellView: View {
 
     private var wordBinding: Binding<String> {
         Binding(get: { word }, set: { value in
-            record.remember { $0.manualBellWord = value.isEmpty ? nil : String(value.prefix(Self.maxWordLength)) }
+            record.rememberBell { $0.manualBellWord = value.isEmpty ? nil : String(value.prefix(Self.maxWordLength)) }
         })
     }
 
@@ -160,12 +160,13 @@ struct OneTapBellView: View {
 
     private func tap() {
         let today = ElderRecord.dayKey()
-        record.notice(on: today)
-        if record.memory.manualBellDay != today {
-            record.remember { $0.manualBellDay = today }
-            showingFirst = true
+        if record.notice(on: today) {
+            V13Analytics.practiced(.aware, by: "self")
+            if record.memory.manualBellDay != today {
+                record.rememberBell { $0.manualBellDay = today }
+                showingFirst = record.memory.manualBellDay == today
+            }
         }
-        V13Analytics.practiced(.aware, by: "self")
         ElderVoice.shared.tapBell()
         pulse = true
         Task { @MainActor in
