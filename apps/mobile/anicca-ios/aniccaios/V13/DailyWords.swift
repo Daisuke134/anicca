@@ -217,8 +217,13 @@ struct ElderBellList: View {
 
     var body: some View {
         if plan?.bells.isEmpty == true {
-            Text(L10n.t6(ja: "明日は、鐘を鳴らさない。静かな日も、いい日だ", en: "No bells tomorrow. A quiet day is a good day too", es: "Mañana, sin campanas. Un día tranquilo también es bueno",
-                         fr: "Pas de cloche demain. Un jour calme est aussi un bon jour", de: "Morgen keine Glocken. Auch ein stiller Tag ist ein guter Tag", ptBR: "Amanhã, sem sinos. Um dia quieto também é bom"))
+            Text(L10n.t6(
+                ja: "明日の予定に、いつもの鐘はないよ。夜10時のひとことは別に設定できるよ。",
+                en: "No regular bells are planned for tomorrow. The 10 pm reminder has a separate setting.",
+                es: "Mañana no están previstas las campanas habituales. El aviso de las 22:00 se configura aparte.",
+                fr: "Les cloches habituelles ne sont pas prévues demain. Le rappel de 22 h se règle séparément.",
+                de: "Für morgen sind keine regulären Glocken geplant. Den Hinweis um 22 Uhr stellst du getrennt ein.",
+                ptBR: "Não há sinos habituais previstos para amanhã. O lembrete das 22h é configurado à parte."))
         }
         ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3), plan: plan), id: \.slot) { bell in
             HStack(spacing: AstryxTokens.space.s2) {

@@ -16,6 +16,19 @@ class DailyWords(unittest.TestCase):
         self.words = json.loads((V13 / "daily-words.json").read_text())
         self.swift = (V13 / "DailyWords.swift").read_text()
 
+    def test_empty_plan_distinguishes_the_separate_night_reminder(self):
+        empty = self.swift.split("if plan?.bells.isEmpty == true {", 1)[1].split("ForEach(", 1)[0]
+        copy = dict(re.findall(r'(ja|en|es|fr|de|ptBR): "([^"]+)"', empty))
+        # An empty AI schedule does not turn off the separate last-call preference.
+        for locale, hour, setting in [
+            ("ja", "夜10時", "別"), ("en", "10 pm", "separate"),
+            ("es", "22:00", "aparte"), ("fr", "22 h", "séparément"),
+            ("de", "22 Uhr", "getrennt"), ("ptBR", "22h", "à parte"),
+        ]:
+            with self.subTest(locale=locale):
+                self.assertIn(hour, copy[locale])
+                self.assertIn(setting, copy[locale])
+
     def test_enough_words_for_a_week_without_repeats(self):
         count = Counter(word["theme"] for word in self.words)
         # One themed word, a midday question or shared word, and an evening look back each day.
