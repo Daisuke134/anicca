@@ -396,6 +396,14 @@ struct ElderBeats: Equatable {
         let limit = max(0.7, min(usual, 1) + 0.3)
         return (0..<count).map { beat in taps[beat].map { $0 > limit ? .late : .now } ?? .missed }
     }
+
+    /// 無反応や中断だけでは、遅れたとも、ずっと集中できたとも言わない。
+    func endLine(_ count: Int) -> String? {
+        let results = marks(count)
+        if results.contains(.late) { return "work.late" }
+        guard !results.isEmpty, !results.contains(.missed) else { return nil }
+        return "work.here"
+    }
 }
 
 /// 気づいたら押すワーク。自分で気づいた数と、合図で気づいた数を分けて数える。

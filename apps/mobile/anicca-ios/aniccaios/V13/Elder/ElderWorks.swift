@@ -33,9 +33,8 @@ struct ElderWorkView: View {
     private var open: Bool { plan.minutes == 0 }
     private var total: Double { open ? 3600 : Double(plan.minutes * 60) }
     private var marks: [ElderBeats.Mark] { beats.marks(rung) }
-    private var endLine: String {
-        guard listens else { return "work.returned" }
-        return marks.allSatisfy { $0 == .now } ? "work.here" : "work.late"
+    private var endLine: String? {
+        listens ? beats.endLine(rung) : "work.returned"
     }
 
     var body: some View {
@@ -68,7 +67,7 @@ struct ElderWorkView: View {
             }
             .onDisappear { if phase == .running { finish() } }
         case .done:
-            ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: ElderScript.text(endLine)) {
+            ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: endLine.map { ElderScript.text($0) } ?? "") {
                 if listens { path } else {
                     ElderCard(title: ui("own"), detail: "\(notices.own)")
                     ElderCard(title: ui(sign == "voice" ? "byvoice" : sign == "touch" ? "bytouch" : "bybell"), detail: "\(notices.called)")
@@ -78,6 +77,7 @@ struct ElderWorkView: View {
                 Button(ui("next")) { onDone(practised) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-done")
             }
             .task {
+                guard let endLine else { return }
                 try? await Task.sleep(nanoseconds: 3_000_000_000)   // 終わりの鐘の余韻を待つ
                 if !Task.isCancelled { ElderVoice.shared.say(endLine) }
             }
