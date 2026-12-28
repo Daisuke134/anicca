@@ -807,6 +807,24 @@ class ElderPathTests(unittest.TestCase):
         for condition in ("authorized", "!plan.paused", "count > 0", "plan.lastCall != false"):
             self.assertIn(condition, gate)
 
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_manual_bell_korean(self):
+        bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        code = (V13 / "OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
+        code += '\nL10n.lang = "ko"\nlet count = 3, word = "my bell"\n'
+        for field in ("title", "defaultWord", "wordLabel", "maxNote", "countText", "shareTitle", "shareMessage", "sitTitle"):
+            body = bell.split(f"var {field}: String {{", 1)[1].split("\n    }", 1)[0]
+            code += f"var {field}: String {{{body}\n}}\n"
+        code += "print(title, defaultWord, wordLabel, maxNote, countText, shareTitle, shareMessage, sitTitle, separator: \"\\n\")"
+        result = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), [
+            "종", "알아차림 +1", "문구", "최대 16자", "3회", "친구에게 보내기",
+            "my bell", "하루 1분, 종을 한 번만 쳐 보세요.", "https://aniccaai.com/go/anicca?ct=app_bell", "1분 앉기",
+        ])
+        self.assertIn('icon: "bell", label: OneTapBellView.title', room)
+        self.assertIn("Text(Self.title)", bell)
+
     def test_manual_bell_word_uses_erasable_personal_memory(self):
         bell = (V13 / "Elder/OneTapBellView.swift").read_text()
         self.assertNotIn("v13.oneTapBell.word", bell)

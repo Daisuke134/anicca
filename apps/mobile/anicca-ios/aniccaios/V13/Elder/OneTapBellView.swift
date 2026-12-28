@@ -15,7 +15,7 @@ struct OneTapBellView: View {
     static let maxWordLength = 16
 
     private static var defaultWord: String {
-        L10n.t6(ja: "気づいた +1", en: "noticed +1", es: "notado +1",
+        L10n.lang == "ko" ? "알아차림 +1" : L10n.t6(ja: "気づいた +1", en: "noticed +1", es: "notado +1",
                 fr: "remarqué +1", de: "bemerkt +1", ptBR: "notado +1")
     }
 
@@ -31,38 +31,39 @@ struct OneTapBellView: View {
 
     private var oneMinute: ElderPath.Sit { ElderPath.Sit(kind: "breath", minutes: 1, full: 1) }
 
-    private var title: String {
-        L10n.t6(ja: "鐘", en: "Bell", es: "Campana", fr: "Cloche", de: "Glocke", ptBR: "Sino")
+    static var title: String {
+        L10n.lang == "ko" ? "종" : L10n.t6(ja: "鐘", en: "Bell", es: "Campana", fr: "Cloche", de: "Glocke", ptBR: "Sino")
     }
 
     private var wordLabel: String {
-        L10n.t6(ja: "ことば", en: "Words", es: "Palabras", fr: "Mots", de: "Worte", ptBR: "Palavras")
+        L10n.lang == "ko" ? "문구" : L10n.t6(ja: "ことば", en: "Words", es: "Palabras", fr: "Mots", de: "Worte", ptBR: "Palavras")
     }
 
     private var maxNote: String {
-        L10n.t6(ja: "16字まで", en: "Up to 16 characters", es: "Hasta 16 caracteres",
+        L10n.lang == "ko" ? "최대 16자" : L10n.t6(ja: "16字まで", en: "Up to 16 characters", es: "Hasta 16 caracteres",
                 fr: "Jusqu’à 16 caractères", de: "Bis zu 16 Zeichen", ptBR: "Até 16 caracteres")
     }
 
     private var countText: String {
-        L10n.t6(ja: "\(count)回", en: "\(count) times", es: "\(count) veces",
+        L10n.lang == "ko" ? "\(count)회" : L10n.t6(ja: "\(count)回", en: "\(count) times", es: "\(count) veces",
                 fr: "\(count) fois", de: "\(count) Mal", ptBR: "\(count) vezes")
     }
 
     private var shareTitle: String {
-        L10n.t6(ja: "友だちに送る", en: "Send to a friend", es: "Enviar a un amigo",
+        L10n.lang == "ko" ? "친구에게 보내기" : L10n.t6(ja: "友だちに送る", en: "Send to a friend", es: "Enviar a un amigo",
                 fr: "Envoyer à un proche", de: "An Freunde senden", ptBR: "Enviar para um amigo")
     }
 
     private var shareMessage: String {
-        let prompt = L10n.t6(ja: "1日1分、鐘をひとつたたくだけ。", en: "One minute a day, one tap of the bell.",
+        let prompt = L10n.lang == "ko" ? "하루 1분, 종을 한 번만 쳐 보세요." : L10n.t6(
+                             ja: "1日1分、鐘をひとつたたくだけ。", en: "One minute a day, one tap of the bell.",
                              es: "Un minuto al día, un toque de campana.", fr: "Une minute par jour, un coup de cloche.",
                              de: "Eine Minute am Tag, ein Glockenschlag.", ptBR: "Um minuto por dia, uma batida no sino.")
         return "\(word)\n\(prompt)\nhttps://aniccaai.com/go/anicca?ct=app_bell"
     }
 
     private var sitTitle: String {
-        L10n.t6(ja: "1分、坐る", en: "Sit for one minute", es: "Sentarme un minuto",
+        L10n.lang == "ko" ? "1분 앉기" : L10n.t6(ja: "1分、坐る", en: "Sit for one minute", es: "Sentarme un minuto",
                 fr: "M’asseoir une minute", de: "Eine Minute sitzen", ptBR: "Sentar por um minuto")
     }
 
@@ -86,7 +87,7 @@ struct OneTapBellView: View {
     private var bellScreen: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AstryxTokens.space.s5) {
-                Text(title)
+                Text(Self.title)
                     .font(AstryxTokens.font.heading2)
                     .foregroundStyle(AstryxTokens.color.heading)
                 VStack(spacing: AstryxTokens.space.s4) {

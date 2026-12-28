@@ -191,7 +191,7 @@ struct ElderRoomView: View {
         HStack(spacing: AstryxTokens.space.s2) {
             ElderRound(icon: "line.3.horizontal", label: ui("menu"), id: "elder-menu") { showMenu = true }
             Spacer()
-            ElderRound(icon: "bell", label: L10n.t6(ja: "鐘", en: "Bell", es: "Campana", fr: "Cloche", de: "Glocke", ptBR: "Sino"),
+            ElderRound(icon: "bell", label: OneTapBellView.title,
                        id: "one-tap-bell-open") { showBell = true }
             ElderSpeaker()
         }
