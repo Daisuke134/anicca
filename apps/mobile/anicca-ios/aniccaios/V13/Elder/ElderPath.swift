@@ -75,6 +75,8 @@ struct ElderMemory: Codable, Equatable {
     var bellsCounted: Date?
     var sermonsHeard = 0
     var sermonDay: String?
+    /// いまの一巡で聞いた説法。十四を聞き終えたら、新しい一巡になる。
+    var round: [String]?
     /// 日付ごとの、行った善いことの種類。
     var deeds: [String: [String]] = [:]
     var deedTurn = 0
@@ -374,6 +376,11 @@ extension ElderMemory {
         return Set(before + [plan?.teaching].compactMap { $0 }).sorted()
     }
 
+    /// いまの一巡で聞いた説法。前の版から来た人は、前の順番から数える。
+    var roundSoFar: [String] {
+        round ?? (0..<min(sermonsHeard, ElderPath.sermons.count)).map { ElderPath.sermon(heard: $0, worry: worry) }
+    }
+
     /// まかせると言った人に、一日一度。つらいと言った日は、たずねない。
     func asksPlan(on day: String) -> Bool { lots == true && planAsked != day && hardDay != day && worry != nil }
 
@@ -381,6 +388,8 @@ extension ElderMemory {
     mutating func heard(_ name: String?, _ made: ElderPlan?, on day: String) {
         if told == nil { told = toldCards.filter { $0 != plan?.teaching } }
         if let card = made?.teaching ?? name.flatMap({ ElderPlan.cards[$0] }), told?.contains(card) != true { told?.append(card) }
+        let before = roundSoFar
+        round = (name != nil && Set(before).isSuperset(of: ElderPath.sermons) ? [] : before) + [name].compactMap { $0 }
         (lastSermon, lastPlan) = (name, made)
         sermonDay = day
         sermonsHeard += 1
@@ -396,7 +405,25 @@ enum ElderPath {
 
     // MARK: 今日の説法と戒
 
-    /// 最初の一本は、最初の日に押した重さに合わせる。その後は、全部を一巡するまで同じ話をしない。
+    /// 一つの教えでつながる一日。説法のほかに、すわる種類、その日の戒、昼の言葉（鐘の文か、毎日のひとこと）。
+    struct Menu: Equatable { let sit, precept, noon: String }
+    static let menus: [String: Menu] = [
+        "glass": Menu(sit: "feel", precept: "take", noon: "clinging-4"), "arrows": Menu(sit: "feel", precept: "lie", noon: "worry-2"),
+        "kurabe": Menu(sit: "mind", precept: "lie", noon: "bell.open"), "lute": Menu(sit: "body", precept: "cloud", noon: "worry-7"),
+        "kotoba": Menu(sit: "kind", precept: "lie", noon: "bell.speech"), "guest": Menu(sit: "mind", precept: "harm", noon: "anger-3"),
+        "kuyami": Menu(sit: "kind", precept: "lie", noon: "regret-3"), "rock": Menu(sit: "feel", precept: "lie", noon: "common-3"),
+        "isogi": Menu(sit: "body", precept: "harm", noon: "bell.walk"), "raft": Menu(sit: "just", precept: "take", noon: "clinging-2"),
+        "chou": Menu(sit: "just", precept: "body", noon: "bell.taste"), "leaves": Menu(sit: "breath", precept: "take", noon: "aware-3"),
+        "yoru": Menu(sit: "body", precept: "cloud", noon: "bell.open"), "mother": Menu(sit: "kind", precept: "harm", noon: "lonely-3")]
+
+    /// 最初の日に押した重さと、いつもいる場所に合う説法。前にあるものほど、先に話す。
+    static let fits = ["words": ["arrows", "kotoba", "guest", "mother", "rock", "kuyami"], "work": ["lute", "isogi", "kotoba", "rock", "arrows"],
+                       "future": ["isogi", "leaves", "arrows", "chou", "raft"], "blame": ["mother", "kuyami", "rock", "kurabe"],
+                       "sleep": ["yoru", "lute", "chou", "arrows"], "none": ["chou", "glass", "leaves"]]
+    static let placeFits = ["work": ["lute", "isogi", "kotoba", "rock"], "family": ["kotoba", "guest", "mother", "kuyami"],
+                            "school": ["kurabe", "leaves", "rock"], "alone": ["mother", "yoru", "kuyami"]]
+
+    /// 前の版で話した順番。前の版で聞いた話を知るためだけに使う。
     static func sermon(heard: Int, worry: String?) -> String {
         let opening = ["words": "arrows", "work": "lute", "future": "isogi", "blame": "mother", "sleep": "yoru", "none": "chou"]
         let first = worry.flatMap { opening[$0] } ?? "glass"
@@ -406,11 +433,52 @@ enum ElderPath {
         return order[((heard % order.count) + order.count) % order.count]
     }
 
-    /// 今日の説法。AIの長老から聞いた話は、とばす。
+    /// 次の説法。まだ話していない中から、重さ、場所、前の夜に難しかった戒に、いちばん合うもの。AIの長老から聞いた話は、あとにする。
     static func sermon(_ memory: ElderMemory) -> String {
-        let next = (0..<sermons.count).map { sermon(heard: memory.sermonsHeard + $0, worry: memory.worry) }
-        guard memory.told != nil else { return next[0] }
-        return next.first { name in !(ElderPlan.cards[name].map { memory.toldCards.contains($0) } ?? false) } ?? next[0]
+        let told = memory.roundSoFar, over = Set(told).isSuperset(of: sermons)
+        let left = sermons.filter { over ? $0 != told.last : !told.contains($0) }
+        guard !told.isEmpty else { return memory.worry.flatMap { fits[$0]?.first } ?? "glass" }
+        func score(_ name: String) -> Int {
+            // 先のことが不安な人に、「必ず割れる」のコップの話は最後にする。
+            if memory.worry == "future", name == "glass" { return -99 }
+            var score = memory.worry.flatMap { fits[$0]?.firstIndex(of: name) }.map { 10 - $0 } ?? 0
+            if placeFits[memory.place ?? ""]?.contains(name) == true { score += 2 }
+            if let hard = memory.hardPrecept, menus[name]?.precept == hard { score += 20 }
+            if memory.told != nil, let card = ElderPlan.cards[name], memory.toldCards.contains(card) { score -= 50 }
+            return score
+        }
+        return left.reduce(left[0]) { score($1) > score($0) ? $1 : $0 }
+    }
+
+    /// その日の説法。聞いた日は、聞いた話。AIの長老の話を聞いた日は nil。
+    static func menuSermon(_ memory: ElderMemory, on day: String) -> String? {
+        memory.sermonDay == day ? memory.lastSermon : sermon(memory)
+    }
+
+    /// その日の説法につながる鐘。朝は説法の最初の一行、昼は同じ教えの言葉、夜は「今朝の話は、どうだった」。
+    /// 朝に聞けなかった日の次の朝と、まだ聞いていない日の夜は nil で、いつもの言葉になる。
+    static func menuBell(_ memory: ElderMemory, on day: String, today: String, minute: Int, last: Int) -> String? {
+        guard let name = menuSermon(memory, on: day) else { return nil }
+        let heard = memory.sermonDay == day
+        if minute < 11 * 60 {
+            let rangToday = day != today && memory.sermonDay != today && memory.firstDay != today
+            return heard || rangToday ? nil : "sermon.\(name).1"
+        }
+        if minute == last, minute >= 17 * 60 { return heard ? "recall." + name : nil }
+        return menus[name]?.noon
+    }
+
+    /// すわる種類を、その日の説法に合わせる。まだ習っていない種類と、夜の決まりは変えない。
+    static func sit(_ usual: Sit, menu name: String?, days: Int, level: String?, hour: Int) -> Sit {
+        guard let kind = name.flatMap({ menus[$0]?.sit }), (4..<21).contains(hour),
+              walked(days: days, level: level) >= (["breath": 0, "kind": 3, "body": 7, "feel": 14, "mind": 30][kind] ?? 60) else { return usual }
+        return Sit(kind: kind, minutes: usual.minutes, full: usual.full, more: usual.more)
+    }
+
+    /// 前の夜に難しかった戒があれば、それ。なければ、その日の説法に合う戒。
+    static func precept(for name: String?, heard: Int, hard: String?) -> String {
+        if let hard, precepts.contains(hard) { return hard }
+        return name.flatMap { menus[$0]?.precept } ?? precept(heard: heard, hard: nil)
     }
 
     /// その日に使ってよい、AIの長老の計画。作った日と次の日だけ。まかせていない人と、つらい日には使わない。
