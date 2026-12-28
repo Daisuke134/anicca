@@ -519,12 +519,12 @@ check(lastCall(at(28, 9), row: 4, done: false, bells: [1290]) == at(28, 22), "ha
 let lastLines = ElderLastCall.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3])))
 let callIDs = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]
 check(lastLines.map(\.id) == callIDs && lastLines.allSatisfy { !$0.text.isEmpty }, "six last-call lines")
-var last = ElderMemory()
-let l1 = last.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 })
-let l2 = last.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
+var lastMem = ElderMemory()
+let l1 = lastMem.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 })
+let l2 = lastMem.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
 check(l1.new && l1.draw.line == "call.teeth" && l1.draw.chance == 1.0 / 6.0, "first line from the person's draw")
 check(l2.new && l2.draw.line == "call.bed" && l2.draw.line != l1.draw.line, "the next day shows a different line")
-check(last.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 }).draw == l2.draw, "the same day keeps the line")
+check(lastMem.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 }).draw == l2.draw, "the same day keeps the line")
 var cycle: [String] = []
 var cycling = ElderMemory()
 for day in 1...7 { cycle.append(cycling.lastCallDraw(on: String(format: "2027-01-%02d", day), hard: false, shuffle: { $0 }).draw.line) }
