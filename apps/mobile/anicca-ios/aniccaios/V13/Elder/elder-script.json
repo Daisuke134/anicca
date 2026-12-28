@@ -4554,6 +4554,17 @@
   "pt-BR": "Continua com a tela apagada. O botão do fone também funciona."
  },
  {
+  "id": "ui.sometimes",
+  "face": "",
+  "ref": "",
+  "ja": "ときどき、鐘も鳴るよ。",
+  "en": "Now and then, a bell rings too.",
+  "es": "De vez en cuando, también suena una campana.",
+  "fr": "De temps en temps, une cloche sonne aussi.",
+  "de": "Ab und zu läutet auch eine Glocke.",
+  "pt-BR": "De vez em quando, também toca um sino."
+ },
+ {
   "id": "work.fit",
   "face": "happy",
   "ref": "",

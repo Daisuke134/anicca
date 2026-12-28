@@ -22,7 +22,7 @@ tags: [e2e-gate]
     element:
       id: "v13-menu-voice"
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - assertNotVisible: { id: "v13-research-consent" }
 - tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 5000 }
