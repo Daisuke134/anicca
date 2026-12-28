@@ -673,6 +673,26 @@ func checkActivePractice() {
         var expired = base
         expired.beginSitting(at: deadline)
         check(expired.takeRung(now: deadline) == [signal], "starting after the deadline does not mark a session")
+        // The three-second countdown can straddle a bell that is being replaced.
+        var countdown = base
+        let justAfter = fire.addingTimeInterval(1)
+        countdown.beginSitting(at: justAfter)
+        check(countdown.takeRung(now: fire.addingTimeInterval(-1), activeStarts: [justAfter]).isEmpty,
+              "future bell is pending during countdown")
+        check(!countdown.register(signal, on: day, firstPlan: false), "never draw another assignment")
+        countdown.appendRung([signal], activeStarts: [justAfter])
+        var restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(countdown))
+        check(restored.takeRung(now: deadline).isEmpty, "replaced bell must not lose the unfinished interval")
+        countdown.practise(at: justAfter, day: day, minute: 480, sat: true)
+        let played = countdown.takeRung(now: deadline)
+        check(played.count == 1 && played[0].practised && countdown.comparable(played[0]),
+              "a completed practice resolves after rescheduling")
+        var lost = base
+        lost.beginSitting(at: justAfter)
+        _ = lost.takeRung(now: fire.addingTimeInterval(-1))
+        lost.appendRung([signal], activeStarts: [])
+        let uncertain = lost.takeRung(now: deadline)
+        check(!uncertain.contains(where: { lost.comparable($0) }), "no clean comparison when the prior start is lost")
         var revoked = base
         check(revoked.takeRung(now: deadline, activeStarts: [start]).isEmpty, "pending before withdrawal")
         revoked.lots = false

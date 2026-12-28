@@ -521,7 +521,10 @@ enum ReminderPlanner {
             }
             memory.excludeUnplanned(after: now, keeping: plannedLots)
             let draws = memory.draws
-            ElderRecord.remember { $0.draws = draws; $0.rung = ($0.rung ?? []) + held }
+            ElderRecord.remember {
+                $0.draws = draws
+                $0.appendRung(held, activeStarts: ElderRecord.activeStarts)
+            }
             // 保存を確認できないときは送らない。予約の成否や端末への到達とは別。
             if !initial.isEmpty, let person, person == ChatClient.currentOwner() {
                 let savedDraws = ElderMemory.load(for: person)
@@ -558,7 +561,9 @@ enum ReminderPlanner {
                     UserDefaults.standard.set(notification.identifier, forKey: lastCallKey)
                 } else {
                     plan.reserved.append(fire)
-                    if let bell = rung[notification.identifier] { ElderRecord.remember { $0.rung = ($0.rung ?? []) + [bell] } }
+                    if let bell = rung[notification.identifier] {
+                        ElderRecord.remember { $0.appendRung([bell], activeStarts: ElderRecord.activeStarts) }
+                    }
                 }
                 plan.save(for: owner)
                 rememberChatReturn(notification.identifier, owner: owner)

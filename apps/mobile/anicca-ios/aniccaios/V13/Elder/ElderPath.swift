@@ -182,6 +182,8 @@ struct ElderMemory: Codable, Equatable {
         let original: Rung
         var excluded: Bool
         var taken = false
+        /// 再予約で古い鐘を外してから新しい鐘を保存するまでの未完数。
+        var replacing: Int?
 
         func matches(_ bell: Rung) -> Bool {
             var plan = bell
@@ -219,7 +221,7 @@ struct ElderMemory: Codable, Equatable {
         let matches = draws.values.filter { $0.assignments?[lot.id] != nil }
         guard matches.count == 1, let draw = matches.first, draw.revision == lotRevision,
               let slot = draw.assignments?[lot.id] else { return false }
-        return !slot.excluded && slot.matches(bell)
+        return !slot.excluded && slot.replacing == nil && slot.matches(bell)
     }
 
     struct Practised: Codable, Equatable {
@@ -240,6 +242,24 @@ struct ElderMemory: Codable, Equatable {
         var unfinished: Int?
 
         func includes(_ date: Date) -> Bool { (0..<7200).contains(date.timeIntervalSince(at)) }
+    }
+
+    /// 三秒の準備中に、開始予定より早い鐘の予約が作り直されることもある。
+    mutating func appendRung(_ bells: [Rung], activeStarts: [Date]) {
+        for var bell in bells {
+            var unfinished = activeStarts.filter(bell.includes).count
+            if let id = bell.lot?.id {
+                for (day, draw) in draws ?? [:] {
+                    guard let slot = draw.assignments?[id], let previous = slot.replacing,
+                          slot.matches(bell) else { continue }
+                    unfinished = max(unfinished, previous)
+                    draws?[day]?.assignments?[id]?.replacing = nil
+                }
+            }
+            if unfinished > 0 { bell.unfinished = unfinished }
+            if rung == nil { rung = [] }
+            rung?.append(bell)
+        }
     }
 
     mutating func beginSitting(at start: Date) {
@@ -284,6 +304,12 @@ struct ElderMemory: Codable, Equatable {
         let pending = rung ?? []
         let past = pending.filter { $0.at <= now }
         rung = past.filter { !ready($0) }
+        for bell in pending where bell.at > now {
+            guard let n = bell.unfinished, let id = bell.lot?.id else { continue }
+            for (day, draw) in draws ?? [:] where draw.assignments?[id] != nil {
+                draws?[day]?.assignments?[id]?.replacing = n
+            }
+        }
         let byID = Dictionary(grouping: pending.compactMap { $0.lot?.id }, by: { $0 })
         var taken = Set<String>()
         for (day, draw) in draws ?? [:] {
