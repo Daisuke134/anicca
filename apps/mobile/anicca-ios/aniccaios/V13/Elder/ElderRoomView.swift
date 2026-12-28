@@ -8,6 +8,7 @@ struct ElderRoomView: View {
         case renew(trial: Bool)
         case relief(ElderReliefView.Visit)
         case sermon(String), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
+        case taste, tasteSit(ElderPath.Sit), tasteAfter
     }
 
     @StateObject private var record = ElderRecord()
@@ -22,6 +23,7 @@ struct ElderRoomView: View {
     @State private var showMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
+    @State private var plansFlowID = "v13-elder"
     @State private var awaitingBuild = false
     @State private var hour = Calendar.current.component(.hour, from: Date())
 
@@ -44,6 +46,7 @@ struct ElderRoomView: View {
             // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
             guard plansAfterMenu else { return }
             plansAfterMenu = false
+            plansFlowID = "v13-elder"
             showPlans = true
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned })
@@ -51,7 +54,7 @@ struct ElderRoomView: View {
         .fullScreenCover(isPresented: $showPlans) {
             // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
             PaywallFlowContainer(onPurchaseSuccess: { _ in leavePlans(.joined) }, onDismiss: { leavePlans(.stay) },
-                                 flowID: "v13-elder", plansFirst: false)
+                                 flowID: plansFlowID, plansFirst: false)
                 .onAppear(perform: markMoneyDay)
         }
     }
@@ -251,6 +254,23 @@ struct ElderRoomView: View {
                 if wantsDeep { finish(); deepen() } else { self.act = .stay }
             }
             .onAppear(perform: markMoneyDay)
+        case .taste:
+            ElderTasteView(onSit: {
+                record.remember { $0.tasteUsed = true }
+                self.act = .tasteSit(ElderPath.tasteSit(days: record.memory.sitDays, level: record.memory.level, worry: record.memory.worry))
+            }, onUsual: {
+                self.act = .sit(plan())
+            })
+        case .tasteSit(let plan):
+            ElderSitView(plan: plan, record: record, onDeep: {}, onMore: nil, onDone: { early in
+                if early { afterPractice() } else { afterTaste() }
+            })
+        case .tasteAfter:
+            ElderTasteAfterView(onPrice: {
+                plansFlowID = "v13-elder-taste"
+                showPlans = true
+            }, onDone: finish)
+                .onAppear(perform: markMoneyDay)
         case .sermon(let name):
             SermonView(record: record, name: name, onDone: finish)
         case .sit(let plan):
@@ -306,7 +326,15 @@ struct ElderRoomView: View {
         act = .path
     }
 
+    /// 二十の一座を座り終えたら、値段の画面を一度だけ勧める。自動では買わせない。
+    private func afterTaste() {
+        V13Analytics.answered("taste", "finished")
+        finish()
+        act = .tasteAfter
+    }
+
     private func deepen() {
+        plansFlowID = "v13-elder"
         showPlans = true
     }
 
@@ -405,6 +433,8 @@ struct ElderRoomView: View {
             act = .hundred
         } else if day >= 2, memory.place == nil, memory.level != nil {
             act = .place
+        } else if ElderPath.tasteAvailable(sitDays: memory.sitDays, deep: deep, used: memory.tasteUsed) {
+            act = .taste
         } else if day >= 8, memory.learnedShown != true, memory.worry != nil {
             act = .learned
         } else if day >= 10, !memory.offeredTen, memory.hardDay != ElderRecord.dayKey(),
@@ -644,6 +674,37 @@ private struct MonthView: View {
             .accessibilityHidden(true)
             Text("\(value)").font(ElderFont.label.monospacedDigit())
         }
+    }
+}
+
+/// 三日座った無料の人に、一度だけ二十の一座を渡す。いつもの長さを選んだら、また次の日に聞く。
+private struct ElderTasteView: View {
+    let onSit: () -> Void
+    let onUsual: () -> Void
+
+    var body: some View {
+        ElderStage(face: "happy", text: ElderScript.text("ui.taste.offer")) {
+            Button(ui("taste.sit"), action: onSit).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-taste-sit")
+            Button(ui("taste.usual"), action: onUsual).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-taste-usual")
+        }
+        .task {
+            V13Analytics.offered("taste")
+            ElderVoice.shared.say("ui.taste.offer")
+        }
+    }
+}
+
+/// 二十の一座のあと。静かだったことを認め、毎日の道を値段の画面へ渡す。押すまで買わない。
+private struct ElderTasteAfterView: View {
+    let onPrice: () -> Void
+    let onDone: () -> Void
+
+    var body: some View {
+        ElderStage(face: "laughing", text: ElderScript.text("ui.taste.after"), joy: ElderJoy(tile: 1)) {
+            Button(ui("d.price"), action: onPrice).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-taste-price")
+            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-next")
+        }
+        .task { ElderVoice.shared.say("ui.taste.after") }
     }
 }
 
