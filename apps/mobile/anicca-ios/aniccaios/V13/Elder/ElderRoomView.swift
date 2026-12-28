@@ -56,7 +56,8 @@ struct ElderRoomView: View {
             showPlans = true
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
-                act = .sit(kind == "beat" ? .init(kind: kind, minutes: 5, full: 5) : openNotice)
+                let minutes = kind == "beat" || kind == "gong" ? 5 : 0
+                act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
         }
         .fullScreenCover(isPresented: $showPlans) {
@@ -221,7 +222,7 @@ struct ElderRoomView: View {
     }
 
     private func sitTitle(_ plan: ElderPath.Sit) -> String {
-        "\(ui(["stand", "notice", "beat"].contains(plan.kind) ? "t." + plan.kind : "sit"))  \(plan.minutes) \(ui("minutes"))"
+        "\(ui(plan.kind == "stand" || plan.isWork ? "t." + plan.kind : "sit"))  \(plan.minutes) \(ui("minutes"))"
     }
 
     private func main(_ title: String, quiet: Bool = false, action: @escaping () -> Void) -> some View {
@@ -311,7 +312,7 @@ struct ElderRoomView: View {
             SermonView(record: record, name: name, made: nil, onDone: finish)
         case .told(let plan):
             SermonView(record: record, name: nil, made: plan, onDone: finish)
-        case .sit(let plan) where plan.kind == "notice" || plan.kind == "beat":
+        case .sit(let plan) where plan.isWork:
             ElderWorkView(plan: plan, record: record) { $0 ? afterPractice() : finish() }
         case .sit(let plan):
             ElderSitView(plan: plan, record: record, onDeep: {
@@ -355,7 +356,7 @@ struct ElderRoomView: View {
     private var speaksOn: Bool {
         switch act {
         case .sermon, .told: return true
-        case .sit(let plan): return plan.kind == "notice"
+        case .sit(let plan): return plan.kind == "notice" || plan.kind == "fit"
         default: return false
         }
     }
@@ -492,7 +493,8 @@ struct ElderRoomView: View {
             case "vessels": act = .vessels
             case "times": act = .times
             case "stand", "notice": act = .sit(.init(kind: scene, minutes: 2, full: 2))
-            case "beat": act = .sit(.init(kind: scene, minutes: 5, full: 5))
+            case "fit": act = .sit(.init(kind: scene, minutes: 0, full: 0, chosen: true))
+            case "beat", "gong": act = .sit(.init(kind: scene, minutes: 5, full: 5))
             case "told": act = .told(.shown)
             case "broken", "mend", "rest": act = .jar(dropping: false)
             case "seven": act = .jar(dropping: true)
