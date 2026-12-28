@@ -382,8 +382,9 @@ struct DailyWordsView: View {
             }
         }.first { $0 > now }
         return next.flatMap { fire in
-            ReminderPlanner.seat(for: auto ? bells.first { $0.minute == first } : nil, on: fire, memory: memory)
-                ?? plan.word(at: fire, calendar: calendar, seed: DailyWordPlan.seed(for: owner))
+            let today = auto ? ReminderPlanner.menu(on: fire, memory: memory, last: plan.minutes.last) : nil
+            return (today?.id.contains("sermon.") == true ? today : nil) ?? ReminderPlanner.seat(for: auto ? bells.first { $0.minute == first } : nil, on: fire, memory: memory)
+                ?? today ?? plan.word(at: fire, calendar: calendar, seed: DailyWordPlan.seed(for: owner))
         }
     }
 

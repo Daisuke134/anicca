@@ -93,6 +93,9 @@ precondition(words.allSatisfy { $0.text == $0.ja })
         ids.update(re.findall(r'\(\d+,\s*"([^"]+)"\)', away))
         self.assertIn("sermon.chou.4", ids)
         self.assertGreaterEqual(len(ids), 11)
+        # Today's menu: a sermon's first line in the morning, a question about it in the evening.
+        sermons = {key.split(".")[1] for key in rows if key.startswith("sermon.")}
+        ids.update([f"sermon.{name}.1" for name in sermons] + [f"recall.{name}" for name in sermons])
         for key in ids:
             row = rows.get("ui.push." + key) or rows[key]
             for locale in LOCALES:
