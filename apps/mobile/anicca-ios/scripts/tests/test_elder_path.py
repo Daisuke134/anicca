@@ -472,6 +472,13 @@ check((0..<14).allSatisfy { asked.sermonsHeard = $0; return ElderPath.sermon(ask
 asked.sermonsHeard = 0
 asked.bells = [480: [false, true]]
 asked.practise(at: Date(), day: "2026-12-28", minute: 430, sat: true, kind: "breath", minutes: 5)
+let fullDay = [0: true, 1: true, 2: true, 3: true, 4: true]
+let incompleteDay = [0: true]
+let noneKept = fullDay.mapValues { _ in false }
+let invalidDay = [0: true, 1: true, 2: true, 3: true, 9: true]
+let daysKept = [fullDay, incompleteDay, [:], invalidDay, noneKept, [0: true, 1: false, 2: false, 3: false, 4: false]]
+    .compactMap(ElderPath.keptIfComplete)
+check(daysKept == [5, 0, 1], "only all five answers count, including a real zero")
 let known = asked.known(language: "ja", day: 0, precepts: [5, 4], utcOffset: 540)
 check(Set(known.keys) == ["language", "worry", "level", "place", "day", "precepts", "hard", "utc_offset", "practised", "bells", "told"], "only these are sent")
 check(JSONSerialization.isValidJSONObject(known) && known["day"] as? Int == 1 && known["hard"] as? Bool == false, "codes and numbers")
@@ -750,6 +757,11 @@ class ElderPathTests(unittest.TestCase):
         self.assertEqual(app.count(".lots = true"), 1)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
+
+    def test_daily_plan_only_counts_complete_reviews(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        plan = record.split("static func askPlan()", 1)[1].split("let known =", 1)[0]
+        self.assertIn("ElderPath.keptIfComplete(", plan)
 
     def test_ai_teaching_reaches_the_closing_precept_only(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()

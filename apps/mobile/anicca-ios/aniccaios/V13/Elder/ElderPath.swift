@@ -438,6 +438,13 @@ enum ElderPath {
     static let sermons = ["glass", "arrows", "kurabe", "lute", "kotoba", "guest", "kuyami",
                           "rock", "isogi", "raft", "chou", "leaves", "yoru", "mother"]
 
+    /// 途中の回答を「難しかった」に数えない。5問に答えた日の0は残す。
+    static func keptIfComplete(_ answers: [Int: Bool]) -> Int? {
+        let recorded = precepts.indices.compactMap { answers[$0] }
+        guard recorded.count == precepts.count else { return nil }
+        return recorded.filter { $0 }.count
+    }
+
     // MARK: 今日の説法と戒
 
     /// 一つの教えでつながる一日。説法のほかに、すわる種類、その日の戒、昼の言葉（鐘の文か、毎日のひとこと）。
