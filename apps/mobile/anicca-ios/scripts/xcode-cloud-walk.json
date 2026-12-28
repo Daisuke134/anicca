@@ -16,14 +16,34 @@
       },
       "actions": [
         {
-          "name": "Walk",
+          "name": "Walk ja",
           "actionType": "TEST",
           "scheme": "aniccaios",
           "platform": "IOS",
           "isRequiredToPass": true,
           "testConfiguration": {
             "kind": "SPECIFIC_TEST_PLANS",
-            "testPlanName": "ElderWalk",
+            "testPlanName": "ElderWalk-ja",
+            "testDestinations": [
+              {
+                "kind": "SIMULATOR",
+                "deviceTypeName": "iPhone 15 Pro Max",
+                "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max",
+                "runtimeName": "iOS 26.5",
+                "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-5"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Walk en",
+          "actionType": "TEST",
+          "scheme": "aniccaios",
+          "platform": "IOS",
+          "isRequiredToPass": true,
+          "testConfiguration": {
+            "kind": "SPECIFIC_TEST_PLANS",
+            "testPlanName": "ElderWalk-en",
             "testDestinations": [
               {
                 "kind": "SIMULATOR",
