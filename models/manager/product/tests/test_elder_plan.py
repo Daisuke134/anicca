@@ -67,6 +67,19 @@ class ElderPlanTest(unittest.TestCase):
         self.assertIn('tortoise', text)
         self.assertNotIn('"strings"', text.split('PERSON')[0])
 
+    def test_the_prompt_carries_the_four_answer_rules_and_crisis_first(self):
+        text = prompt(clean_known(KNOWN))
+        for rule in (
+            'Separate what a teaching source says from your own interpretation',
+            'never say "many teachers say" or similar without support',
+            'Never promise that an action is harmless or that no harm will follow',
+            'whether the person knew, was deceived, or did not check',
+            'Karma is intention; keep it separate from its result',
+            'For any mention of suicide or self-harm, before any precepts, karma, or teaching',
+            'immediate local emergency help or a crisis line',
+        ):
+            self.assertIn(rule, text)
+
     def test_every_card_names_where_it_comes_from(self):
         for key, (source, story) in TEACHINGS.items():
             self.assertRegex(source, r'^(DN|MN|SN|AN|Ud|Snp|Dhp) \d+(\.\d+)?(–\d+)?$', key)
