@@ -29,6 +29,19 @@ appId: ai.anicca.app.ios
 - tapOn:
     id: "elder-pick-never"
     retryTapIfNoChange: false
+# Only a new install is asked where it heard of the elder.
+- extendedWaitUntil:
+    visible:
+      id: "elder-ask-skip|elder-notnow"
+    timeout: 120000
+- runFlow:
+    when:
+      visible:
+        id: "elder-ask-skip"
+    commands:
+      - tapOn:
+          id: "elder-ask-skip"
+          retryTapIfNoChange: false
 # "Yes, come" would raise the iOS notification alert.
 - extendedWaitUntil:
     visible:

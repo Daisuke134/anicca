@@ -46,6 +46,7 @@ class ElderPlanTest(unittest.TestCase):
         self.assertEqual(wrong(), [])
         bell = lambda time, text='息をひとつ、どうぞ。': [dict(time=time, text=text)]
         for change in (dict(teaching='invented'), dict(teaching='strings'), dict(bells=bell('8:10')), dict(bells=bell('22:30')),
+                       dict(bells=bell('19:90')),
                        dict(bells=bell('20:00') + bell('20:30')), dict(bells=bell('20:00', 'あ' * 41)),
                        dict(sermon=['ひとつだけ。']), dict(sermon=PLAN['sermon'][:3] + ['薬をやめてごらん。']),
                        dict(sermon=PLAN['sermon'][:3] + ['毎日座るべきです。']), dict(sit=dict(kind='body', minutes=60)),
@@ -66,6 +67,19 @@ class ElderPlanTest(unittest.TestCase):
         text = prompt(clean_known(KNOWN))
         self.assertIn('tortoise', text)
         self.assertNotIn('"strings"', text.split('PERSON')[0])
+
+    def test_the_prompt_carries_the_four_answer_rules_and_crisis_first(self):
+        text = prompt(clean_known(KNOWN))
+        for rule in (
+            'Separate what a teaching source says from your own interpretation',
+            'never say "many teachers say" or similar without support',
+            'Never promise that an action is harmless or that no harm will follow',
+            'whether the person knew, was deceived, or did not check',
+            'Karma is intention; keep it separate from its result',
+            'For any mention of suicide or self-harm, before any precepts, karma, or teaching',
+            'immediate local emergency help or a crisis line',
+        ):
+            self.assertIn(rule, text)
 
     def test_every_card_names_where_it_comes_from(self):
         for key, (source, story) in TEACHINGS.items():
@@ -95,6 +109,71 @@ class ElderDaysTest(unittest.TestCase):
         days('c', KNOWN)
         self.assertEqual(len(self.asked), 3)
 
+    def test_the_day_is_the_persons_own(self):
+        days, tokyo = self.days(), {**KNOWN, 'utc_offset': 540}
+        self.now = 1_800_000_000 // 86400 * 86400 + 14 * 3600  # 23:00 in Tokyo
+        days('a', tokyo)
+        self.now += 8 * 3600  # 7:00 the next morning there, the same day in UTC
+        days('a', tokyo)
+        self.assertEqual(len(self.asked), 2)
+        self.assertNotIn('540', self.asked[0])
+        with self.assertRaises(ValueError):
+            clean_known({**KNOWN, 'utc_offset': 9999})
+
+    def test_cached_plan_must_still_fit_without_paying_again(self):
+        days = self.days()
+        first = days('a', KNOWN)
+        for change in (dict(bells=[dict(minute=1200, rung=4, answered=0)]),
+                       dict(told=['tortoise']), dict(hard=True)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                days('a', {**KNOWN, **change})
+        self.assertEqual(days('a', KNOWN), first)
+        self.assertEqual(len(self.asked), 1)
+
+    def test_every_time_zone_spends_the_same_utc_budget(self):
+        self.now = (self.now // 86400) * 86400 + 16 * 3600
+        days = self.days(limit=1)
+        first = days('a', KNOWN)
+        tokyo = {**KNOWN, 'utc_offset': 540}
+        with self.assertRaises(OSError):
+            days('b', tokyo)
+        self.assertEqual(days('a', KNOWN), first)
+        self.now += 8 * 3600
+        days('b', tokyo)
+        self.assertEqual(len(self.asked), 2)
+
+    def test_deletion_and_restart_do_not_refund_a_failed_generation(self):
+        days = self.days('not json', limit=1)
+        with self.assertRaises(ValueError):
+            days('a', KNOWN)
+        days.delete('a')
+        with self.assertRaises(OSError):
+            self.days(limit=1)('b', KNOWN)
+        self.assertEqual(len(self.asked), 2)
+
+    def test_first_upgrade_includes_reservations_from_adjacent_local_days(self):
+        self.now = (self.now // 86400) * 86400 + 16 * 3600
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(self.path / 'elder.sqlite')) as db, db:
+            db.execute('CREATE TABLE plans (owner TEXT, day INTEGER, plan TEXT, PRIMARY KEY (owner, day))')
+            db.execute('INSERT INTO plans VALUES (?, ?, NULL)', ('a', self.now // 86400 + 1))
+        with self.assertRaises(OSError):
+            self.days(limit=1)('b', KNOWN)
+        self.assertFalse(self.asked)
+
+    def test_a_plan_in_flight_cannot_return_or_replace_a_new_plan_after_erasure(self):
+        def first(_):
+            days.delete('a')
+            self.days(json.dumps({**PLAN, 'teaching': 'salt'}))('a', KNOWN)
+            return json.dumps(PLAN)
+
+        days = ElderDays(self.path / 'elder.sqlite', ElderPlanner(first, 'm'), 2, lambda: self.now)
+        with self.assertRaises(ValueError):
+            days('a', KNOWN)
+        self.assertEqual(days('a', KNOWN)['teaching'], 'salt')
+        self.assertEqual(len(self.asked), 1)
+
     def test_a_failure_is_not_paid_for_again_the_same_day(self):
         days = self.days('not json')
         with self.assertRaises(ValueError):
@@ -103,12 +182,14 @@ class ElderDaysTest(unittest.TestCase):
             days('a', KNOWN)
         self.assertEqual(len(self.asked), 2)
 
-    def test_the_route_answers_deletes_and_is_off_by_default(self):
+    def test_the_route_answers_deletes_and_can_be_turned_off(self):
         def client(elder):
             app = create_app(self.path / 'store.sqlite', b'k' * 32, 'token', elder=elder)
             return TestClient(app, headers={'Authorization': 'Bearer token', 'X-Manager-Subject': 'someone'})
         self.assertEqual(client(None).post('/manager/elder-plan', json=KNOWN).status_code, 503)
-        self.assertIsNone(from_env({}, self.path / 'x', 'key'))
+        self.assertIsNone(from_env({'MANAGER_ELDER_MODEL': 'off'}, self.path / 'x', 'key'))
+        self.assertIsNone(from_env({}, self.path / 'x', None))
+        self.assertEqual(from_env({}, self.path / 'x', 'key').daily_limit, 10)
         days = self.days()
         phone = client(days)
         self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).json()['source'], 'SN 35.240')

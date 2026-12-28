@@ -27,7 +27,8 @@ permissions:
 
 jobs:
   submit_app_store:
-    runs-on: macos-15
+    # Only asks Apple's API, so it never waits for a Mac.
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
@@ -58,11 +59,9 @@ jobs:
           openssl pkey -in "$KEY" -noout && echo "ASC key parses OK"
           echo "APP_STORE_CONNECT_KEY_FILE=${KEY}" >> "$GITHUB_ENV"
 
-      - name: Ensure fastlane is available
+      - name: Install fastlane
         run: |
-          if ! command -v fastlane >/dev/null 2>&1; then
-            brew install fastlane
-          fi
+          sudo gem install fastlane -v 2.231.1 --no-document
           fastlane --version
 
       - name: Submit selected build for review

@@ -14,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       langs:
-        description: 'JSON list of languages, of ja en es fr de pt-BR'
-        default: '["ja","en"]'
+        description: 'JSON list, one Mac each. Languages joined by a comma share one build, e.g. ["ja,en","es,fr"]'
+        default: '["ja,en"]'
         type: string
 
 permissions:
@@ -40,11 +40,14 @@ jobs:
       - run: pip install --quiet --break-system-packages pyyaml pillow && python3 -m unittest discover -s scripts/tests
         working-directory: apps/mobile/anicca-ios
 
+  # One Mac builds once and walks every language. The account gets five Macs at a time, shared by every pull request;
+  # a Mac per language built the same app again and made the others wait. Nothing asks for a Mac until the cheap tests pass.
   walk:
+    needs: checklist
     strategy:
       fail-fast: false
       matrix:
-        lang: ${{ fromJSON(inputs.langs || '["ja","en"]') }}
+        langs: ${{ fromJSON(inputs.langs || '["ja,en"]') }}
     # Not the Intel image: its simulator cannot draw the elder.
     runs-on: macos-15
     timeout-minutes: 90
@@ -58,12 +61,14 @@ jobs:
           persist-credentials: false
           sparse-checkout: apps/mobile/anicca-ios
       - name: Walk through the whole app
+        env:
+          LANGS: ${{ matrix.langs }}
         run: |
           set -o pipefail
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           for c in Production Staging; do cp Configs/$c.xcconfig.example Configs/$c.xcconfig; done
           code=0
-          scripts/capture-offline-screens.sh ${{ matrix.lang }} 2>&1 | tee capture.log || code=$?
+          scripts/capture-offline-screens.sh "$LANGS" 2>&1 | tee capture.log || code=$?
           for f in "${RUNNER_TEMP:-/tmp}"/offline-screens.*/*.log; do
             [ -f "$f" ] || continue
             echo "=== $f" >> capture.log
@@ -76,11 +81,16 @@ jobs:
           exit "$code"
       - name: Put the approved experience and the app side by side
         if: always()
-        run: python3 scripts/experience/compare.py "listing-offline/${{ matrix.lang }}" "listing-offline/${{ matrix.lang }}/compare.html"
+        env:
+          LANGS: ${{ matrix.langs }}
+        run: |
+          for lang in ${LANGS//,/ }; do
+            [ ! -d "listing-offline/$lang" ] || python3 scripts/experience/compare.py "listing-offline/$lang" "listing-offline/$lang/compare.html"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: elder-walk-${{ matrix.lang }}
+          name: elder-walk-${{ matrix.langs }}
           path: |
             apps/mobile/anicca-ios/capture.log
             apps/mobile/anicca-ios/listing-offline/

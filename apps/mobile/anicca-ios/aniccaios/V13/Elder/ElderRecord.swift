@@ -21,16 +21,16 @@ final class ElderRecord: ObservableObject {
     func reload() {
         days = Self.log()?.days ?? [:]
         #if DEBUG || ELDER_SCENES
-        // 通しテストの写真用。いまの記録を三日前へずらし、あいだがあいた人の水がめを見せる。保存はしない。
+        // 通しテストの写真用。いまの記録を四日前へずらし、あいだがあいた人の水がめを見せる。保存はしない。
         if UserDefaults.standard.string(forKey: "elderScene") == "broken" {
             days = Dictionary(days.compactMap { key, day in
                 PracticeView.dayFormat.date(from: key)
-                    .flatMap { Calendar.current.date(byAdding: .day, value: -3, to: $0) }
+                    .flatMap { Calendar.current.date(byAdding: .day, value: -4, to: $0) }
                     .map { (Self.dayKey($0), day) }
             }, uniquingKeysWith: { first, _ in first })
         }
-        // 十二日つづけた人。mend は二日あいて今日ひとつした人、island は今日がまだの人。
-        let made = ["mend": [0] + Array(3...14), "island": Array(1...12)][UserDefaults.standard.string(forKey: "elderScene") ?? ""]
+        // 十二日つづけた人。mend は三日あいて今日ひとつした人、rest は昨日だけ休んだ人、island は今日がまだの人。seven は七日目。
+        let made = ["mend": [0] + Array(4...15), "rest": [0] + Array(2...12), "seven": Array(0...6), "island": Array(1...12)][UserDefaults.standard.string(forKey: "elderScene") ?? ""]
         if let made {
             days = Dictionary(uniqueKeysWithValues: made.compactMap { back in
                 Calendar.current.date(byAdding: .day, value: -back, to: Date()).map { date in
@@ -48,7 +48,8 @@ final class ElderRecord: ObservableObject {
     private static func showOutside(_ days: [String: PracticeLog.Day]) {
         let key = dayKey(), today = days[key] ?? .init()
         let progress = PracticeProgress(days: days, today: key)
-        ElderWidgetStore.save(day: key, aware: today.aware ?? 0, deeds: today.deeds ?? 0, days: progress.practiceDays)
+        ElderWidgetStore.save(day: key, aware: today.aware ?? 0, deeds: today.deeds ?? 0, days: progress.practiceDays,
+                              practice: progress.practice)
         showRow(progress.practice, on: key)
     }
 
@@ -97,6 +98,14 @@ final class ElderRecord: ObservableObject {
 
     var progress: PracticeProgress { PracticeProgress(days: days, today: Self.dayKey()) }
 
+    static var current: PracticeProgress { PracticeProgress(days: log()?.days ?? [:], today: dayKey()) }
+
+    static var marks: [ElderPath.Mark] {
+        let days = log()?.days ?? [:], progress = current
+        return ElderPath.marks(practiceDays: progress.practiceDays, longest: progress.practice.longest,
+                               aware: days.values.reduce(0) { $0 + ($1.aware ?? 0) })
+    }
+
     /// 記録を一つ足す。通知のボタンからも、画面からも、ここを通る。
     static func practice(_ change: (inout PracticeLog.Day) -> Void) {
         guard var log = log() else { return }
@@ -105,6 +114,18 @@ final class ElderRecord: ObservableObject {
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
         showOutside(log.days)
+        // 修行した日に、夜10時の声をかけない。先に取り消してから、次の日の分を作り直す。
+        ReminderPlanner.cancelLastCall()
+        ReminderPlanner.scheduleNextDays()
+    }
+
+    /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。`seconds` は座った・歩いた長さで、始めた時刻を出すため。
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0) {
+        V13Analytics.practiced(kind)
+        let start = Date().addingTimeInterval(-Double(seconds))
+        let time = Calendar.current.dateComponents([.hour, .minute], from: start)
+        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit) }
+        ReminderPlanner.scheduleNextDays()
     }
 
     static func remember(_ change: (inout ElderMemory) -> Void) {
@@ -141,6 +162,7 @@ final class ElderRecord: ObservableObject {
             remember {
                 $0.lastDay = key
                 if $0.firstDay == nil { $0.firstDay = key }
+                $0.came(on: key)
             }
         }
         return missed

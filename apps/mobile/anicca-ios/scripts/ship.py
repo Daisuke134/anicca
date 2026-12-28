@@ -94,10 +94,19 @@ def same_app(compared: dict) -> bool:
     return compared["status"] == "ahead" and 0 < len(files) < 300 and all(n.startswith(NOT_IN_THE_APP) for n in names)
 
 
+def walked_on_xcode_cloud(checks: dict) -> bool:
+    """The same walk on Xcode Cloud, one action per language. GitHub shows its result next to its own."""
+    passed = {c["name"].split(" | ")[-1].split(" ")[0] for c in checks["check_runs"]
+              if c["conclusion"] == "success" and c["app"]["slug"] != "github-actions"}
+    return {"ElderWalk-ja", "ElderWalk-en"} <= passed
+
+
 def problems(version: str, build: str) -> list:
     wrong = []
     source = api(f"commits/{tag(version, build)}")["parents"][0]["sha"]
     for name in (WALK, GATE):
+        if name == WALK and walked_on_xcode_cloud(api(f"commits/{source}/check-runs?per_page=100")):
+            continue
         runs = api(f"actions/workflows/{name}/runs?status=success&per_page=20")["workflow_runs"]
         if not any(sha == source or same_app(api(f"compare/{source}...{sha}")) for sha in {r["head_sha"] for r in runs}):
             wrong.append(f"{name} has not passed on {source[:9]}")
@@ -129,7 +138,7 @@ def submit(version: str, build: str) -> None:
     if wrong := problems(version, build):
         raise SystemExit("Not submitted.\n- " + "\n- ".join(wrong))
     run("gh", "workflow", "run", "anicca-ios-submit-appstore.yml", "-R", REPO,
-        "-f", f"marketing_version={version}", "-f", f"build_number={build}")
+        "-f", f"marketing_version={version}", "-f", f"build_number={build}", "-f", "release_type=AFTER_APPROVAL")
     for _ in range(40):
         time.sleep(30)
         rows = json.loads(run("asc", "versions", "list", "--app", APP, "--output", "json"))["data"]

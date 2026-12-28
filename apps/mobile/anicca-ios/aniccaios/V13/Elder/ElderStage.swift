@@ -349,6 +349,8 @@ struct ElderSteps: View {
     let done: Int
     let all: Int
     var numbers = false
+    /// 次に灯る印。最初の一滴のあと、明日の場所を見せる。
+    var next: Int?
 
     var body: some View {
         HStack(spacing: AstryxTokens.space.s1_5) {
@@ -359,6 +361,9 @@ struct ElderSteps: View {
                         .foregroundStyle(lit ? ElderInk.onLamp : ElderInk.words)
                         .frame(width: AstryxTokens.space.s8, height: AstryxTokens.space.s8)
                         .background(Circle().fill(lit ? ElderInk.water : ElderInk.veil))
+                        .overlay {
+                            if step == next { Circle().strokeBorder(ElderInk.lamp, lineWidth: AstryxTokens.size.selectedBorderWidth) }
+                        }
                 } else {
                     Capsule().fill(lit ? ElderInk.lamp : ElderInk.words.opacity(0.3)).frame(height: AstryxTokens.space.s2)
                 }
@@ -374,6 +379,8 @@ struct ElderSteps: View {
 struct ElderAsk: View {
     let id: String
     let choices: [(key: String, label: String)]
+    /// 答えずに進む道。とばせる問いだけに渡す。
+    var onSkip: (() -> Void)?
     let onPick: (String) -> Void
 
     var body: some View {
@@ -387,6 +394,9 @@ struct ElderAsk: View {
                     .buttonStyle(ElderButtonStyle(quiet: true))
                     .accessibilityIdentifier("elder-pick-\(choice.key)")
                 }
+            }
+            if let onSkip {
+                Button(ui("skip"), action: onSkip).buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-ask-skip")
             }
         }
         .task { ElderVoice.shared.say(id) }

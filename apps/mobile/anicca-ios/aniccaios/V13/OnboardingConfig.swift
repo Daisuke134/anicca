@@ -74,9 +74,7 @@ enum OnboardingConfig {
     // MARK: 未決事項(Issueで決定。決まるまで変数のまま)
     static var includeUnder18Option = true      // Issue: 18歳未満の扱い
     static var includeGenderQuestion = true     // Issue: 性別収集の要否・法務
-    static var priceYearly = 34.99              // Issue: 価格
-    static var priceYearlyList = 69.99          // Issue: 価格(定価表示)
-    static var freeTrialDays = 7                // Issue: 無料期間
+    // 価格・無料期間は StoreKit（RevenueCat の offering）から読む。コードに定数で置かない。
     static var showPaywall = true               // ソフトペイウォール(スキップ可)
 
     /// Big Five 1特性ぶんの場面質問。key は b5_<trait>1(正方向)と b5_<trait>2(逆転項目)に同時に値を入れる。

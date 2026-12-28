@@ -1,5 +1,6 @@
 """Run the elder's real decisions (what to offer, how long to sit, when to stay quiet) on this machine."""
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -28,14 +29,15 @@ for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
 let original = try! JSONEncoder().encode(ElderMemory())
 var old = try! JSONDecoder().decode(ElderMemory.self, from: original)
 check(old.relief == nil, "old memory needs no migration")
-check(old.tasteUsed == nil, "old memory has no taste")
+check(old.tasteUsed == nil && old.tasteDay == nil, "old memory has no taste")
 old.relief = ElderRelief()
 old.relief?.moneyDay = "2026-01-01"
 old.tasteUsed = true
+old.tasteDay = "2026-12-28"
 let stored = try! JSONEncoder().encode(old)
 let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
 check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
-check(next.tasteUsed == true, "used taste survives a restart")
+check(next.tasteUsed == true && next.tasteDay == "2026-12-28", "taste state survives a restart")
 
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
@@ -130,6 +132,11 @@ check(ElderPath.tasteAvailable(sitDays: 3, deep: false, used: nil), "free after 
 check(ElderPath.tasteAvailable(sitDays: 30, deep: false, used: false), "taste unused")
 check(!ElderPath.tasteAvailable(sitDays: 30, deep: false, used: true), "taste used once")
 check(!ElderPath.tasteAvailable(sitDays: 30, deep: true, used: nil), "deep access has full lengths")
+check(!ElderPath.tasteAvailable(sitDays: 3, deep: false, used: nil, declinedDay: "2026-12-28", today: "2026-12-28"), "choosing usual waits until the next day")
+check(ElderPath.tasteAvailable(sitDays: 3, deep: false, used: nil, declinedDay: "2026-12-28", today: "2026-12-29"), "offered again on the next opened day")
+check(!ElderPath.tasteAvailable(sitDays: 3, deep: false, used: true, declinedDay: "2026-12-28", today: "2026-12-29"), "used taste never returns on later days")
+check(!ElderPath.tasteAvailable(sitDays: 3, deep: false, used: nil, today: "2026-12-28", hardDay: "2026-12-28"), "quiet on a hard day")
+check(!ElderPath.tasteAvailable(sitDays: 3, deep: false, used: nil, today: "2026-12-28", avoidsMoney: true), "quiet on a relief check-in day")
 for worry in [nil, "words", "blame", "sleep"] as [String?] {
     let taste = ElderPath.tasteSit(days: 3, level: nil, worry: worry)
     check(taste.minutes == 20 && taste.full == 20 && taste.kind != "walk" && taste.kind != "rest", "twenty minutes in daytime")
@@ -243,6 +250,178 @@ check(bells.bells == [750: [true]], "an answered bell counts once; a bell under 
 for _ in 0..<3 { bells.countSilent([noon, noon.addingTimeInterval(27000)], now: noon.addingTimeInterval(40000)) { $0 == noon ? 750 : 1200 } }
 check(bells.bells == [750: [true], 1200: [false]], "silence counts once")
 
+let at0 = Date(timeIntervalSince1970: 1_800_000_000)
+// The person's own times stay exactly where they were put. Only the usual ones may move.
+let usual = [480, 750, 1200]
+func rings(_ memory: ElderMemory, chosen: [Int]? = nil) -> [Int] { ElderPath.minutes(chosen: chosen, usual: usual, memory: memory) }
+func why(_ memory: ElderMemory) -> [ElderPath.Why] { ElderPath.bells(memory, usual: usual).map(\.why) }
+var walked = ElderMemory()
+check(rings(walked) == usual && why(walked) == [.new, .new, .new], "a new person gets the usual bells")
+walked.bells = [300: quiet, 1290: quiet]
+walked.practise(at: at0, day: "2026-12-27", minute: 455, sat: true)
+check(rings(walked, chosen: [300, 1290]) == [300, 1290], "chosen times never move, practice or not")
+
+// Half an hour before yesterday's first practice, in place of the nearest usual bell.
+check(rings(walked) == [425, 750, 1200] && why(walked) == [.practice, .new, .new], "sat at 7:35, called at 7:05")
+walked.practise(at: at0, day: "2026-12-27", minute: 1300, sat: false)
+check(walked.practised == .init(day: "2026-12-27", minute: 455, sat: true), "the first practice of the day counts")
+walked.practise(at: at0, day: "2026-12-28", minute: 1275, sat: true)
+check(rings(walked) == [480, 750, 1245], "after an evening sit the call moves to the evening")
+check([0, 239, 240, 329, 331, 1319, 1321, 1439].map(ElderPath.practiceBell) == [1290, 1290, 300, 300, 301, 1289, 1290, 1290], "from 5:00 to 21:30, and past midnight is still the evening before")
+
+// The words about yesterday's seat are only for the day after practice.
+check(ElderPath.seatIsOpen(walked, on: "2026-12-29"), "the next day")
+check(!ElderPath.seatIsOpen(walked, on: "2026-12-28") && !ElderPath.seatIsOpen(walked, on: "2026-12-30") && !ElderPath.seatIsOpen(ElderMemory(), on: "2026-12-29"), "not the same day, not two days later")
+walked.practise(at: at0, day: "2026-12-31", minute: 455, sat: true)
+check(ElderPath.seatIsOpen(walked, on: "2027-01-01"), "over new year")
+
+// Whatever happened, never more than three bells, always an hour apart, and always one.
+for silent in 0..<64 {
+    for minute in stride(from: -1, to: 1440, by: 7) {
+        var any = ElderMemory()
+        for (bit, bell) in [480, 525, 750, 795, 1200, 1245].enumerated() where silent & (1 << bit) != 0 { any.bells[bell] = quiet }
+        if minute >= 0 { any.practise(at: at0, day: "2026-12-27", minute: minute, sat: true) }
+        any.settle(usual: usual)
+        let bells = rings(any)
+        check((1...3).contains(bells.count) && bells == bells.sorted() && bells.allSatisfy { ElderPath.pickable($0) == $0 }, "bells \(silent) \(minute)")
+        check(zip(bells, bells.dropFirst()).allSatisfy { $1 - $0 >= 60 }, "an hour apart \(silent) \(minute)")
+        check(minute < 0 || bells.contains(ElderPath.practiceBell(minute)), "the practice bell stays")
+        for bell in ElderPath.bells(any, usual: usual) where bell.why == .moved { check(bell.minute == usual[bell.slot] + 45, "moves 45 later, as the screen says") }
+    }
+}
+
+// Silent where it was and where it moved: the bell rests. Three days of coming back within seven bring one back.
+var tired = ElderMemory()
+tired.bells = [750: quiet]
+tired.settle(usual: usual)
+check(rings(tired) == [480, 795, 1200] && why(tired) == [.new, .moved, .new], "first it only moves")
+tired.bells[795] = quiet
+tired.bells[1200] = [true, false, true, true, false]
+tired.bells[480] = [true, false]
+tired.settle(usual: usual)
+check(rings(tired) == [480, 1200] && why(tired) == [.watching, .rest, .often], "then it rests")
+tired.came(on: "2026-12-01"); tired.came(on: "2026-12-02"); tired.came(on: "2026-12-08"); tired.settle(usual: usual)
+check(rings(tired) == [480, 1200], "three days, but not within seven")
+tired.came(on: "2026-12-08"); tired.settle(usual: usual)
+check(rings(tired) == [480, 1200], "the same day counts once")
+tired.came(on: "2026-12-09"); tired.came(on: "2026-12-10"); tired.settle(usual: usual)
+check(rings(tired) == usual, "one bell comes back at its usual time")
+var silentAll = ElderMemory()
+for bell in [480, 525, 750, 795, 1200, 1245] { silentAll.bells[bell] = quiet }
+silentAll.settle(usual: usual)
+check(rings(silentAll) == [1245], "without practice the last bell stays")
+silentAll.came(on: "2026-12-01"); silentAll.came(on: "2026-12-02"); silentAll.came(on: "2026-12-03")
+check(rings(silentAll) == [480, 1245], "one at a time")
+
+// Two hours after a bell we know whether practice followed. A cancelled bell is never reported.
+var heard = ElderMemory()
+func rung(_ hours: Double) -> ElderMemory.Rung { .init(at: at0.addingTimeInterval(hours * 3600), kind: "usual", text: "x", minute: 480, why: "new") }
+heard.rung = [rung(0), rung(5), rung(30)]
+heard.practise(at: at0.addingTimeInterval(7199), day: "2026-12-27", minute: 455, sat: true)
+check(heard.takeRung(now: at0.addingTimeInterval(6.5 * 3600)).map(\.practised) == [true], "practised within two hours")
+check(heard.rung?.count == 1, "a bell under two hours old waits, a later one was taken down")
+heard.practise(at: at0.addingTimeInterval(7 * 3600), day: "2026-12-27", minute: 455, sat: true)
+check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).map(\.practised) == [false], "two hours later is too late")
+check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).isEmpty, "reported once")
+check(old.practised == nil && old.resting == nil && old.rung == nil, "old memory needs no migration")
+check([0, 299, 300, 750, 1290, 1291, 1439].map(ElderPath.pickable) == [300, 300, 300, 750, 1290, 1290, 1290], "from 5:00 to 21:30")
+
+// The last word of the day: once, at ten, only for a row that stands and a day without practice.
+var tokyo = Calendar(identifier: .gregorian)
+tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date { tokyo.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))! }
+func lastCall(_ now: Date, row: Int, done: Bool, quiet: [Date] = [], bells: [Int] = [480, 750, 1200]) -> Date? {
+    ElderPath.lastCall(now: now, row: row, doneToday: done, quiet: quiet, bells: bells, calendar: tokyo)
+}
+check(lastCall(at(28, 9), row: 1, done: false) == at(28, 22), "tonight, while today is open")
+check(lastCall(at(28, 9), row: 0, done: false) == nil, "no row, no call")
+check(lastCall(at(28, 9), row: 4, done: true) == at(29, 22), "practice takes tonight's call away and leaves tomorrow's")
+check(lastCall(at(31, 23), row: 4, done: true) == tokyo.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 22)), "over new year")
+check(lastCall(at(28, 22), row: 4, done: false) == nil && lastCall(at(28, 23), row: 4, done: false) == nil, "ten has passed: not twice, not tomorrow")
+check(lastCall(at(28, 21, 40), row: 4, done: false, quiet: [at(28, 21, 30)]) == nil, "quiet for an hour after a visit")
+check(lastCall(at(28, 21, 40), row: 4, done: false, quiet: [at(28, 21)]) == at(28, 22), "an hour is enough")
+check(lastCall(at(28, 9), row: 4, done: false, bells: [480, 1320]) == nil, "an old bell at ten is not doubled")
+check(lastCall(at(28, 9), row: 4, done: false, bells: [1290]) == at(28, 22), "half past nine is still an evening bell")
+
+// How many days to walk. Only what is still ahead is offered, nothing is asked twice, and no answer is fine.
+check(ElderPath.goalChoices(row: 0) == [7, 14, 30, 50] && ElderPath.goalChoices(row: 7) == [14, 30, 50], "goals ahead")
+check(ElderPath.goalChoices(row: 50).isEmpty, "after fifty nothing is set")
+check(!ElderPath.goalMet(nil, row: 60) && !ElderPath.goalMet(7, row: 6) && ElderPath.goalMet(7, row: 7) && ElderPath.goalMet(7, row: 9), "the day it arrives")
+var walker = ElderMemory()
+check(!ElderPath.asksGoal(walker, row: 0) && ElderPath.asksGoal(walker, row: 1), "after the first drop")
+check(!ElderPath.asksGoal(walker, row: 50), "nothing left to offer")
+walker.leaveGoal(row: 1)
+check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 2), "left without choosing: not asked again")
+walker.choose(goal: 7)
+check(walker.goal == 7 && !ElderPath.asksGoal(walker, row: 6) && ElderPath.asksGoal(walker, row: 7), "glad on the seventh day")
+walker.leaveGoal(row: 6)
+check(walker.goal == 7, "closing the jar on the way keeps the goal")
+walker.leaveGoal(row: 7)
+check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 8), "glad only once")
+walker.choose(goal: 50)
+check(ElderPath.asksGoal(walker, row: 50), "glad on the fiftieth day too")
+walker.choose(goal: nil)
+check(walker.goal == nil && !ElderPath.asksGoal(walker, row: 8), "no goal is a choice")
+check(old.goal == nil && old.goalAsked == nil, "old memory has no goal and needs no migration")
+
+// Marks come from the days already recorded, so someone who walked before this version has them at once.
+// The seventh day is celebrated once, on the day the row becomes seven.
+var glad = ElderMemory()
+check(!ElderPath.celebrates(glad, row: 6, today: true) && ElderPath.celebrates(glad, row: 7, today: true) && !ElderPath.celebrates(glad, row: 8, today: true), "only the seventh")
+check(!ElderPath.celebrates(glad, row: 7, today: false), "not the morning after, before today's practice")
+glad.sevenSeen = true
+check(!ElderPath.celebrates(glad, row: 7, today: true), "once")
+
+// "I will choose when to call you": once, from the day after the start, never beside another one-time screen.
+func tells(_ memory: ElderMemory, day: Int = 2, row: Int = 2, mend: Int? = nil, byHand: Bool = false) -> Bool {
+    ElderPath.tellsTimes(memory, day: day, today: "2026-12-29", row: row, mend: mend, byHand: byHand)
+}
+var told = ElderMemory()
+check(tells(told) && !tells(told, day: 1), "from the second day")
+check(tells(told, day: 4, row: 1), "someone who missed the second day hears it on the next one")
+check(!tells(told, byHand: true), "not to someone who chose the times")
+check(!tells(told, row: 7) && !tells(told, row: 1, mend: 6), "not on the seventh day, nor when it can still be won back today")
+check(tells(told, row: 1, mend: 3), "another row to join is no reason to wait")
+told.hardDay = "2026-12-29"
+check(!tells(told), "not on a hard day")
+told.hardDay = "2026-12-28"
+told.relief = ElderRelief()
+check(told.relief!.claim(7, day: 7, worry: "work", today: "2026-12-29", hardDay: nil) && !tells(told, day: 7), "not on the day of the question")
+told.relief = ElderRelief()
+told.relief?.moneyDay = "2026-12-29"
+check(!tells(told), "not on a day a price was shown")
+told.relief = nil
+told.timesDay = "2026-12-28"
+check(!tells(told), "once")
+check(try! JSONDecoder().decode(ElderMemory.self, from: original).timesDay == nil, "old memory still opens, times")
+
+// By hand: the bells keep their order and an hour between them.
+check(ElderPath.move(0, to: 1080, in: [480, 750, 1200]) == [690, 750, 1200], "the morning cannot pass the midday")
+check(ElderPath.move(1, to: 480, in: [480, 750, 1200]) == [480, 540, 1200], "nor the midday the morning")
+check(ElderPath.move(2, to: 1435, in: [480, 750, 1200]) == [480, 750, 1290], "half past nine is the latest")
+check(ElderPath.move(0, to: 0, in: [480]) == [300], "five is the earliest")
+for index in 0..<3 {
+    for minute in stride(from: 0, to: 1440, by: 5) {
+        let moved = ElderPath.move(index, to: minute, in: [480, 750, 1200])
+        check(moved.count == 3 && zip(moved, moved.dropFirst()).allSatisfy { $1 - $0 >= 60 }, "order \(index) \(minute)")
+    }
+}
+// Times saved by an older version may be later than now allowed, or closer. They stay until touched, and nothing crashes.
+check(ElderPath.move(1, to: 1320, in: [480, 1320]) == [480, 1320], "ten o'clock stays when it is not touched")
+check(ElderPath.move(1, to: 1310, in: [480, 1320]) == [480, 1290], "once touched, today's limits hold")
+check(ElderPath.move(0, to: 500, in: [480, 1320]) == [500, 1320], "touching another bell leaves it alone")
+check(ElderPath.shown(1, in: [480, 1320]) == 540...1320, "the picker can show ten o'clock")
+check(ElderPath.move(1, to: 1000, in: [1260, 1290, 1320]) == [1260, 1290, 1320] && ElderPath.shown(1, in: [1260, 1290, 1320]).contains(1290), "no room, no move")
+check(try! JSONDecoder().decode(ElderMemory.self, from: original).sevenSeen == nil, "old memory still opens")
+
+func marks(_ days: Int, _ longest: Int, _ aware: Int) -> [ElderPath.Mark] { ElderPath.marks(practiceDays: days, longest: longest, aware: aware) }
+check(marks(0, 0, 0).isEmpty && ElderPath.nextMark(after: []) == .init(kind: .drop, count: 1), "a new person sees the first one ahead")
+check(marks(1, 1, 1) == [.init(kind: .drop, count: 1)], "one drop")
+check(marks(20, 14, 9).filter { $0.kind == .row }.map(\.count) == [3, 7, 14], "the longest row counts, even after it broke")
+check(marks(120, 100, 100).count == ElderPath.allMarks.count && ElderPath.nextMark(after: ElderPath.allMarks) == nil, "all of them")
+check(ElderPath.allMarks.filter { $0.kind == .row }.map(\.count) == [3, 7, 14, 30, 50, 100], "rows")
+check(ElderPath.nextMark(after: marks(20, 14, 9)) == .init(kind: .aware, count: 10), "one next mark")
+
 for text in ["うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
     check(MedicineSupport.matches(text), "medicine: " + text)
 }
@@ -280,19 +459,41 @@ class ElderPathTests(unittest.TestCase):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         path = (V13 / "Elder/ElderPath.swift").read_text()
         self.assertIn("case taste, tasteSit(ElderPath.Sit), tasteAfter", room)
-        self.assertIn("ElderPath.tasteAvailable(sitDays: memory.sitDays, deep: deep, used: memory.tasteUsed)", room)
+        self.assertIn("ElderPath.tasteAvailable(sitDays: memory.sitDays, deep: deep, used: memory.tasteUsed,", room)
+        self.assertIn("declinedDay: memory.tasteDay, today: ElderRecord.dayKey(),", room)
+        self.assertIn("hardDay: memory.hardDay,", room)
+        self.assertIn("avoidsMoney: memory.relief?.avoidsMoney(on: ElderRecord.dayKey()) == true)", room)
         self.assertIn("record.remember { $0.tasteUsed = true }", room)
+        self.assertIn("record.remember { $0.tasteDay = ElderRecord.dayKey() }", room)
+        self.assertIn("if case .tasteSit = act { return }", room)
+        self.assertIn("if act == .tasteAfter || act == .back { return }", room)
         self.assertIn('V13Analytics.answered("taste", "finished")', room)
         self.assertIn("flowID: plansFlowID", room)
         self.assertIn('plansFlowID = "v13-elder-taste"', room)
-        self.assertIn("!deep && sitDays >= tasteDays && used != true", path)
+        leave = room.split("private func leavePlans(")[1].split("private func readOpenedWord(")[0]
+        self.assertIn('plansFlowID = "v13-elder"', leave)
+        self.assertIn("guard !deep, sitDays >= tasteDays, used != true, !avoidsMoney else { return false }", path)
+        self.assertIn("guard declinedDay != today, hardDay != today else { return false }", path)
         self.assertIn("return Sit(kind: base.kind, minutes: tasteMinutes, full: tasteMinutes)", path)
         self.assertIn("static let tasteMinutes = 20", path)
         rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
         self.assertEqual(rows["ui.taste.offer"]["ja"], "三日、座ったね。今日は一度だけ、二十分の道を開けておくよ。お金はいらない。")
+        self.assertEqual(rows["ui.taste.offer"]["en"], "You have sat for three days. Today I open the 20-minute path for you, once. It costs nothing.")
         self.assertEqual(rows["ui.taste.sit"]["ja"], "二十分、座る")
+        self.assertEqual(rows["ui.taste.sit"]["en"], "Sit 20 minutes")
         self.assertEqual(rows["ui.taste.usual"]["ja"], "いつもの長さで")
+        self.assertEqual(rows["ui.taste.usual"]["en"], "My usual length")
         self.assertEqual(rows["ui.taste.after"]["ja"], "静かだったね。こういう時間を、毎日もてる道もあるよ。")
+        self.assertEqual(rows["ui.taste.after"]["en"], "That was quiet. There is a path where every day can hold this.")
+        for key in ("ui.taste.offer", "ui.taste.sit", "ui.taste.usual", "ui.taste.after"):
+            self.assertEqual(rows[key]["ref"], "", key)
+            for lang in LANGS:
+                self.assertTrue(rows[key][lang].strip(), (key, lang))
+
+    def test_ui_lines_do_not_claim_sutta_references(self):
+        rows = json.loads(SCRIPT.read_text())
+        claimed = [(r["id"], r["ref"]) for r in rows if r["id"].startswith("ui.") and r["ref"]]
+        self.assertEqual(claimed, [])
 
     def test_the_elder_never_says_a_broken_row_kept_its_water(self):
         rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
@@ -302,7 +503,6 @@ class ElderPathTests(unittest.TestCase):
 
     def test_every_word_the_code_asks_for_exists(self):
         ids = {r["id"] for r in json.loads(SCRIPT.read_text())}
-        import re
         used = set()
         for path in list((V13 / "Elder").glob("*.swift")) + [APP / "aniccaios/Onboarding/PaywallIntroSteps.swift"]:
             source = path.read_text()
@@ -315,6 +515,47 @@ class ElderPathTests(unittest.TestCase):
         want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in LANGS}
         have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
         self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
+
+    def test_practice_always_takes_the_last_call_away(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        practice = record.split("static func practice(", 1)[1].split("\n    }", 1)[0]
+        self.assertLess(practice.index("log.save("), practice.index("ReminderPlanner.cancelLastCall()"))
+        self.assertLess(practice.index("ReminderPlanner.cancelLastCall()"), practice.index("ReminderPlanner.scheduleNextDays()"))
+        planner = (V13 / "OnboardingState.swift").read_text()
+        replace = planner.split("private static func replace(", 1)[1]
+        gate = replace.split("ElderPath.lastCall(", 1)[0].rsplit("let last", 1)[1]
+        for condition in ("authorized", "!plan.paused", "count > 0", "plan.lastCall != false"):
+            self.assertIn(condition, gate)
+
+    def test_every_practice_but_a_noticing_tap_sets_the_bell(self):
+        for path in V13.rglob("*.swift"):
+            for call in re.findall(r"V13Analytics\.practiced\((.+?)\)", path.read_text()):
+                self.assertIn(call, (".aware", "kind"), path.name)
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
+        self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
+
+    def test_the_seventh_day_is_celebrated_however_it_came(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        after = room.split("private func afterPractice()", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("dropping: first || celebrates", after)
+        # Someone who only ever noticed sees the jar for the first time that day: the goal waits, the seven days are said.
+        jar = (V13 / "Elder/ElderPractices.swift").read_text().split("private var asksGoal: Bool {", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("!(glad && record.memory.goal == nil)", jar)
+        # Noticing never opens the jar by itself: the next button does, and so does coming back after a tap on the bell.
+        self.assertIn("if celebrates { afterPractice() } else { noticed = false }", room)
+        arrive = room.split("private func arrive(", 1)[1]
+        self.assertIn("} else if celebrates, memory.hardDay != ElderRecord.dayKey() {\n            afterPractice()", arrive)
+
+    def test_the_elder_tells_about_the_times_after_the_first_drop(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        self.assertIn("if dropping { afterDrop() } else { finish() }", room)
+        after = room.split("private func afterDrop()", 1)[1].split("\n    }", 1)[0]
+        for condition in ("!ReminderPlanner.isPaused", "lastReviewRequestAt", "ElderPath.tellsTimes("):
+            self.assertIn(condition, after)
+        self.assertIn("memory.timesDay != today", room.split("private func askIfDue(", 1)[1].split("\n    }", 1)[0])
+        words = (V13 / "DailyWords.swift").read_text()
+        self.assertEqual(words.count("ElderBellList(memory:"), 2, "settings and the elder show the same rows")
 
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):
