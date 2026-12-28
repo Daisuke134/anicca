@@ -4376,5 +4376,16 @@
   "fr": "Hauteur : temps avant ton retour. Jaune : par toi-même",
   "de": "Höhe: Zeit bis zur Rückkehr. Gelb: von selbst",
   "pt-BR": "Altura: tempo até voltar. Amarelo: por conta própria"
+ },
+ {
+  "id": "ui.pocket",
+  "face": "",
+  "ref": "",
+  "ja": "画面を消しても続くよ。イヤホンのボタンでも押せる。",
+  "en": "It goes on with the screen off. The button on your earphones works too.",
+  "es": "Sigue con la pantalla apagada. También sirve el botón de los auriculares.",
+  "fr": "Ça continue écran éteint. Le bouton des écouteurs marche aussi.",
+  "de": "Es läuft auch bei dunklem Display weiter. Die Taste am Kopfhörer geht auch.",
+  "pt-BR": "Continua com a tela apagada. O botão do fone também funciona."
  }
 ]

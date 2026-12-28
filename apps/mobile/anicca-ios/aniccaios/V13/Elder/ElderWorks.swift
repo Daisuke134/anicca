@@ -40,7 +40,8 @@ struct ElderWorkView: View {
     var body: some View {
         switch phase {
         case .intro:
-            ElderStage(face: "happy", text: ElderScript.text("work." + plan.kind)) {
+            ElderStage(face: "happy", text: ElderScript.text("work." + plan.kind),
+                       note: !listens && ElderVoice.isEnabled ? ui("pocket") : nil) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     Button(ui("begin")) { begin() }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
                     Button(ui("notnow")) { onDone(false) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-later")
