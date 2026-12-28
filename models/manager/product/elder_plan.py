@@ -4,6 +4,9 @@ An existing LLM is the elder's head. It never recalls scripture: it picks one of
 SuttaCentral translation (Bhikkhu Sujato, CC0) on 2026-12-28, and tells it for this person. The source shown to the
 person comes from the card. Nothing the person wrote is sent, only the codes in clean_known. On a hard day the phone's
 own fixed words are used, not a model. When anything here fails, the phone keeps its rules.
+A new or cached plan must still respect today's unanswered times and previously heard teachings.
+A person gets at most one plan per local day. The shared limit counts reservations by UTC day,
+including failed generations. Returning a cached plan never consumes another reservation.
 """
 import json
 import re
