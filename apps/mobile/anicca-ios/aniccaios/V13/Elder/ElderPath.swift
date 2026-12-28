@@ -396,6 +396,31 @@ struct ElderBeats: Equatable {
     }
 }
 
+/// おくれた時の鐘。その場で鳴らすか、同じ数だけ10〜30秒あとに鳴らす。ちがいは「いつ」だけなので、二つをくらべられる。
+struct ElderGongs: Equatable {
+    let later: Bool
+    private(set) var rung: [Int] = []
+    private var row = 0
+    private var due: Set<Int> = []
+
+    init(later: Bool) { self.later = later }
+
+    /// この音で鐘を鳴らすか。`lapsed` は、いまの音に間に合わなかった。`back` は、前の音には押した。
+    /// 三回続けて押さなければ、押すまで静かに待つ。
+    mutating func rings(_ beat: Int, of count: Int, lapsed: Bool, back: Bool, roll: Double) -> Bool {
+        if back { row = 0 }
+        let calls = lapsed && row < 3
+        if calls { row += 1 }
+        if calls, later {
+            // ponytail: 終わりの近くでおくれた分は鳴らずに終わる。数の差は `gongs` で見える。
+            if let free = (beat + 2 + Int(roll * 5)..<max(count, beat + 7)).first(where: { !due.contains($0) }) { due.insert(free) }
+        }
+        let rings = later ? due.remove(beat) != nil : calls
+        if rings { rung.append(beat) }
+        return rings
+    }
+}
+
 /// 気づいたら押すワーク。自分で気づいた数と、合図で気づいた数を分けて数える。
 struct ElderNotices: Equatable {
     private(set) var own = 0
