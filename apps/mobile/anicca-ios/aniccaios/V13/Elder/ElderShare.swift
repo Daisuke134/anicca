@@ -1,5 +1,6 @@
 // astryx-exception-file: the shared picture is a drawing of one fixed size (360 x 450). Its proportions belong to the picture; text, colors and spacing come from ElderFont, ElderInk and AstryxTokens.
 import SwiftUI
+import UIKit
 
 /// 友だちに見せる一枚。長老、水がめ、修行した日の数だけ。悩みや答えは、ここへ渡さない。
 struct ElderSharePicture: View {
@@ -50,9 +51,13 @@ struct ElderSharePicture: View {
     }
 
     @MainActor func render() -> Image? {
+        renderUIImage().map(Image.init(uiImage:))
+    }
+
+    @MainActor func renderUIImage() -> UIImage? {
         let renderer = ImageRenderer(content: self)
         renderer.scale = 3
-        return renderer.uiImage.map(Image.init(uiImage:))
+        return renderer.uiImage
     }
 }
 
@@ -68,7 +73,8 @@ struct ElderShareButton: View {
     let surface: Surface
     let days: Int
     let fill: Double
-    @State private var picture: Image?
+    @State private var picture: UIImage?
+    @State private var sharing = false
 
     private var message: String {
         L10n.t6(ja: "いっしょに、1分だけ座らない？", en: "Want to sit with me for just one minute?", es: "¿Te sientas conmigo solo un minuto?",
@@ -79,16 +85,25 @@ struct ElderShareButton: View {
     var body: some View {
         ZStack {
             if let picture {
-                ShareLink(item: picture, message: Text(verbatim: message), preview: SharePreview("Anicca", image: picture)) {
+                Button {
+                    guard !sharing else { return }
+                    V13Analytics.shareTapped(surface.rawValue)
+                    sharing = true
+                } label: {
                     Label(L10n.t6(ja: "友だちに見せる", en: "Show a friend", es: "Enseñar a un amigo", fr: "Montrer à un proche",
                                   de: "Freunden zeigen", ptBR: "Mostrar a um amigo"), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(ElderButtonStyle(quiet: true))
-                // 送った先はわからない。押したことだけを数える。
-                .simultaneousGesture(TapGesture().onEnded { V13Analytics.shareTapped(surface.rawValue) })
                 .accessibilityIdentifier("elder-share")
+                .sheet(isPresented: $sharing) {
+                    ShareSheet(items: [picture, message], onComplete: {
+                        V13Analytics.shareCompleted(surface.rawValue)
+                    }, onPresented: {
+                        V13Analytics.sharePresented(surface.rawValue)
+                    })
+                }
             }
         }
-        .onAppear { picture = ElderSharePicture(surface: surface, days: days, fill: fill).render() }
+        .onAppear { picture = ElderSharePicture(surface: surface, days: days, fill: fill).renderUIImage() }
     }
 }

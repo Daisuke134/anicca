@@ -94,9 +94,18 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
     }
 
-    /// 「友だちに見せる」を押した。どこへ送ったか、送ったかどうかは、iPhoneが教えないので数えない。
+    /// 「友だちに見せる」を押した。共有画面の表示と操作の完了は別に数える。
     static func shareTapped(_ surface: String) {
         AnalyticsManager.shared.track(.elderShareTapped, properties: ["flow": flow, "surface": surface])
+    }
+
+    static func sharePresented(_ surface: String) {
+        AnalyticsManager.shared.track(.elderSharePresented, properties: ["flow": flow, "surface": surface])
+    }
+
+    /// iOS が返した完了。コピーや保存も含み、相手への到達はわからない。
+    static func shareCompleted(_ surface: String) {
+        AnalyticsManager.shared.track(.elderShareCompleted, properties: ["flow": flow, "surface": surface])
     }
 
     /// 鐘が鳴って二時間のうちに、修行したか。鐘の種類、文の番号、予定の分、時刻の理由だけを送る。
