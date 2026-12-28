@@ -174,12 +174,16 @@ class ElderPlanner:
         raise ValueError('no plan: ' + '; '.join(wrong))
 
 
+# Best value of ten heads in the blind comparison of 2026-12-28 (anicca-ops team/growth/elder-agent).
+DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6'
+
+
 def chat_model(base_url, model, api_key, timeout=25):
     """ask() for any OpenAI-compatible endpoint."""
     def ask(text):
         request = urllib.request.Request(base_url.rstrip('/') + '/chat/completions', headers={
             'Content-Type': 'application/json', 'Authorization': 'Bearer ' + api_key},
-            data=json.dumps(dict(model=model, messages=[dict(role='user', content=text)], max_tokens=4000)).encode())
+            data=json.dumps(dict(model=model, messages=[dict(role='user', content=text)], max_tokens=2000)).encode())
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.load(response)['choices'][0]['message']['content'] or ''
     return ask
@@ -188,7 +192,7 @@ def chat_model(base_url, model, api_key, timeout=25):
 class ElderDays:
     """One plan a person a day, and a limit for everybody together, so the cost is known before the day starts."""
 
-    def __init__(self, path, planner, daily_limit=25, clock=time.time):
+    def __init__(self, path, planner, daily_limit=10, clock=time.time):
         self.path, self.planner, self.daily_limit, self.clock = str(path), planner, daily_limit, clock
         with closing(self.connect()) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS plans (owner TEXT, day INTEGER, plan TEXT, PRIMARY KEY (owner, day))')
@@ -223,9 +227,9 @@ class ElderDays:
 
 
 def from_env(env, path, key):
-    """Off until MANAGER_ELDER_MODEL is set. A day costs at most MANAGER_ELDER_DAILY_LIMIT plans of two calls each."""
-    model = env.get('MANAGER_ELDER_MODEL')
-    if not model or not key:
+    """MANAGER_ELDER_MODEL=off turns the elder's head off. A day costs at most MANAGER_ELDER_DAILY_LIMIT plans of two calls each."""
+    model = env.get('MANAGER_ELDER_MODEL', DEFAULT_MODEL)
+    if model == 'off' or not key:
         return None
     ask = chat_model(env.get('MANAGER_LLM_BASE_URL', 'https://openrouter.ai/api/v1'), model, key)
-    return ElderDays(path, ElderPlanner(ask, model), int(env.get('MANAGER_ELDER_DAILY_LIMIT', '25')))
+    return ElderDays(path, ElderPlanner(ask, model), int(env.get('MANAGER_ELDER_DAILY_LIMIT', '10')))

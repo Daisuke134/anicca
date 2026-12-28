@@ -135,8 +135,8 @@ The phone sends codes and numbers only (`clean_known`); free text is refused. Th
 `TEACHINGS`, and its source comes from the card. A plan that breaks a rule is asked for once more, then refused, and
 the phone keeps its own rules. Hard days never reach the model.
 
-Off until `MANAGER_ELDER_MODEL` is set. It uses `MANAGER_LLM_BASE_URL` and that endpoint's key. One plan a person a
-day; `MANAGER_ELDER_DAILY_LIMIT` (25) for everybody together. The comparison that chose the model is in
+On with the model in `DEFAULT_MODEL`; `MANAGER_ELDER_MODEL` picks another, `off` stops it. It uses `MANAGER_LLM_BASE_URL` and that endpoint's key. One plan a person a
+day; `MANAGER_ELDER_DAILY_LIMIT` (10) for everybody together. The comparison that chose the model is in
 anicca-ops `team/growth/elder-agent/`.
 
     python3 -m pytest models/manager/product/tests/test_elder_plan.py
