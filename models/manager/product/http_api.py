@@ -9,6 +9,7 @@ from . import legacy_forecast
 import hashlib
 import json
 import logging
+import sqlite3
 import time
 import hmac
 from datetime import datetime, timezone
@@ -343,10 +344,13 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         if elder is None:
             raise HTTPException(503, 'elder unavailable')
         try:
-            return await run_in_threadpool(elder, owner, await request.json())
+            body = await request.json()
+            if await run_in_threadpool(store.is_deleted, owner):
+                raise HTTPException(410, 'subject deleted')
+            return await run_in_threadpool(elder, owner, body)
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'no plan')
-        except OSError:
+        except (OSError, sqlite3.Error):
             raise HTTPException(503, 'elder unavailable')
 
     @api.post('/observations')

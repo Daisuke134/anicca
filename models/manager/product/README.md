@@ -134,6 +134,11 @@ An existing LLM plans one person's day: when to ring and with which words, one s
 The phone sends codes and numbers only (`clean_known`); free text is refused. The sermon must be one of the cards in
 `TEACHINGS`, and its source comes from the card. A plan that breaks a rule is asked for once more, then refused, and
 the phone keeps its own rules. Hard days never reach the model.
+After account deletion, another request for that subject returns HTTP 410 before the planner is called.
+
+For Korean (`ko`), use Korean text for each bell and sermon line. Check for Hangul on every line and
+reject medical instructions, blame and pressure covered by the Korean wording rules. The app keeps its
+local plan when generation fails. This setting supplies text only.
 
 On with the model in `DEFAULT_MODEL`; `MANAGER_ELDER_MODEL` picks another, `off` stops it. It uses `MANAGER_LLM_BASE_URL` and that endpoint's key. One plan a person a
 day; `MANAGER_ELDER_DAILY_LIMIT` (10) for everybody together. The comparison that chose the model is in

@@ -38,6 +38,21 @@ class ElderPlanTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=str(bad)):
                 clean_known({**KNOWN, **bad})
 
+    def test_korean_plans_use_korean_on_each_line_and_avoid_blame(self):
+        known = dict(KNOWN, language='ko')
+        plan = dict(PLAN, bells=[dict(time='20:00', text='오늘은 잠시 쉬어 볼까요?')],
+                    sermon=['강가에 거북이가 살았어요.', '자칼이 다가오자 팔다리를 숨겼어요.',
+                            '마음도 잠시 멈출 수 있어요.', '숨 한 번을 가만히 느껴 봐요.'])
+        seen = []
+        made = ElderPlanner(lambda p: seen.append(p) or json.dumps(plan), 'm')(known)
+        self.assertIn('Korean', seen[0])
+        self.assertEqual(made['sermon'], plan['sermon'])
+        self.assertEqual(made['bells'][0]['text'], plan['bells'][0]['text'])
+        for line in ('Breathe slowly.', '약을 끊으세요.', '당신 탓이에요.', '반드시 해야 해요.'):
+            with self.subTest(line=line):
+                self.assertTrue(check(dict(plan, sermon=[line] + plan['sermon'][1:]), known))
+                self.assertTrue(check(dict(plan, bells=[dict(time='20:00', text=line)]), known))
+
     def test_a_hard_day_is_never_given_to_the_model(self):
         with self.assertRaises(ValueError):
             ElderPlanner(answers(), 'm')({**KNOWN, 'hard': True})
@@ -210,6 +225,8 @@ class ElderDaysTest(unittest.TestCase):
         self.assertEqual(phone.delete('/manager/evidence').status_code, 200)
         with days.connect() as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM plans').fetchone()[0], 0)
+        self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).status_code, 410)
+        self.assertEqual(len(self.asked), 1)
 
 
 if __name__ == '__main__':
