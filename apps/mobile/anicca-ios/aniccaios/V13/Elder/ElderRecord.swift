@@ -13,13 +13,17 @@ final class ElderRecord: ObservableObject {
     init() {
         reload()
         subscription = NotificationCenter.default.publisher(for: PracticeLog.changed)
-            .sink { [weak self] _ in Task { @MainActor in self?.reload() } }
+            .sink { [weak self] _ in Task { @MainActor in self?.reload(ifChanged: true) } }
     }
 
     static func dayKey(_ date: Date = Date()) -> String { PracticeView.dayFormat.string(from: date) }
 
-    func reload() {
-        days = Self.log()?.days ?? [:]
+    func reload(ifChanged: Bool = false) {
+        let stored = Self.log()?.days ?? [:]
+        let personal = ElderMemory.load(for: ChatClient.currentOwner())
+        // PracticeLog can post a change even if the write did not stick.
+        if ifChanged, stored == days, personal == memory { return }
+        days = stored
         #if DEBUG || ELDER_SCENES
         // 通しテストの写真用。いまの記録を四日前へずらし、あいだがあいた人の水がめを見せる。保存はしない。
         if UserDefaults.standard.string(forKey: "elderScene") == "broken" {
@@ -41,7 +45,7 @@ final class ElderRecord: ObservableObject {
             })
         }
         #endif
-        memory = ElderMemory.load(for: ChatClient.currentOwner())
+        memory = personal
         Self.showOutside(days)
     }
 
@@ -107,16 +111,26 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 記録を一つ足す。通知のボタンからも、画面からも、ここを通る。
-    static func practice(_ change: (inout PracticeLog.Day) -> Void) {
-        guard var log = log() else { return }
-        let key = dayKey()
+    @discardableResult
+    static func practice(manualBellOn date: String? = nil, _ change: (inout PracticeLog.Day) -> Void) -> Bool {
+        // PracticeLog treats a non-Data value as an absent log.
+        if date != nil, let key = PracticeLog.storageKey(for: ChatClient.currentOwner()),
+           let value = UserDefaults.standard.object(forKey: key), !(value is Data) { return false }
+        guard var log = log() else { return false }
+        let key = date ?? dayKey()
         var day = log.days[key] ?? .init()
+        if date != nil, (day.aware ?? 0) >= 999 { return false }
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
+        // The manual bell needs a persisted notice before it can count or offer a sit.
+        if date != nil, Self.log()?.days[key] != day { return false }
         showOutside(log.days)
+        // Rescheduling reads and writes ElderMemory. Leave an unreadable record intact.
+        if date != nil, ElderMemory.read(for: ChatClient.currentOwner()) == nil { return true }
         // 修行した日に、夜10時の声をかけない。先に取り消してから、次の日の分を作り直す。
         ReminderPlanner.cancelLastCall()
         ReminderPlanner.scheduleNextDays()
+        return true
     }
 
     /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。`seconds` は座った・歩いた長さで、始めた時刻を出すため。
@@ -179,7 +193,19 @@ final class ElderRecord: ObservableObject {
         reload()
     }
 
-    func notice() { practice { $0.aware = min(999, ($0.aware ?? 0) + 1) } }
+    func rememberBell(_ change: (inout ElderMemory) -> Void) {
+        guard let owner = ChatClient.currentOwner(), var saved = ElderMemory.read(for: owner) else { return }
+        change(&saved)
+        saved.save(for: owner)
+        memory = ElderMemory.load(for: owner)
+    }
+
+    @discardableResult
+    func notice(on date: String? = nil) -> Bool {
+        let recorded = Self.practice(manualBellOn: date) { $0.aware = min(999, ($0.aware ?? 0) + 1) }
+        if recorded || date == nil { reload() }
+        return recorded
+    }
 
     func sat(seconds: Int) {
         var minutes = 0
@@ -216,8 +242,14 @@ extension ElderMemory {
     }
 
     static func load(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory {
-        guard let key = key(owner), let data = defaults.data(forKey: key) else { return ElderMemory() }
-        return (try? JSONDecoder().decode(ElderMemory.self, from: data)) ?? ElderMemory()
+        read(for: owner, defaults: defaults) ?? ElderMemory()
+    }
+
+    fileprivate static func read(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory? {
+        guard let key = key(owner) else { return nil }
+        guard let value = defaults.object(forKey: key) else { return ElderMemory() }
+        guard let data = value as? Data else { return nil }
+        return try? JSONDecoder().decode(ElderMemory.self, from: data)
     }
 
     func save(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {

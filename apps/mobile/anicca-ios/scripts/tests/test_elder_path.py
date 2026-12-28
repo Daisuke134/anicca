@@ -39,6 +39,130 @@ let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
 check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
 check(next.tasteUsed == true && next.tasteDay == "2026-12-28", "taste state survives a restart")
 
+// Exercise the real practice log, memory persistence and tap with an in-memory defaults store.
+final class BellDefaults {
+    static let standard = BellDefaults()
+    var data = [String: Any]()
+    var refused: String?
+    func data(forKey key: String) -> Data? { data[key] as? Data }
+    func object(forKey key: String) -> Any? { data[key] }
+    var writes = 0
+    func set(_ value: Data, forKey key: String) {
+        writes += 1
+        if key != refused { data[key] = value }
+    }
+    func removeObject(forKey key: String) { data[key] = nil }
+}
+enum ChatClient {
+    enum Owner: Equatable { case member(String), guest(String) }
+    static var person: Owner? = .guest("one")
+    static func currentOwner() -> Owner? { person }
+}
+enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
+struct AppState { static let shared = AppState(); let chatGeneration = UUID() }
+enum ReminderPlanner {
+    static var calls = 0
+    static func cancelLastCall() { calls += 1 }
+    static func scheduleNextDays() { calls += 1 }
+}
+struct ElderVoice {
+    static let shared = ElderVoice()
+    static var rings = 0
+    func tapBell() { Self.rings += 1 }
+}
+enum V13Analytics {
+    enum Practice { case aware }
+    static var events = 0
+    static func practiced(_ practice: Practice, by: String) { events += 1 }
+}
+// BELL_STORAGE
+final class ElderRecord {
+    static var today = "2026-12-28"
+    static func dayKey() -> String { today }
+    static var updates = 0
+    static var afterNotice: String?
+    static func showOutside(_ days: [String: PracticeLog.Day]) {
+        updates += 1
+        if let afterNotice { today = afterNotice }
+    }
+    var memory = ElderMemory()
+    var days = [String: PracticeLog.Day]()
+    func receivePracticeChange() { /* BELL_CHANGE */ }
+    // BELL_RECORD
+}
+let record = ElderRecord()
+var showingFirst = false
+var pulse = false
+func tapBell() {
+    showingFirst = false
+    pulse = false
+    let rings = ElderVoice.rings
+    defer { check(pulse && ElderVoice.rings == rings + 1, "light and sound even when storage fails") }
+    // BELL_TAP
+}
+let bellStore = BellDefaults.standard
+let logKey = PracticeLog.storageKey(for: ChatClient.person)!
+let memoryKey = logKey + ".elder"
+let damaged = Data([255])
+ChatClient.person = nil
+tapBell()
+check(!showingFirst && V13Analytics.events == 0, "no owner cannot record a bell")
+ChatClient.person = .guest("one")
+bellStore.data[logKey] = damaged
+tapBell()
+check(!showingFirst && V13Analytics.events == 0 && bellStore.data(forKey: logKey) == damaged, "bad log remains intact")
+bellStore.data[logKey] = "unreadable"
+tapBell()
+check(!showingFirst && V13Analytics.events == 0 && bellStore.data[logKey] as? String == "unreadable", "wrong storage type remains intact")
+bellStore.data[logKey] = nil
+bellStore.refused = logKey
+tapBell()
+check(!showingFirst && V13Analytics.events == 0 && bellStore.data[memoryKey] == nil, "failed practice write leaves the offer available")
+record.receivePracticeChange()
+check(ElderRecord.updates == 0 && ReminderPlanner.calls == 0, "no widget or reminder update on failed notice")
+bellStore.refused = nil
+record.notice()
+tapBell()
+check(showingFirst && record.days[ElderRecord.today]?.aware == 2 && V13Analytics.events == 1, "another notice leaves the first manual bell available")
+record.rememberBell { $0.manualBellWord = "my bell" }
+record.reload()
+check(record.memory.manualBellWord == "my bell", "personal phrase survives a reload")
+tapBell()
+check(!showingFirst && record.days[ElderRecord.today]?.aware == 3 && V13Analytics.events == 2, "closing the card persists through a restart")
+ElderRecord.today = "2026-12-29"
+ElderRecord.afterNotice = "2026-12-30"
+tapBell()
+check(showingFirst && record.memory.manualBellDay == "2026-12-29" && record.days["2026-12-29"]?.aware == 1, "midnight during a tap must not spend tomorrow's bell")
+ElderRecord.afterNotice = nil
+ChatClient.person = .guest("two")
+record.reload()
+check(record.memory.manualBellWord == nil, "another person has no saved phrase")
+let otherMemory = PracticeLog.storageKey(for: ChatClient.person)! + ".elder"
+bellStore.data[otherMemory] = damaged
+record.rememberBell { $0.manualBellWord = "another bell" }
+let callsBeforeDamage = ReminderPlanner.calls
+tapBell()
+check(!showingFirst && V13Analytics.events == 4 && bellStore.data(forKey: otherMemory) == damaged, "do not overwrite unreadable memory")
+check(ReminderPlanner.calls == callsBeforeDamage, "rescheduling would overwrite damaged memory")
+bellStore.data[otherMemory] = nil
+bellStore.refused = otherMemory
+tapBell()
+check(!showingFirst && V13Analytics.events == 5, "a saved notice counts even if the card date failed")
+bellStore.refused = nil
+tapBell()
+check(showingFirst && V13Analytics.events == 6, "another person can retry their first bell")
+ElderRecord.today = "2026-12-31"
+for count in [999, Int.max] {
+    ElderRecord.practice { $0.aware = count }
+    let before = [bellStore.writes, ElderRecord.updates, ReminderPlanner.calls, V13Analytics.events]
+    tapBell()
+    check(!showingFirst && record.memory.manualBellDay != ElderRecord.today, "a capped notice cannot spend the first bell")
+    check(before == [bellStore.writes, ElderRecord.updates, ReminderPlanner.calls, V13Analytics.events], "only feedback at or above the cap")
+}
+bellStore.data[otherMemory] = damaged
+record.remember { $0.spareSeconds = 20 }
+check(record.memory.spareSeconds == 20, "other practices keep their existing memory behavior")
+
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -683,10 +807,38 @@ class ElderPathTests(unittest.TestCase):
         for condition in ("authorized", "!plan.paused", "count > 0", "plan.lastCall != false"):
             self.assertIn(condition, gate)
 
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_manual_bell_korean(self):
+        bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        code = (V13 / "OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
+        code += '\nL10n.lang = "ko"\nlet count = 3, word = "my bell"\n'
+        for field in ("title", "defaultWord", "wordLabel", "maxNote", "countText", "shareTitle", "shareMessage", "sitTitle"):
+            body = bell.split(f"var {field}: String {{", 1)[1].split("\n    }", 1)[0]
+            code += f"var {field}: String {{{body}\n}}\n"
+        code += "print(title, defaultWord, wordLabel, maxNote, countText, shareTitle, shareMessage, sitTitle, separator: \"\\n\")"
+        result = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), [
+            "종", "알아차림 +1", "문구", "최대 16자", "3회", "친구에게 보내기",
+            "my bell", "하루 1분, 종을 한 번만 쳐 보세요.", "https://aniccaai.com/go/anicca?ct=app_bell", "1분 앉기",
+        ])
+        self.assertIn('icon: "bell", label: OneTapBellView.title', room)
+        self.assertIn("Text(Self.title)", bell)
+
+    def test_manual_bell_word_uses_erasable_personal_memory(self):
+        bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+        self.assertNotIn("v13.oneTapBell.word", bell)
+        self.assertIn("record.memory.manualBellWord", bell)
+        self.assertIn("record.rememberBell { $0.manualBellWord =", bell)
+        self.assertIn("ElderMemory.erase(for: owner", (V13 / "MainTabsView.swift").read_text())
+
     def test_every_practice_but_a_noticing_tap_sets_the_bell(self):
         for path in V13.rglob("*.swift"):
             for call in re.findall(r"V13Analytics\.practiced\((.+?)\)", path.read_text()):
-                self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                if path.name == "OneTapBellView.swift":
+                    self.assertEqual(call, '.aware, by: "self"')
+                else:
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
@@ -747,7 +899,21 @@ class ElderPathTests(unittest.TestCase):
             main = Path(tmp) / "main.swift"
             crisis = (V13 / "CrisisSupport.swift").read_text()
             medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
-            main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
+            bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+            tap = bell.split("private func tap() {", 1)[1].split("Task {", 1)[0]
+            record = (V13 / "Elder/ElderRecord.swift").read_text()
+            tabs = (V13 / "MainTabsView.swift").read_text()
+            storage = tabs[tabs.index("struct PracticeLog {"):tabs.index("    func isClosed(")] + "}\n"
+            storage += record[record.index("extension ElderMemory {"):]
+            methods = record[record.index("func reload("):record.index("    private static func showOutside(")]
+            methods += record[record.index("private static func log()"):record.index("    var day:")]
+            methods += record[record.index("static func practice("):record.index("    static func practised(")]
+            methods += record[record.index("static func remember("):record.index("    func sat(")]
+            harness = HARNESS.replace("// BELL_STORAGE", storage.replace("UserDefaults", "BellDefaults"))
+            change = record.split("self?.reload(", 1)[1].split(")", 1)[0]
+            harness = harness.replace("/* BELL_CHANGE */", f"reload({change})")
+            harness = harness.replace("// BELL_RECORD", methods.replace("UserDefaults", "BellDefaults"))
+            main.write_text(harness.replace("// BELL_TAP", tap).replace("import Foundation\n", "import Foundation\n" + medicine, 1))
             exe = Path(tmp) / "elder"
             build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
