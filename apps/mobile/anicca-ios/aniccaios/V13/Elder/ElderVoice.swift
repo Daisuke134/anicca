@@ -156,6 +156,7 @@ final class ElderVoice: ObservableObject {
 final class ElderSitting: ObservableObject {
     enum Phase { case preparing, running, finished }
 
+    private(set) var sittingID: UUID?
     @Published private(set) var phase = Phase.preparing
     @Published private(set) var elapsed = 0.0
     @Published private(set) var lineID: String?
@@ -205,6 +206,7 @@ final class ElderSitting: ObservableObject {
         observe()
         // 「音なし」を選んだ人には、座る間も鳴らさない。時間と言葉はそのまま進む。
         player.volume = ElderVoice.isEnabled ? 1 : 0
+        sittingID = ElderRecord.beginSitting()
         player.play()
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         UIApplication.shared.isIdleTimerDisabled = true

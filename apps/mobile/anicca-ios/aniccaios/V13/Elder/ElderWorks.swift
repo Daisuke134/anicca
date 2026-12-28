@@ -17,6 +17,7 @@ struct ElderWorkView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var phase = Phase.intro
     @State private var begun = 0.0
+    @State private var sittingID: UUID?
     @State private var elapsed = 0.0
     @State private var said = ""
     @State private var notices = ElderNotices()
@@ -41,9 +42,8 @@ struct ElderWorkView: View {
     private var open: Bool { plan.minutes == 0 }
     private var total: Double { open ? 3600 : Double(plan.minutes * 60) }
     private var marks: [ElderBeats.Mark] { beats.marks(rung) }
-    private var endLine: String {
-        guard listens else { return "work.returned" }
-        return marks.allSatisfy { $0 == .now } ? "work.here" : "work.late"
+    private var endLine: String? {
+        listens ? beats.endLine(rung) : "work.returned"
     }
 
     var body: some View {
@@ -61,7 +61,7 @@ struct ElderWorkView: View {
             ElderStage(face: "happy", text: said.isEmpty ? ui("t." + plan.kind) : said, note: remaining,
                        ring: open ? nil : elapsed / total, speaker: false) {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    Button(action: tap) {
+                    Button(action: { tap() }) {
                         Text(ui(listens ? "tap" : "aware")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
                     }
                     .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-tap")
@@ -85,7 +85,7 @@ struct ElderWorkView: View {
                 }
             }
         case .done:
-            ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: ElderScript.text(endLine)) {
+            ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: endLine.map { ElderScript.text($0) } ?? "") {
                 if listens { path } else {
                     ElderCard(title: ui("own"), detail: "\(notices.own)")
                     ElderCard(title: ui(sign == "touch" ? "bytouch" : "bybell"), detail: "\(notices.called - notices.byVoice)")
@@ -97,6 +97,7 @@ struct ElderWorkView: View {
                 Button(ui("next")) { onDone(practised) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-done")
             }
             .task {
+                guard let endLine else { return }
                 try? await Task.sleep(nanoseconds: 3_000_000_000)   // 終わりの鐘の余韻を待つ
                 if !Task.isCancelled { ElderVoice.shared.say(endLine) }
             }
@@ -127,8 +128,10 @@ struct ElderWorkView: View {
             .frame(height: high, alignment: .bottom)
             .accessibilityHidden(true)
             Text(ui("bars")).font(ElderFont.small).foregroundStyle(ElderInk.soft)
-            ElderCard(title: ui("usual"), detail: seconds(beats.usual))
-            ElderCard(title: ui("sway"), detail: seconds(beats.sway))
+            if !beats.taps.isEmpty {
+                ElderCard(title: ui("usual"), detail: seconds(beats.usual))
+                ElderCard(title: ui("sway"), detail: seconds(beats.sway))
+            }
             Text("\(ui("late")) \(marks.filter { $0 == .late }.count)   \(ui("missed")) \(marks.filter { $0 == .missed }.count)").font(ElderFont.small)
         }
     }
@@ -153,6 +156,7 @@ struct ElderWorkView: View {
     private func seconds(_ value: Double) -> String { String(format: "%.2f ", value) + ui("seconds") }
 
     private func begin() {
+        guard phase == .intro, sittingID == nil else { return }
         ElderVoice.shared.hush()
         fits = plan.kind == "fit" || (plan.kind == "notice" && open && !plan.chosen && Bool.random())
         wait = record.memory.bellWait ?? ElderNotices.firstWait
@@ -167,16 +171,13 @@ struct ElderWorkView: View {
         // 音を消した人には、震えだけで呼ぶ。電車の中でもできる。
         sign = ElderVoice.isEnabled ? "sound" : "touch"
         // 音のワークは、最初の音を0秒とする。押す用意のために三秒あける。
-        begun = CACurrentMediaTime() + (listens ? 3 : 0)
+        let preparation = listens ? 3.0 : 0.0
+        begun = CACurrentMediaTime() + preparation
+        sittingID = ElderRecord.beginSitting(at: Date().addingTimeInterval(preparation))
         phase = .running
         if !listens {
             // 画面を消してポケットに入れても続く。イヤホンのボタンが「気づいた」になる。
-            ElderVoice.shared.hold(title: ui("t.notice")) {
-                guard phase == .running else { return }
-                ear += 1
-                tap()
-                ElderVoice.shared.drop()
-            }
+            ElderVoice.shared.hold(title: ui("t.notice")) { tap(fromEar: true) }
             ElderVoice.shared.bell()
         }
         UIApplication.shared.isIdleTimerDisabled = true
@@ -191,18 +192,21 @@ struct ElderWorkView: View {
         }
         defer { clock.cancel() }
         if listens {
-            var row = 0
             for beat in 0..<Int(total / ElderBeats.gap) {
                 guard await reach(Double(beat) * ElderBeats.gap) else { return }
+                let now = CACurrentMediaTime() - begun
+                guard now < total else { break }
+                guard beats.shouldPlay(beat, at: now) else { continue }
                 ElderVoice.shared.drop()
                 rung = beat + 1
                 guard plan.kind == "gong" else { continue }
                 // おくれたら、その場で鐘。三回続けて押さなければ、押すまで静かに待つ。
-                let late = Double(beat) * ElderBeats.gap + beats.limit + AVAudioSession.sharedInstance().outputLatency
-                guard await reach(late, unless: { beats.taps[beat] != nil }) else { return }
-                if beat > 0, beats.taps[beat - 1] != nil { row = 0 }   // おくれても、押せばもどった
-                if beats.taps[beat] == nil, row < 3 {
-                    row += 1
+                let latency = AVAudioSession.sharedInstance().outputLatency
+                guard let late = beats.gongTime(beat, latency: latency) else { continue }
+                guard await reach(min(late, total), unless: { beats.taps[beat] != nil }) else { return }
+                let checked = CACurrentMediaTime() - begun
+                guard checked < total else { break }
+                if beats.shouldRing(beat, at: checked - latency) {
                     gongs += 1
                     ElderVoice.shared.bell()
                 }
@@ -220,17 +224,20 @@ struct ElderWorkView: View {
                 guard await reach(min(next, total), unless: moved) else { return }
                 if moved() {
                     // 続けて押しただけの時は、数えない。
-                    if let back = notices.returns.last, back.after >= 5 { wait = ElderNotices.fitted(wait, own: true) }
+                    wait = notices.adjusted(wait, since: count)
                     continue
                 }
                 guard next < total else { break }
                 let speaks = sign == "sound" && ElderVoice.url("work.call") != nil && ElderNotices.speaks(roll: .random(in: 0..<1))
-                notices.call(at: next, voice: speaks)
-                rang = next
+                // 次の間隔も七秒の判定も、実際に合図を出す時点から測る。
+                let issued = CACurrentMediaTime() - begun
+                guard issued < total else { break }
+                notices.call(at: issued, voice: speaks)
+                rang = issued
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 if speaks { ElderVoice.shared.say("work.call") } else { ElderVoice.shared.bell() }
-                guard await reach(min(next + 7, total), unless: moved) else { return }
-                if fitting { wait = ElderNotices.fitted(wait, own: false) }
+                guard await reach(min(issued + ElderNotices.responseWindow, total), unless: moved) else { return }
+                if fitting { wait = notices.adjusted(wait, since: count) }
             }
         }
         finish()
@@ -246,11 +253,16 @@ struct ElderWorkView: View {
         return false
     }
 
-    private func tap() {
+    private func tap(fromEar: Bool = false) {
         let now = CACurrentMediaTime() - begun
+        guard phase == .running, now < total else { return }
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         guard listens else {
             show(ui(notices.tap(at: now) ? "said.own" : "said.back"))
+            if fromEar {
+                ear += 1
+                ElderVoice.shared.drop()
+            }
             return
         }
         // イヤホンでは音がおくれて届くので、その分を引く。
@@ -267,25 +279,37 @@ struct ElderWorkView: View {
 
     private func finish() {
         guard phase == .running else { return }
-        let seconds = Int(min(total, max(0, CACurrentMediaTime() - begun)))
+        let duration = min(total, max(0, CACurrentMediaTime() - begun))
+        let seconds = Int(duration)
+        if listens {
+            rung = beats.finish(played: rung, at: duration - AVAudioSession.sharedInstance().outputLatency)
+        } else {
+            notices.finish(at: duration)
+        }
         UIApplication.shared.isIdleTimerDisabled = false
         ElderVoice.shared.letGo()
         ElderVoice.shared.hush()
         ElderVoice.shared.bell()
-        // まだ答えを待っている最後の音は、押せなかった数に入れない。
-        if listens, seconds < Int(total), rung > 0, beats.taps[rung - 1] == nil { rung -= 1 }
+        guard let start = ElderRecord.endSitting(sittingID, seconds: seconds) else {
+            phase = .done
+            return
+        }
         phase = notices.returns.isEmpty || group == "none" ? .done : .asking
         record.sat(seconds: seconds)
         if seconds >= 30 {
             practised = true
-            ElderRecord.practised(.sit, seconds: seconds, as: plan.kind)
+            ElderRecord.practised(.sit, seconds: seconds, as: plan.kind, start: start)
         }
         if listens {
             let marks = self.marks
-            V13Analytics.worked(plan.kind, seconds: seconds, result: [
+            var result: [String: MixpanelType] = [
                 "now": marks.filter { $0 == .now }.count, "late": marks.filter { $0 == .late }.count,
-                "missed": marks.filter { $0 == .missed }.count, "usual_ms": Int(beats.usual * 1000), "sway_ms": Int(beats.sway * 1000),
-                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ","), "gongs": gongs, "chosen": plan.chosen])
+                "missed": marks.filter { $0 == .missed }.count, "gongs": gongs, "chosen": plan.chosen,
+                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ",")]
+            if !beats.taps.isEmpty {
+                result.merge(["usual_ms": Int(beats.usual * 1000), "sway_ms": Int(beats.sway * 1000)]) { value, _ in value }
+            }
+            V13Analytics.worked(plan.kind, seconds: seconds, result: result)
         } else {
             let first = record.memory.bellWait ?? ElderNotices.firstWait
             if fits { record.remember { $0.bellWait = wait } }
