@@ -101,6 +101,10 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
     }
 
+    static func shareButtonShown(_ surface: String) {
+        AnalyticsManager.shared.track(.elderShareButtonShown, properties: ["flow": flow, "surface": surface])
+    }
+
     /// 「友だちに見せる」を押した。共有画面の表示と操作の完了は別に数える。
     static func shareTapped(_ surface: String) {
         AnalyticsManager.shared.track(.elderShareTapped, properties: ["flow": flow, "surface": surface])
