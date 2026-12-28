@@ -150,8 +150,12 @@ struct V13MenuSheet: View {
                 if let onWork {
                     Section {
                         destination(ElderScript.ui("t.notice"), "bell", "notice") { onWork("notice") }
+                        destination(ElderScript.ui("t.fit"), "bell.and.waves.left.and.right", "fit") { onWork("fit") }
                         // 音に合わせて押すので、音を切っている人には出さない。
-                        if ElderVoice.isEnabled { destination(ElderScript.ui("t.beat"), "waveform", "beat") { onWork("beat") } }
+                        if ElderVoice.isEnabled {
+                            destination(ElderScript.ui("t.beat"), "waveform", "beat") { onWork("beat") }
+                            destination(ElderScript.ui("t.gong"), "waveform.badge.exclamationmark", "gong") { onWork("gong") }
+                        }
                     }
                 }
                 if let onLearned {

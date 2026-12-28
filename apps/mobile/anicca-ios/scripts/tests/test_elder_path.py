@@ -234,10 +234,10 @@ check(even.sway < 0.001 && abs(uneven.sway - 0.1) < 0.001 && ElderBeats().sway =
 
 // Tap when you notice: by yourself and by the call are counted apart.
 var notices = ElderNotices()
-check(notices.tap(at: 14) && notices.own == 1 && notices.gaps == [14], "noticed alone")
+check(notices.tap(at: 14) && notices.own == 1, "noticed alone")
 notices.call(at: 30)
 check(!notices.tap(at: 33) && notices.called == 1, "came back with the call")
-check(notices.tap(at: 36) && notices.own == 2 && notices.gaps == [14, 3], "one call brings back once")
+check(notices.tap(at: 36) && notices.own == 2, "one call brings back once")
 notices.call(at: 50)
 check(notices.tap(at: 60) && notices.called == 1, "long after the call is one's own")
 check(notices.passed == 1, "a call nobody answered")
@@ -246,14 +246,14 @@ check(notices.passed == 2, "the next call closes the last one")
 // Every return is kept: when, and how long after the call.
 check(notices.log == ["14", "33+3000", "36", "50-", "60", "80-"], "the record of each return")
 check(notices.returns.map(\.own) == [true, false, true, true] && notices.returns.map(\.after) == [14, 19, 3, 24], "time until each return")
-check(ElderNotices.wait(learned: nil, roll: 0) == 15 && ElderNotices.wait(learned: nil, roll: 1) == 35, "random wait")
-check(ElderNotices.wait(learned: [30, 40, 50], roll: 0.5) == 32, "just before the mind usually leaves")
-check(ElderNotices.wait(learned: [2, 2, 2], roll: 0) == 10 && ElderNotices.wait(learned: [500], roll: 0) == 35, "never too often, never too late")
+check(ElderNotices.wait(roll: 0) == 15 && ElderNotices.wait(roll: 1) == 35, "random wait")
+check(abs(ElderNotices.fitted(20, own: true) - 22) < 0.001 && ElderNotices.fitted(20, own: false) == 16, "further when noticed alone, closer when called")
+check(ElderNotices.fitted(10, own: false) == 10 && ElderNotices.fitted(600, own: true) == 600, "never too often, never too late")
 var spokenTo = ElderNotices()
 spokenTo.call(at: 20, voice: true); spokenTo.tap(at: 22); spokenTo.call(at: 40, voice: true); spokenTo.call(at: 60); spokenTo.tap(at: 61)
 check(spokenTo.called == 2 && spokenTo.byVoice == 1 && spokenTo.log == ["22+2000v", "40-v", "61+1000"], "voice and bell are counted apart")
 check((0..<100).filter { ElderNotices.speaks(roll: Double($0) / 100) }.count == 25, "three bells for each voice")
-check(old.drifts == nil, "old memory has no drifts")
+check(old.bellWait == nil, "old memory starts from the first wait")
 
 let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count
 let long = ElderPath.cues(kind: "breath", minutes: 60, lines: lines, length: speak).count
