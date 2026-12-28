@@ -138,6 +138,12 @@ struct OnePracticeScreen: View {
             LabeledContent(Words.shown, value: String(counts.shown))
             LabeledContent(Words.answered, value: String(counts.answered))
             LabeledContent(Words.achieved, value: String(counts.achieved))
+            if counts.pending > 0 {
+                LabeledContent(Words.pending, value: String(counts.pending))
+            }
+            if counts.pausedDays > 0 {
+                LabeledContent(Words.pausedDays, value: String(counts.pausedDays))
+            }
             LabeledContent(Words.missing, value: String(counts.missing))
             LabeledContent(Words.skipped, value: String(counts.skipped))
         }

@@ -215,6 +215,22 @@ enum OnePracticeWords {
         )
     }
 
+    static var pending: String {
+        L10n.lang == "ko" ? "답변 기한이 남은 날" : L10n.t6(
+            ja: "回答期限内", en: "Time left to answer",
+            es: "En plazo para responder", fr: "Délai de réponse en cours",
+            de: "Antwortfrist läuft", ptBR: "Dentro do prazo de resposta"
+        )
+    }
+
+    static var pausedDays: String {
+        L10n.lang == "ko" ? "일시 정지 중 끝난 날" : L10n.t6(
+            ja: "休止中に終了した日", en: "Days ending on pause",
+            es: "Días que acabaron en pausa", fr: "Jours terminés en pause",
+            de: "Während einer Pause beendete Tage", ptBR: "Dias encerrados em pausa"
+        )
+    }
+
     static var missing: String {
         L10n.lang == "ko" ? "미응답" : L10n.t6(
             ja: "未回答", en: "Unanswered",

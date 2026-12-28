@@ -25,6 +25,8 @@ class OnePracticeViewTests(unittest.TestCase):
         self.assertRegex(view, r"(?s)Words\.cue\(.*?\.onAppear\s*\{.*?markShown\(")
         self.assertIn("answer(answer, id: practice.id, day: day, now: Date())", view)
         self.assertLess(view.index(".confirmationDialog("), view.index("store.erase()"))
+        for label in ("pending", "pausedDays", "missing", "skipped"):
+            self.assertIn(f"LabeledContent(Words.{label}, value: String(counts.{label}))", view)
 
 
 if __name__ == "__main__":

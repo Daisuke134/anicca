@@ -20,6 +20,7 @@ struct OnePractice: Codable, Equatable {
 
     struct Summary: Equatable {
         var ended = 0, shown = 0, answered = 0, achieved = 0, missing = 0, skipped = 0
+        var pending = 0, pausedDays = 0
     }
 
     let protocolVersion: String
@@ -128,7 +129,15 @@ struct OnePractice: Codable, Equatable {
             result.ended += 1
             if row.shownAt != nil { result.shown += 1 }
             guard let reply = row.reply else {
-                result.missing += 1
+                let end = interval(for: day).end
+                // 休止中の日は再開するまで endedWhilePaused がまだ保存されていない。
+                if row.endedWhilePaused || (paused && updatedAt < end) {
+                    result.pausedDays += 1
+                } else if asOf < end.addingTimeInterval(Self.duration) {
+                    result.pending += 1
+                } else {
+                    result.missing += 1
+                }
                 continue
             }
             if reply.answer == .skip {
