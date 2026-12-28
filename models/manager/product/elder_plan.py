@@ -66,10 +66,11 @@ def clean_known(body):
             raise ValueError(name)
         return value
 
-    if not isinstance(body, dict) or set(body) - {'language', 'worry', 'level', 'place', 'day', 'practised', 'bells', 'told', 'precepts', 'hard'}:
+    if not isinstance(body, dict) or set(body) - {'language', 'worry', 'level', 'place', 'day', 'practised', 'bells', 'told', 'precepts', 'hard', 'utc_offset'}:
         raise ValueError('unknown field')
     if body.get('language') not in LANGUAGES or any(body.get(k) not in v for k, v in CODES.items()):
         raise ValueError('code')
+    whole(body.get('utc_offset', 0), -840, 840)  # for the person's own day; never told to the model
     told, precepts = body.get('told', []), body.get('precepts', [])
     if not isinstance(told, list) or not set(told) <= set(TEACHINGS) or not isinstance(precepts, list) or len(precepts) > 7:
         raise ValueError('told or precepts')
@@ -204,7 +205,7 @@ class ElderDays:
         known = clean_known(body)
         if known['hard']:
             raise ValueError('a hard day is kept on the phone')
-        day = int(self.clock() // 86400)
+        day = int((self.clock() + body.get('utc_offset', 0) * 60) // 86400)
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
             row = db.execute('SELECT plan FROM plans WHERE owner = ? AND day = ?', (owner, day)).fetchone()
