@@ -127,8 +127,11 @@ struct DailyWordPlan: Codable, Equatable {
         return DailyWordPlan(theme: plan.theme, minutes: plan.minutes, auto: plan.auto)
     }
 
-    func save(for owner: String, in defaults: UserDefaults = .standard) {
-        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key(owner)) }
+    @discardableResult
+    func save(for owner: String, in defaults: UserDefaults = .standard) -> Bool {
+        guard let data = try? JSONEncoder().encode(self) else { return false }
+        defaults.set(data, forKey: Self.key(owner))
+        return Self.load(for: owner, in: defaults) == self
     }
 
     @MainActor static var current: DailyWordPlan? {
@@ -202,6 +205,15 @@ struct ElderBellList: View {
                 fr: "Pour l’adapter à toi, j’envoie tes réponses et ton suivi de pratique à une IA.",
                 de: "Damit es zu dir passt, schicke ich deine Antworten und Übungsdaten an eine KI.",
                 ptBR: "Para combinar com você, envio suas respostas e seu registro de prática a uma IA.")
+    }
+
+    static var saveError: String {
+        L10n.t6(ko: "저장하지 못했어요. 나가기 전에 다시 시도해 주세요.", ja: "保存できませんでした。閉じる前にもう一度お試しください。",
+                en: "Couldn’t save your choice. Please try again before leaving.",
+                es: "No se guardó tu elección. Inténtalo otra vez antes de salir.",
+                fr: "Ton choix n’a pas été enregistré. Réessaie avant de quitter.",
+                de: "Deine Wahl wurde nicht gespeichert. Versuche es vor dem Schließen erneut.",
+                ptBR: "Não foi possível salvar sua escolha. Tente de novo antes de sair.")
     }
 
     /// 送る先の会社の名前。「まかせる」と同じ画面に、いつも出す（App Review Guidelines 5.1.2(i)）。
@@ -312,6 +324,21 @@ struct ElderBellList: View {
 struct ElderTimesView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
+    @State private var saveFailed = false
+    private let generation = AppState.shared.chatGeneration
+
+    private func choose(_ allow: Bool) {
+        guard generation == AppState.shared.chatGeneration, let person = ChatClient.currentOwner() else { return }
+        let saved = ElderMemory.setDelegation(allow, for: person)
+        record.reload()
+        guard saved else {
+            saveFailed = true
+            if !allow { ReminderPlanner.replanBells(for: person) }
+            return
+        }
+        if allow { ReminderPlanner.scheduleNextDays() }
+        onDone()
+    }
 
     var body: some View {
         ElderPanel(title: L10n.t6(ko: "언제 말을 건넬지는 내가 정해 보마", ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
@@ -320,17 +347,17 @@ struct ElderTimesView: View {
             Text(ElderBellList.note).font(ElderFont.small).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         } footer: {
             Button(L10n.t6(ko: "맡길게요", ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
-                record.remember { $0.lots = true }
-                ReminderPlanner.scheduleNextDays()
-                onDone()
+                choose(true)
             }
             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-times-keep")
             // AIの会社へ送る前に、本人の「はい」がいる（App Review Guidelines 5.1.2(i)）。時刻やテーマは、選ばせない。
             Button(L10n.t6(ko: "지금은 안 할게요", ja: "今はしない", en: "Not now", es: "Ahora no", fr: "Pas maintenant", de: "Jetzt nicht", ptBR: "Agora não")) {
-                record.remember { $0.lots = false }
-                onDone()
+                choose(false)
             }
             .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-later")
+            if saveFailed {
+                Text(ElderBellList.saveError).font(.footnote).multilineTextAlignment(.center)
+            }
             Text(ElderBellList.sentTo).font(.caption2).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         }
         .onAppear { record.remember { $0.timesDay = ElderRecord.dayKey() } }
@@ -349,6 +376,7 @@ struct DailyWordsView: View {
     private let memory: ElderMemory
     @State private var authorization: UNAuthorizationStatus?
     @State private var saving = false
+    @State private var saveFailed = false
     private let generation = AppState.shared.chatGeneration
 
     private let byHand: Bool
@@ -428,11 +456,16 @@ struct DailyWordsView: View {
               let owner = DecisionRecorder.shared.account() else { return }
         saving = true
         defer { saving = false }
-        plan.save(for: owner)
-        ElderRecord.remember {
-            $0.lots = auto && lets
-            if $0.lots != true { $0.plan = nil }
+        guard let person = ChatClient.currentOwner() else { return }
+        let allow = auto && lets
+        let savedTimes = plan.save(for: owner)
+        // 時刻を保存できなくても、委任の取り消しは必ず試す。失敗したら休止を解かず画面を残す。
+        guard (!allow || savedTimes), ElderMemory.setDelegation(allow, for: person), savedTimes else {
+            saveFailed = true
+            if !allow { ReminderPlanner.replanBells(for: person) }
+            return
         }
+        saveFailed = false
         // 動いている鐘を再開し直さない。再開は「いま話した」と数え、選んだ直後の一時間の鐘を控えてしまう。
         if ReminderPlanner.isPaused { ReminderPlanner.setPaused(false) }
         let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
@@ -495,6 +528,9 @@ struct DailyWordsView: View {
                     }
                 }
                 Section {
+                    if saveFailed {
+                        Text(ElderBellList.saveError).font(.footnote)
+                    }
                     if authorization == .denied {
                         Text(L10n.t6(
                             ko: "iOS 설정에서 알림이 꺼져 있어요. 알림을 켜면 받아 보실 수 있어요.", ja: "iOSの設定で通知がオフです。オンにすると届きます。",

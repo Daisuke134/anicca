@@ -1483,15 +1483,19 @@ class ElderPathTests(unittest.TestCase):
         times = words.split("struct ElderTimesView", 1)[1].split("struct DailyWordsView", 1)[0]
         self.assertIn("ElderBellList.note", times)
         self.assertIn("ElderBellList.sentTo", times)
-        self.assertIn("$0.lots = true", times)
+        self.assertIn("choose(true)", times)
+        self.assertIn("ElderMemory.setDelegation(allow, for: person)", times)
         for company in ("OpenRouter", "Anthropic"):
             self.assertEqual(words.split("static var sentTo: String {", 1)[1].split("\n    }", 1)[0].count(company), len(TEXT_LANGS))
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
         self.assertIn("ElderBellList.note", settings)
         self.assertIn("ElderBellList.sentTo", settings)
-        self.assertIn("$0.lots = auto && lets", settings)
+        self.assertIn("let allow = auto && lets", settings)
+        self.assertIn("ElderMemory.setDelegation(allow, for: person)", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
-        self.assertEqual(app.count(".lots = true"), 1)
+        self.assertNotIn(".lots = true", app)
+        self.assertEqual(app.count(".lots = allow"), 1)
+        self.assertEqual(app.count("ElderMemory.setDelegation("), 2)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
 

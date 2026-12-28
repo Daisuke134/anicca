@@ -317,16 +317,72 @@ extension ElderMemory {
 
     fileprivate static func read(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory? {
         guard let key = key(owner) else { return nil }
-        guard let value = defaults.object(forKey: key) else { return ElderMemory() }
-        guard let data = value as? Data else { return nil }
-        return try? JSONDecoder().decode(ElderMemory.self, from: data)
+        var memory = ElderMemory()
+        if let value = defaults.object(forKey: key) {
+            guard let data = value as? Data,
+                  let decoded = try? JSONDecoder().decode(ElderMemory.self, from: data) else { return nil }
+            memory = decoded
+        }
+        // 取り消し前の記録が残っても、応答を待っていた依頼や古いくじには使わない。
+        if stops.contains(key) || defaults.object(forKey: key + ".withdrawn") != nil {
+            if memory.lots != false { memory.lots = false }
+            memory.plan = nil
+        }
+        return memory
+    }
+
+    // 予備の停止印も書けない間は、この起動中だけ本人別に止める。日誌と同じ照合用の鍵だけを持つ。
+    private final class Stops: @unchecked Sendable {
+        private let lock = NSLock()
+        private var keys: Set<String> = []
+        func contains(_ key: String) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return keys.contains(key)
+        }
+        func set(_ key: String, _ stopped: Bool) {
+            lock.lock()
+            defer { lock.unlock() }
+            if stopped { keys.insert(key) } else { keys.remove(key) }
+        }
+    }
+    private static let stops = Stops()
+
+    /// 本人が選んだときだけ委任を変える。解除の保存が失敗しても、次の送信は止める。
+    @discardableResult
+    static func setDelegation(_ allow: Bool, for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> Bool {
+        guard let key = key(owner) else { return false }
+        let marker = key + ".withdrawn"
+        if var memory = read(for: owner, defaults: defaults) {
+            memory.lots = allow
+            if !allow { memory.plan = nil }
+            if memory.write(key, defaults: defaults) {
+                if defaults.object(forKey: marker) != nil {
+                    defaults.removeObject(forKey: marker)
+                    guard defaults.object(forKey: marker) == nil else { return false }
+                }
+                stops.set(key, false)
+                return true
+            }
+        }
+        if !allow {
+            stops.set(key, true)
+            defaults.set(Data([1]), forKey: marker)
+        }
+        return false
     }
 
     @discardableResult
     func save(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> Bool {
         // 通知の計画など、表示用の初期値を受け取った経路からも上書きしない。
-        guard let key = Self.key(owner), Self.read(for: owner, defaults: defaults) != nil,
-              let data = try? JSONEncoder().encode(self) else { return false }
+        guard let key = Self.key(owner), let current = Self.read(for: owner, defaults: defaults) else { return false }
+        // 取り消し前に読み込んだ写しから古い委任を復活させない。
+        if current.lots != nil, lots != current.lots || (lots == true && lotRevision != current.lotRevision) { return false }
+        return write(key, defaults: defaults)
+    }
+
+    private func write(_ key: String, defaults: UserDefaults) -> Bool {
+        guard let data = try? JSONEncoder().encode(self) else { return false }
         defaults.set(data, forKey: key)
         return defaults.data(forKey: key) == data
     }
@@ -336,7 +392,13 @@ extension ElderMemory {
     }
 
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
-        if let key = key(owner) { defaults.removeObject(forKey: key) }
+        if let key = key(owner) {
+            defaults.removeObject(forKey: key)
+            if defaults.object(forKey: key) == nil {
+                defaults.removeObject(forKey: key + ".withdrawn")
+                stops.set(key, false)
+            }
+        }
         if let key = sevenKey(for: owner) { defaults.removeObject(forKey: key) }
     }
 }

@@ -134,7 +134,8 @@ precondition(words.allSatisfy { $0.text == $0.ja })
         self.assertIn("byHand = saved?.own != nil", self.swift)
         self.assertLess(self.swift.index("if byHand {"), self.swift.index('accessibilityIdentifier("v13-daily-auto")'))
         # Data goes to AI companies only after a yes, and a no is not asked again every day.
-        self.assertIn("record.remember { $0.lots = false }", self.swift)
+        self.assertIn("choose(false)", self.swift)
+        self.assertIn("ElderMemory.setDelegation(allow, for: person)", self.swift)
 
     def test_times_kept_from_an_older_version_stay_between_five_and_half_past_nine(self):
         self.assertIn("in: pickable(index), displayedComponents: .hourAndMinute", self.swift)
