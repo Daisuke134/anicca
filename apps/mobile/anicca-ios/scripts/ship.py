@@ -103,7 +103,8 @@ def walked_on_xcode_cloud(checks: dict) -> bool:
 
 def problems(version: str, build: str) -> list:
     wrong = []
-    source = api(f"commits/{tag(version, build)}")["parents"][0]["sha"]
+    # Xcode Cloud counts its builds in four digits. Its source is the release branch itself.
+    source = api(f"commits/release/{version}")["sha"] if len(build) == 4 else api(f"commits/{tag(version, build)}")["parents"][0]["sha"]
     for name in (WALK, GATE):
         if name == WALK and walked_on_xcode_cloud(api(f"commits/{source}/check-runs?per_page=100")):
             continue
@@ -151,7 +152,7 @@ def submit(version: str, build: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 4 or sys.argv[1] not in ("testflight", "check", "submit") \
-            or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[2]) or not re.fullmatch(r"\d{12}", sys.argv[3]):
+            or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[2]) or not re.fullmatch(r"\d{4}|\d{12}", sys.argv[3]):
         raise SystemExit(__doc__)
     if sys.argv[1] == "check":
         found = problems(*sys.argv[2:])

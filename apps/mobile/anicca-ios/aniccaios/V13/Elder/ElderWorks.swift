@@ -79,7 +79,7 @@ struct ElderWorkView: View {
             ElderStage(face: "happy", text: ui("drift." + group)) {
                 VStack(spacing: AstryxTokens.space.s2) {
                     ForEach(ElderNotices.choices(group), id: \.self) { choice in
-                        Button(ui("drift." + choice)) { V13Analytics.answered("drift_" + group, choice); phase = .done }
+                        Button(ui("drift." + choice)) { V13Analytics.answered("drift", group + "_" + choice); phase = .done }
                             .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-drift-" + choice)
                     }
                 }
