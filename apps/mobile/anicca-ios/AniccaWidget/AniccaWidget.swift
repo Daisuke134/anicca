@@ -50,11 +50,15 @@ struct ElderCountsView: View {
         Image(look.face).resizable().scaledToFit().frame(width: side, height: side).accessibilityHidden(true)
     }
 
+    private var amount: some View {
+        Label("\(number)", systemImage: "drop.fill")
+            .font(AstryxTokens.font.heading2.monospacedDigit())
+            .foregroundStyle(WidgetAppearance.accent)
+    }
+
     private var row: some View {
         VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-            Label("\(number)", systemImage: "drop.fill")
-                .font(AstryxTokens.font.heading2.monospacedDigit())
-                .foregroundStyle(WidgetAppearance.accent)
+            amount
             Text(unit).font(AstryxTokens.font.supporting)
         }
         .accessibilityElement(children: .combine)
@@ -86,11 +90,13 @@ struct ElderCountsView: View {
             .foregroundStyle(WidgetAppearance.label)
         default:
             VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-                HStack(alignment: .top, spacing: AstryxTokens.space.s1) {
-                    row
+                HStack(alignment: .center, spacing: AstryxTokens.space.s1) {
+                    amount
                     Spacer(minLength: 0)
-                    face(64)
+                    face(56)
                 }
+                // 顔の横では、「日つづいた修行」が途中で切れる。
+                Text(unit).font(AstryxTokens.font.supporting).lineLimit(1)
                 Spacer(minLength: 0)
                 Text(WidgetWords.line(look)).font(AstryxTokens.font.label)
             }
