@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 struct OnePracticeStore {
     enum State: Equatable {
-        case unavailable, damaged, ready, active(OnePractice)
+        case unavailable, damaged, ready(OnePractice.Goal), active(OnePractice)
     }
 
     private var snapshot: State = .unavailable
@@ -33,7 +33,8 @@ struct OnePracticeStore {
             return
         }
         guard let saved = defaults.object(forKey: key) else {
-            snapshot = .ready
+            let last = ElderMemory.load(for: ChatClient.currentOwner(), defaults: defaults).hardPrecept
+            snapshot = .ready(last == "cloud" ? .alcohol : .aware)
             return
         }
         guard let data = saved as? Data,
@@ -51,7 +52,7 @@ struct OnePracticeStore {
     }
 
     mutating func start(_ goal: OnePractice.Goal, now: Date) {
-        guard let key = unchangedKey(), state == .ready else { return }
+        guard let key = unchangedKey(), state == .ready(goal) else { return }
         save(OnePractice(goal: goal, now: now), key: key)
     }
 

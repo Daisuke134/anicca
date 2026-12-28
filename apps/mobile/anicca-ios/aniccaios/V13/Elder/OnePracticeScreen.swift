@@ -5,7 +5,7 @@ struct OnePracticeScreen: View {
     @Environment(\.scenePhase) private var phase
     @ObservedObject private var account = AppState.shared
     @State private var store = OnePracticeStore()
-    @State private var selected: OnePractice.Goal?
+    @Environment(\.dismiss) private var dismiss
     @State private var confirmingErase = false
 
     var body: some View {
@@ -19,8 +19,8 @@ struct OnePracticeScreen: View {
                         Text(Words.damaged)
                         eraseButton
                     }
-                case .ready:
-                    enrollment
+                case .ready(let goal):
+                    enrollment(goal)
                 case .active(let practice):
                     // 日ごとの境界に加え、時計が最後の保存時刻に追いついた時も表示を更新する。
                     let boundaries = (0..<15).map { practice.interval(for: $0).end }
@@ -36,43 +36,33 @@ struct OnePracticeScreen: View {
         .navigationTitle(Words.title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: account.chatGeneration) { _ in
-            selected = nil
             confirmingErase = false
             store.reload()
         }
         .onChange(of: phase) { if $0 == .active { store.reload() } }
     }
 
-    private var enrollment: some View {
+    private func enrollment(_ goal: OnePractice.Goal) -> some View {
         Form {
-            Text(Words.intro)
             Section {
-                ForEach(OnePractice.Goal.allCases, id: \.rawValue) { goal in
-                    Button { selected = goal } label: {
-                        HStack(spacing: AstryxTokens.space.s2) {
-                            Text(Words.goal(goal))
-                            Spacer()
-                            if selected == goal { Image(systemName: "checkmark") }
-                        }
-                    }
-                    .buttonStyle(AstryxSelectableStyle(isSelected: selected == goal))
-                    .accessibilityIdentifier("one-practice-goal-" + goal.rawValue)
-                }
-            }
-            Section {
-                if selected == .alcohol {
+                Text(Words.goal(goal))
+                    .font(AstryxTokens.font.heading3)
+                    .foregroundStyle(AstryxTokens.color.heading)
+                    .accessibilityIdentifier("one-practice-goal")
+                Text(Words.intro)
+                if goal == .alcohol {
                     Text(Words.alcoholSafety)
                         .accessibilityIdentifier("one-practice-alcohol-safety")
                 }
                 Text(Words.consent)
-                Button(Words.start) {
-                    guard let selected else { return }
-                    store.start(selected, now: Date())
-                    self.selected = nil
-                }
-                .buttonStyle(AstryxButtonStyle(variant: .primary))
-                .disabled(selected == nil)
-                .accessibilityIdentifier("one-practice-start")
+            }
+            Section {
+                Button(Words.yes) { store.start(goal, now: Date()) }
+                    .buttonStyle(AstryxButtonStyle(variant: .primary))
+                    .accessibilityIdentifier("one-practice-start")
+                Button(Words.notNow) { dismiss() }
+                    .buttonStyle(AstryxButtonStyle(variant: .secondary))
+                    .accessibilityIdentifier("one-practice-not-now")
             }
         }
     }

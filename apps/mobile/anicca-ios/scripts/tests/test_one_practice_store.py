@@ -20,7 +20,15 @@ import Foundation
     var chatGeneration = UUID()
 }
 enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
-enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) {} }
+struct ElderMemory {
+    var hardPrecept: String?
+    static var hint: String?
+    static func load(for owner: ChatClient.Owner?, defaults: UserDefaults) -> ElderMemory {
+        guard case .member("same")? = owner else { return ElderMemory() }
+        return ElderMemory(hardPrecept: hint)
+    }
+    static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) { hint = nil }
+}
 
 @main struct Test {
     @MainActor static func main() {
@@ -31,7 +39,7 @@ enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: Use
         let next = start.addingTimeInterval(86400)
         func load() -> OnePracticeStore { OnePracticeStore(defaults: db) }
         var first = load(), stale = load()
-        precondition(first.state == .ready && db.persistentDomain(forName: suite)?.isEmpty != false)
+        precondition(first.state == .ready(.aware) && db.persistentDomain(forName: suite)?.isEmpty != false)
         first.start(.aware, now: start)
         guard case let .active(original) = first.state else { fatalError("consented start") }
         stale.start(.alcohol, now: start)
@@ -46,24 +54,37 @@ enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: Use
         precondition(first.state == .unavailable, "old goal still visible on account switch")
         first.erase()
         precondition(first.state == .unavailable)
+        for other in ["harm", "take", "body", "lie", "unknown"] {
+            ElderMemory.hint = other
+            precondition(load().state == .ready(.aware))
+        }
         var member = load()
-        precondition(member.state == .ready)
+        ElderMemory.hint = "cloud"
+        member.start(.aware, now: start)
+        precondition(member.state == .ready(.alcohol), "reconfirm a changed offer")
         member.start(.tobacco, now: start)
+        precondition(load().state == .ready(.alcohol), "no start for an unoffered goal")
+        member.start(.alcohol, now: start)
         let initial = member.state
+        guard case let .active(enrolled) = initial else { fatalError("accepted offer") }
+        precondition(enrolled.goal == .alcohol)
+        ElderMemory.hint = nil
+        precondition(load().state == initial, "the chosen goal stays the same for all 14 days")
         AppState.shared.chatGeneration = UUID()
         precondition(member.state == .unavailable, "old display survived generation change")
         member.erase()
         precondition(member.state == .unavailable && load().state == initial)
         PracticeLog.erase(for: ChatClient.owner, defaults: db)
-        precondition(load().state == .ready)
+        precondition(load().state == .ready(.aware))
         ChatClient.owner = .guest("same")
         precondition(load().state == .active(answered))
 
         var reopened = load()
         var beforeErase = reopened
         reopened.erase()
-        precondition(load().state == .ready)
-        reopened.start(.alcohol, now: next)
+        precondition(load().state == .ready(.aware))
+        reopened.start(.aware, now: next)
+        guard case .active(let newRun) = reopened.state, newRun.id != answered.id else { fatalError("new start") }
         beforeErase.update { $0.setPaused(true, id: answered.id, now: next) }
         precondition(load().state == reopened.state)
         let stored = db.persistentDomain(forName: suite)!
@@ -76,7 +97,7 @@ enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: Use
             damaged.start(.tobacco, now: next)
             precondition(load().state == .damaged)
             damaged.erase()
-            precondition(load().state == .ready)
+            precondition(load().state == .ready(.aware))
         }
         var adjusted = load()
         adjusted.start(.aware, now: start)
@@ -90,7 +111,7 @@ enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: Use
         precondition(kept.map(\.achieved).reduce(0, +) == 1)
         precondition(kept.map(\.missing).reduce(0, +) == 0)
         adjusted.erase()
-        precondition(load().state == .ready)
+        precondition(load().state == .ready(.aware))
         ChatClient.owner = nil
         var unknown = load()
         unknown.start(.aware, now: next)

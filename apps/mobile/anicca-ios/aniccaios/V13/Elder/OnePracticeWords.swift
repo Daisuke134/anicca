@@ -8,13 +8,13 @@ enum OnePracticeWords {
     }
 
     static var intro: String {
-        L10n.lang == "ko" ? "14일 동안 실천할 목표를 하나 고르세요. 매일 50% 확률로 이 화면에만 한마디가 추가돼요. 기존 종과 알림 설정은 그대로예요. 24시간 뒤부터 매일 같은 질문을 드려요." : L10n.t6(
-            ja: "14日間の目標をひとつ選びます。毎日1/2の確率で、この画面だけにひと言を添えます。いつもの鐘や通知の設定は変わりません。24時間後から毎日、同じ質問が出ます。",
-            en: "Choose one goal for 14 days. Each day there’s a 50% chance of an extra reminder on this screen only. Your bell and notification settings stay the same. The same daily question starts after 24 hours.",
-            es: "Elige una meta para 14 días. Cada día hay un 50 % de probabilidad de ver un recordatorio extra solo aquí. Los ajustes de campanas y avisos no cambian. Tras 24 horas, verás la misma pregunta cada día.",
-            fr: "Choisis un objectif pour 14 jours. Chaque jour, une chance sur deux de voir un rappel en plus, ici seulement. Les réglages des cloches et notifications restent les mêmes. Après 24 h, la même question revient chaque jour.",
-            de: "Wähle ein Ziel für 14 Tage. Jeden Tag erscheint mit 50 % Wahrscheinlichkeit ein zusätzlicher Hinweis nur hier. Deine Einstellungen für Glocken und Mitteilungen bleiben gleich. Nach 24 Stunden erscheint täglich dieselbe Frage.",
-            ptBR: "Escolha uma meta para 14 dias. A cada dia, há 50% de chance de um lembrete extra só aqui. Os ajustes do sino e das notificações não mudam. Após 24 horas, a pergunta se repete todo dia."
+        L10n.lang == "ko" ? "이 실천을 14일 동안 함께 돌아볼까요? 매일 50% 확률로 이 화면에만 한마디가 추가돼요. 기존 종과 알림 설정은 그대로예요. 24시간 뒤부터 매일 같은 질문을 드려요." : L10n.t6(
+            ja: "この実践を14日間、一緒に振り返ってみませんか。毎日1/2の確率で、この画面だけにひと言を添えます。いつもの鐘や通知の設定は変わりません。24時間後から毎日、同じ質問が出ます。",
+            en: "Would you like to reflect on this together for 14 days? Each day there’s a 50% chance of an extra reminder on this screen only. Your bell and notification settings stay the same. The same daily question starts after 24 hours.",
+            es: "¿Te gustaría que reflexionáramos sobre esto durante 14 días? Cada día hay un 50 % de probabilidad de ver un recordatorio extra solo aquí. Los ajustes de campanas y avisos no cambian. Tras 24 horas, verás la misma pregunta cada día.",
+            fr: "Veux-tu qu’on fasse le point ensemble pendant 14 jours ? Chaque jour, une chance sur deux de voir un rappel en plus, ici seulement. Les réglages des cloches et notifications restent les mêmes. Après 24 h, la même question revient chaque jour.",
+            de: "Möchtest du 14 Tage lang gemeinsam darauf zurückblicken? Jeden Tag erscheint mit 50 % Wahrscheinlichkeit ein zusätzlicher Hinweis nur hier. Deine Einstellungen für Glocken und Mitteilungen bleiben gleich. Nach 24 Stunden erscheint täglich dieselbe Frage.",
+            ptBR: "Vamos refletir sobre isso juntos por 14 dias? A cada dia, há 50% de chance de um lembrete extra só aqui. Os ajustes do sino e das notificações não mudam. Após 24 horas, a pergunta se repete todo dia."
         )
     }
 
@@ -40,11 +40,11 @@ enum OnePracticeWords {
         )
     }
 
-    static var start: String {
-        L10n.lang == "ko" ? "시작하기" : L10n.t6(
-            ja: "始める", en: "Start",
-            es: "Empezar", fr: "Commencer",
-            de: "Starten", ptBR: "Começar"
+    static var notNow: String {
+        L10n.lang == "ko" ? "지금은 괜찮아요" : L10n.t6(
+            ja: "いまはいい", en: "Not now",
+            es: "Ahora no", fr: "Pas maintenant",
+            de: "Jetzt nicht", ptBR: "Agora não"
         )
     }
 
