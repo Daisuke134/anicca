@@ -212,7 +212,15 @@ enum ReminderPlanner {
 
     @MainActor static func setLastCall(_ on: Bool) { update { $0.lastCall = on } }
 
+    // 通常予約の再作成中に上書きされないよう、「あとで」の識別子だけを元の鐘ごとに持つ。
+    @MainActor private static var laterBySource: [String: (id: String, fire: Date)] = [:]
+
     @MainActor static func setPaused(_ paused: Bool) {
+        if paused, !laterBySource.isEmpty {
+            let ids = laterBySource.values.map { $0.id }
+            laterBySource.removeAll()
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        }
         if paused, let owner = DecisionRecorder.shared.account() {
             UserDefaults.standard.removeObject(forKey: chatReturnKey(owner))
         }
@@ -363,19 +371,27 @@ enum ReminderPlanner {
         let calendar = Calendar.current
         if action == .later {
             let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text)
-            let again = request(for: Date().addingTimeInterval(3600), calendar: calendar, word: words)
-            guard !Task.isCancelled else { return }
+            let now = Date()
+            laterBySource = laterBySource.filter { $0.value.fire > now }
+            guard !Task.isCancelled, laterBySource[id] == nil else { return }
+            let fire = now.addingTimeInterval(3600)
+            let again = request(for: fire, calendar: calendar, word: words)
+            laterBySource[id] = (again.identifier, fire)
+            var kept = false
+            defer {
+                if !kept, laterBySource[id]?.id == again.identifier { laterBySource[id] = nil }
+            }
             let center = UNUserNotificationCenter.current()
             let generation = AppState.shared.chatGeneration, revision = ConsentStore.revision()
             do { try await center.add(again) } catch { return }
             // OSの追加待ちの間に休止や本人の変更があれば、新しい予約だけを取り消す。
             guard !Task.isCancelled, generation == AppState.shared.chatGeneration,
                   revision == ConsentStore.revision(), DecisionRecorder.shared.account() == owner,
-                  isMine(id) else {
+                  laterBySource[id]?.id == again.identifier, isMine(id) else {
                 center.removePendingNotificationRequests(withIdentifiers: [again.identifier])
                 return
             }
-            activeRequests.append(again)
+            kept = true
             rememberChatReturn(again.identifier, owner: owner)
             return
         }

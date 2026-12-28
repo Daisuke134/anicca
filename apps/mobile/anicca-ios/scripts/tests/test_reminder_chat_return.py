@@ -46,9 +46,11 @@ struct DailyWord {
     static let main = UNUserNotificationCenter()
     static func current() -> UNUserNotificationCenter { main }
     var pending = Set<String>()
+    var additions = 0
     var duringAdd: () throws -> Void = {}
     func add(_ request: UNNotificationRequest) async throws {
         try duringAdd()
+        additions += 1
         pending.insert(request.identifier)
     }
     func removePendingNotificationRequests(withIdentifiers ids: [String]) {
@@ -142,6 +144,13 @@ MainActor.assumeIsolated {
         }
         await R.answerBell(.later, id: morning, text: "test", deliveredAt: Date())
         DecisionRecorder.shared.owner = "A"
+        if step == "normal" {
+            let before = center.additions
+            await R.answerBell(.later, id: morning, text: "test", deliveredAt: Date())
+            if center.additions != before { print("duplicate action") }
+            // A concurrent normal replan took its OS snapshot before this later action.
+            R.activeRequests = []
+        }
         let pending = center.pending.contains(evening)
         let valid = R.isMine(evening)
         if pending != (step == "normal") || valid != (step == "normal") {
