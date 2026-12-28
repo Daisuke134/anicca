@@ -287,42 +287,63 @@ struct ElderBeats: Equatable {
 struct ElderNotices: Equatable {
     private(set) var own = 0
     private(set) var called = 0
+    /// `called` のうち、声でもどった数。
+    private(set) var byVoice = 0
     /// 始まり、または前にもどった時から、自分で気づくまでの秒。
     private(set) var gaps: [Int] = []
     /// 気づかれずに過ぎた合図。
     private(set) var passed = 0
     /// 一回ごとの記録。始まりからの秒。合図でもどった時は、合図から押すまでのミリ秒を足す（33+2100）。
+    /// 声の合図には v を付ける（33+2100v）。気づかれずに過ぎた合図は 80- か 80-v。
     private(set) var log: [String] = []
     private(set) var returns: [Return] = []
     private var last = 0.0
     private var call: Double?
+    private var voice = false
 
     /// `after` は、始まりか、前にもどった時からの秒。
     struct Return: Equatable { let own: Bool; let after: Double }
 
-    mutating func call(at second: Double) {
-        if call != nil { passed += 1 }
+    mutating func call(at second: Double, voice: Bool = false) {
+        pass()
         call = second
+        self.voice = voice
+    }
+
+    private mutating func pass() {
+        guard let call else { return }
+        passed += 1
+        log.append("\(Int(call))-\(voice ? "v" : "")")
+        self.call = nil
     }
 
     /// 押した。自分で気づいたのなら true。合図から七秒のうちなら、合図で気づいた分。
     @discardableResult
     mutating func tap(at second: Double) -> Bool {
         let mine = call.map { second - $0 >= 7 } ?? true
-        if mine { own += 1; gaps.append(Int(second - last)) } else { called += 1 }
-        if mine, call != nil { passed += 1 }
-        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))")
+        if mine {
+            pass()
+            own += 1
+            gaps.append(Int(second - last))
+        } else {
+            called += 1
+            if voice { byVoice += 1 }
+        }
+        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))\(voice ? "v" : "")")
         returns.append(Return(own: mine, after: second - last))
         call = nil
         last = second
         return mine
     }
 
-    /// 次の合図までの秒。ふつうは20〜50秒のどこか。その人のそれやすい間がわかれば、その少し前。
+    /// 次の合図までの秒。ふつうは15〜35秒のどこか。その人のそれやすい間がわかれば、その少し前。
     static func wait(learned: [Int]?, roll: Double) -> Double {
-        guard let learned, !learned.isEmpty else { return 20 + 30 * roll }
-        return min(60, max(10, Double(learned.sorted()[learned.count / 2]) * 0.8))
+        guard let learned, !learned.isEmpty else { return 15 + 20 * roll }
+        return min(35, max(10, Double(learned.sorted()[learned.count / 2]) * 0.8))
     }
+
+    /// 合図は、四回に三回が鐘、一回が声。一回ごとのくじなので、どちらでもどりやすいかも比べられる。
+    static func speaks(roll: Double) -> Bool { roll < 0.25 }
 }
 
 /// AIの長老が、その人のために考えた一日。鐘の時刻と文、説法を一つ、座る長さ。
