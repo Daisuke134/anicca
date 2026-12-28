@@ -355,9 +355,11 @@ final class OfflineScreensTests: XCTestCase {
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
         tap("v13-menu-daily")
-        XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
+        XCTAssertTrue(element("v13-daily-ai").waitForExistence(timeout: 10), "Daily words did not open.")
+        for id in ["v13-daily-theme-anger", "v13-daily-auto", "v13-daily-count", "v13-daily-time-0"] {
+            XCTAssertFalse(element(id).exists, "A new person is asked to choose: \(id)")
+        }
         shot("20-daily-words")
-        tap("v13-daily-theme-anger")
         reveal(element("v13-daily-save"))
         shot("21-daily-words-preview")
         reveal(element("v13-daily-close"))
@@ -470,11 +472,9 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("elder-hard-safe").waitForExistence(timeout: 10))
             }
             if scene == "times" {
-                tap("elder-times-self")
-                XCTAssertTrue(element("v13-daily-time-0").waitForExistence(timeout: 10), "The person cannot set the times.")
-                reveal(element("v13-daily-close"))
-                tap("v13-daily-close")
-                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Closing the times did not lead home.")
+                XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
+                tap("elder-times-later")
+                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
             }
             if scene == "reliefskip" {
                 tap("elder-relief-skip")

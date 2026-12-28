@@ -189,12 +189,12 @@ struct ElderBellList: View {
     var note: Font = .caption
 
     static var lotsNote: String {
-        L10n.t6(ja: "ときどき、鐘を一つ、くじで休ませる。役に立つ鐘かを、たしかめるため。結果は、アプリをよくするために送る。",
-                en: "Now and then a draw lets one bell rest, to learn whether the bells help. The result is sent to improve the app.",
-                es: "De vez en cuando, un sorteo deja descansar una campana, para saber si ayudan. El resultado se envía para mejorar la app.",
-                fr: "Parfois, un tirage laisse une cloche se reposer, pour savoir si elles aident. Le résultat est envoyé pour améliorer l’app.",
-                de: "Ab und zu lässt ein Los eine Glocke ruhen, um zu sehen, ob sie hilft. Das Ergebnis wird gesendet, um die App zu verbessern.",
-                ptBR: "Às vezes, um sorteio deixa um sino descansar, para saber se eles ajudam. O resultado é enviado para melhorar o app.")
+        L10n.t6(ja: "鐘が本当に役に立っているか、たしかめたい。だから、ときどき鐘を一つ休ませて、鳴らした時とくらべる。結果は、アプリをよくするために送る。",
+                en: "I want to know whether the bells really help. So now and then I let one rest, and compare with the times it rings. The result is sent to improve the app.",
+                es: "Quiero saber si las campanas ayudan de verdad. Por eso, a veces dejo descansar una y comparo con las veces que suena. El resultado se envía para mejorar la app.",
+                fr: "Je veux savoir si les cloches aident vraiment. Alors, parfois, j’en laisse une se reposer et je compare avec les fois où elle sonne. Le résultat est envoyé pour améliorer l’app.",
+                de: "Ich möchte wissen, ob die Glocken wirklich helfen. Darum lasse ich ab und zu eine ruhen und vergleiche mit den Malen, wenn sie läutet. Das Ergebnis wird gesendet, um die App zu verbessern.",
+                ptBR: "Quero saber se os sinos ajudam de verdade. Por isso, às vezes deixo um descansar e comparo com as vezes em que ele toca. O resultado é enviado para melhorar o app.")
     }
 
     /// AIの長老に送るもの。「まかせる」を押す前に読んでもらう。送るものを変える時は、プライバシーポリシーも直す。
@@ -297,7 +297,6 @@ struct ElderBellList: View {
 struct ElderTimesView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
-    @State private var picking = false
 
     var body: some View {
         ElderPanel(title: L10n.t6(ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
@@ -322,19 +321,22 @@ struct ElderTimesView: View {
                 onDone()
             }
             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-times-keep")
-            Button(L10n.t6(ja: "自分で決める", en: "Set it myself", es: "Elegirla yo", fr: "Choisir moi-même", de: "Selbst wählen", ptBR: "Eu mesmo escolho")) { picking = true }
-                .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-self")
+            // AIの会社へ送る前に、本人の「はい」がいる（App Review Guidelines 5.1.2(i)）。時刻やテーマは、選ばせない。
+            Button(L10n.t6(ja: "今はしない", en: "Not now", es: "Ahora no", fr: "Pas maintenant", de: "Jetzt nicht", ptBR: "Agora não")) {
+                record.remember { $0.lots = false }
+                onDone()
+            }
+            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-later")
         }
         .onAppear { record.remember { $0.timesDay = ElderRecord.dayKey() } }
-        .sheet(isPresented: $picking, onDismiss: onDone) { DailyWordsView(byHand: true) }
     }
 }
 
-/// テーマ、回数、時刻を選び、届く文を見てから受け取る画面。
+/// 長老が決めた時刻と理由、次に届く文を見る画面。テーマや時刻は選ばせない。前の版で時刻を決めた人にだけ、その時刻を残す。
 struct DailyWordsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @State private var theme: DailyWordTheme
+    private let theme: DailyWordTheme
     @State private var minutes: [Int]
     @State private var auto: Bool
     /// AIの長老に考えてもらうか。くじも、いっしょに始まり、いっしょに止まる。
@@ -344,14 +346,16 @@ struct DailyWordsView: View {
     @State private var saving = false
     private let generation = AppState.shared.chatGeneration
 
-    /// `byHand` は、長老の話から「自分で決める」を選んだ人。時刻を選ぶ所を、開いた状態で見せる。
-    @MainActor init(byHand: Bool = false) {
+    private let byHand: Bool
+
+    @MainActor init() {
         let saved = DailyWordPlan.current
         memory = ElderMemory.load(for: ChatClient.currentOwner())
         let plan = DailyWordPlan.effective(saved: saved, memory: memory)
-        _auto = State(initialValue: !byHand && saved?.own == nil)
+        byHand = saved?.own != nil
+        _auto = State(initialValue: saved?.own == nil)
         _lets = State(initialValue: memory.lots == true)
-        _theme = State(initialValue: plan.theme)
+        theme = plan.theme
         _minutes = State(initialValue: plan.minutes)
     }
 
@@ -446,31 +450,15 @@ struct DailyWordsView: View {
                         ptBR: "De manhã, um ensinamento sobre o que preocupa você; ao meio-dia, “Você está presente agora?”; à noite, uma revisão de preceitos, boas ações e meditação."))
                         .font(.subheadline)
                 }
-                Section(L10n.t6(
-                    ja: "いま、いちばん気になること", en: "What is on your mind most?",
-                    es: "¿Qué te preocupa más ahora?", fr: "Qu’est-ce qui te préoccupe le plus ?",
-                    de: "Was beschäftigt dich gerade am meisten?", ptBR: "O que mais preocupa você agora?")) {
-                    ForEach(DailyWordTheme.allCases) { option in
-                        Button { theme = option } label: {
-                            HStack {
-                                Text(option.label).foregroundStyle(Color.primary)
-                                Spacer(minLength: 8)
-                                if theme == option { Image(systemName: "checkmark").foregroundStyle(Theme.green) }
-                            }
-                            .frame(minHeight: 32)
-                            .contentShape(Rectangle())
+                Section(L10n.t6(ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
+                                fr: "Quand je t’appellerai", de: "Wann ich dich rufe", ptBR: "Quando vou chamar você")) {
+                    if byHand {
+                        Toggle(isOn: $auto) {
+                            Text(L10n.t6(ja: "時刻は、長老にまかせる", en: "Let the elder choose the time", es: "Que el anciano elija la hora",
+                                         fr: "Laisser l’ancien choisir l’heure", de: "Der Alte wählt die Uhrzeit", ptBR: "Deixar o ancião escolher o horário"))
                         }
-                        .accessibilityAddTraits(theme == option ? .isSelected : [])
-                        .accessibilityIdentifier("v13-daily-theme-\(option.rawValue)")
+                        .accessibilityIdentifier("v13-daily-auto")
                     }
-                }
-                Section(L10n.t6(ja: "回数と時刻", en: "How often and when", es: "Cuántas veces y cuándo",
-                                fr: "Combien de fois et quand", de: "Wie oft und wann", ptBR: "Quantas vezes e quando")) {
-                    Toggle(isOn: $auto) {
-                        Text(L10n.t6(ja: "時刻は、長老にまかせる", en: "Let the elder choose the time", es: "Que el anciano elija la hora",
-                                     fr: "Laisser l’ancien choisir l’heure", de: "Der Alte wählt die Uhrzeit", ptBR: "Deixar o ancião escolher o horário"))
-                    }
-                    .accessibilityIdentifier("v13-daily-auto")
                     if auto {
                         ElderBellList(memory: memory)
                         Toggle(isOn: $lets) {
@@ -541,12 +529,12 @@ struct DailyWordsView: View {
                     .accessibilityIdentifier("v13-daily-save")
                 } footer: {
                     Text(L10n.t6(
-                        ja: "ロック画面には選んだテーマの言葉が出ます。相談の内容や名前は出ません。左上のメニューから、いつでも変更や停止ができます。",
-                        en: "The lock screen shows words for the theme you chose, never your messages or name. Change or stop them anytime from the menu at the top left.",
-                        es: "La pantalla de bloqueo muestra palabras del tema elegido, nunca tus mensajes ni tu nombre. Cámbialo o páralo cuando quieras en el menú de arriba a la izquierda.",
-                        fr: "L’écran verrouillé affiche des mots du thème choisi, jamais tes messages ni ton nom. Tu peux modifier ou arrêter à tout moment dans le menu en haut à gauche.",
-                        de: "Auf dem Sperrbildschirm stehen Worte zum gewählten Thema, nie deine Nachrichten oder dein Name. Ändern oder stoppen kannst du sie jederzeit im Menü oben links.",
-                        ptBR: "A tela bloqueada mostra palavras do tema escolhido, nunca suas mensagens nem seu nome. Mude ou pare quando quiser no menu no canto superior esquerdo."))
+                        ja: "ロック画面には、教えの言葉が出ます。相談の内容や名前は出ません。左上のメニューから、いつでも変更や停止ができます。",
+                        en: "The lock screen shows words of teaching, never your messages or name. Change or stop them anytime from the menu at the top left.",
+                        es: "La pantalla de bloqueo muestra palabras de enseñanza, nunca tus mensajes ni tu nombre. Cámbialo o páralo cuando quieras en el menú de arriba a la izquierda.",
+                        fr: "L’écran verrouillé affiche des mots d’enseignement, jamais tes messages ni ton nom. Tu peux modifier ou arrêter à tout moment dans le menu en haut à gauche.",
+                        de: "Auf dem Sperrbildschirm stehen Worte der Lehre, nie deine Nachrichten oder dein Name. Ändern oder stoppen kannst du sie jederzeit im Menü oben links.",
+                        ptBR: "A tela bloqueada mostra palavras de ensinamento, nunca suas mensagens nem seu nome. Mude ou pare quando quiser no menu no canto superior esquerdo."))
                 }
             }
             .navigationTitle(L10n.t6(ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
