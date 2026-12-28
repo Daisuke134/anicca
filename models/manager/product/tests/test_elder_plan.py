@@ -38,6 +38,19 @@ class ElderPlanTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=str(bad)):
                 clean_known({**KNOWN, **bad})
 
+    def test_more_phone_practices_are_history_only(self):
+        for kind in ('stand', 'beat', 'notice', 'fit', 'gong'):
+            with self.subTest(kind=kind):
+                row = dict(minute=485, kind=kind, minutes=0)
+                known = clean_known({**KNOWN, 'practised': [row]})
+                self.assertEqual(known['practised'], [row])
+                context = json.loads(prompt(known).splitlines()[-1])
+                self.assertEqual(context['practised'], [dict(row, minute='8:05')])
+                self.assertTrue(check({**PLAN, 'sit': dict(kind=kind, minutes=1)}, known))
+                for bad in (dict(row, answer='private'), dict(row, minute=1440), dict(row, minutes=-1)):
+                    with self.assertRaises(ValueError):
+                        clean_known({**KNOWN, 'practised': [bad]})
+
     def test_a_hard_day_is_never_given_to_the_model(self):
         with self.assertRaises(ValueError):
             ElderPlanner(answers(), 'm')({**KNOWN, 'hard': True})
