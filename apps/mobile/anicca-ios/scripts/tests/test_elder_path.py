@@ -29,11 +29,14 @@ for worry in [nil, "words", "none", "blame", "unknown"] as [String?] {
 let original = try! JSONEncoder().encode(ElderMemory())
 var old = try! JSONDecoder().decode(ElderMemory.self, from: original)
 check(old.relief == nil, "old memory needs no migration")
+check(old.tasteUsed == nil, "old memory has no taste")
 old.relief = ElderRelief()
 old.relief?.moneyDay = "2026-01-01"
+old.tasteUsed = true
 let stored = try! JSONEncoder().encode(old)
 let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
 check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
+check(next.tasteUsed == true, "used taste survives a restart")
 
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
@@ -121,6 +124,18 @@ for hour in [3, 4, 20, 21] {
 let shorter = ElderPath.sit(days: 180, level: nil, worry: nil, hour: 8, deep: true, chosenMinutes: 5)
 check(shorter.minutes == 5 && shorter.full == 5, "short choice has no upsell")
 check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 60, full: 60), deep: true), "one hour maximum")
+
+// Free people who sat three days get one twenty-minute sit; choosing the usual length does not use it.
+check(!ElderPath.tasteAvailable(sitDays: 2, deep: false, used: nil), "taste waits for three days")
+check(ElderPath.tasteAvailable(sitDays: 3, deep: false, used: nil), "free after three days")
+check(ElderPath.tasteAvailable(sitDays: 30, deep: false, used: false), "taste unused")
+check(!ElderPath.tasteAvailable(sitDays: 30, deep: false, used: true), "taste used once")
+check(!ElderPath.tasteAvailable(sitDays: 30, deep: true, used: nil), "deep access has full lengths")
+for worry in [nil, "words", "blame", "sleep"] as [String?] {
+    let taste = ElderPath.tasteSit(days: 3, level: nil, worry: worry)
+    check(taste.minutes == 20 && taste.full == 20 && taste.kind != "walk" && taste.kind != "rest", "twenty minutes in daytime")
+    check(!ElderScript.ids("sit." + taste.kind, in: lines).isEmpty, "taste has guidance")
+}
 
 // Guidance never talks over itself or over the closing bell.
 let speak: (String) -> Double = { _ in 7 }
@@ -463,6 +478,24 @@ class ElderPathTests(unittest.TestCase):
                 self.assertTrue(r[lang].strip(), (r["id"], lang))
                 if lang != "ja":
                     self.assertNotRegex(r[lang], r"[\u3040-\u30ff\u4e00-\u9fff]", (r["id"], lang))
+
+    def test_free_people_who_sat_three_days_get_one_twenty_minute_sit(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        path = (V13 / "Elder/ElderPath.swift").read_text()
+        self.assertIn("case taste, tasteSit(ElderPath.Sit), tasteAfter", room)
+        self.assertIn("ElderPath.tasteAvailable(sitDays: memory.sitDays, deep: deep, used: memory.tasteUsed)", room)
+        self.assertIn("record.remember { $0.tasteUsed = true }", room)
+        self.assertIn('V13Analytics.answered("taste", "finished")', room)
+        self.assertIn("flowID: plansFlowID", room)
+        self.assertIn('plansFlowID = "v13-elder-taste"', room)
+        self.assertIn("!deep && sitDays >= tasteDays && used != true", path)
+        self.assertIn("return Sit(kind: base.kind, minutes: tasteMinutes, full: tasteMinutes)", path)
+        self.assertIn("static let tasteMinutes = 20", path)
+        rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
+        self.assertEqual(rows["ui.taste.offer"]["ja"], "三日、座ったね。今日は一度だけ、二十分の道を開けておくよ。お金はいらない。")
+        self.assertEqual(rows["ui.taste.sit"]["ja"], "二十分、座る")
+        self.assertEqual(rows["ui.taste.usual"]["ja"], "いつもの長さで")
+        self.assertEqual(rows["ui.taste.after"]["ja"], "静かだったね。こういう時間を、毎日もてる道もあるよ。")
 
     def test_the_elder_never_says_a_broken_row_kept_its_water(self):
         rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
