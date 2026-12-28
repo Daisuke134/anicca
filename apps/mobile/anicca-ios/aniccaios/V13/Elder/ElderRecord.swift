@@ -119,17 +119,19 @@ final class ElderRecord: ObservableObject {
         ReminderPlanner.scheduleNextDays()
     }
 
-    /// 休止や画面復帰があっても、終了時刻から開始を推定しない。進行中の印は保存・送信しない。
+    /// 休止や画面復帰があっても、終了時刻から開始を推定しない。識別子と開始時刻は保存・送信しない。
     private struct Sitting {
         let at: Date
-        let owner: ChatClient.Owner?
+        let owner: ChatClient.Owner
         let generation: UUID
     }
     private static var running: [UUID: Sitting] = [:]
 
-    static func beginSitting(at date: Date = Date()) -> UUID {
+    static func beginSitting(at date: Date = Date()) -> UUID? {
+        guard let owner = ChatClient.currentOwner() else { return nil }
         let id = UUID()
-        running[id] = Sitting(at: date, owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)
+        running[id] = Sitting(at: date, owner: owner, generation: AppState.shared.chatGeneration)
+        remember { $0.beginSitting(at: date) }
         return id
     }
 
@@ -138,9 +140,10 @@ final class ElderRecord: ObservableObject {
         return running.values.compactMap { $0.owner == owner && $0.generation == generation ? $0.at : nil }
     }
 
-    static func endSitting(_ id: UUID?) -> Date? {
+    static func endSitting(_ id: UUID?, seconds: Int) -> Date? {
         guard let id, let session = running.removeValue(forKey: id),
               session.owner == ChatClient.currentOwner(), session.generation == AppState.shared.chatGeneration else { return nil }
+        if seconds < 30 { remember { $0.cancelSitting(at: session.at) } }
         return session.at
     }
 

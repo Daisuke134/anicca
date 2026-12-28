@@ -214,7 +214,8 @@ struct ElderMemory: Codable, Equatable {
 
     /// 移動後の現地日付で引き直さず、保存時の割付を探す。複数の日に同じIDがあれば使わない。
     func comparable(_ bell: Rung) -> Bool {
-        guard lots == true, let lot = bell.lot, lot.chance == Draw.chance, let draws else { return false }
+        guard lots == true, bell.unfinished == nil, let lot = bell.lot,
+              lot.chance == Draw.chance, let draws else { return false }
         let matches = draws.values.filter { $0.assignments?[lot.id] != nil }
         guard matches.count == 1, let draw = matches.first, draw.revision == lotRevision,
               let slot = draw.assignments?[lot.id] else { return false }
@@ -235,6 +236,29 @@ struct ElderMemory: Codable, Equatable {
         let why: String
         var practised = false
         var lot: Lot?
+        /// この鐘の後、始めたが結果がまだ分からない一座の数。端末だけ。開始時刻は保存しない。
+        var unfinished: Int?
+
+        func includes(_ date: Date) -> Bool { (0..<7200).contains(date.timeIntervalSince(at)) }
+    }
+
+    mutating func beginSitting(at start: Date) {
+        rung = rung?.map { bell in
+            guard !bell.practised, bell.includes(start) else { return bell }
+            var bell = bell
+            bell.unfinished = (bell.unfinished ?? 0) + 1
+            return bell
+        }
+    }
+
+    /// 三十秒に満たない停止が確かめられた分だけを取り消す。強制終了した前の一座は未確認のまま。
+    mutating func cancelSitting(at start: Date) {
+        rung = rung?.map { bell in
+            guard let n = bell.unfinished, bell.includes(start) else { return bell }
+            var bell = bell
+            bell.unfinished = n > 1 ? n - 1 : nil
+            return bell
+        }
     }
 
     mutating func practise(at date: Date, day: String, minute: Int, sat: Bool, kind: String? = nil, minutes: Int = 0) {
@@ -242,7 +266,10 @@ struct ElderMemory: Codable, Equatable {
         if let kind { recent = Array(((recent ?? []) + [.init(minute: minute, kind: kind, minutes: minutes)]).suffix(14)) }
         rung = rung?.map { bell in
             var bell = bell
-            if (0..<7200).contains(date.timeIntervalSince(bell.at)) { bell.practised = true }
+            if bell.includes(date) {
+                bell.practised = true
+                bell.unfinished = nil
+            }
             return bell
         }
     }
@@ -252,7 +279,7 @@ struct ElderMemory: Codable, Equatable {
     mutating func takeRung(now: Date, activeStarts: [Date] = []) -> [Rung] {
         func ready(_ bell: Rung) -> Bool {
             now.timeIntervalSince(bell.at) >= 7200 &&
-                !activeStarts.contains { (0..<7200).contains($0.timeIntervalSince(bell.at)) }
+                !activeStarts.contains(where: bell.includes)
         }
         let pending = rung ?? []
         let past = pending.filter { $0.at <= now }
@@ -269,7 +296,8 @@ struct ElderMemory: Codable, Equatable {
             }
         }
         return past.filter { bell in
-            guard ready(bell) else { return false }
+            // 再起動で進行中の座が途切れた場合、無実践とみなさず結果を欠測にする。
+            guard ready(bell), bell.unfinished == nil else { return false }
             guard let id = bell.lot?.id else { return true }
             return byID[id]?.count == 1 && !taken.contains(id)
         }

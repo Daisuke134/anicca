@@ -145,6 +145,7 @@ struct ElderWorkView: View {
     private func seconds(_ value: Double) -> String { String(format: "%.2f ", value) + ui("seconds") }
 
     private func begin() {
+        guard phase == .intro, sittingID == nil else { return }
         ElderVoice.shared.hush()
         fits = plan.kind == "fit" || (plan.kind == "notice" && open && !plan.chosen && Bool.random())
         wait = record.memory.bellWait ?? ElderNotices.firstWait
@@ -271,7 +272,7 @@ struct ElderWorkView: View {
         ElderVoice.shared.hush()
         ElderVoice.shared.bell()
         phase = .done
-        guard let start = ElderRecord.endSitting(sittingID) else { return }
+        guard let start = ElderRecord.endSitting(sittingID, seconds: seconds) else { return }
         record.sat(seconds: seconds)
         if seconds >= 30 {
             practised = true

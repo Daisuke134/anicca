@@ -97,7 +97,7 @@ struct ElderSitView: View {
     private func count(_ seconds: Int) {
         guard !counted else { return }
         counted = true
-        guard let start = ElderRecord.endSitting(sitting.sittingID) else { return }
+        guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
         record.sat(seconds: seconds)
         if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, as: plan.kind, start: start) }
     }

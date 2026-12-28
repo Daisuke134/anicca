@@ -649,6 +649,30 @@ func checkActivePractice() {
             check(m.takeRung(now: deadline, activeStarts: [outside]) == [signal],
                   "do not defer work outside the half-open window")
         }
+        // Only the count of unfinished sessions survives a restart. No start time or answer is saved.
+        var open = base
+        open.beginSitting(at: start)
+        check(open.rung?.first?.unfinished == 1 && open.rung?.first.map { !open.comparable($0) } == true,
+              "never compare an unfinished session")
+        check(open.takeRung(now: deadline, activeStarts: [start]).isEmpty, "retain the running session")
+        let interrupted = try! JSONEncoder().encode(open)
+        var restarted = try! JSONDecoder().decode(ElderMemory.self, from: interrupted)
+        check(restarted.takeRung(now: deadline.addingTimeInterval(80)).isEmpty && restarted.rung?.isEmpty == true,
+              "a crash is not evidence of no practice")
+        var confirmed = open
+        confirmed.practise(at: start, day: day, minute: 599, sat: true)
+        let valid = confirmed.takeRung(now: deadline.addingTimeInterval(30))
+        check(valid.count == 1 && valid[0].practised && confirmed.comparable(valid[0]), "known practice wins")
+        var stopped = open
+        stopped.cancelSitting(at: start)
+        check(stopped.takeRung(now: deadline) == [signal], "a known short stop does not qualify")
+        var overlap = open
+        overlap.beginSitting(at: start)
+        overlap.cancelSitting(at: start)
+        check(overlap.takeRung(now: deadline).isEmpty, "a new short stop cannot clear an earlier unknown")
+        var expired = base
+        expired.beginSitting(at: deadline)
+        check(expired.takeRung(now: deadline) == [signal], "starting after the deadline does not mark a session")
         var revoked = base
         check(revoked.takeRung(now: deadline, activeStarts: [start]).isEmpty, "pending before withdrawal")
         revoked.lots = false
@@ -1003,6 +1027,19 @@ class ElderPathTests(unittest.TestCase):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
+
+    def test_active_sitting_has_one_start_and_uses_the_same_owner(self):
+        elder = V13 / "Elder"
+        works = (elder / "ElderWorks.swift").read_text()
+        record = (elder / "ElderRecord.swift").read_text()
+        start = works.split("private func begin() {", 1)[1].split("\n    }", 1)[0]
+        self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("ElderRecord.beginSitting"))
+        self.assertIn("guard let owner = ChatClient.currentOwner()", record.split("static func beginSitting(", 1)[1].split("\n    }", 1)[0])
+        self.assertIn("session.generation == AppState.shared.chatGeneration", record)
+        for path in ("ElderWorks.swift", "ElderPractices.swift"):
+            source = (elder / path).read_text()
+            self.assertLess(source.index("ElderRecord.endSitting("), source.index("record.sat(seconds: seconds)"))
+            self.assertIn("as: plan.kind, start: start", source)
 
     def test_the_voice_goes_on_when_the_screen_goes_off(self):
         self.assertIn("<string>audio</string>", (APP / "aniccaios/Info.plist").read_text())
