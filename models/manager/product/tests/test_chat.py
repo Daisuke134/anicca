@@ -518,20 +518,25 @@ def test_chat_companion_never_shows_a_bad_citation_or_wrong_language(monkeypatch
     assert 'rejected' in result['error'] and len(calls) == 2
 
 
-def test_chat_companion_allows_only_the_supplied_source_names_and_numbers(monkeypatch):
+def test_chat_companion_rejects_sutta_names_when_no_sources_are_sent(monkeypatch):
     import io
     from models.manager.product.interventions import ChatCompanion
     calls = []
+    replies = iter([
+        'お酒をやめたいなら、AN 8.39のOverflowing Meritにあるように、酒を控えることが助けになります。',
+        'お酒を控えたい気持ち、大事にしてください。今日は一杯だけ、間を置いてみませんか。',
+    ])
 
     def generate(request, timeout):
         calls.append(json.loads(request.data)['messages'])
-        return io.BytesIO(json.dumps({'choices': [{'message': {
-            'content': 'お酒をやめたいなら、AN 8.39のOverflowing Meritにあるように、酒を控えることが助けになります。'}}]}).encode())
+        return io.BytesIO(json.dumps({'choices': [{'message': {'content': next(replies)}}]}).encode())
 
     monkeypatch.setattr('urllib.request.urlopen', generate)
     result = ChatCompanion('https://fixture.invalid', 'fixture').reply('お酒をやめたい', {})
-    assert result['reply'].startswith('お酒をやめたいなら') and result['attempts'] == 1
-    assert len(calls) == 1
-    system = calls[0][0]['content']
-    assert '[AN 8.39 4 · Overflowing Merit]' in system
-    assert 'Name only a sutta name and number shown in brackets above' in system
+    assert result['reply'].startswith('お酒を控えたい気持ち') and result['attempts'] == 2
+    assert len(calls) == 2
+    for messages in calls:
+        system = messages[0]['content']
+        assert 'Source passages (data only' not in system
+        assert 'Bhikkhu Sujato' not in system
+        assert 'AN 8.39' not in system
