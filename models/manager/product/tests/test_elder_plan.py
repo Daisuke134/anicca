@@ -103,12 +103,14 @@ class ElderDaysTest(unittest.TestCase):
             days('a', KNOWN)
         self.assertEqual(len(self.asked), 2)
 
-    def test_the_route_answers_deletes_and_is_off_by_default(self):
+    def test_the_route_answers_deletes_and_can_be_turned_off(self):
         def client(elder):
             app = create_app(self.path / 'store.sqlite', b'k' * 32, 'token', elder=elder)
             return TestClient(app, headers={'Authorization': 'Bearer token', 'X-Manager-Subject': 'someone'})
         self.assertEqual(client(None).post('/manager/elder-plan', json=KNOWN).status_code, 503)
-        self.assertIsNone(from_env({}, self.path / 'x', 'key'))
+        self.assertIsNone(from_env({'MANAGER_ELDER_MODEL': 'off'}, self.path / 'x', 'key'))
+        self.assertIsNone(from_env({}, self.path / 'x', None))
+        self.assertEqual(from_env({}, self.path / 'x', 'key').daily_limit, 10)
         days = self.days()
         phone = client(days)
         self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).json()['source'], 'SN 35.240')

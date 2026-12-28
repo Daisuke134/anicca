@@ -77,3 +77,7 @@ member scope. Older clients drop non-withdrawal records on a 422.
 Legacy guest events keep their original authentication and
 format. An account scope marker cannot grant research consent. The separate
 member reference remains unset during offline validation.
+
+POST /api/manager/elder-plan and /manager/elder-plan use the same verification as chat
+(guests, and members with ANICCA_CHAT_MEMBER_JWT_SECRET). The body carries codes and numbers only;
+the private service refuses anything else.
