@@ -7,13 +7,15 @@ struct PlanSelectionStepView: View {
     let onDismiss: () -> Void
     let variant: String
     @State private var hasTracked = false
+    @State private var isPurchasing = false
 
     var body: some View {
         PaywallVariantBView(
             variant: variant,
             onPurchaseSuccess: onPurchaseSuccess,
             onDismiss: onDismiss,
-            flowID: "legacy_paywall"
+            flowID: "legacy_paywall",
+            isPurchasing: $isPurchasing
         )
         .analyticsScreen(.paywall, flowID: "legacy_paywall")
         .onAppear {

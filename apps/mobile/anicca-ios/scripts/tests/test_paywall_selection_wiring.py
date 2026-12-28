@@ -108,6 +108,18 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         for forbidden in ("Purchases.", "purchase()", "isPurchasing =", "onDismiss(", "onPurchaseSuccess("):
             self.assertNotIn(forbidden, body)
 
+    def test_close_and_restore_do_not_race_an_inflight_transaction(self):
+        parent = PAYWALL_CONTAINER.read_text().split("struct PaywallFlowContainer", 1)[1]
+        self.assertIn("@Binding var isPurchasing: Bool", self.source)
+        for caller in (parent, LEGACY_PAYWALL.read_text()):
+            self.assertIn("@State private var isPurchasing = false", caller)
+            self.assertIn("isPurchasing: $isPurchasing", caller)
+        dismiss = parent.split("private func dismissPaywall(", 1)[1].split("\n    }", 1)[0]
+        self.assertLess(dismiss.index("guard !isPurchasing"), dismiss.index("onDismiss()"))
+        close = parent.split("Button(action: { dismissPaywall(.close) })", 1)[1].split(".padding", 1)[0]
+        self.assertIn(".disabled(isPurchasing)", close)
+        self.assertRegex(self.source, r"private func restorePurchases\(\) \{\s*guard !isPurchasing else \{ return \}")
+
     def test_purchase_requires_selection_and_blocks_repeated_cta_taps(self):
         self.assertIn(".disabled(selectedPackage == nil || isPurchasing)", self.source)
         self.assertRegex(

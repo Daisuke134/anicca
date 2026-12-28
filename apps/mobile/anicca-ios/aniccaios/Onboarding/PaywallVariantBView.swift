@@ -19,7 +19,7 @@ struct PaywallVariantBView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var seenDisclosures = Set<PaywallDisclosure>()
     @State private var selectedPackage: Package?
-    @State private var isPurchasing = false
+    @Binding var isPurchasing: Bool
     @State private var errorMessage: String?
     @State private var showReloadAfterTimeout = false
     @State private var trackedOfferingLoadOutcomes: Set<String> = []
@@ -648,6 +648,7 @@ struct PaywallVariantBView: View {
     }
 
     private func restorePurchases() {
+        guard !isPurchasing else { return }
         isPurchasing = true
         errorMessage = nil
         AnalyticsManager.shared.trackRestoreStarted(source: "paywall", flowID: flowID)
