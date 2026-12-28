@@ -56,7 +56,8 @@ CODES = {
     'place': {'work', 'school', 'family', 'alone', None},
 }
 SITS = {'breath', 'body', 'feel', 'mind', 'kind', 'walk', 'lie', 'open'}
-PRACTICES = SITS | {'deed', 'sermon', 'precepts'}
+# The phone also records finished exercises that the elder cannot prescribe.
+PRACTICES = SITS | {'deed', 'sermon', 'precepts', 'stand', 'beat', 'notice', 'fit', 'gong'}
 # Medicine, treatment, "must", blame. A plan with one of these is refused whatever the rest says.
 REFUSED = re.compile(r'薬|治療|診断|病気|治る|治り|べきだ|べきです|なければならない|サボ|怠け|\b(medication|medicine|therapy|diagnos\w+|cure[sd]?|'
                      r'you must|you should|lazy|medicament\w+|Medikament\w*|remédio\w*|médicament\w*)\b|https?:|[<>{}`]', re.I)
