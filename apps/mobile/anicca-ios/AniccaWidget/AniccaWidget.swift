@@ -20,10 +20,14 @@ struct ElderTimeline: TimelineProvider {
         let now = Date()
         // Pictures only: the four looks in turn, fifteen seconds each, in two languages, for ten minutes.
         let looks: [ElderLook] = [.morning, .day, .night, .done]
-        let entries = (0..<40).map { i in
-            ElderEntry(date: now.addingTimeInterval(Double(i) * 15),
-                       counts: ElderCounts(aware: 2, deeds: 1, days: 6, row: looks[i % 4] == .done ? 7 : 6, done: looks[i % 4] == .done),
-                       look: looks[i % 4], lang: (i / 4) % 2 == 0 ? "en" : "ja")
+        var entries: [ElderEntry] = []
+        for i in 0..<40 {
+            let look: ElderLook = looks[i % 4]
+            let isDone: Bool = i % 4 == 3
+            let counts = ElderCounts(aware: 2, deeds: 1, days: 6, row: isDone ? 7 : 6, done: isDone)
+            let start: Date = now.addingTimeInterval(TimeInterval(i * 15))
+            let lang: String = (i / 4) % 2 == 0 ? "en" : "ja"
+            entries.append(ElderEntry(date: start, counts: counts, look: look, lang: lang))
         }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
