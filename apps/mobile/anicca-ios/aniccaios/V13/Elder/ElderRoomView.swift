@@ -272,7 +272,9 @@ struct ElderRoomView: View {
         case .mirror:
             ElderMirrorView(record: record, onDone: afterPractice)
         case .jar(let dropping):
-            ElderJarView(record: record, dropping: dropping, onDone: dropping ? afterDrop : finish)
+            ElderJarView(record: record, dropping: dropping) {
+                if dropping { afterDrop() } else { finish() }
+            }
         case .times:
             ElderTimesView(record: record, onDone: finish)
         case .hard:
