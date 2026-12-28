@@ -8,6 +8,7 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -156,6 +157,20 @@ def test_watchdog_pins_release_and_bounds_stdio_without_blocking_recovery(
     if capture_failure:
         assert b"out-tail" in result.stdout and b"err-tail" in result.stderr
         return
+    # The dispatcher can return after one second while the relay drains the last
+    # chunks. Inspect retention only once both streams have reached their tails.
+    deadline = time.monotonic() + 5
+    for stream in ("out", "err"):
+        path = logs / f"bounded/launchd-life-manager-disk-cleanup.{stream}.log"
+        while True:
+            try:
+                if f"{stream}-tail".encode() in path.read_bytes():
+                    break
+            except FileNotFoundError:
+                pass  # The relay can be between rotation and reopening the log.
+            if time.monotonic() >= deadline:
+                pytest.fail(f"missing {stream}-tail after the bounded relay drain")
+            time.sleep(0.02)
     retained = list((logs / "bounded").glob("launchd-life-manager-disk-cleanup.*.log*"))
     assert sum(p.stat().st_size for p in retained) <= 16384
     assert all(p.stat().st_mode & 0o777 == 0o600 for p in retained)

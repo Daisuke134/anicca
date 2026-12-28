@@ -539,6 +539,7 @@ Allowed values are closed and versioned with the registry schema:
 | 13 | Reboot recovery | `test_bootstrap_generation_has_enabled_recoverable_jobs` | OK |
 | 14 | Natural runtime E2E | `test_natural_pass_reports_installed_release_and_effect_state` | OK |
 | 15 | Safe loop development | `skills/loop-development/SKILL.md` plus completion audit | OK |
+| 16 | A 0.2-second timeout returns 124 and stops a detached grandchild within two seconds. The test waits for the child's PID before timing the command, without changing the production timeout. | `test_timeout_terminates_detached_grandchild` | Mac |
 
 ### E2E judgment
 
