@@ -140,7 +140,12 @@ final class ElderRecord: ObservableObject {
         guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
         #endif
         let practice = current
-        let kept = ElderPath.week(ending: today).compactMap { log()?.days[$0]?.precepts }.filter { !$0.isEmpty }.map { $0.values.filter { $0 }.count }
+        let history = log()?.days ?? [:]
+        let kept = ElderPath.week(ending: today).compactMap { key -> Int? in
+            let answers = ElderPath.precepts.indices.compactMap { history[key]?.precepts[$0] }
+            guard answers.count == ElderPath.precepts.count else { return nil }
+            return answers.filter { $0 }.count
+        }
         let known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
         asking = true
         Task { @MainActor in
