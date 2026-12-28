@@ -126,6 +126,24 @@ precondition(a.elderTestBuild == nil)
         self.assertIn("if $0 == .active { show($0) }", VIEW)
         self.assertIn("private func show(_ phase: ScenePhase)", VIEW)
         self.assertIn("guard phase == .active, !response.isClosed", VIEW)
+        self.assertIn("if phase != .active { consent = .local }", VIEW)
+        self.assertIn("share = false", VIEW.split(".onChange(of: phase)")[1])
+        self.assertIn("offeredBuild = nil", VIEW.split(".onChange(of: phase)")[1])
+
+    def test_view_sharing_is_chosen_before_the_question_appears(self):
+        notice, panel = VIEW.split("ElderPanel(title: ElderReliefCopy.prompt")
+        self.assertIn("if case .pending = consent", notice)
+        for label, choice in [("keepLocal", "false"), ("shareView", "true")]:
+            self.assertIn(f"Button(ElderReliefCopy.{label}) {{ choose({choice}) }}", notice)
+        self.assertNotIn("show(phase)", notice)
+        self.assertIn(".onAppear { show(phase) }", panel)
+        self.assertIn("if offeredBuild != nil", panel.split("Toggle(ElderReliefCopy.share")[0])
+        show = panel.split("private func show(")[1].split("private func submit(")[0]
+        send = show.index("V13Analytics.offered(question, textOnly: true)")
+        for gate in ["guard !presented", "guard claimed", "offeredBuild = consent.takeBuild(",
+                     "if offeredBuild != nil"]:
+            self.assertLess(show.index(gate), send)
+        self.assertEqual(VIEW.count("V13Analytics.offered("), 1)
 
     def test_no_extra_answer_fields_or_identity_drift(self):
         self.assertIn("ChatClient.currentOwner() == owner", VIEW)

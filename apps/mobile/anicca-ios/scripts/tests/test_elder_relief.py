@@ -38,6 +38,27 @@ relief = ElderRelief()
 precondition(relief.claim(30, day: 42, worry: "none", today: later, hardDay: nil))
 precondition(due(90) == nil && due(7) == nil)
 
+var ordinary = ElderRelief.ViewConsent(build: nil)
+ordinary.choose(share: true, currentBuild: "a")
+precondition(ordinary.takeBuild(currentBuild: "a") == nil)
+for choice in [false, true] {
+    var consent = ElderRelief.ViewConsent(build: "a")
+    precondition(consent.takeBuild(currentBuild: "a") == nil)
+    consent.choose(share: choice, currentBuild: "a")
+    consent.choose(share: !choice, currentBuild: "a")
+    precondition(consent.takeBuild(currentBuild: "a") == (choice ? "a" : nil))
+    precondition(consent.takeBuild(currentBuild: "a") == nil)
+}
+for changed in [nil, "b"] {
+    var before = ElderRelief.ViewConsent(build: "a")
+    before.choose(share: true, currentBuild: changed)
+    precondition(before.takeBuild(currentBuild: "a") == nil)
+    var after = ElderRelief.ViewConsent(build: "a")
+    after.choose(share: true, currentBuild: "a")
+    precondition(after.takeBuild(currentBuild: changed) == nil)
+    precondition(after.takeBuild(currentBuild: "a") == nil)
+}
+
 precondition(ElderRelief.Answer.allCases.map(\.rawValue) == ["lighter", "little", "same", "heavier"])
 for choice in ElderRelief.Answer.allCases.map(Optional.some) + [nil] {
     var response = ElderRelief.Response()
