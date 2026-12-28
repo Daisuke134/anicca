@@ -263,7 +263,11 @@ class ElderDays:
                         return week_reply(answer, start=start, language=language)
                     raise OSError('week already reserved')
             if weekly:
-                row = db.execute('SELECT 1 FROM plans WHERE owner = ? AND day >= ? LIMIT 1', (owner, day)).fetchone()
+                # Daily reservations lack an offset. Wait until their date ends even at UTC-14.
+                earliest_day = int((now - 840 * 60) // 86400)
+                row = db.execute("SELECT 1 FROM plans WHERE owner = ? AND day >= ? "
+                                 "AND (plan IS NULL OR plan NOT GLOB 'week:*') LIMIT 1",
+                                 (owner, earliest_day)).fetchone()
             else:
                 row = db.execute('SELECT plan FROM plans WHERE owner = ? AND day = ?', (owner, day)).fetchone()
             if not weekly and row and row[0] and not row[0].startswith('pending:'):

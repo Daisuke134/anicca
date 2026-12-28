@@ -16,6 +16,7 @@ BODY = dict(language='ja', worry='work', hard=False, utc_offset=540, week=WEEK)
 FIRST = ['glass', 'arrows', 'kurabe', 'lute', 'kotoba', 'guest', 'kuyami']
 LAST = ['rock', 'isogi', 'raft', 'chou', 'leaves', 'yoru', 'mother']
 REPLY = json.dumps(dict(sermons=FIRST))
+DAILY_REPLY = json.dumps(dict(teaching='salt', bells=[], sermon=['気づいてね。'] * 4, sit=dict(kind='body', minutes=5)))
 START = '2026-12-29'
 
 
@@ -135,8 +136,7 @@ class WeekReservationTest(unittest.TestCase):
         self.assertEqual(self.ask.call_count, 2)
 
     def test_daily_first_keeps_its_cache_and_blocks_a_week_starting_today_or_earlier(self):
-        self.ask.return_value = json.dumps(dict(teaching='salt', bells=[], sermon=['気づいてね。'] * 4,
-                                                sit=dict(kind='body', minutes=5)))
+        self.ask.return_value = DAILY_REPLY
         daily = dict(language='ja', day=1, hard=False, utc_offset=540)
         first = self.days('a', daily)
         for offset in (540, 0):
@@ -144,6 +144,29 @@ class WeekReservationTest(unittest.TestCase):
                 self.days('a', dict(BODY, utc_offset=offset))
         self.assertEqual(self.days('a', daily), first)
         self.ask.assert_called_once()
+
+    def test_daily_reservation_expires_at_midnight_in_the_last_supported_offset(self):
+        self.ask.return_value = DAILY_REPLY
+        self.days('a', dict(language='ja', day=1, hard=False, utc_offset=0))
+        self.ask.return_value = REPLY
+        with self.assertRaises(OSError):
+            self.days('a', BODY)  # Tokyo has already crossed midnight.
+        self.now += 23 * 3600 - 1  # 13:59:59 UTC the following day
+        with self.assertRaises(OSError):
+            self.days('a', BODY)
+        self.ask.assert_called_once()
+        self.now += 1
+        self.assertEqual(self.days('a', BODY)['start'], START)
+        self.assertEqual(self.ask.call_count, 2)
+
+    def test_unfinished_daily_rows_also_block_offset_changes(self):
+        with closing(self.days.connect()) as db, db:
+            for owner, value in [('old', None), ('failed', 'pending:123')]:
+                db.execute('INSERT INTO plans VALUES (?, ?, ?)', (owner, int(self.now // 86400), value))
+        for owner in ('old', 'failed'):
+            with self.subTest(owner=owner), self.assertRaises(OSError):
+                self.days(owner, BODY)
+        self.ask.assert_not_called()
 
     def test_failed_reply_is_not_retried_and_pending_reservation_blocks_both_kinds(self):
         def bad_reply(_):
