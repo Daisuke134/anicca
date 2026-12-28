@@ -37,6 +37,21 @@ class PaywallSelectionWiringTests(unittest.TestCase):
             self.assertIn(restore, failed.group(1), strings.parent.name)
             self.assertIn('"paywall_b_restore_failed" = "', text, strings.parent.name)
 
+    def test_empty_restore_has_its_own_localized_message_without_unlocking(self):
+        restore = self.source.split("private func restorePurchases()", 1)[1]
+        active, failed = restore.split("} catch {", 1)
+        self.assertIn('trackRestoreResult(restored ? "restored" : "no_entitlement"', active)
+        self.assertRegex(
+            active, r'if restored \{\s*\(onRestored \?\? onPurchaseSuccess\)\(customerInfo\)'
+            r'\s*\} else \{\s*errorMessage = String\(localized: "paywall_b_restore_empty"\)\s*\}',
+        )
+        self.assertIn('errorMessage = String(localized: "paywall_b_restore_failed")', failed)
+        for strings in sorted((APP_ROOT / "aniccaios/Resources").glob("*.lproj/Localizable.strings")):
+            text = strings.read_text(encoding="utf-8")
+            empty = re.findall(r'^"paywall_b_restore_empty" = "(.+)";$', text, re.M)
+            self.assertEqual(len(empty), 1, strings.parent.name)
+            self.assertNotIn(f'"paywall_b_restore_failed" = "{empty[0]}";', text, strings.parent.name)
+
     def test_cancelling_the_retention_offer_shows_no_error(self):
         source = RETENTION_SHEET.read_text(encoding="utf-8")
         cancelled = source.split("rcError == .purchaseCancelledError {", 1)[1].split("} else {", 1)

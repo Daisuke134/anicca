@@ -48,11 +48,14 @@ class DailyWords(unittest.TestCase):
         """An iPhone banner shows two lines. The founder saw a longer text cut off with "…" on 2026-12-27."""
         rows = {row["id"]: row for row in json.loads((V13 / "Elder/elder-script.json").read_text())}
         path = (V13 / "Elder/ElderPath.swift").read_text()
-        ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew"}
+        ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew", "last", "seat"}
         away = path.split("static let away:", 1)[1].split("static let bellDays", 1)[0]
         ids.update(re.findall(r'\(\d+,\s*"([^"]+)"\)', away))
         self.assertIn("sermon.chou.4", ids)
         self.assertGreaterEqual(len(ids), 11)
+        # Today's menu: a sermon's first line in the morning, a question about it in the evening.
+        sermons = {key.split(".")[1] for key in rows if key.startswith("sermon.")}
+        ids.update([f"sermon.{name}.1" for name in sermons] + [f"recall.{name}" for name in sermons])
         for key in ids:
             row = rows.get("ui.push." + key) or rows[key]
             for locale in LOCALES:
@@ -63,6 +66,37 @@ class DailyWords(unittest.TestCase):
             for body in re.findall(r"content\.body = (.+)", source):
                 self.assertTrue("ElderScript.notice(" in body or body == "word.text", body)
         self.assertNotIn("ElderScript.lines[", (V13 / "OnboardingState.swift").read_text())
+
+    def test_the_last_call_neither_hurries_nor_speaks_of_losing(self):
+        row = next(r for r in json.loads((V13 / "Elder/elder-script.json").read_text()) if r["id"] == "ui.push.last")
+        self.assertNotRegex(row["ja"], r"失|なくな|途切|切れ|消え|まだ間に合|急|今すぐ|連続|日目|！")
+        self.assertNotRegex(row["en"], r"(?i)streak|lose|lost|miss|hurry|last chance|before it|row|!")
+
+    def test_the_elder_decides_and_nothing_is_left_to_choose(self):
+        self.assertNotIn("v13-daily-theme-", self.swift)
+        self.assertNotIn("elder-times-self", self.swift)
+        # Only someone who set times in an older version still sees the switch that hands them over.
+        self.assertIn("byHand = saved?.own != nil", self.swift)
+        self.assertLess(self.swift.index("if byHand {"), self.swift.index('accessibilityIdentifier("v13-daily-auto")'))
+        # Data goes to AI companies only after a yes, and a no is not asked again every day.
+        self.assertIn("record.remember { $0.lots = false }", self.swift)
+
+    def test_times_kept_from_an_older_version_stay_between_five_and_half_past_nine(self):
+        self.assertIn("in: pickable(index), displayedComponents: .hourAndMinute", self.swift)
+        self.assertIn("minutes = ElderPath.move(index,", self.swift)
+        # A time saved by an older version is shown and saved as it is.
+        self.assertIn("_minutes = State(initialValue: plan.minutes)", self.swift)
+        menu = (V13 / "MenuSheet.swift").read_text()
+        self.assertIn('accessibilityIdentifier("v13-menu-last-call")', menu)
+
+    def test_times_chosen_by_hand_stay_and_are_never_sent(self):
+        self.assertIn("var own: [Int]? { auto == true ? nil : minutes }", self.swift)
+        self.assertIn("ElderPath.minutes(chosen: saved?.own,", self.swift)
+        self.assertIn('accessibilityIdentifier("v13-daily-auto")', self.swift)
+        replace = (V13 / "OnboardingState.swift").read_text().split("private static func replace(", 1)[1]
+        self.assertIn("let elder = saved?.own == nil ? ElderPath.bells(", replace)
+        # A theme picked by hand stays on the device too: its words are reported only as "theme".
+        self.assertIn('text: line.theme == saved?.theme.rawValue ? "theme" : line.id', replace)
 
     def test_every_word_names_the_teaching_it_is_based_on(self):
         for word in self.words:

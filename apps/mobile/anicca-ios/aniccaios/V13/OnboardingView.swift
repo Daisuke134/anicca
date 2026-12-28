@@ -3,8 +3,6 @@ import SwiftUI
 struct OnboardingView: View {
     @EnvironmentObject private var state: OnboardingState
     @StateObject private var elder = ElderRecord()
-    /// 最初の一分のあと、深い修行を一度だけ案内する。閉じれば無料のまま進む。
-    @State private var offering = false
     /// 案内を閉じた人、始めた人への、長老のひとこと。
     @State private var reply: String?
 
@@ -30,14 +28,14 @@ struct OnboardingView: View {
                               joy: reply == "renew.on" ? ElderJoy() : nil)
                         .environmentObject(elder)
                         .onAppear { if reply == "renew.on" { ElderVoice.shared.bell() } }
-                } else if offering {
+                } else if state.offering {
                     PaywallFlowContainer(onPurchaseSuccess: { _ in reply = "renew.on" },
                                          onDismiss: { if reply == nil { reply = "offer.stay" } },
                                          flowID: "v13-onboarding", plansFirst: false)
                 } else {
-                    ElderFirstMinuteView(record: elder) {
+                    ElderFirstMinuteView(record: elder, asksHeard: true) {
                         if ChatView.isEntitled() { state.advance() } else {
-                            offering = true
+                            state.offering = true
                             V13Analytics.onboardingPaywallArrived()
                         }
                     }

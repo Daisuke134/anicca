@@ -63,7 +63,18 @@ tags: [e2e-gate]
 - takeScreenshot: "gate-05-plans-2-compare"
 - tapOn: { id: "paywall-compare-continue", retryTapIfNoChange: false }
 - tapOn: { id: "paywall-reminder-continue", optional: true, retryTapIfNoChange: false }
-- extendedWaitUntil: { visible: { id: "paywall-plan-cta" }, timeout: 60000 }
+# The purchase button is present, but disabled, even while products are missing.
+- extendedWaitUntil: { visible: { id: "paywall-plan-annual" }, timeout: 60000 }
+- assertVisible: { id: "paywall-plan-monthly" }
+- scrollUntilVisible:
+    element: { id: "paywall-billing-disclosure" }
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element: { id: "paywall-plan-cta" }
+    direction: DOWN
+    timeout: 15000
+- assertVisible: { id: "paywall-plan-cta", enabled: true }
 - takeScreenshot: "gate-05-plans-3-price"
 - scrollUntilVisible:
     element:

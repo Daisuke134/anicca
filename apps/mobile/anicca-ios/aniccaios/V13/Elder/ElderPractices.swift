@@ -43,6 +43,9 @@ struct ElderSitView: View {
                         }
                         Button(ui(goesOn ? "enough" : "next")) { onDone(early) }
                             .buttonStyle(ElderButtonStyle(quiet: goesOn)).accessibilityIdentifier("elder-next")
+                        if !early, !goesOn, plan.full <= plan.minutes {
+                            ElderShareButton(surface: .friend)
+                        }
                     }
                 }
                 .task {
@@ -94,7 +97,7 @@ struct ElderSitView: View {
         guard !counted else { return }
         counted = true
         record.sat(seconds: seconds)
-        if seconds >= 30 { V13Analytics.practiced(plan.kind == "walk" ? .walk : .sit) }
+        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, as: plan.kind) }
     }
 }
 
@@ -122,7 +125,7 @@ struct ElderDeedView: View {
                                 $0.deedTurn += 1
                             }
                             record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
-                            V13Analytics.practiced(.deed)
+                            ElderRecord.practised(.deed)
                             ElderVoice.shared.bell()
                             answer = "deed.done"
                         }
@@ -186,13 +189,13 @@ struct ElderMirrorView: View {
         if kept { ElderVoice.shared.drop() }
         if current == ElderPath.precepts.count - 1 {
             record.remember { $0.hardPrecept = hard.first }
-            V13Analytics.practiced(.mirror)
+            ElderRecord.practised(.mirror)
             V13Analytics.answered("precepts_kept", String(ElderPath.precepts.count - hard.count))
         }
     }
 }
 
-/// 水がめ。つづいた日が一滴ずつたまる。一日あくと空に戻る。三日までのあいだなら、同じ日の三種類の修行でつながる。修行した日の合計は残る。
+/// 水がめ。つづいた日が一滴ずつたまる。休んだ日は休みの札が守る。札で足りない時も、三日までのあいだなら、同じ日の三種類の修行でつながる。修行した日の合計は残る。
 struct ElderJarView: View {
     @ObservedObject var record: ElderRecord
     let dropping: Bool
@@ -200,6 +203,10 @@ struct ElderJarView: View {
     @State private var landed = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var firstDropDay: String?
+    /// 七日のお祝いの間。`lit` は、ひとつずつ灯していく数。
+    @State private var glad = false
+    @State private var lit: Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var progress: PracticeProgress { record.progress }
     private var practisedToday: Bool { progress.practice.doneToday }
@@ -209,14 +216,22 @@ struct ElderJarView: View {
     private var row: Int { progress.practice.current }
     /// 七つの点。七日続くと、また一つ目から灯る。
     private var week: Int { row == 0 ? 0 : (row - 1) % 7 + 1 }
-    /// 今日の一滴になった修行。
-    private var today: String {
-        let day = record.day
-        return [((day.aware ?? 0) > 0, L10n.t6(ja: "気づき", en: "Noticing", es: "Notar", fr: "Remarquer", de: "Bemerken", ptBR: "Notar")),
-                ((day.minutes ?? 0) > 0, L10n.t6(ja: "瞑想", en: "Sitting", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar")),
-                ((day.deeds ?? 0) > 0, L10n.t6(ja: "善行", en: "Good deed", es: "Buena acción", fr: "Bonne action", de: "Gute Tat", ptBR: "Boa ação")),
-                (!day.precepts.isEmpty, L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"))]
-            .filter { $0.0 }.map { $0.1 }.joined(separator: L10n.lang == "ja" ? "、" : ", ")
+    /// 最初の一滴の日。二つ目の点を、明日の場所として見せる。
+    private var firstDrop: Bool { progress.firstDropToday }
+
+    /// 札が守った日のことを言う。つなぎ直す案内とは重ねない。
+    private var restCard: (title: String, detail: String)? {
+        let off = progress.practice.rested
+        guard off > 0, progress.mend == nil else { return nil }
+        let title = L10n.t6(ja: "休みの札　あと\(progress.practice.passes)枚", en: "Rest passes left: \(progress.practice.passes)", es: "Pases de descanso: \(progress.practice.passes)",
+                            fr: "Pauses restantes : \(progress.practice.passes)", de: "Ruhekarten übrig: \(progress.practice.passes)", ptBR: "Passes de descanso: \(progress.practice.passes)")
+        let one = L10n.t6(ja: "昨日は、札が守ってくれた。休むのも、修行のうちだよ。", en: "A pass covered yesterday. Rest is part of practice too.",
+                          es: "Un pase cubrió el día de ayer. Descansar también es practicar.", fr: "Une pause a couvert hier. Se reposer, c’est aussi pratiquer.",
+                          de: "Eine Ruhekarte hat gestern getragen. Auch Ruhen gehört zum Üben.", ptBR: "Um passe cobriu o dia de ontem. Descansar também é praticar.")
+        let two = L10n.t6(ja: "休んだ二日を、札が守ってくれた。休むのも、修行のうちだよ。", en: "Two passes covered your two days off. Rest is part of practice too.",
+                          es: "Dos pases cubrieron tus dos días de descanso. Descansar también es practicar.", fr: "Deux pauses ont couvert tes deux jours. Se reposer, c’est aussi pratiquer.",
+                          de: "Zwei Ruhekarten haben deine zwei Tage getragen. Auch Ruhen gehört zum Üben.", ptBR: "Dois passes cobriram os seus dois dias. Descansar também é praticar.")
+        return (title, off == 1 ? one : two)
     }
 
     private func mendTitle(_ days: Int) -> String {
@@ -235,18 +250,27 @@ struct ElderJarView: View {
 
     var body: some View {
         let days = progress.practiceDays
-        let shown = dropping && !landed ? max(0, row - 1) : row
+        let shown = lit ?? (dropping && !landed ? max(0, row - 1) : row)
+        let rest = restCard
         let jar = ElderPath.jar(days: shown)
         ElderPanel(title: ui("jar"), text: ElderScript.text(line)) {
-            ElderJarArt(fill: jar.fill, falling: dropping && !landed)
-                // つなぎ直す案内が出る日は札が一枚ふえる。長老の言葉が隠れないよう、絵を小さくする。
-                .frame(maxWidth: progress.mend == nil ? 200 + CGFloat(min(jar.size, 6)) * 14 : 140)
+            HStack(alignment: .bottom, spacing: AstryxTokens.space.s3) {
+                if glad {
+                    Image(landed ? "v13-excited" : "v13-happy").resizable().scaledToFit().frame(width: 132, height: 132)
+                        .modifier(ElderPop(value: landed)).accessibilityHidden(true)
+                }
+                ElderJarArt(fill: jar.fill, falling: dropping && !landed && lit == nil)
+                    // 札が一枚ふえる日は、長老の言葉が隠れないよう、絵を小さくする。
+                    // ほかの日も、「友だちに見せる」ボタンの分だけ場所が狭い。
+                    .frame(maxWidth: progress.mend != nil || glad ? (firstDrop ? 100 : 140) : 130 + CGFloat(min(jar.size, 6)) * 10)
+            }
             VStack(spacing: AstryxTokens.space.s0) {
                 Text("\(shown)").font(ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed))
                 Text(shown == 1 ? ui("inrow.one") : ui("inrow")).font(ElderFont.count).elderThick()
             }
             .accessibilityElement(children: .combine)
-            ElderSteps(done: dropping && !landed ? week - 1 : week, all: 7, numbers: true)
+            ElderSteps(done: lit ?? (dropping && !landed ? week - 1 : week), all: 7, numbers: true, next: firstDrop ? 2 : nil)
+                .accessibilityIdentifier(dropping && !landed ? "elder-jar-dropping" : "elder-jar-steps")
             Text("\(ui("days")) \(days)")
                 .font(ElderFont.label.monospacedDigit())
                 .accessibilityLabel("\(ui("days")) \(days)")
@@ -259,27 +283,49 @@ struct ElderJarView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("elder-jar-mend")
             }
-            if !today.isEmpty {
-                ElderCard(title: L10n.t6(ja: "今日の一滴", en: "Today’s drop", es: "La gota de hoy", fr: "La goutte du jour", de: "Der Tropfen von heute", ptBR: "A gota de hoje"),
-                          detail: today, lit: true)
+            if let rest {
+                ElderCard(title: rest.title, detail: rest.detail).accessibilityIdentifier("elder-jar-rest")
+            }
+            if glad, landed {
+                ElderCard(title: L10n.t6(ja: "七日、つづいたね。", en: "Seven days in a row.", es: "Siete días seguidos.", fr: "Sept jours de suite.", de: "Sieben Tage in Folge.", ptBR: "Sete dias seguidos."),
+                          detail: L10n.t6(ja: "水がめが、いっぱいになったよ。", en: "Your jar is full.", es: "Tu cántaro está lleno.", fr: "Ta jarre est pleine.", de: "Dein Krug ist voll.", ptBR: "O seu jarro está cheio."), lit: true)
+                    .accessibilityIdentifier("elder-jar-seven")
             }
             // 案内が出る日は、棚卸しを休む。長老の言葉が、ボタンの下に隠れないように。
-            if progress.mend == nil { shelf }
+            if progress.mend == nil, rest == nil, !glad, !weekDeeds.isEmpty { shelf }
         } footer: {
             Button(ui("next")) {
                 firstDropDay = nil
                 onDone()
             }
             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+            if days > 0, landed || !dropping, glad || progress.mend == nil {
+                ElderShareButton(surface: glad ? .seven : .jar, days: glad ? row : days, fill: ElderPath.jar(days: row).fill)
+            } else if days == 0, !dropping, progress.mend == nil {
+                ElderShareButton(surface: .friend)
+            }
         }
         .overlay { if dropping, landed { ElderJoy() } }
+        .onAppear {
+            guard dropping, !landed, ElderPath.celebrates(record.memory, row: row, today: practisedToday) else { return }
+            glad = true
+            if !reduceMotion { lit = 0 }
+        }
         .task {
+            // 七日目は、一から六まで順に灯してから、七つ目の一滴を落とす。
+            for step in 1...6 where lit != nil {
+                try? await Task.sleep(nanoseconds: 330_000_000)
+                guard !Task.isCancelled else { return }
+                lit = step
+            }
+            lit = nil
             // しずくが落ち、数がふえて鐘が鳴ってから、長老が話す。
             if dropping {
                 if !landed, scenePhase == .active { firstDropDay = ElderRecord.dayKey() }
                 try? await Task.sleep(nanoseconds: 700_000_000)
                 guard !Task.isCancelled else { return }
                 withAnimation { landed = true }
+                if glad { record.remember { $0.sevenSeen = true } }
                 ElderVoice.shared.drop()
                 try? await Task.sleep(nanoseconds: 900_000_000)
                 guard !Task.isCancelled else { return }
@@ -308,13 +354,16 @@ struct ElderJarView: View {
         }
     }
 
+    private var weekDeeds: [String] {
+        ElderPath.week(ending: ElderRecord.dayKey()).flatMap { record.memory.deeds[$0] ?? [] }
+    }
+
     /// 善いことの棚卸し。今週、どの種類をいくつ行ったか。
     private var shelf: some View {
-        let done = ElderPath.week(ending: ElderRecord.dayKey()).flatMap { record.memory.deeds[$0] ?? [] }
-        return VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
             Text(ui("week")).font(ElderFont.small).foregroundStyle(ElderInk.soft)
             ForEach(ElderPath.deedKinds, id: \.self) { kind in
-                let count = done.filter { $0 == kind }.count
+                let count = weekDeeds.filter { $0 == kind }.count
                 HStack(spacing: AstryxTokens.space.s3) {
                     Text(ui("g." + kind)).frame(maxWidth: .infinity, alignment: .leading)
                     ElderSteps(done: min(count, 7), all: 7).frame(maxWidth: .infinity)
@@ -397,10 +446,14 @@ struct ElderLearnedView: View {
             rows.append(Row(id: "hard", title: ui("k.hard"), value: ui("s." + hard), change: ui("m.hard")) { $0.hardPrecept = nil })
         }
         if let last = memory.noticed.last {
-            rows.append(Row(id: "bell", title: ui("k.bell"), value: String(format: "%d:%02d", last / 60, last % 60), change: ui("m.bell")) {
+            rows.append(Row(id: "bell", title: ui("k.bell"), value: ElderPath.clock(last), change: ui("m.bell")) {
                 $0.noticed = []
                 $0.bells = [:]
+                $0.resting = nil
             })
+        }
+        if let practised = memory.practised {
+            rows.append(Row(id: "seat", title: ui("k.seat"), value: ElderPath.clock(practised.minute), change: ui("m.bell")) { $0.practised = nil })
         }
         return rows
     }

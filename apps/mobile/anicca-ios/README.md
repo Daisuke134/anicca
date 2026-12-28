@@ -149,7 +149,33 @@ Apple purchase authentication, cancellation and return from Restore Purchases.
 The latter does not authenticate a Sandbox Apple Account or prove a completed
 purchase/paid-entitlement restoration. Maestro requires Java 17 or newer.
 
+The current paywall distinguishes three outcomes of a user-initiated restore.
+An active Anicca entitlement completes the restore and returns to the caller.
+A successful lookup with no active entitlement stays on the paywall and says
+that there is no active purchase to restore. This includes expired purchases.
+A failed lookup stays on the paywall and offers retry guidance. Never display
+provider diagnostics. Only the first case unlocks access. Preserve the separate
+`restored`, `no_entitlement` and `failed` results for the original flow.
+
 ## When a Mac is unavailable
+
+GitHub runs at most five Macs at a time for the whole account, on the free and the
+Pro plan alike. So one app change asks for two: the walk (one build, then Japanese
+and English) and the build with the unit tests. `test_mac_retry.py` fails if a change
+asks for more. Collect fixes and push once; every push starts both again.
+
+The same walk also runs on Xcode Cloud, where our runs started within seconds (median
+16, longest two minutes, 149 runs in December 2026). It has its own Macs, one per
+language, and takes no secret. The payload is `scripts/xcode-cloud-walk.json`.
+
+    asc xcode-cloud run --workflow-id 9b2cad20-04c2-4b85-b6b2-44d22b57c0f0 --branch BRANCH
+    python3 scripts/xcode_cloud_shots.py RUN_ID OUT_DIR    # the pictures, without Xcode
+
+Each language is its own action on a fresh simulator: the first minute only appears on
+an app that was never opened. The membership includes 25 compute hours a month.
+
+`.github/workflows/mac-ticket.yml` asks again when the walk has waited five minutes
+without a Mac while fewer than five of this repository's Macs are running.
 
 `.github/workflows/mac-retry.yml` can retry a failed walk, build, or Maestro
 run up to nine times. It reads the complete job list for that attempt.

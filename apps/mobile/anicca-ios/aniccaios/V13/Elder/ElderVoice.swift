@@ -13,6 +13,10 @@ final class ElderVoice: ObservableObject {
     private var player: AVAudioPlayer?
     private var chime: AVAudioPlayer?
     private var lineID: String?
+    /// 画面を消しても、次の声や鐘まで眠らないための、音のない音。
+    private var silence: AVAudioPlayer?
+    private var commands: [(MPRemoteCommand, Any)] = []
+    private var carrying: Task<Void, Never>?
     /// 声が出ている間だけ true。長老の体がゆれる。
     @Published private(set) var speaking = false
 
@@ -39,7 +43,8 @@ final class ElderVoice: ObservableObject {
     /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
     private func start(_ sound: AVAudioPlayer) {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, options: .mixWithOthers)
+        // イヤホンのボタンを受け取る間は、ほかの音楽と重ねられない。
+        try? session.setCategory(.playback, options: commands.isEmpty ? .mixWithOthers : [])
         try? session.setActive(true)
         sound.play()
     }
@@ -53,10 +58,10 @@ final class ElderVoice: ObservableObject {
 
     /// 話す。次の文へ移るまでに待つ秒を返す。
     @discardableResult
-    func say(_ id: String) -> Double {
+    func say(_ id: String, text: String? = nil) -> Double {
         hush()
         lineID = id
-        let text = ElderScript.text(id)
+        let text = text ?? ElderScript.text(id)
         if UIAccessibility.isVoiceOverRunning {
             UIAccessibility.post(notification: .announcement, argument: text)
             return Self.reading(text) + 2
@@ -78,6 +83,56 @@ final class ElderVoice: ObservableObject {
         player?.stop()
         player = nil
         if speaking { speaking = false }
+    }
+
+    /// 画面を消しても続ける。`onPress` を渡すと、イヤホンのボタンで呼ばれる。
+    func hold(title: String = "", onPress: (() -> Void)? = nil) {
+        letGo()
+        guard Self.isEnabled, let url = Bundle.main.url(forResource: "elder_drop", withExtension: "m4a"),
+              let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        if let onPress {
+            let center = MPRemoteCommandCenter.shared()
+            commands = [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand].map { command in
+                (command, command.addTarget { _ in Task { @MainActor in onPress() }; return .success })
+            }
+        }
+        sound.numberOfLoops = -1
+        sound.volume = 0
+        silence = sound
+        start(sound)
+        if onPress != nil {
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+                MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"), MPNowPlayingInfoPropertyPlaybackRate: 1.0]
+        }
+    }
+
+    func letGo() {
+        carrying?.cancel()
+        carrying = nil
+        silence?.stop()
+        silence = nil
+        guard !commands.isEmpty else { return }
+        commands.forEach { $0.0.removeTarget($0.1) }
+        commands = []
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    }
+
+    /// 画面が消えた時に、いま話している文の続きから、最後の文まで順に話す。`reached` は、いま何番目か。
+    func carry(_ ids: [String], from index: Int, reached: @escaping (Int) -> Void) {
+        let rest = player.map { $0.isPlaying ? $0.duration - $0.currentTime + 0.9 : 0 } ?? 0
+        hold()
+        guard silence != nil else { return }
+        carrying = Task { @MainActor [weak self] in
+            var wait = rest
+            for next in ids.indices.dropFirst(index + 1) {
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                guard !Task.isCancelled, let self else { return }
+                reached(next)
+                wait = self.say(ids[next])
+            }
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            if !Task.isCancelled { self?.letGo() }
+        }
     }
 
     func bell() {

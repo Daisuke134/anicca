@@ -12,10 +12,16 @@ struct V13MenuSheet: View {
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
     var onLearned: (() -> Void)?
+    /// 気づきのワークを、いつでも始める。
+    var onWork: ((String) -> Void)?
     @State private var showFeedbackSheet = false
     @State private var showDailyWords = false
 
     @State private var proactive = false
+    @State private var lastCall = false
+    @State private var row = 0
+    @State private var passes = 0
+    @State private var marks: [ElderPath.Mark] = []
     @State private var askingForNotifications = false
     @State private var authorization: UNAuthorizationStatus?
 
@@ -67,10 +73,67 @@ struct V13MenuSheet: View {
         }
     }
 
+    private var widgetSteps: String {
+        if #available(iOS 18.0, *) {
+            return L10n.t6(ja: "ホーム画面の何もない所を長く押し、左上の「編集」から「ウィジェットを追加」。「Anicca」を選びます。",
+                           en: "Touch and hold an empty part of the Home Screen. Tap Edit, then Add Widget, and choose Anicca.",
+                           es: "Mantén pulsado un hueco de la pantalla de inicio. Toca Editar, Añadir widget y elige Anicca.",
+                           fr: "Touche longuement une zone vide de l’écran d’accueil. Touche Modifier, Ajouter un widget, puis choisis Anicca.",
+                           de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt. Tippe auf „Bearbeiten“, „Widget hinzufügen“ und wähle Anicca.",
+                           ptBR: "Toque e segure uma área vazia da Tela de Início. Toque em Editar, Adicionar Widget e escolha Anicca.")
+        }
+        return L10n.t6(ja: "ホーム画面の何もない所を長く押し、左上の「＋」を押して「Anicca」を選びます。",
+                       en: "Touch and hold an empty part of the Home Screen. Tap + at the top left and choose Anicca.",
+                       es: "Mantén pulsado un hueco de la pantalla de inicio. Toca + arriba a la izquierda y elige Anicca.",
+                       fr: "Touche longuement une zone vide de l’écran d’accueil. Touche + en haut à gauche, puis choisis Anicca.",
+                       de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt. Tippe oben links auf + und wähle Anicca.",
+                       ptBR: "Toque e segure uma área vazia da Tela de Início. Toque em + no canto superior esquerdo e escolha Anicca.")
+    }
+
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "-"
         return "\(v) (\(b))"
+    }
+
+    private func name(_ mark: ElderPath.Mark) -> String {
+        let n = mark.count
+        switch mark.kind {
+        case .drop: return L10n.t6(ja: "最初の一滴", en: "First drop", es: "Primera gota", fr: "Première goutte", de: "Erster Tropfen", ptBR: "Primeira gota")
+        case .row: return L10n.t6(ja: "\(n)日つづいた", en: "\(n) days in a row", es: "\(n) días seguidos", fr: "\(n) jours de suite", de: "\(n) Tage in Folge", ptBR: "\(n) dias seguidos")
+        case .aware: return L10n.t6(ja: "気づき \(n)回", en: "Noticed \(n) times", es: "Notado \(n) veces", fr: "Remarqué \(n) fois", de: "\(n)-mal bemerkt", ptBR: "Notou \(n) vezes")
+        }
+    }
+
+    private var walked: some View {
+        Section(L10n.t6(ja: "つづける日としるし", en: "Days and marks", es: "Días y señales", fr: "Jours et marques", de: "Tage und Zeichen", ptBR: "Dias e marcas")) {
+            if row > 0 {
+                VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                    Label(L10n.t6(ja: "休みの札　あと\(passes)枚", en: "Rest passes left: \(passes)", es: "Pases de descanso: \(passes)",
+                                  fr: "Pauses restantes : \(passes)", de: "Ruhekarten übrig: \(passes)", ptBR: "Passes de descanso: \(passes)"), systemImage: "leaf")
+                    Text(L10n.t6(
+                        ja: "休んだ日を、一枚が守る。七日つづくごとに、一枚もどる。二枚まで。", en: "One pass covers a day off. Every seven days in a row brings one back, up to two.",
+                        es: "Un pase cubre un día de descanso. Cada siete días seguidos vuelve uno, hasta dos.", fr: "Une pause couvre un jour de repos. Tous les sept jours de suite, une revient, jusqu’à deux.",
+                        de: "Eine Ruhekarte trägt einen freien Tag. Alle sieben Tage in Folge kommt eine zurück, bis zu zwei.", ptBR: "Um passe cobre um dia de descanso. A cada sete dias seguidos volta um, até dois."))
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("v13-menu-passes")
+            }
+            ForEach(marks, id: \.self) { mark in
+                Label(name(mark), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.green)
+            }
+            if let next = ElderPath.nextMark(after: marks) {
+                Label(L10n.t6(ja: "次のしるし：", en: "Next: ", es: "Siguiente: ", fr: "Prochaine : ", de: "Als Nächstes: ", ptBR: "Próxima: ") + name(next), systemImage: "seal")
+                    .foregroundStyle(Theme.grey)
+                    .accessibilityIdentifier("v13-menu-next-mark")
+            }
+        }
+        .onAppear {
+            let practice = ElderRecord.current.practice
+            (row, passes) = (practice.current, practice.passes)
+            marks = ElderRecord.marks
+        }
     }
 
     private func destination(_ title: String, _ icon: String, _ id: String, action: @escaping () -> Void) -> some View {
@@ -84,6 +147,17 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if let onWork {
+                    Section {
+                        destination(ElderScript.ui("t.notice"), "bell", "notice") { onWork("notice") }
+                        destination(ElderScript.ui("t.fit"), "bell.and.waves.left.and.right", "fit") { onWork("fit") }
+                        // 音に合わせて押すので、音を切っている人には出さない。
+                        if ElderVoice.isEnabled {
+                            destination(ElderScript.ui("t.beat"), "waveform", "beat") { onWork("beat") }
+                            destination(ElderScript.ui("t.gong"), "waveform.badge.exclamationmark", "gong") { onWork("gong") }
+                        }
+                    }
+                }
                 if let onLearned {
                     Section { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
                 }
@@ -101,13 +175,34 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-proactive")
                     Button { showDailyWords = true } label: {
                         Label(L10n.t6(
-                            ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
-                            es: "Palabra del día (tema y hora)", fr: "Mot du jour (thème et heure)",
-                            de: "Wort des Tages (Thema und Uhrzeit)", ptBR: "Palavra do dia (tema e horário)"),
+                            ja: "毎日のひとこと", en: "Daily word",
+                            es: "Palabra del día", fr: "Mot du jour",
+                            de: "Wort des Tages", ptBR: "Palavra do dia"),
                               systemImage: "text.bubble")
                     }
                     .disabled(!proactive)
                     .accessibilityIdentifier("v13-menu-daily")
+                    Toggle(isOn: Binding(get: { lastCall }, set: { on in
+                        ReminderPlanner.setLastCall(on)
+                        lastCall = ReminderPlanner.callsLast
+                    })) {
+                        Text(L10n.t6(
+                            ja: "夜10時、まだの日だけひとこと", en: "A word at 10 pm if today is still open",
+                            es: "Unas palabras a las 22:00 si hoy aún no practiqué", fr: "Un mot à 22 h si je n’ai pas encore pratiqué",
+                            de: "Ein Wort um 22 Uhr, wenn ich heute noch nicht geübt habe", ptBR: "Uma palavra às 22h se eu ainda não pratiquei hoje"))
+                    }
+                    .onAppear { lastCall = ReminderPlanner.callsLast }
+                    .disabled(!proactive)
+                    .accessibilityIdentifier("v13-menu-last-call")
+                    Label {
+                        VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                            Text(L10n.t6(ja: "長老をホーム画面に置く", en: "Keep the elder on your Home Screen", es: "Pon al anciano en la pantalla de inicio",
+                                         fr: "Garder l’ancien sur l’écran d’accueil", de: "Den Alten auf den Home-Bildschirm legen", ptBR: "Deixar o ancião na Tela de Início"))
+                            Text(widgetSteps).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                    } icon: { Image(systemName: "square.grid.2x2") }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("v13-menu-widget")
                     Button {
                         Task { await notificationSettings() }
                     } label: {
@@ -147,6 +242,10 @@ struct V13MenuSheet: View {
                         }
                     }
                     .accessibilityIdentifier("v13-menu-pro")
+                }
+                if onLearned != nil { walked }
+                Section {
+                    ElderFriendInviteRow()
                 }
                 Section {
                     Button {

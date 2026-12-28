@@ -9,3 +9,4 @@
 
 "NSMicrophoneUsageDescription" = "Mit deiner Zustimmung sendet Anicca während des Gesprächs den Ton deines Mikrofons in Echtzeit an OpenAI, um dir zu antworten.";
 "NSSpeechRecognitionUsageDescription" = "Anicca wandelt deine Stimme auf diesem Gerät in Text um. Du kannst den Text prüfen und bearbeiten, bevor du ihn an die KI sendest.";
+"NSPhotoLibraryAddUsageDescription" = "Wird verwendet, um das Bild deines Krugs in Fotos zu sichern.";

@@ -1424,7 +1424,7 @@
 "paywall_plan_privacy" = "Privacy";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Sit deeper";
+"paywall_b_title" = "Keep going with the elder";
 "paywall_b_subtitle" = "Short questions and small daily goals";
 "paywall_b_feature_nudges" = "Small daily goals";
 "paywall_b_feature_personalized" = "Anicca learns you from short questions";
@@ -1452,6 +1452,7 @@
 "paywall_b_trial_badge" = "3 DAYS FREE";
 "paywall_b_load_failed" = "Couldn't load plans. Check your connection and try again.";
 "paywall_b_purchase_failed" = "Couldn't complete the purchase. If you were charged, tap Restore Purchases.";
+"paywall_b_restore_empty" = "No active purchase was found to restore.";
 "paywall_b_restore_failed" = "Couldn't restore purchases. Check your connection and try again.";
 "paywall_b_retry" = "Reload plans";
 

@@ -1,0 +1,55 @@
+{
+  "data": {
+    "type": "ciWorkflows",
+    "attributes": {
+      "name": "Elder TestFlight",
+      "description": "The app for our own TestFlight. Started by hand. Gives nothing to outside testers.",
+      "isEnabled": true,
+      "isLockedForEditing": false,
+      "clean": true,
+      "containerFilePath": "apps/mobile/anicca-ios/aniccaios.xcodeproj",
+      "manualBranchStartCondition": {
+        "source": {
+          "isAllMatch": true,
+          "patterns": []
+        }
+      },
+      "actions": [
+        {
+          "name": "Archive - iOS",
+          "actionType": "ARCHIVE",
+          "scheme": "aniccaios",
+          "platform": "IOS",
+          "isRequiredToPass": true,
+          "buildDistributionAudience": "APP_STORE_ELIGIBLE"
+        }
+      ]
+    },
+    "relationships": {
+      "product": {
+        "data": {
+          "type": "ciProducts",
+          "id": "B5E7B1BC-6343-4D52-B539-CE59A8BC6707"
+        }
+      },
+      "repository": {
+        "data": {
+          "type": "scmRepositories",
+          "id": "6518fe46-dcbc-40b5-afdb-6212d44d9aff"
+        }
+      },
+      "xcodeVersion": {
+        "data": {
+          "type": "ciXcodeVersions",
+          "id": "42533094-17d3-46b2-ada5-1f94ceb94b61"
+        }
+      },
+      "macOsVersion": {
+        "data": {
+          "type": "ciMacOsVersions",
+          "id": "c538a952-ac84-4277-bea4-b9dab48bb96c"
+        }
+      }
+    }
+  }
+}

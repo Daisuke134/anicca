@@ -30,6 +30,10 @@ enum ElderFirstMinute {
         seen("worry")
         press(worry)
         press(wait("elder-pick-never", 120))
+        // A new install is asked once where it heard of the elder. It can be passed by.
+        let skip = wait("elder-ask-skip", 60)
+        seen("heard")
+        press(skip)
         // "Yes, come" asks iOS for notifications. The capture never grants them.
         press(wait("elder-notnow", 60))
         let free = wait("paywall-entry-free")
@@ -281,6 +285,8 @@ final class OfflineScreensTests: XCTestCase {
     @MainActor
     func testScreens() throws {
         continueAfterFailure = false
+        // More than fifty screens, with the sermons at their own speed. Xcode stops a test after ten minutes otherwise.
+        executionTimeAllowance = 1200
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_SCREENS_LOCALE"],
               let said = Self.walked[lang] else {
             throw XCTSkip("Screen capture requires a fresh simulator and an explicit locale.")
@@ -310,7 +316,7 @@ final class OfflineScreensTests: XCTestCase {
             format: "identifier == 'elder-tile-aware' AND label ENDSWITH ' 1'")).firstMatch
         XCTAssertTrue(counted.waitForExistence(timeout: 60), "The first breath was not counted.")
         shot("10-drop")
-        ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : "04-path") }
+        ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : name == "heard" ? "72-heard" : "04-path") }
         // The elder's room, then each practice that opens from it
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "The elder's room did not open.")
         shot("05-home")
@@ -338,18 +344,26 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 10), "The menu has no daily word row.")
         XCTAssertFalse(element("v13-menu-talk").exists, "The retired chat row is visible.")
+        for work in ["notice", "fit", "beat", "gong"] {
+            XCTAssertTrue(element("v13-menu-" + work).exists, "A work cannot be started from the menu: \(work)")
+        }
         shot("40-menu")
 
         for gone in ["v13-menu-practice", "v13-menu-interview", "v13-menu-share", "v13-tab-0", "v13-consent"] {
             XCTAssertFalse(element(gone).exists, "A retired screen can still be opened: \(gone)")
         }
+        reveal(element("v13-menu-friend"))
+        XCTAssertTrue(element("v13-menu-friend").exists, "The invite-a-friend row is missing from the menu.")
+        shot("41-friend")
 
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
         tap("v13-menu-daily")
-        XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
+        XCTAssertTrue(element("v13-daily-ai").waitForExistence(timeout: 10), "Daily words did not open.")
+        for id in ["v13-daily-theme-anger", "v13-daily-auto", "v13-daily-count", "v13-daily-time-0"] {
+            XCTAssertFalse(element(id).exists, "A new person is asked to choose: \(id)")
+        }
         shot("20-daily-words")
-        tap("v13-daily-theme-anger")
         reveal(element("v13-daily-save"))
         shot("21-daily-words-preview")
         reveal(element("v13-daily-close"))
@@ -397,6 +411,14 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
         tap("elder-close")
 
+        // The noticing work starts from the menu at any time.
+        tap("elder-menu")
+        reveal(element("v13-menu-notice"))
+        tap("v13-menu-notice")
+        XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
+        tap("elder-work-later")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
+
         // The one thing handed over now depends on the hour: a sermon in the morning, a walk or a sit later.
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The elder's room did not return.")
         if element("elder-main").label == said.listen {
@@ -424,6 +446,8 @@ final class OfflineScreensTests: XCTestCase {
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
+                     ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
+                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-begin"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-begin"), ("84-gong", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -431,9 +455,38 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertTrue(element(ready).waitForExistence(timeout: 60), "The scene did not open: \(scene)")
             shot(name)
             if scene == "broken" {
-                // Three days were missed: the row is zero, the total stays.
+                // Three days were missed, more than the passes cover: the row is zero, the total stays.
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND label CONTAINS %@", said.inRow)).firstMatch.exists, "The row did not go back to zero.")
                 XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
+            }
+            if scene == "told" {
+                // The words made for one person show who wrote them first, and where the story comes from last.
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'SN 36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
+                shot("76-told-source")
+            }
+            let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
+            if let end = ends[scene] {
+                // One tap, then stop: the counts are shown even when the work was short.
+                tap("elder-work-begin")
+                XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
+                RunLoop.current.run(until: Date().addingTimeInterval(3))
+                tap("elder-work-tap")
+                tap("elder-work-stop")
+                if scene == "fit" {
+                    XCTAssertTrue(element("elder-drift-foggy").waitForExistence(timeout: 10), "The question about drifting did not come.")
+                    shot("86-drift")
+                    tap("elder-drift-foggy")
+                }
+                XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
+                shot(end)
+            }
+            if scene == "seven" {
+                XCTAssertTrue(element("elder-share").waitForExistence(timeout: 20), "The seventh day cannot be shown to a friend.")
+                shot("73-seven-share")
+                tap("elder-share")
+                let sheet = app.otherElements["ActivityListView"].firstMatch
+                XCTAssertTrue(sheet.waitForExistence(timeout: 20), "The share sheet did not open.")
+                shot("74-share-sheet")
             }
             if scene == "relief" {
                 for answer in ["lighter", "little", "same", "heavier"] {
@@ -446,6 +499,11 @@ final class OfflineScreensTests: XCTestCase {
                 shot("67-relief-reply")
                 tap("elder-relief-next")
                 XCTAssertTrue(element("elder-hard-safe").waitForExistence(timeout: 10))
+            }
+            if scene == "times" {
+                XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
+                tap("elder-times-later")
+                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
             }
             if scene == "reliefskip" {
                 tap("elder-relief-skip")
@@ -547,12 +605,19 @@ final class OfflineScreensTests: XCTestCase {
     }
 
     /// Scrolls by about a third of the screen, toward the control when its position is known.
+    /// A row scrolled out of a List can leave the tree, so a missing position tries down first
+    /// and then sweeps up, instead of only scrolling down.
     @MainActor private func reveal(_ target: XCUIElement) {
-        for _ in 0..<15 {
+        var below = true
+        for attempt in 0..<18 {
             let frame = position(target)
             if let frame, isOnScreen(frame, clear: true) { return }
             guard alertsClear() else { return XCTFail("Unexpected alert during scroll.") }
-            let below = frame.map { $0.midY > app.frame.midY } ?? true
+            if let frame {
+                below = frame.midY > app.frame.midY
+            } else if attempt == 9 {
+                below = false
+            }
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.65 : 0.35))
             let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.35 : 0.65))
             from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)

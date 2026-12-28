@@ -29,25 +29,6 @@ enum AppGroup {
     static var userDefaults: UserDefaults { cachedDefaults }
 }
 
-// MARK: - Today's counts (written by ElderWidgetStore in the app)
-
-struct ElderCounts {
-    var aware = 0, deeds = 0, days = 0
-
-    /// 日付が変わったら、今日の数は0に戻る。修行した日の合計は残る。
-    static func load(on date: Date, from store: UserDefaults = AppGroup.userDefaults) -> ElderCounts {
-        guard let saved = store.dictionary(forKey: "elder.widget") else { return ElderCounts() }
-        let day = DateFormatter()
-        day.calendar = Calendar(identifier: .gregorian)
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.dateFormat = "yyyy-MM-dd"
-        let today = saved["day"] as? String == day.string(from: date)
-        return ElderCounts(aware: today ? saved["aware"] as? Int ?? 0 : 0,
-                           deeds: today ? saved["deeds"] as? Int ?? 0 : 0,
-                           days: saved["days"] as? Int ?? 0)
-    }
-}
-
 enum WidgetWords {
     private static func pick(_ words: [String: String]) -> String {
         let language = Locale.preferredLanguages.first ?? "en"
@@ -56,7 +37,16 @@ enum WidgetWords {
     static var aware: String { pick(["ja": "気づき", "en": "Noticed", "es": "Notado", "fr": "Remarqué", "de": "Bemerkt", "pt": "Notou"]) }
     static var deeds: String { pick(["ja": "善行", "en": "Good", "es": "Bien", "fr": "Bien", "de": "Gutes", "pt": "Bem"]) }
     static var days: String { pick(["ja": "修行した日", "en": "Days practised", "es": "Días de práctica", "fr": "Jours de pratique", "de": "Übungstage", "pt": "Dias de prática"]) }
-    static var about: String { pick(["ja": "今日の気づきと善行、修行した日", "en": "Today’s noticing and good deeds, and your days of practice", "es": "Lo notado y el bien de hoy, y tus días de práctica", "fr": "Ce que tu as remarqué, le bien du jour et tes jours de pratique", "de": "Bemerktes und Gutes von heute und deine Übungstage", "pt": "O que notou, o bem de hoje e os seus dias de prática"]) }
+    static var row: String { pick(["ja": "日つづいた修行", "en": "days in a row", "es": "días seguidos", "fr": "jours de suite", "de": "Tage in Folge", "pt": "dias seguidos"]) }
+    static func line(_ look: ElderLook) -> String {
+        switch look {
+        case .morning: return pick(["ja": "おはよう。今日の一滴は、これから。", "en": "Good morning. Today’s drop is still to come.", "es": "Buenos días. La gota de hoy está por llegar.", "fr": "Bonjour. La goutte du jour est à venir.", "de": "Guten Morgen. Der Tropfen von heute kommt noch.", "pt": "Bom dia. A gota de hoje ainda vem."])
+        case .day: return pick(["ja": "心は、いま、どこにいる？", "en": "Where is your mind now?", "es": "¿Dónde está tu mente ahora?", "fr": "Où est ton esprit, là ?", "de": "Wo ist dein Geist gerade?", "pt": "Onde está a sua mente agora?"])
+        case .night: return pick(["ja": "寝る前に、息をひとつ。", "en": "One breath before sleep.", "es": "Una respiración antes de dormir.", "fr": "Un souffle avant de dormir.", "de": "Ein Atemzug vor dem Schlaf.", "pt": "Uma respiração antes de dormir."])
+        case .done: return pick(["ja": "今日の一滴、たまったよ。", "en": "Today’s drop is in.", "es": "La gota de hoy ya está.", "fr": "La goutte du jour est là.", "de": "Der Tropfen von heute ist da.", "pt": "A gota de hoje já está."])
+        }
+    }
+    static var about: String { pick(["ja": "長老の顔と、つづく日", "en": "The elder’s face and your days in a row", "es": "El rostro del anciano y tus días seguidos", "fr": "Le visage de l’ancien et tes jours de suite", "de": "Das Gesicht des Alten und deine Tage in Folge", "pt": "O rosto do ancião e os seus dias seguidos"]) }
 }
 
 // Widget extension has its own target; keep its palette aligned with AppTheme.

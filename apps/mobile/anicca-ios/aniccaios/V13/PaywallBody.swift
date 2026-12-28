@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Finch s34-37型の4連ペイウォール。価格・無料期間はIssue未決のため OnboardingConfig の変数参照。
+// Finch s34-37型の4連ペイウォールのうち、実際に出るのは1枚目だけ。価格・無料期間はコードに書かず StoreKit から読む。
 struct PaywallBody: View {
     let index: Int
 
@@ -13,47 +13,23 @@ struct PaywallBody: View {
     @ViewBuilder
     private var content: some View {
         VStack(spacing: 14) {
-            switch index {
-            case 0:
-                paywallHead(L10n.t("プラスを\(OnboardingConfig.freeTrialDays)日間無料で試す",
-                                   "Try Anicca Plus for \(OnboardingConfig.freeTrialDays) days free"),
-                            L10n.t("アニッチャは無料で使えます", "Anicca is free to use"))
-            case 1:
-                paywallHead(L10n.t("終了の2日前にお知らせします", "We'll send a reminder 2 days before trial ends"),
-                            L10n.t("いつでも解約できます", "Free to cancel anytime"))
-            case 2:
-                paywallHead(L10n.t("無料トライアル開始で50%オフ", "50% OFF when you start free trial"),
-                            L10n.t("1回限りのオファー!", "One-time offer!"))
-            default:
-                VStack(spacing: 10) {
-                    Text(L10n.t("\(OnboardingConfig.freeTrialDays)日間無料トライアルを開始",
-                                "Start your \(OnboardingConfig.freeTrialDays)-day FREE trial"))
-                        .font(.title3.bold()).multilineTextAlignment(.center)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(L10n.t("1回限りのオファー適用済み", "One-time offer applied"), systemImage: "checkmark")
-                            .font(.caption).foregroundStyle(Theme.green)
-                        Text("\(L10n.t("今日", "Today")): \(L10n.t("すぐ使える", "instant access"))")
-                        Text("\(L10n.t("5日目", "Day 5")): \(L10n.t("終了のお知らせ", "ending reminder"))")
-                        Text("\(L10n.t("\(OnboardingConfig.freeTrialDays)日目", "Day \(OnboardingConfig.freeTrialDays)")): \(L10n.t("課金開始", "charge"))")
-                    }
-                    .font(.subheadline)
-                    HStack(spacing: 8) {
-                        Text(L10n.t("年額", "Yearly")).bold()
-                        Text("$\(String(format: "%.2f", OnboardingConfig.priceYearlyList))").strikethrough().foregroundStyle(Theme.grey)
-                        Text("$\(String(format: "%.2f", OnboardingConfig.priceYearly))").bold()
-                        Text(L10n.t("/年", "/yr")).foregroundStyle(Theme.grey)
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity)
-                    .background(Theme.green.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                .padding(16)
-                .background(Theme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
-                .padding(.horizontal, 24)
-            }
+            // Only index 0 is produced (OnboardingConfig builds `for i in 0..<1`).
+            // The old cases 1, 2 and the default branch were never reachable; the
+            // default branch also printed hardcoded $69.99 / $34.99 list prices and a
+            // 7-day trial that no longer exist. Prices and trial length now come from
+            // StoreKit only, so they are not written here.
+            paywallHead(L10n.t6(ja: "もっと使いたいときに、プランを選べます",
+                                en: "Choose a plan when you want more",
+                                es: "Elige un plan cuando quieras más",
+                                fr: "Choisis une formule quand tu veux plus",
+                                de: "Wähle einen Tarif, wenn du mehr möchtest",
+                                ptBR: "Escolha um plano quando quiser mais"),
+                        L10n.t6(ja: "アニッチャは無料で使えます",
+                                en: "Anicca is free to use",
+                                es: "Anicca se puede usar gratis",
+                                fr: "Anicca s’utilise gratuitement",
+                                de: "Anicca ist kostenlos nutzbar",
+                                ptBR: "O Anicca pode ser usado de graça"))
         }
     }
 

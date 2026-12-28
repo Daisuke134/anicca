@@ -96,9 +96,8 @@ appId: ai.anicca.app.ios
 - takeScreenshot: 15-chat-landing
 - tapOn: { id: "v13-menu-button" }
 - tapOn: { id: "v13-menu-daily", retryTapIfNoChange: false }
-- extendedWaitUntil: { visible: { id: "v13-daily-theme-anger" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "v13-daily-ai" }, timeout: 10000 }
 - takeScreenshot: 60-daily-words
-- tapOn: { id: "v13-daily-theme-anger" }
 - scrollUntilVisible:
     element: { id: "v13-daily-save" }
     direction: DOWN
