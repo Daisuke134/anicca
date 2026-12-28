@@ -232,6 +232,18 @@ for (n, late) in [0.3, 0.3, 0.3, 0.3].enumerated() { even.tap(at: Double(n) * 5 
 for (n, late) in [0.2, 0.4, 0.2, 0.4].enumerated() { uneven.tap(at: Double(n) * 5 + late) }
 check(even.sway < 0.001 && abs(uneven.sway - 0.1) < 0.001 && ElderBeats().sway == 0, "how much the speed varies")
 
+// The late bell: at once, or as many bells at other times, so only the moment differs.
+func bells(_ gongs: ElderGongs, lapses: Set<Int>, count: Int = 60) -> [Int] {
+    var gongs = gongs
+    return (0..<count).filter { gongs.rings($0, of: count, lapsed: lapses.contains($0), back: $0 > 0 && !lapses.contains($0 - 1), roll: Double($0 % 5) / 5) }
+}
+let lapses: Set<Int> = [5, 12, 13, 30, 59]
+let atOnce = bells(ElderGongs(later: false), lapses: lapses), shifted = bells(ElderGongs(later: true), lapses: lapses)
+check(atOnce == [5, 12, 13, 30, 59], "the bell rings at each lapse")
+check(shifted.count >= atOnce.count - 1 && shifted != atOnce && !shifted.contains(5) && shifted.allSatisfy { $0 > 5 }, "the same bells at other times")
+check(bells(ElderGongs(later: false), lapses: [3, 4, 5, 6, 7, 9]) == [3, 4, 5, 9], "three without a tap, then quiet until a tap")
+check(bells(ElderGongs(later: true), lapses: [3, 4, 5, 6, 7]).count == 3, "the later bells stop after three as well")
+
 // Tap when you notice: by yourself and by the call are counted apart.
 var notices = ElderNotices()
 check(notices.tap(at: 14) && notices.own == 1, "noticed alone")
