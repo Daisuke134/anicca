@@ -68,10 +68,10 @@ final class ElderRecord: ObservableObject {
         guard ElderPath.showsRow(row: practice.current, doneToday: false, hour: hour, shown: shown),
               ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let days = practice.current
-        let title = L10n.t6(ja: "\(days)日、つづいているね", en: days == 1 ? "1 day in a row" : "\(days) days in a row",
+        let title = L10n.t6(ko: "\(days)일째 이어 오고 있구나", ja: "\(days)日、つづいているね", en: days == 1 ? "1 day in a row" : "\(days) days in a row",
                             es: days == 1 ? "1 día seguido" : "\(days) días seguidos", fr: days == 1 ? "1 jour de suite" : "\(days) jours de suite",
                             de: days == 1 ? "1 Tag in Folge" : "\(days) Tage in Folge", ptBR: days == 1 ? "1 dia seguido" : "\(days) dias seguidos")
-        let line = L10n.t6(ja: "今日の一滴は、まだ。息をひとつ、しにおいで。", en: "No drop yet today. Come and take one breath.",
+        let line = L10n.t6(ko: "오늘의 한 방울은 아직이구나. 와서 숨 한 번 쉬렴.", ja: "今日の一滴は、まだ。息をひとつ、しにおいで。", en: "No drop yet today. Come and take one breath.",
                            es: "Hoy aún no hay gota. Ven a respirar una vez.", fr: "Pas encore de goutte aujourd’hui. Viens respirer une fois.",
                            de: "Heute noch kein Tropfen. Komm, nimm einen Atemzug.", ptBR: "Ainda sem gota hoje. Venha respirar uma vez.")
         let midnight = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))

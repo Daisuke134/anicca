@@ -25,10 +25,11 @@ class VoiceLocaleTests(unittest.TestCase):
         self.assertGreaterEqual(len(calls), len(english))
         for args, expected in zip(calls[-len(english):], english):
             labels = dict(re.findall(r'(\w+):\s*"([^"]*)"', args))
-            self.assertEqual(set(labels), LANGUAGES, selector)
+            required = LANGUAGES | {"ko"} if selector in {"revokeLabel", "v13-audio-consent-check"} else LANGUAGES
+            self.assertEqual(set(labels), required, selector)
             self.assertEqual(labels["en"], expected)
             self.assertTrue(all(label.strip() for label in labels.values()))
-            for lang in LANGUAGES - {"ja", "en"}:
+            for lang in required - {"ja", "en"}:
                 self.assertNotIn(labels[lang], [labels["ja"], expected], (selector, lang))
                 self.assertNotRegex(labels[lang], r"[ぁ-ヿ一-鿿]")
 

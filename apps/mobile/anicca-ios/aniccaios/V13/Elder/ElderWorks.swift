@@ -179,7 +179,7 @@ struct ElderWorkView: View {
         phase = .running
         if !listens {
             // 画面を消してポケットに入れても続く。イヤホンのボタンが「気づいた」になる。
-            ElderVoice.shared.hold(title: ui("t.notice")) { tap(fromEar: true) }
+            ElderVoice.shared.hold(title: ui("t." + plan.kind)) { tap(fromEar: true) }
             ElderVoice.shared.bell()
         }
         UIApplication.shared.isIdleTimerDisabled = true

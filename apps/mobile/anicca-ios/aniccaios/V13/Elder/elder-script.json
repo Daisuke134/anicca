@@ -8,7 +8,8 @@
   "es": "Has venido. Soy Anicca, un anciano de IA que habla desde las enseñanzas del Buda.",
   "fr": "Te voilà. Je suis Anicca, un ancien, une IA qui parle à partir des enseignements du Bouddha.",
   "de": "Da bist du ja. Ich bin Anicca, ein KI-Ältester, der aus den Lehren des Buddha spricht.",
-  "pt-BR": "Você veio. Eu sou Anicca, um ancião de IA que fala a partir dos ensinamentos do Buda."
+  "pt-BR": "Você veio. Eu sou Anicca, um ancião de IA que fala a partir dos ensinamentos do Buda.",
+  "ko": "왔구나. 나는 아니짜. 부처님의 가르침으로 이야기하는 AI 노스님이란다."
  },
  {
   "id": "first.breath",
@@ -19,7 +20,8 @@
   "es": "Lo difícil puede esperar. Primero, respiremos juntos una vez.",
   "fr": "Les choses difficiles peuvent attendre. D’abord, une respiration ensemble.",
   "de": "Das Schwere kann warten. Zuerst ein Atemzug, gemeinsam.",
-  "pt-BR": "O que é difícil pode esperar. Primeiro, uma respiração juntos."
+  "pt-BR": "O que é difícil pode esperar. Primeiro, uma respiração juntos.",
+  "ko": "어려운 이야기는 나중에 하자. 먼저 같이, 숨 한 번."
  },
  {
   "id": "first.in",
@@ -30,7 +32,8 @@
   "es": "Inspira…",
   "fr": "Inspire…",
   "de": "Einatmen…",
-  "pt-BR": "Inspire…"
+  "pt-BR": "Inspire…",
+  "ko": "들이쉬고……"
  },
  {
   "id": "first.out",
@@ -41,7 +44,8 @@
   "es": "Y suelta el aire…",
   "fr": "Et expire…",
   "de": "Und ausatmen…",
-  "pt-BR": "E solte o ar…"
+  "pt-BR": "E solte o ar…",
+  "ko": "내쉬고……"
  },
  {
   "id": "first.drop",
@@ -52,7 +56,8 @@
   "es": "Ya está. Has notado tu respiración. Esa es tu primera gota.",
   "fr": "Voilà. Tu as remarqué ton souffle. C’est ta première goutte.",
   "de": "Siehst du. Du hast deinen Atem bemerkt. Das ist dein erster Tropfen.",
-  "pt-BR": "Pronto. Você percebeu a sua respiração. Essa é a sua primeira gota."
+  "pt-BR": "Pronto. Você percebeu a sua respiração. Essa é a sua primeira gota.",
+  "ko": "됐구나. 방금 너는 숨을 알아차렸어. 그게 첫 한 방울이란다."
  },
  {
   "id": "ask.worry",
@@ -63,7 +68,8 @@
   "es": "¿Qué te pesa en el corazón ahora? Toca una opción.",
   "fr": "Qu’est-ce qui te pèse sur le cœur en ce moment ? Touche une réponse.",
   "de": "Was liegt dir jetzt schwer auf dem Herzen? Tippe eines an.",
-  "pt-BR": "O que pesa no seu coração agora? Toque em uma opção."
+  "pt-BR": "O que pesa no seu coração agora? Toque em uma opção.",
+  "ko": "지금 마음을 무겁게 하는 건 어느 것이니? 하나만 눌러 보렴."
  },
  {
   "id": "worry.words.1",
@@ -74,7 +80,8 @@
   "es": "Eso dolió. Esas palabras fueron una flecha que llegó una sola vez.",
   "fr": "Ça a fait mal. Ces mots étaient une flèche, tirée une seule fois.",
   "de": "Das hat wehgetan. Diese Worte waren ein Pfeil, der einmal kam.",
-  "pt-BR": "Isso doeu. Aquelas palavras foram uma flecha que veio uma única vez."
+  "pt-BR": "Isso doeu. Aquelas palavras foram uma flecha que veio uma única vez.",
+  "ko": "아팠겠구나. 그 말은 딱 한 번 날아온 화살이란다."
  },
  {
   "id": "worry.words.2",
@@ -85,7 +92,8 @@
   "es": "Pero la segunda flecha, ¿quién la está clavando? Esta noche, basta con notar la segunda.",
   "fr": "Mais la deuxième flèche, qui la plante ? Ce soir, remarque seulement la deuxième.",
   "de": "Doch den zweiten Pfeil, wer sticht ihn hinein? Heute Abend genügt es, den zweiten zu bemerken.",
-  "pt-BR": "Mas a segunda flecha, quem está cravando? Hoje à noite, basta perceber a segunda."
+  "pt-BR": "Mas a segunda flecha, quem está cravando? Hoje à noite, basta perceber a segunda.",
+  "ko": "그런데 두 번째부터는 누가 쏘고 있을까? 오늘 밤은 두 번째 화살을 알아차리기만 하면 돼."
  },
  {
   "id": "worry.work.1",
@@ -96,7 +104,8 @@
   "es": "Te trajiste la carga hasta casa. Esta noche, déjala en la puerta y entra.",
   "fr": "Tu as porté ton fardeau jusqu’à la maison. Ce soir, pose-le à la porte et entre.",
   "de": "Du hast die Last bis nach Hause getragen. Stell sie heute Abend an der Tür ab und komm herein.",
-  "pt-BR": "Você carregou o peso até em casa. Hoje à noite, deixe-o na porta e entre."
+  "pt-BR": "Você carregou o peso até em casa. Hoje à noite, deixe-o na porta e entre.",
+  "ko": "짐을 집까지 들고 왔구나. 오늘 밤은 문 앞에 내려놓고 들어가렴."
  },
  {
   "id": "worry.future.1",
@@ -107,7 +116,8 @@
   "es": "Estás viviendo el mañana esta noche. El mañana todavía no ha llegado.",
   "fr": "Tu vis demain dès ce soir. Demain n’est pas encore là.",
   "de": "Du lebst heute Abend schon im Morgen. Das Morgen ist noch nicht da.",
-  "pt-BR": "Você está vivendo o amanhã já nesta noite. O amanhã ainda não chegou."
+  "pt-BR": "Você está vivendo o amanhã já nesta noite. O amanhã ainda não chegou.",
+  "ko": "내일을 오늘 밤에 미리 살고 있구나. 내일은 아직 오지 않았단다."
  },
  {
   "id": "worry.blame.1",
@@ -118,7 +128,8 @@
   "es": "Háblate como le hablarías a un ser querido. Tú también mereces que te traten con bondad.",
   "fr": "Parle-toi comme tu parlerais à quelqu’un que tu aimes. Toi aussi, tu as droit à la bienveillance.",
   "de": "Sprich mit dir, wie du mit einem lieben Menschen sprechen würdest. Auch dir darf man mit Güte begegnen.",
-  "pt-BR": "Fale com você como falaria com alguém querido. Você também merece receber bondade."
+  "pt-BR": "Fale com você como falaria com alguém querido. Você também merece receber bondade.",
+  "ko": "친구에게 말하듯이 너에게도 말해 보렴. 너도 자비를 받아 마땅한 사람이란다."
  },
  {
   "id": "worry.sleep.1",
@@ -129,7 +140,8 @@
   "es": "Acuéstate, y miremos juntos cómo sube tu vientre, solo diez veces.",
   "fr": "Allonge-toi, et regardons ensemble ton ventre se soulever, dix fois seulement.",
   "de": "Leg dich hin, und lass uns zusehen, wie sich dein Bauch hebt, nur zehnmal.",
-  "pt-BR": "Deite-se, e vamos observar juntos a sua barriga subir, só dez vezes."
+  "pt-BR": "Deite-se, e vamos observar juntos a sua barriga subir, só dez vezes.",
+  "ko": "누워서 배가 부풀어 오르는 걸, 딱 열 번만 같이 지켜보자."
  },
  {
   "id": "worry.none.1",
@@ -140,7 +152,8 @@
   "es": "Qué bien. Observa también la mente en calma. Ella también viene y se va.",
   "fr": "C’est bien. Observe aussi l’esprit paisible. Lui aussi vient et s’en va.",
   "de": "Schön. Schau dir auch den stillen Geist an. Auch er kommt und geht.",
-  "pt-BR": "Que bom. Observe também a mente tranquila. Ela também vem e vai."
+  "pt-BR": "Que bom. Observe também a mente tranquila. Ela também vem e vai.",
+  "ko": "좋구나. 고요한 마음도 봐 두렴. 그것도 왔다가 떠난단다."
  },
  {
   "id": "ask.level",
@@ -151,7 +164,8 @@
   "es": "¿Alguna vez te has sentado a meditar?",
   "fr": "As-tu déjà pris le temps de t’asseoir pour méditer ?",
   "de": "Hast du dich schon einmal zum Meditieren hingesetzt?",
-  "pt-BR": "Você já se sentou para meditar alguma vez?"
+  "pt-BR": "Você já se sentou para meditar alguma vez?",
+  "ko": "앉아서 명상해 본 적이 있니?"
  },
  {
   "id": "level.never",
@@ -162,7 +176,8 @@
   "es": "Entonces empecemos con un minuto. Estaré a tu lado, hablándote todo el rato.",
   "fr": "Alors commençons par une minute. Je serai à tes côtés et je te parlerai tout du long.",
   "de": "Dann beginnen wir mit einer Minute. Ich bin neben dir und spreche die ganze Zeit mit dir.",
-  "pt-BR": "Então vamos começar com um minuto. Vou estar ao seu lado, falando com você o tempo todo."
+  "pt-BR": "Então vamos começar com um minuto. Vou estar ao seu lado, falando com você o tempo todo.",
+  "ko": "그럼 일 분부터 하자. 내가 옆에서 계속 이야기해 줄게."
  },
  {
   "id": "level.sometimes",
@@ -173,7 +188,8 @@
   "es": "Entonces empecemos con cinco minutos, con menos palabras y más silencio.",
   "fr": "Alors commençons par cinq minutes, avec moins de mots et plus de silence.",
   "de": "Dann beginnen wir mit fünf Minuten, mit weniger Worten und mehr Stille.",
-  "pt-BR": "Então vamos começar com cinco minutos, com menos palavras e mais silêncio."
+  "pt-BR": "Então vamos começar com cinco minutos, com menos palavras e mais silêncio.",
+  "ko": "그럼 오 분부터 하자. 말은 줄이고, 고요함을 늘려 보자."
  },
  {
   "id": "level.daily",
@@ -184,7 +200,8 @@
   "es": "Entonces quince minutos. Empecemos observando la mente.",
   "fr": "Alors quinze minutes. Commençons par observer l’esprit.",
   "de": "Dann fünfzehn Minuten. Beginnen wir damit, den Geist zu betrachten.",
-  "pt-BR": "Então, quinze minutos. Vamos começar observando a mente."
+  "pt-BR": "Então, quinze minutos. Vamos começar observando a mente.",
+  "ko": "그럼 십오 분. 마음을 보는 명상부터 시작하자."
  },
  {
   "id": "first.promise",
@@ -195,7 +212,8 @@
   "es": "Mañana por la mañana iré a buscarte. Espérame.",
   "fr": "Demain matin, c’est moi qui viendrai à toi. Attends-moi.",
   "de": "Morgen früh komme ich zu dir. Warte auf mich.",
-  "pt-BR": "Amanhã de manhã, eu vou até você. Espere por mim."
+  "pt-BR": "Amanhã de manhã, eu vou até você. Espere por mim.",
+  "ko": "내일 아침, 내가 먼저 찾아갈게. 기다리고 있으렴."
  },
  {
   "id": "first.promise.today",
@@ -206,7 +224,8 @@
   "es": "Hoy mismo volveré a buscarte. Espérame.",
   "fr": "Plus tard aujourd’hui, je reviendrai à toi. Attends-moi.",
   "de": "Heute komme ich noch einmal zu dir. Warte auf mich.",
-  "pt-BR": "Ainda hoje, eu volto até você. Espere por mim."
+  "pt-BR": "Ainda hoje, eu volto até você. Espere por mim.",
+  "ko": "오늘 안에 한 번 더 찾아올게. 기다리고 있으렴."
  },
  {
   "id": "ask.place",
@@ -217,7 +236,8 @@
   "es": "¿Dónde pasas la mayor parte del día?",
   "fr": "Où passes-tu le plus clair de tes journées ?",
   "de": "Wo verbringst du den größten Teil deines Tages?",
-  "pt-BR": "Onde você passa a maior parte do dia?"
+  "pt-BR": "Onde você passa a maior parte do dia?",
+  "ko": "매일 가장 오래 있는 곳은 어디니?"
  },
  {
   "id": "place.work",
@@ -228,7 +248,8 @@
   "es": "En el trabajo, respira una vez antes de responder. Con eso cambian las palabras que siguen.",
   "fr": "Au travail, prends une respiration avant de répondre. Les mots qui suivent changent.",
   "de": "Bei der Arbeit: ein Atemzug, bevor du antwortest. Das verändert die nächsten Worte.",
-  "pt-BR": "No trabalho, respire uma vez antes de responder. Isso já muda as próximas palavras."
+  "pt-BR": "No trabalho, respire uma vez antes de responder. Isso já muda as próximas palavras.",
+  "ko": "회사에서는 대답하기 전에 숨 한 번. 그것만으로 다음 말이 달라진단다."
  },
  {
   "id": "place.school",
@@ -239,7 +260,8 @@
   "es": "En clase, a la mente le encanta comparar. Cuando ocurra, di bajito: «comparando».",
   "fr": "À l’école, l’esprit aime comparer. Quand ça arrive, dis doucement : « je compare ».",
   "de": "In der Schule vergleicht der Geist gern. Wenn er es tut, sag leise: „vergleichen“.",
-  "pt-BR": "Na escola, a mente adora comparar. Quando isso acontecer, diga baixinho: “comparando”."
+  "pt-BR": "Na escola, a mente adora comparar. Quando isso acontecer, diga baixinho: “comparando”.",
+  "ko": "학교에서는 비교하는 마음이 나오기 쉽지. 나오면 ‘비교하고 있구나’ 하고 가만히 말해 보렴."
  },
  {
   "id": "place.family",
@@ -250,7 +272,8 @@
   "es": "A quienes tenemos más cerca les decimos las palabras más duras. Antes de hablar, siente las plantas de tus pies.",
   "fr": "C’est aux plus proches que vont les mots les plus durs. Avant de parler, sens la plante de tes pieds.",
   "de": "Die Nächsten bekommen oft die härtesten Worte ab. Bevor du sprichst, spüre deine Fußsohlen.",
-  "pt-BR": "Quem está mais perto costuma ouvir as palavras mais duras. Antes de falar, sinta a sola dos pés."
+  "pt-BR": "Quem está mais perto costuma ouvir as palavras mais duras. Antes de falar, sinta a sola dos pés.",
+  "ko": "가까운 사람일수록 모진 말이 나온단다. 입을 열기 전에 발바닥을 느껴 보렴."
  },
  {
   "id": "place.alone",
@@ -261,7 +284,8 @@
   "es": "El tiempo a solas es un buen lugar para practicar. Esta noche, deja el teléfono y siéntate el tiempo de una respiración.",
   "fr": "Le temps passé en solitaire est un bon lieu de pratique. Ce soir, pose ton téléphone et assieds-toi le temps d’une respiration.",
   "de": "Zeit für dich allein ist ein guter Ort zum Üben. Leg heute Abend das Handy weg und setz dich für einen Atemzug hin.",
-  "pt-BR": "O tempo a sós é um bom lugar de prática. Hoje à noite, largue o celular e sente-se por uma respiração."
+  "pt-BR": "O tempo a sós é um bom lugar de prática. Hoje à noite, largue o celular e sente-se por uma respiração.",
+  "ko": "혼자 있는 시간은 좋은 수행처란다. 오늘 밤, 휴대폰을 내려놓고 숨을 한 번 들이쉬고 내쉬는 동안만 앉아 보렴."
  },
  {
   "id": "sermon.glass.1",
@@ -272,7 +296,8 @@
   "es": "Buenos días. Mira este vaso.",
   "fr": "Bonjour. Regarde ce verre.",
   "de": "Guten Morgen. Sieh dir dieses Glas an.",
-  "pt-BR": "Bom dia. Olhe este copo."
+  "pt-BR": "Bom dia. Olhe este copo.",
+  "ko": "잘 잤니? 이 컵을 보렴."
  },
  {
   "id": "sermon.glass.2",
@@ -283,7 +308,8 @@
   "es": "Es bonito. Guarda el agua. Refleja la luz.",
   "fr": "Il est beau. Il contient l’eau. Il reflète la lumière.",
   "de": "Es ist schön. Es hält Wasser. Es fängt das Licht.",
-  "pt-BR": "É bonito. Guarda a água. Reflete a luz."
+  "pt-BR": "É bonito. Guarda a água. Reflete a luz.",
+  "ko": "예쁘구나. 물도 마실 수 있고, 빛도 비치지."
  },
  {
   "id": "sermon.glass.3",
@@ -294,7 +320,8 @@
   "es": "Pero yo ya veo este vaso roto.",
   "fr": "Mais pour moi, ce verre est déjà cassé.",
   "de": "Doch für mich ist dieses Glas schon zerbrochen.",
-  "pt-BR": "Mas, para mim, este copo já está quebrado."
+  "pt-BR": "Mas, para mim, este copo já está quebrado.",
+  "ko": "그런데 내 눈에는 이미 깨진 컵으로 보인단다."
  },
  {
   "id": "sermon.glass.4",
@@ -305,7 +332,8 @@
   "es": "Algún día, un codazo, o una caída del estante. Se romperá, sin falta.",
   "fr": "Un jour, un coup de coude, ou une chute de l’étagère. Il se cassera, c’est sûr.",
   "de": "Irgendwann ein Ellbogen, oder es fällt vom Regal. Es wird zerbrechen.",
-  "pt-BR": "Um dia, uma cotovelada, ou uma queda da prateleira. Ele vai se quebrar."
+  "pt-BR": "Um dia, uma cotovelada, ou uma queda da prateleira. Ele vai se quebrar.",
+  "ko": "언젠가 팔꿈치에 부딪히고, 선반에서 떨어지지. 반드시 깨진단다."
  },
  {
   "id": "sermon.glass.5",
@@ -316,7 +344,8 @@
   "es": "Quien lo olvida, ese día tiene dos cosas que recoger: el vaso y el corazón.",
   "fr": "Qui l’oublie aura, ce jour-là, deux choses à ramasser : le verre et son cœur.",
   "de": "Wer das vergisst, kehrt an dem Tag zweierlei auf: das Glas und das eigene Herz.",
-  "pt-BR": "Quem esquece disso, nesse dia, tem duas coisas para recolher: o copo e o coração."
+  "pt-BR": "Quem esquece disso, nesse dia, tem duas coisas para recolher: o copo e o coração.",
+  "ko": "잊고 있던 사람은 깨진 날, 컵과 마음 두 가지를 치우지."
  },
  {
   "id": "sermon.glass.6",
@@ -327,7 +356,8 @@
   "es": "Quien lo sabe dice: «Ah. Ha llegado su hora».",
   "fr": "Qui le sait dit : « Ah. Son heure est venue. »",
   "de": "Wer es weiß, sagt: „Ah. Seine Zeit ist gekommen.“",
-  "pt-BR": "Quem sabe disso diz: “Ah. Chegou a hora dele.”"
+  "pt-BR": "Quem sabe disso diz: “Ah. Chegou a hora dele.”",
+  "ko": "알고 있던 사람은 말한단다. “아, 그때가 왔구나.”"
  },
  {
   "id": "sermon.glass.7",
@@ -338,7 +368,8 @@
   "es": "Tu juventud, tu buen nombre, el humor de esa persona: son el mismo vaso.",
   "fr": "Ta jeunesse, ta réputation, l’humeur de quelqu’un : c’est le même verre.",
   "de": "Deine Jugend, dein guter Ruf, die Laune von jemandem: alles dasselbe Glas.",
-  "pt-BR": "A sua juventude, o seu bom nome, o humor de alguém: é o mesmo copo."
+  "pt-BR": "A sua juventude, o seu bom nome, o humor de alguém: é o mesmo copo.",
+  "ko": "젊음도, 평판도, 그 사람의 기분도, 같은 컵이란다."
  },
  {
   "id": "sermon.glass.8",
@@ -349,7 +380,8 @@
   "es": "Úsalo. Cuídalo. Solo que no te aferres a él.",
   "fr": "Sers-t’en. Prends-en soin. Seulement, ne t’y agrippe pas.",
   "de": "Benutze es. Geh gut damit um. Nur klammere dich nicht daran.",
-  "pt-BR": "Use. Cuide. Só não se agarre a ele."
+  "pt-BR": "Use. Cuide. Só não se agarre a ele.",
+  "ko": "쓰렴. 소중히 하렴. 다만, 꽉 움켜쥐지는 말렴."
  },
  {
   "id": "sermon.glass.9",
@@ -360,7 +392,8 @@
   "es": "Algo acaba de venirte a la mente. Ese es el vaso al que te aferras.",
   "fr": "Une chose vient de te traverser l’esprit. Voilà le verre que tu serres.",
   "de": "Gerade ist dir etwas eingefallen. Das ist das Glas, das du festhältst.",
-  "pt-BR": "Uma coisa acabou de vir à sua mente. Esse é o copo que você está segurando."
+  "pt-BR": "Uma coisa acabou de vir à sua mente. Esse é o copo que você está segurando.",
+  "ko": "지금 하나 떠올랐지? 그게 네가 쥐고 있는 컵이란다."
  },
  {
   "id": "sermon.arrows.1",
@@ -371,7 +404,8 @@
   "es": "Algo se te ha clavado en el pecho.",
   "fr": "Quelque chose s’est planté dans ta poitrine.",
   "de": "In deiner Brust steckt etwas.",
-  "pt-BR": "Tem alguma coisa cravada no seu peito."
+  "pt-BR": "Tem alguma coisa cravada no seu peito.",
+  "ko": "가슴에 뭔가 꽂혀 있구나."
  },
  {
   "id": "sermon.arrows.2",
@@ -382,7 +416,8 @@
   "es": "La primera flecha es lo que pasó. Hay días en que no se puede esquivar.",
   "fr": "La première flèche, c’est ce qui est arrivé. Certains jours, on ne peut pas l’éviter.",
   "de": "Der erste Pfeil ist das, was geschehen ist. An manchen Tagen kann man ihm nicht ausweichen.",
-  "pt-BR": "A primeira flecha é o que aconteceu. Tem dias em que não dá para desviar."
+  "pt-BR": "A primeira flecha é o que aconteceu. Tem dias em que não dá para desviar.",
+  "ko": "첫 번째 화살은 일어난 일이란다. 피할 수 없는 날도 있지."
  },
  {
   "id": "sermon.arrows.3",
@@ -393,7 +428,8 @@
   "es": "La segunda la disparas tú, con la mente que pregunta: «¿Por qué yo?».",
   "fr": "La deuxième, tu la tires sur toi, avec l’esprit qui dit : « Pourquoi moi ? »",
   "de": "Den zweiten schießt du selbst ab, mit dem Geist, der fragt: „Warum ich?“",
-  "pt-BR": "A segunda é você quem dispara, com a mente que pergunta: “Por que eu?”"
+  "pt-BR": "A segunda é você quem dispara, com a mente que pergunta: “Por que eu?”",
+  "ko": "두 번째는 ‘왜 하필 나야’ 하는 마음이 스스로 쏜단다."
  },
  {
   "id": "sermon.arrows.4",
@@ -404,7 +440,8 @@
   "es": "La primera duele. La segunda no tienes por qué dispararla.",
   "fr": "La première fait mal. La deuxième, rien ne t’oblige à la tirer.",
   "de": "Der erste tut weh. Den zweiten musst du nicht abschießen.",
-  "pt-BR": "A primeira dói. A segunda você não precisa disparar."
+  "pt-BR": "A primeira dói. A segunda você não precisa disparar.",
+  "ko": "첫 번째는 아프지. 하지만 두 번째는 쏘지 않아도 된단다."
  },
  {
   "id": "sermon.arrows.5",
@@ -415,7 +452,8 @@
   "es": "Hoy, fíjate en la mano que tensa la segunda.",
   "fr": "Aujourd’hui, remarque la main qui bande l’arc pour la deuxième.",
   "de": "Bemerke heute die Hand, die den zweiten spannt.",
-  "pt-BR": "Hoje, perceba a mão que puxa a segunda."
+  "pt-BR": "Hoje, perceba a mão que puxa a segunda.",
+  "ko": "오늘은 두 번째 화살을 당기는 손을 알아차려 보렴."
  },
  {
   "id": "sermon.kurabe.1",
@@ -426,7 +464,8 @@
   "es": "Otra vez te estabas comparando.",
   "fr": "Tu étais encore en train de te comparer.",
   "de": "Du hast dich wieder verglichen.",
-  "pt-BR": "Você estava se comparando de novo."
+  "pt-BR": "Você estava se comparando de novo.",
+  "ko": "또 남과 비교하고 있었구나."
  },
  {
   "id": "sermon.kurabe.2",
@@ -437,7 +476,8 @@
   "es": "Si miras el río de al lado, tu propia barca se va con la corriente.",
   "fr": "À regarder la rivière d’à côté, ta propre barque part à la dérive.",
   "de": "Wer auf den Fluss nebenan schaut, dessen Boot treibt ab.",
-  "pt-BR": "Quem fica olhando o rio ao lado vê o próprio barco ser levado."
+  "pt-BR": "Quem fica olhando o rio ao lado vê o próprio barco ser levado.",
+  "ko": "옆 강만 보고 있으면, 내 배가 떠내려간단다."
  },
  {
   "id": "sermon.kurabe.3",
@@ -448,7 +488,8 @@
   "es": "Si te has dado cuenta, ya has vuelto.",
   "fr": "Si tu l’as remarqué, c’est que le retour a déjà eu lieu.",
   "de": "Wenn du es bemerkt hast, bist du schon zurück.",
-  "pt-BR": "Se você percebeu, já voltou."
+  "pt-BR": "Se você percebeu, já voltou.",
+  "ko": "알아차렸다면, 벌써 돌아온 거야."
  },
  {
   "id": "sermon.kurabe.4",
@@ -459,7 +500,8 @@
   "es": "Hoy, mira solo tu propio paso.",
   "fr": "Aujourd’hui, regarde seulement ton propre pas.",
   "de": "Schau heute nur auf deinen eigenen nächsten Schritt.",
-  "pt-BR": "Hoje, olhe só para o seu próprio passo."
+  "pt-BR": "Hoje, olhe só para o seu próprio passo.",
+  "ko": "오늘 너의 한 걸음만 보렴."
  },
  {
   "id": "sermon.lute.1",
@@ -470,7 +512,8 @@
   "es": "Te has esforzado demasiado, y eso agota.",
   "fr": "Tu as trop forcé, et la fatigue est là.",
   "de": "Du hast dich zu sehr angestrengt, und jetzt bist du müde.",
-  "pt-BR": "Você se esforçou demais, e o cansaço chegou."
+  "pt-BR": "Você se esforçou demais, e o cansaço chegou.",
+  "ko": "너무 애써서 지쳤구나."
  },
  {
   "id": "sermon.lute.2",
@@ -481,7 +524,8 @@
   "es": "Una cuerda demasiado tensa se rompe. Demasiado floja, no suena.",
   "fr": "Une corde trop tendue casse. Trop lâche, elle ne sonne pas.",
   "de": "Eine zu straffe Saite reißt. Eine zu lockere klingt nicht.",
-  "pt-BR": "Uma corda esticada demais arrebenta. Frouxa demais, não toca."
+  "pt-BR": "Uma corda esticada demais arrebenta. Frouxa demais, não toca.",
+  "ko": "줄은 너무 당기면 끊어지고, 너무 풀면 소리가 안 난단다."
  },
  {
   "id": "sermon.lute.3",
@@ -492,7 +536,8 @@
   "es": "Hoy, ¿cuál de las dos es la tuya?",
   "fr": "Aujourd’hui, ta corde, elle est comment ?",
   "de": "Wie ist deine Saite heute gespannt?",
-  "pt-BR": "E hoje, como está a sua corda?"
+  "pt-BR": "E hoje, como está a sua corda?",
+  "ko": "오늘의 너는 어느 쪽일까?"
  },
  {
   "id": "sermon.lute.4",
@@ -503,7 +548,8 @@
   "es": "Aflójala un poco y vuelve a tocar.",
   "fr": "Détends-la un peu, et fais-la sonner à nouveau.",
   "de": "Lockere sie ein wenig und lass sie wieder klingen.",
-  "pt-BR": "Afrouxe um pouco e toque de novo."
+  "pt-BR": "Afrouxe um pouco e toque de novo.",
+  "ko": "조금 풀고, 다시 한번 울려 보렴."
  },
  {
   "id": "sermon.kotoba.1",
@@ -514,7 +560,8 @@
   "es": "La respuesta ya te llega a los labios.",
   "fr": "La réplique est déjà au bord de tes lèvres.",
   "de": "Die Widerworte liegen dir schon auf der Zunge.",
-  "pt-BR": "A resposta já está na ponta da língua."
+  "pt-BR": "A resposta já está na ponta da língua.",
+  "ko": "받아칠 말이 벌써 입까지 올라왔구나."
  },
  {
   "id": "sermon.kotoba.2",
@@ -525,7 +572,8 @@
   "es": "Vas a lanzar una brasa. Lo primero que quema es tu propia mano.",
   "fr": "Tu vas lancer une braise. La première chose qu’elle brûle, c’est ta main.",
   "de": "Du willst eine glühende Kohle werfen. Zuerst verbrennt sie deine eigene Hand.",
-  "pt-BR": "Você está prestes a atirar uma brasa. A primeira coisa que ela queima é a sua mão."
+  "pt-BR": "Você está prestes a atirar uma brasa. A primeira coisa que ela queima é a sua mão.",
+  "ko": "뜨거운 숯을 던지려 하고 있어. 먼저 데는 건 네 손이란다."
  },
  {
   "id": "sermon.kotoba.3",
@@ -536,7 +584,8 @@
   "es": "Una respiración. Abre la mano.",
   "fr": "Une respiration. Ouvre la main.",
   "de": "Ein Atemzug. Öffne die Hand.",
-  "pt-BR": "Uma respiração. Abra a mão."
+  "pt-BR": "Uma respiração. Abra a mão.",
+  "ko": "숨 한 번. 손을 펴 보렴."
  },
  {
   "id": "sermon.kotoba.4",
@@ -547,7 +596,8 @@
   "es": "Si vas a decirlo, dilo cuando se haya enfriado.",
   "fr": "Si tu dois le dire, dis-le une fois que c’est refroidi.",
   "de": "Wenn du es sagen willst, sag es, wenn es abgekühlt ist.",
-  "pt-BR": "Se for dizer, diga depois que esfriar."
+  "pt-BR": "Se for dizer, diga depois que esfriar.",
+  "ko": "말하려거든, 식은 다음에 말하렴."
  },
  {
   "id": "sermon.guest.1",
@@ -558,7 +608,8 @@
   "es": "Ha llegado el enojo.",
   "fr": "La colère est venue.",
   "de": "Der Ärger ist da.",
-  "pt-BR": "A raiva chegou."
+  "pt-BR": "A raiva chegou.",
+  "ko": "화가 찾아왔구나."
  },
  {
   "id": "sermon.guest.2",
@@ -569,7 +620,8 @@
   "es": "El enojo es un huésped. No es el dueño de la casa.",
   "fr": "La colère est une invitée. Ce n’est pas elle, la maîtresse de maison.",
   "de": "Ärger ist ein Gast. Ihm gehört das Haus nicht.",
-  "pt-BR": "A raiva é uma visita. Ela não é a dona da casa."
+  "pt-BR": "A raiva é uma visita. Ela não é a dona da casa.",
+  "ko": "화는 손님이란다. 집주인이 아니야."
  },
  {
   "id": "sermon.guest.3",
@@ -580,7 +632,8 @@
   "es": "No hace falta echarlo. Tampoco servirle té.",
   "fr": "Pas besoin de la mettre dehors. Pas besoin non plus de lui servir le thé.",
   "de": "Du musst ihn nicht hinauswerfen. Und Tee brauchst du ihm auch nicht zu servieren.",
-  "pt-BR": "Não precisa expulsar. Nem precisa servir chá."
+  "pt-BR": "Não precisa expulsar. Nem precisa servir chá.",
+  "ko": "쫓아내지 않아도 돼. 차를 내주지 않아도 되고."
  },
  {
   "id": "sermon.guest.4",
@@ -591,7 +644,8 @@
   "es": "Siéntate y mira. Los huéspedes se marchan.",
   "fr": "Assieds-toi et regarde. Les invités finissent par repartir.",
   "de": "Setz dich und schau zu. Gäste gehen wieder heim.",
-  "pt-BR": "Sente-se e observe. As visitas vão embora."
+  "pt-BR": "Sente-se e observe. As visitas vão embora.",
+  "ko": "앉아서 지켜보렴. 손님은 돌아간단다."
  },
  {
   "id": "sermon.kuyami.1",
@@ -602,7 +656,8 @@
   "es": "Aún te aferras a aquella frase.",
   "fr": "Tu t’accroches encore à cette petite phrase.",
   "de": "Du hältst noch immer diesen einen Satz fest.",
-  "pt-BR": "Você ainda está segurando aquela frase."
+  "pt-BR": "Você ainda está segurando aquela frase.",
+  "ko": "그 한마디를 아직 쥐고 있구나."
  },
  {
   "id": "sermon.kuyami.2",
@@ -613,7 +668,8 @@
   "es": "Las palabras de ayer ya no se pueden recoger.",
   "fr": "Les mots d’hier ne se ramassent plus.",
   "de": "Die Worte von gestern lassen sich nicht mehr aufsammeln.",
-  "pt-BR": "As palavras de ontem já não podem ser recolhidas."
+  "pt-BR": "As palavras de ontem já não podem ser recolhidas.",
+  "ko": "어제 한 말은 이제 주워 담을 수 없단다."
  },
  {
   "id": "sermon.kuyami.3",
@@ -624,7 +680,8 @@
   "es": "Pero las próximas aún están en tu boca.",
   "fr": "Mais les prochains sont encore dans ta bouche.",
   "de": "Doch deine nächsten Worte sind noch in deinem Mund.",
-  "pt-BR": "Mas as próximas ainda estão na sua boca."
+  "pt-BR": "Mas as próximas ainda estão na sua boca.",
+  "ko": "하지만 다음 한마디는 아직 입안에 있지."
  },
  {
   "id": "sermon.kuyami.4",
@@ -635,7 +692,8 @@
   "es": "Haz que sean amables.",
   "fr": "Fais-en des mots doux.",
   "de": "Lass sie freundlich sein.",
-  "pt-BR": "Faça com que sejam gentis."
+  "pt-BR": "Faça com que sejam gentis.",
+  "ko": "그 말을 다정하게 하렴."
  },
  {
   "id": "sermon.rock.1",
@@ -646,7 +704,8 @@
   "es": "Un elogio te elevó. Una crítica te hundió.",
   "fr": "Un compliment t’a fait t’envoler. Un reproche t’a fait sombrer.",
   "de": "Lob hat dich abheben lassen. Tadel hat dich niedergedrückt.",
-  "pt-BR": "Um elogio levantou você. Uma crítica derrubou."
+  "pt-BR": "Um elogio levantou você. Uma crítica derrubou.",
+  "ko": "칭찬에 들뜨고, 비난에 가라앉았구나."
  },
  {
   "id": "sermon.rock.2",
@@ -657,7 +716,8 @@
   "es": "Las dos cosas son viento.",
   "fr": "L’un et l’autre, c’est du vent.",
   "de": "Beides ist Wind.",
-  "pt-BR": "Os dois são vento."
+  "pt-BR": "Os dois são vento.",
+  "ko": "둘 다 바람이란다."
  },
  {
   "id": "sermon.rock.3",
@@ -668,7 +728,8 @@
   "es": "Una gran roca sabe que ha llegado el viento. Pero no se mueve.",
   "fr": "Un grand rocher sait que le vent est venu. Mais il ne bouge pas.",
   "de": "Ein großer Fels weiß, dass der Wind gekommen ist. Aber er bewegt sich nicht.",
-  "pt-BR": "Uma grande rocha sabe que o vento chegou. Mas não se move."
+  "pt-BR": "Uma grande rocha sabe que o vento chegou. Mas não se move.",
+  "ko": "큰 바위는 바람이 온 걸 알지. 그래도 움직이지 않는단다."
  },
  {
   "id": "sermon.rock.4",
@@ -679,7 +740,8 @@
   "es": "Hoy, cuando sople el viento, reconoce: «viento».",
   "fr": "Aujourd’hui, quand le vent soufflera, reconnais-le : « du vent ».",
   "de": "Wenn heute der Wind weht, wisse: „Wind“.",
-  "pt-BR": "Hoje, quando o vento soprar, reconheça: “vento”."
+  "pt-BR": "Hoje, quando o vento soprar, reconheça: “vento”.",
+  "ko": "오늘 바람이 불거든, ‘바람이구나’ 하고 알아차리렴."
  },
  {
   "id": "sermon.isogi.1",
@@ -690,7 +752,8 @@
   "es": "Vas con prisa. ¿Qué te persigue?",
   "fr": "Tu te presses. Qu’est-ce qui te poursuit ?",
   "de": "Du hast es eilig. Was jagt dich?",
-  "pt-BR": "Você está com pressa. O que está correndo atrás de você?"
+  "pt-BR": "Você está com pressa. O que está correndo atrás de você?",
+  "ko": "서두르고 있구나. 무엇에 쫓기고 있니?"
  },
  {
   "id": "sermon.isogi.2",
@@ -701,7 +764,8 @@
   "es": "Tus pies están aquí. Tu mente ya llegó.",
   "fr": "Tes pieds sont ici. Ton esprit est déjà arrivé.",
   "de": "Deine Füße sind hier. Dein Geist ist schon angekommen.",
-  "pt-BR": "Seus pés estão aqui. Sua mente já chegou lá."
+  "pt-BR": "Seus pés estão aqui. Sua mente já chegou lá.",
+  "ko": "발은 여기 있는데, 마음은 벌써 도착해 있구나."
  },
  {
   "id": "sermon.isogi.3",
@@ -712,7 +776,8 @@
   "es": "Pie derecho. Pie izquierdo. Siente el suelo que pisas.",
   "fr": "Pied droit. Pied gauche. Sens le sol que tu foules.",
   "de": "Rechter Fuß. Linker Fuß. Spüre den Boden, auf dem du gehst.",
-  "pt-BR": "Pé direito. Pé esquerdo. Conheça o chão que você pisa."
+  "pt-BR": "Pé direito. Pé esquerdo. Conheça o chão que você pisa.",
+  "ko": "오른발. 왼발. 지금 딛고 있는 땅을 느껴 보렴."
  },
  {
   "id": "sermon.isogi.4",
@@ -723,7 +788,8 @@
   "es": "Hasta lo urgente avanza solo paso a paso.",
   "fr": "Même ce qui presse n’avance qu’un pas à la fois.",
   "de": "Auch Eiliges geht nur Schritt für Schritt voran.",
-  "pt-BR": "Até o que é urgente só anda um passo de cada vez."
+  "pt-BR": "Até o que é urgente só anda um passo de cada vez.",
+  "ko": "급한 일도 한 걸음씩밖에 나아가지 않는단다."
  },
  {
   "id": "sermon.raft.1",
@@ -734,7 +800,8 @@
   "es": "¿Se te ha vuelto pesada alguna idea que apreciabas?",
   "fr": "Une idée qui t’était chère s’est-elle faite lourde ?",
   "de": "Ist ein Gedanke, der dir lieb war, schwer geworden?",
-  "pt-BR": "Uma ideia que você tanto prezava ficou pesada?"
+  "pt-BR": "Uma ideia que você tanto prezava ficou pesada?",
+  "ko": "소중히 지켜 온 생각이, 무거워지지는 않았니?"
  },
  {
   "id": "sermon.raft.2",
@@ -745,7 +812,8 @@
   "es": "Nadie cruza un río y sigue caminando con la balsa sobre la cabeza.",
   "fr": "Personne ne traverse une rivière pour ensuite marcher avec le radeau sur la tête.",
   "de": "Niemand überquert einen Fluss und läuft dann mit dem Floß auf dem Kopf weiter.",
-  "pt-BR": "Ninguém atravessa um rio e depois sai andando com a balsa na cabeça."
+  "pt-BR": "Ninguém atravessa um rio e depois sai andando com a balsa na cabeça.",
+  "ko": "강을 건넌 뒤에 뗏목을 머리에 이고 걷는 사람은 없단다."
  },
  {
   "id": "sermon.raft.3",
@@ -756,7 +824,8 @@
   "es": "Da las gracias a lo que te sirvió.",
   "fr": "Remercie ce qui t’a aidé à traverser.",
   "de": "Danke dem, was dir geholfen hat.",
-  "pt-BR": "Agradeça ao que ajudou você."
+  "pt-BR": "Agradeça ao que ajudou você.",
+  "ko": "도움이 되어 준 것에게 고맙다고 말하렴."
  },
  {
   "id": "sermon.raft.4",
@@ -767,7 +836,8 @@
   "es": "Luego déjalo en la orilla y sigue adelante.",
   "fr": "Puis laisse-le sur la rive, et va plus loin.",
   "de": "Dann lass es am Ufer und geh weiter.",
-  "pt-BR": "Depois, deixe na margem e siga em frente."
+  "pt-BR": "Depois, deixe na margem e siga em frente.",
+  "ko": "그리고 강가에 내려놓고, 앞으로 가렴."
  },
  {
   "id": "sermon.chou.1",
@@ -778,7 +848,8 @@
   "es": "Te sentaste a meditar con ganas de conseguir algo.",
   "fr": "Tu as voulu obtenir quelque chose en méditant.",
   "de": "Du hast dich zum Meditieren gesetzt und wolltest etwas bekommen.",
-  "pt-BR": "Você se sentou para meditar querendo conseguir alguma coisa."
+  "pt-BR": "Você se sentou para meditar querendo conseguir alguma coisa.",
+  "ko": "명상해서 무언가를 얻으려 했구나."
  },
  {
   "id": "sermon.chou.2",
@@ -789,7 +860,8 @@
   "es": "Quien persigue una mariposa solo ve la mariposa. Y pisa las flores a sus pies.",
   "fr": "Qui court après un papillon ne voit que lui. Et piétine les fleurs.",
   "de": "Wer einem Schmetterling nachjagt, sieht nur ihn. Und tritt auf die Blumen.",
-  "pt-BR": "Quem persegue uma borboleta só vê a borboleta. E pisa nas flores."
+  "pt-BR": "Quem persegue uma borboleta só vê a borboleta. E pisa nas flores.",
+  "ko": "나비를 쫓는 사람은 나비만 본단다. 발밑의 꽃을 밟으면서."
  },
  {
   "id": "sermon.chou.3",
@@ -800,7 +872,8 @@
   "es": "Deja de perseguir. Siéntate.",
   "fr": "Cesse de courir après. Assieds-toi.",
   "de": "Hör auf zu jagen. Setz dich.",
-  "pt-BR": "Pare de perseguir. Sente-se."
+  "pt-BR": "Pare de perseguir. Sente-se.",
+  "ko": "쫓는 걸 멈추고, 앉으렴."
  },
  {
   "id": "sermon.chou.4",
@@ -811,7 +884,8 @@
   "es": "Ahora hay respiración. Y sabes que está ahí.",
   "fr": "En ce moment, il y a le souffle. Et tu le sais.",
   "de": "Jetzt ist der Atem da. Und du weißt es.",
-  "pt-BR": "Agora há respiração. E você sabe disso."
+  "pt-BR": "Agora há respiração. E você sabe disso.",
+  "ko": "지금 숨이 있구나. 그걸 알고 있구나."
  },
  {
   "id": "sermon.chou.5",
@@ -822,7 +896,8 @@
   "es": "Esta noche, no pidas nada. Solo conoce una respiración.",
   "fr": "Ce soir, ne demande rien. Connais seulement une respiration.",
   "de": "Verlange heute Abend nichts. Spüre nur einen Atemzug.",
-  "pt-BR": "Hoje à noite, não peça nada. Apenas perceba uma respiração."
+  "pt-BR": "Hoje à noite, não peça nada. Apenas perceba uma respiração.",
+  "ko": "오늘 밤은 아무것도 구하지 말고, 하나만 알아차리렴."
  },
  {
   "id": "sermon.leaves.1",
@@ -833,7 +908,8 @@
   "es": "Sientes que es demasiado lo que no sabes.",
   "fr": "Tu trouves qu’il y a trop de choses que tu ignores.",
   "de": "Du meinst, es gebe zu vieles, was du nicht weißt.",
-  "pt-BR": "Você sente que é muita coisa que não sabe."
+  "pt-BR": "Você sente que é muita coisa que não sabe.",
+  "ko": "모르는 게 너무 많다고 생각하고 있구나."
  },
  {
   "id": "sermon.leaves.2",
@@ -844,7 +920,8 @@
   "es": "Las hojas del bosque no se pueden contar. Las hojas en esta mano son pocas.",
   "fr": "Les feuilles de la forêt sont innombrables. Dans la main, il y en a peu.",
   "de": "Die Blätter im Wald sind nicht zu zählen. Die Blätter in der Hand sind wenige.",
-  "pt-BR": "As folhas da floresta não se contam. As folhas na mão são poucas."
+  "pt-BR": "As folhas da floresta não se contam. As folhas na mão são poucas.",
+  "ko": "숲의 잎은 셀 수 없지. 손안의 잎은 조금이란다."
  },
  {
   "id": "sermon.leaves.3",
@@ -855,7 +932,8 @@
   "es": "Para poner fin al sufrimiento, bastan las de la mano.",
   "fr": "Pour mettre fin à la souffrance, celles de la main suffisent.",
   "de": "Um das Leiden zu beenden, braucht es nur die in der Hand.",
-  "pt-BR": "Para pôr fim ao sofrimento, só são precisas as da mão."
+  "pt-BR": "Para pôr fim ao sofrimento, só são precisas as da mão.",
+  "ko": "괴로움을 끝내는 데 필요한 건, 손안에 있는 만큼이면 된단다."
  },
  {
   "id": "sermon.leaves.4",
@@ -866,7 +944,8 @@
   "es": "Hoy, prueba solo una.",
   "fr": "Aujourd’hui, essaies-en une seule.",
   "de": "Probier heute nur eines aus.",
-  "pt-BR": "Hoje, experimente só uma."
+  "pt-BR": "Hoje, experimente só uma.",
+  "ko": "오늘은 하나만 해 보렴."
  },
  {
   "id": "sermon.yoru.1",
@@ -877,7 +956,8 @@
   "es": "Antes de dormir, lo has vuelto a abrir.",
   "fr": "Au moment de dormir, tu l’as encore ouvert.",
   "de": "Vor dem Schlafen hast du es wieder geöffnet.",
-  "pt-BR": "Na hora de dormir, você abriu de novo."
+  "pt-BR": "Na hora de dormir, você abriu de novo.",
+  "ko": "밤에 자기 전에, 또 열었구나."
  },
  {
   "id": "sermon.yoru.2",
@@ -888,7 +968,8 @@
   "es": "No regañes a esa mano. Se mueve porque quiere descansar.",
   "fr": "Ne gronde pas cette main. Elle bouge parce qu’elle cherche le repos.",
   "de": "Schimpf nicht mit dieser Hand. Sie bewegt sich, weil sie ruhen möchte.",
-  "pt-BR": "Não brigue com essa mão. Ela se mexe porque quer descansar."
+  "pt-BR": "Não brigue com essa mão. Ela se mexe porque quer descansar.",
+  "ko": "그 손을 혼내지 않아도 돼. 쉬고 싶어서 움직인 거란다."
  },
  {
   "id": "sermon.yoru.3",
@@ -899,7 +980,8 @@
   "es": "Pero dentro de la pantalla no había dónde descansar, ¿verdad?",
   "fr": "Mais dans l’écran, il n’y avait pas de place pour se reposer, n’est-ce pas ?",
   "de": "Aber im Bildschirm war kein Platz zum Ausruhen, oder?",
-  "pt-BR": "Mas dentro da tela não havia lugar para descansar, não é?"
+  "pt-BR": "Mas dentro da tela não havia lugar para descansar, não é?",
+  "ko": "그런데 화면 속에 쉴 곳은 없었지?"
  },
  {
   "id": "sermon.yoru.4",
@@ -910,7 +992,8 @@
   "es": "Ponlo boca abajo. Se hace la oscuridad. Se oye tu respiración.",
   "fr": "Retourne-le. Le noir se fait. Tu entends ton souffle.",
   "de": "Leg es mit dem Bildschirm nach unten. Es wird dunkel. Du hörst deinen Atem.",
-  "pt-BR": "Vire a tela para baixo. Fica escuro. Dá para ouvir a respiração."
+  "pt-BR": "Vire a tela para baixo. Fica escuro. Dá para ouvir a respiração.",
+  "ko": "엎어 놓아 보렴. 어두워지지. 숨소리가 들리지."
  },
  {
   "id": "sermon.yoru.5",
@@ -921,7 +1004,8 @@
   "es": "Ese es el lugar de descanso.",
   "fr": "C’est là, le lieu du repos.",
   "de": "Dort ist der Ort zum Ausruhen.",
-  "pt-BR": "É aí o lugar de descansar."
+  "pt-BR": "É aí o lugar de descansar.",
+  "ko": "쉴 곳은 거기란다."
  },
  {
   "id": "sermon.mother.1",
@@ -932,7 +1016,8 @@
   "es": "Alguien te trató con frialdad.",
   "fr": "Quelqu’un s’est montré froid avec toi.",
   "de": "Jemand war kalt zu dir.",
-  "pt-BR": "Alguém tratou você com frieza."
+  "pt-BR": "Alguém tratou você com frieza.",
+  "ko": "누군가 너에게 차갑게 굴었구나."
  },
  {
   "id": "sermon.mother.2",
@@ -943,7 +1028,8 @@
   "es": "La antigua enseñanza dice: como una madre protege a su único hijo, así abraza en tu corazón a todos los seres.",
   "fr": "L’ancien enseignement dit : comme une mère veille sur son enfant unique, porte ainsi tous les êtres dans ton cœur.",
   "de": "Die alte Lehre sagt: Wie eine Mutter ihr einziges Kind behütet, so wende dein Herz allen Wesen zu.",
-  "pt-BR": "O antigo ensinamento diz: como uma mãe protege seu único filho, volte o seu coração para todos os seres."
+  "pt-BR": "O antigo ensinamento diz: como uma mãe protege seu único filho, volte o seu coração para todos os seres.",
+  "ko": "어머니가 하나뿐인 자식을 지키듯, 모든 생명을 향해 마음을 내라고 옛 가르침은 말한단다."
  },
  {
   "id": "sermon.mother.3",
@@ -954,7 +1040,8 @@
   "es": "No tiene que ser todos a la vez. Empieza por alguien.",
   "fr": "Pas besoin que ce soit tout le monde d’un coup. Commence par une seule personne.",
   "de": "Es müssen nicht alle auf einmal sein. Fang mit einem Menschen an.",
-  "pt-BR": "Não precisa ser todo mundo de uma vez. Comece por uma pessoa."
+  "pt-BR": "Não precisa ser todo mundo de uma vez. Comece por uma pessoa.",
+  "ko": "처음부터 모두가 아니어도 돼. 먼저, 한 사람."
  },
  {
   "id": "sermon.mother.4",
@@ -965,7 +1052,8 @@
   "es": "Di en tu corazón: «Que estés en paz.»",
   "fr": "Dis dans ton cœur : « Que tu sois en paix. »",
   "de": "Sag in deinem Herzen: „Mögest du in Frieden sein.“",
-  "pt-BR": "Diga no seu coração: “Que você esteja em paz.”"
+  "pt-BR": "Diga no seu coração: “Que você esteja em paz.”",
+  "ko": "마음속으로 말해 보렴. ‘당신이 평안하기를.’"
  },
  {
   "id": "precept.harm",
@@ -976,7 +1064,8 @@
   "es": "Un precepto para hoy: no hacer daño a ningún ser vivo. Descubre el enojo antes de que se mueva la mano.",
   "fr": "Un précepte pour aujourd’hui : ne blesser aucun être vivant. Repère la colère avant que la main ne bouge.",
   "de": "Ein Vorsatz für heute: keinem Lebewesen schaden. Entdecke den Ärger, bevor sich die Hand bewegt.",
-  "pt-BR": "Um preceito para hoje: não ferir nenhum ser vivo. Encontre a raiva antes que a mão se mexa."
+  "pt-BR": "Um preceito para hoje: não ferir nenhum ser vivo. Encontre a raiva antes que a mão se mexa.",
+  "ko": "오늘의 계는 하나. 살아 있는 것을 해치지 않기. 손이 움직이기 전에, 화를 먼저 찾아보렴."
  },
  {
   "id": "precept.take",
@@ -987,7 +1076,8 @@
   "es": "Un precepto para hoy: no tomar lo que no te han dado. Cuando surja el «quiero», respira una vez.",
   "fr": "Un précepte pour aujourd’hui : ne pas prendre ce qui n’est pas donné. Quand « je veux » apparaît, une respiration.",
   "de": "Ein Vorsatz für heute: nichts nehmen, was nicht gegeben wurde. Wenn „Ich will“ auftaucht, ein Atemzug.",
-  "pt-BR": "Um preceito para hoje: não pegar o que não foi dado. Quando surgir o “eu quero”, respire uma vez."
+  "pt-BR": "Um preceito para hoje: não pegar o que não foi dado. Quando surgir o “eu quero”, respire uma vez.",
+  "ko": "오늘의 계는 하나. 주지 않은 것을 갖지 않기. ‘갖고 싶다’가 올라오면, 숨 한 번."
  },
  {
   "id": "precept.body",
@@ -998,7 +1088,8 @@
   "es": "Un precepto para hoy: no hacer daño a nadie con el sexo. Mira cuánto sufriría la otra persona.",
   "fr": "Un précepte pour aujourd’hui : ne faire de mal à personne par le sexe. Regarde la souffrance de l’autre.",
   "de": "Ein Vorsatz für heute: niemandem durch Sexualität schaden. Sieh, wie der andere Mensch leiden würde.",
-  "pt-BR": "Um preceito para hoje: não ferir ninguém por meio do sexo. Olhe para o sofrimento da outra pessoa."
+  "pt-BR": "Um preceito para hoje: não ferir ninguém por meio do sexo. Olhe para o sofrimento da outra pessoa.",
+  "ko": "오늘의 계는 하나. 성으로 남을 해치지 않기. 상대의 괴로움 쪽을 보렴."
  },
  {
   "id": "precept.lie",
@@ -1009,7 +1100,8 @@
   "es": "Un precepto para hoy: no mentir. Cuando te den ganas de exagerar, date cuenta ahí mismo.",
   "fr": "Un précepte pour aujourd’hui : ne pas mentir. Quand l’envie d’exagérer te prend, remarque-le sur-le-champ.",
   "de": "Ein Vorsatz für heute: nicht lügen. Wenn du übertreiben willst, bemerke es genau dort.",
-  "pt-BR": "Um preceito para hoje: não mentir. Quando der vontade de exagerar, perceba na mesma hora."
+  "pt-BR": "Um preceito para hoje: não mentir. Quando der vontade de exagerar, perceba na mesma hora.",
+  "ko": "오늘의 계는 하나. 거짓말하지 않기. 이야기를 부풀리고 싶어지면, 그때 알아차리렴."
  },
  {
   "id": "precept.cloud",
@@ -1020,7 +1112,8 @@
   "es": "Un precepto para hoy: no nublar la mente con alcohol. Antes de la copa, mira qué te duele.",
   "fr": "Un précepte pour aujourd’hui : ne pas troubler l’esprit avec l’alcool. Avant le verre, regarde ce qui fait mal.",
   "de": "Ein Vorsatz für heute: den Geist nicht mit Alkohol trüben. Schau vor dem Glas hin, was wehtut.",
-  "pt-BR": "Um preceito para hoje: não turvar a mente com álcool. Antes do copo, olhe o que está doendo."
+  "pt-BR": "Um preceito para hoje: não turvar a mente com álcool. Antes do copo, olhe o que está doendo.",
+  "ko": "오늘의 계는 하나. 술로 마음을 흐리지 않기. 잔을 들기 전에, 무엇이 괴로운지 보렴."
  },
  {
   "id": "home.morning",
@@ -1031,7 +1124,8 @@
   "es": "Buenos días. Quédate un minuto y escucha.",
   "fr": "Bonjour. Reste une minute, et écoute.",
   "de": "Guten Morgen. Bleib eine Minute und hör zu.",
-  "pt-BR": "Bom dia. Fique um minuto e escute."
+  "pt-BR": "Bom dia. Fique um minuto e escute.",
+  "ko": "잘 잤니? 일 분만, 이야기 듣고 가렴."
  },
  {
   "id": "home.aware",
@@ -1042,7 +1136,8 @@
   "es": "Has venido. ¿Dónde estaba tu mente justo antes?",
   "fr": "Te voilà. Où était ton esprit juste avant ?",
   "de": "Da bist du. Wo war dein Geist eben noch?",
-  "pt-BR": "Você veio. Onde estava a sua mente agora há pouco?"
+  "pt-BR": "Você veio. Onde estava a sua mente agora há pouco?",
+  "ko": "왔구나. 여기 오기 전에, 마음은 어디에 있었니?"
  },
  {
   "id": "home.aware.done",
@@ -1053,7 +1148,8 @@
   "es": "Con eso basta. Si no necesitas nada, ya puedes cerrar.",
   "fr": "C’est très bien ainsi. Si tu n’as besoin de rien, tu peux fermer.",
   "de": "Das genügt. Wenn du nichts brauchst, kannst du jetzt schließen.",
-  "pt-BR": "Isso basta. Se não precisar de nada, já pode fechar."
+  "pt-BR": "Isso basta. Se não precisar de nada, já pode fechar.",
+  "ko": "그거면 됐어. 볼일이 없으면, 이제 닫아도 된단다."
  },
  {
   "id": "home.sit",
@@ -1064,7 +1160,8 @@
   "es": "¿Puedes sentarte ahora? Estoy a tu lado.",
   "fr": "Peux-tu t’asseoir maintenant ? Je suis à tes côtés.",
   "de": "Kannst du dich jetzt hinsetzen? Ich bin neben dir.",
-  "pt-BR": "Você pode se sentar agora? Estou ao seu lado."
+  "pt-BR": "Você pode se sentar agora? Estou ao seu lado.",
+  "ko": "지금 앉을 수 있니? 내가 옆에 있단다."
  },
  {
   "id": "home.walk",
@@ -1075,7 +1172,8 @@
   "es": "Si vas a salir, caminemos juntos.",
   "fr": "Si tu sors, marchons ensemble.",
   "de": "Wenn du hinausgehst, lass uns zusammen gehen.",
-  "pt-BR": "Se você for sair, vamos caminhar juntos."
+  "pt-BR": "Se você for sair, vamos caminhar juntos.",
+  "ko": "밖에 나갈 거면, 같이 걷자."
  },
  {
   "id": "home.deed",
@@ -1086,7 +1184,8 @@
   "es": "He elegido una buena acción para ti hoy.",
   "fr": "J’ai choisi pour toi une bonne action aujourd’hui.",
   "de": "Ich habe heute eine gute Tat für dich ausgesucht.",
-  "pt-BR": "Escolhi uma boa ação para você hoje."
+  "pt-BR": "Escolhi uma boa ação para você hoje.",
+  "ko": "오늘의 선행을 하나 골라 두었단다."
  },
  {
   "id": "home.evening",
@@ -1097,7 +1196,8 @@
   "es": "Qué bueno que volviste a casa. Antes de dormir, miremos el día en cinco espejos.",
   "fr": "Te revoilà à la maison. Avant de dormir, regardons ta journée dans cinq miroirs.",
   "de": "Schön, dass du wieder zu Hause bist. Lass uns vor dem Schlafen den Tag in fünf Spiegeln ansehen.",
-  "pt-BR": "Que bom que você voltou para casa. Antes de dormir, vamos olhar o dia em cinco espelhos."
+  "pt-BR": "Que bom que você voltou para casa. Antes de dormir, vamos olhar o dia em cinco espelhos.",
+  "ko": "잘 돌아왔구나. 자기 전에, 다섯 개의 거울로 오늘을 보자."
  },
  {
   "id": "home.done",
@@ -1108,7 +1208,8 @@
   "es": "Por hoy ya es suficiente. Cierra y descansa.",
   "fr": "C’est assez pour aujourd’hui. Ferme, et repose-toi.",
   "de": "Für heute ist es genug. Schließ mich und ruh dich aus.",
-  "pt-BR": "Por hoje já está ótimo. Feche e descanse."
+  "pt-BR": "Por hoje já está ótimo. Feche e descanse.",
+  "ko": "오늘은 이걸로 충분해. 닫고 쉬렴."
  },
  {
   "id": "home.night",
@@ -1119,7 +1220,8 @@
   "es": "¿Aún sin dormir? Pon la pantalla boca abajo y escucha una respiración.",
   "fr": "Tu ne dors pas encore ? Retourne l’écran, et écoute une respiration.",
   "de": "Noch wach? Leg den Bildschirm nach unten und lausche einem Atemzug.",
-  "pt-BR": "Ainda sem dormir? Vire a tela para baixo e escute uma respiração."
+  "pt-BR": "Ainda sem dormir? Vire a tela para baixo e escute uma respiração.",
+  "ko": "아직 안 잤구나. 화면을 엎어 놓고, 숨소리를 한 번 들어 보렴."
  },
  {
   "id": "home.jar",
@@ -1130,7 +1232,8 @@
   "es": "Las gotas de hoy se han ido juntando. ¿Quieres verlas?",
   "fr": "Les gouttes d’aujourd’hui se sont rassemblées. Veux-tu les voir ?",
   "de": "Die Tropfen von heute haben sich gesammelt. Magst du sie ansehen?",
-  "pt-BR": "As gotas de hoje foram se juntando. Quer ver?"
+  "pt-BR": "As gotas de hoje foram se juntando. Quer ver?",
+  "ko": "오늘의 한 방울이 모였단다. 보고 갈래?"
  },
  {
   "id": "bell.open",
@@ -1141,7 +1244,8 @@
   "es": "¿Para qué has abierto el teléfono ahora? Si no había motivo, eso es la sed del deseo. Ya la encontraste. Puedes cerrar.",
   "fr": "Pourquoi viens-tu d’ouvrir ce téléphone ? S’il n’y avait pas de raison, c’est la soif. Tu l’as trouvée. Tu peux fermer.",
   "de": "Wozu hast du gerade das Handy geöffnet? Ohne Grund? Das ist der Durst des Verlangens. Du hast ihn gefunden. Du kannst schließen.",
-  "pt-BR": "Para que você abriu o celular agora? Se não havia motivo, isso é a sede do desejo. Você a encontrou. Já pode fechar."
+  "pt-BR": "Para que você abriu o celular agora? Se não havia motivo, isso é a sede do desejo. Você a encontrou. Já pode fechar.",
+  "ko": "지금 왜 휴대폰을 열었니? 이유가 없다면, 그게 갈애란다. 찾아냈구나. 이제 닫아도 돼."
  },
  {
   "id": "bell.taste",
@@ -1152,7 +1256,8 @@
   "es": "¿Notaste el sabor del primer bocado? ¿Adónde se fue tu mente en el segundo? Vuelve, a la boca.",
   "fr": "As-tu senti le goût de la première bouchée ? Où est parti ton esprit à la deuxième ? Reviens, dans la bouche.",
   "de": "Hast du den ersten Bissen geschmeckt? Wohin ist dein Geist beim zweiten gegangen? Komm zurück, in den Mund.",
-  "pt-BR": "Você sentiu o gosto da primeira mordida? Para onde foi a mente na segunda? Volte, para dentro da boca."
+  "pt-BR": "Você sentiu o gosto da primeira mordida? Para onde foi a mente na segunda? Volte, para dentro da boca.",
+  "ko": "첫입의 맛은 알았니? 두 번째 입부터, 마음은 어디로 갔니? 돌아오렴. 입안으로."
  },
  {
   "id": "bell.speech",
@@ -1163,7 +1268,8 @@
   "es": "Antes de replicar, una respiración. ¿Es verdad? ¿Sirve de algo? ¿Es el momento?",
   "fr": "Avant de répliquer, une respiration. Est-ce vrai ? Est-ce utile ? Est-ce le moment ?",
   "de": "Ein Atemzug, bevor du zurückredest. Ist es wahr? Ist es nützlich? Ist jetzt die Zeit?",
-  "pt-BR": "Antes de retrucar, uma respiração. É verdade? É útil? É a hora certa?"
+  "pt-BR": "Antes de retrucar, uma respiração. É verdade? É útil? É a hora certa?",
+  "ko": "받아치기 전에, 숨 한 번. 그 말은 사실이니? 도움이 되니? 지금 할 말이니?"
  },
  {
   "id": "bell.walk",
@@ -1174,7 +1280,8 @@
   "es": "Tus pies caminan, pero tu mente ya está en casa. Derecho. Izquierdo. Camina como si llevaras un cuenco lleno de aceite.",
   "fr": "Tes pieds marchent, mais ton esprit est déjà à la maison. Droit. Gauche. Marche comme si tu portais un bol plein d’huile.",
   "de": "Deine Füße gehen, doch dein Geist ist schon zu Hause. Rechts. Links. Geh, als trügest du eine volle Schale Öl.",
-  "pt-BR": "Seus pés estão andando, mas a mente já está em casa. Direito. Esquerdo. Ande como quem leva uma tigela cheia de óleo."
+  "pt-BR": "Seus pés estão andando, mas a mente já está em casa. Direito. Esquerdo. Ande como quem leva uma tigela cheia de óleo.",
+  "ko": "발은 걷고 있는데, 마음은 벌써 집에 가 있구나. 오른발. 왼발. 기름을 쏟지 않게 들고 가듯 걸으렴."
  },
  {
   "id": "bell.count",
@@ -1185,7 +1292,8 @@
   "es": "Has vuelto. La mente se va de paseo. Cada regreso la hace más fuerte.",
   "fr": "Te revoilà. L’esprit s’en va, c’est sa nature. Chaque retour le rend plus fort.",
   "de": "Du bist zurück. Der Geist schweift eben ab. Jede Rückkehr macht ihn stärker.",
-  "pt-BR": "Você voltou. A mente sai para passear. Cada volta a deixa mais forte."
+  "pt-BR": "Você voltou. A mente sai para passear. Cada volta a deixa mais forte.",
+  "ko": "돌아왔구나. 마음은 원래 떠나는 거란다. 돌아온 만큼 강해지지."
  },
  {
   "id": "sit.breath.1",
@@ -1196,7 +1304,8 @@
   "es": "Endereza la espalda. No hace falta esforzarse.",
   "fr": "Redresse le dos. Pas besoin de forcer.",
   "de": "Richte den Rücken auf. Du musst dich nicht anstrengen.",
-  "pt-BR": "Endireite as costas. Não precisa fazer força."
+  "pt-BR": "Endireite as costas. Não precisa fazer força.",
+  "ko": "등을 펴렴. 애쓰지 않아도 돼."
  },
  {
   "id": "sit.breath.2",
@@ -1207,7 +1316,8 @@
   "es": "El aire entra. Sabes que entra.",
   "fr": "L’air entre. Sache qu’il entre.",
   "de": "Der Atem kommt herein. Wisse, dass er kommt.",
-  "pt-BR": "O ar entra. Perceba que entra."
+  "pt-BR": "O ar entra. Perceba que entra.",
+  "ko": "숨이 들어온다. 들어오는 걸 안다."
  },
  {
   "id": "sit.breath.3",
@@ -1218,7 +1328,8 @@
   "es": "El aire sale. Sabes que sale.",
   "fr": "L’air sort. Sache qu’il sort.",
   "de": "Der Atem geht hinaus. Wisse, dass er geht.",
-  "pt-BR": "O ar sai. Perceba que sai."
+  "pt-BR": "O ar sai. Perceba que sai.",
+  "ko": "숨이 나간다. 나가는 걸 안다."
  },
  {
   "id": "sit.body.1",
@@ -1229,7 +1340,8 @@
   "es": "Hoy observamos el cuerpo. Baja despacio, desde la cabeza hasta los dedos de los pies.",
   "fr": "Aujourd’hui, nous observons le corps. Descends lentement, de la tête jusqu’aux orteils.",
   "de": "Heute betrachten wir den Körper. Geh langsam hinunter, vom Kopf bis zu den Zehen.",
-  "pt-BR": "Hoje vamos observar o corpo. Desça devagar, da cabeça até a ponta dos pés."
+  "pt-BR": "Hoje vamos observar o corpo. Desça devagar, da cabeça até a ponta dos pés.",
+  "ko": "오늘은 몸을 보는 명상이란다. 머리에서 발끝까지, 천천히 내려가 보렴."
  },
  {
   "id": "sit.body.2",
@@ -1240,7 +1352,8 @@
   "es": "Los hombros. Si están tensos, reconoce: «tensos». No hace falta cambiarlo.",
   "fr": "Les épaules. Si elles sont raides, sache-le : « raides ». Inutile de changer quoi que ce soit.",
   "de": "Die Schultern. Sind sie hart, wisse: „hart“. Du musst nichts ändern.",
-  "pt-BR": "Os ombros. Se estiverem tensos, saiba: “tensos”. Não precisa mudar."
+  "pt-BR": "Os ombros. Se estiverem tensos, saiba: “tensos”. Não precisa mudar.",
+  "ko": "어깨. 굳어 있으면, 굳어 있다고 안다. 바꾸려 하지 않아도 돼."
  },
  {
   "id": "sit.body.3",
@@ -1251,7 +1364,8 @@
   "es": "El vientre. Sube. Baja. Y tú lo sabes.",
   "fr": "Le ventre. Il se gonfle. Il se creuse. Tu le sais.",
   "de": "Der Bauch. Er hebt sich. Er senkt sich. Du weißt es.",
-  "pt-BR": "A barriga. Sobe. Desce. E você sabe."
+  "pt-BR": "A barriga. Sobe. Desce. E você sabe.",
+  "ko": "배. 부풀고, 꺼진다. 그걸 알고 있다."
  },
  {
   "id": "sit.body.4",
@@ -1262,7 +1376,8 @@
   "es": "Las plantas de los pies. El suelo te sostiene.",
   "fr": "La plante des pieds. Le sol te soutient.",
   "de": "Die Fußsohlen. Der Boden trägt dich.",
-  "pt-BR": "A sola dos pés. O chão está sustentando você."
+  "pt-BR": "A sola dos pés. O chão está sustentando você.",
+  "ko": "발바닥. 바닥이 받쳐 주고 있구나."
  },
  {
   "id": "sit.feel.1",
@@ -1273,7 +1388,8 @@
   "es": "Hoy observamos las sensaciones. Agradable. Desagradable. Ni una ni otra. Solo esas tres.",
   "fr": "Aujourd’hui, nous observons les ressentis. Agréable. Désagréable. Ni l’un ni l’autre. Seulement ces trois-là.",
   "de": "Heute betrachten wir die Empfindungen. Angenehm. Unangenehm. Weder noch. Nur diese drei.",
-  "pt-BR": "Hoje vamos observar as sensações. Agradável. Desagradável. Nem uma nem outra. Só essas três."
+  "pt-BR": "Hoje vamos observar as sensações. Agradável. Desagradável. Nem uma nem outra. Só essas três.",
+  "ko": "오늘은 느낌을 보는 명상이란다. 좋다. 싫다. 어느 쪽도 아니다. 그 세 가지뿐이야."
  },
  {
   "id": "sit.feel.2",
@@ -1284,7 +1400,8 @@
   "es": "Cuando llegue lo «desagradable», date cuenta de que ha llegado. Con eso basta.",
   "fr": "Quand le « désagréable » arrive, sache qu’il est là. Cela suffit.",
   "de": "Kommt „unangenehm“, wisse, dass es gekommen ist. Das genügt.",
-  "pt-BR": "Quando vier o “desagradável”, saiba que veio. Isso basta."
+  "pt-BR": "Quando vier o “desagradável”, saiba que veio. Isso basta.",
+  "ko": "‘싫다’가 오면, 왔다고 안다. 그거면 돼."
  },
  {
   "id": "sit.feel.3",
@@ -1295,7 +1412,8 @@
   "es": "Cuando es agradable, lo mismo. Sin atraparlo, solo date cuenta.",
   "fr": "Quand c’est agréable, c’est pareil. Sans rien saisir, sache-le.",
   "de": "Wenn es angenehm ist, ebenso. Greif nicht danach. Wisse es nur.",
-  "pt-BR": "Quando for agradável, é igual. Sem agarrar, apenas saiba."
+  "pt-BR": "Quando for agradável, é igual. Sem agarrar, apenas saiba.",
+  "ko": "좋을 때도 똑같단다. 붙잡지 말고, 알고만 있으렴."
  },
  {
   "id": "sit.mind.1",
@@ -1306,7 +1424,8 @@
   "es": "Hoy observamos la mente. Cierra los ojos. Una respiración.",
   "fr": "Aujourd’hui, nous observons l’esprit. Ferme les yeux. Une respiration.",
   "de": "Heute betrachten wir den Geist. Schließ die Augen. Ein Atemzug.",
-  "pt-BR": "Hoje vamos observar a mente. Feche os olhos. Uma respiração."
+  "pt-BR": "Hoje vamos observar a mente. Feche os olhos. Uma respiração.",
+  "ko": "오늘은 마음을 보는 명상이란다. 눈을 감고, 숨 한 번."
  },
  {
   "id": "sit.mind.2",
@@ -1317,7 +1436,8 @@
   "es": "Llega un pensamiento: reconoce «pensamiento». No hace falta seguirlo.",
   "fr": "Une pensée arrive : reconnais « pensée ». Inutile de la suivre.",
   "de": "Ein Gedanke kommt: Wisse „Gedanke“. Du musst ihm nicht nachgehen.",
-  "pt-BR": "Chega um pensamento: saiba “pensamento”. Não precisa ir atrás."
+  "pt-BR": "Chega um pensamento: saiba “pensamento”. Não precisa ir atrás.",
+  "ko": "생각이 오면, ‘생각’ 하고 안다. 쫓아가지 않아도 돼."
  },
  {
   "id": "sit.mind.3",
@@ -1328,7 +1448,8 @@
   "es": "Llega un sonido: reconoce «sonido». Sin atraparlo. Sin rechazarlo.",
   "fr": "Un son arrive : reconnais « son ». Ne le saisis pas. Ne le repousse pas.",
   "de": "Ein Geräusch kommt: Wisse „Geräusch“. Nicht greifen. Nicht wegschieben.",
-  "pt-BR": "Chega um som: saiba “som”. Sem agarrar. Sem empurrar."
+  "pt-BR": "Chega um som: saiba “som”. Sem agarrar. Sem empurrar.",
+  "ko": "소리가 오면, ‘소리’ 하고 안다. 붙잡지 않고, 밀어내지 않고."
  },
  {
   "id": "sit.mind.4",
@@ -1339,7 +1460,8 @@
   "es": "Viene, se queda un rato y se va. Solo míralo.",
   "fr": "Ça vient, ça reste un moment, ça s’en va. Regarde, simplement.",
   "de": "Es kommt, bleibt eine Weile und geht. Schau einfach zu.",
-  "pt-BR": "Vem, fica um pouco e vai embora. Apenas observe."
+  "pt-BR": "Vem, fica um pouco e vai embora. Apenas observe.",
+  "ko": "와서, 잠시 머물다, 떠난다. 그걸 그저 보고 있다."
  },
  {
   "id": "sit.kind.1",
@@ -1350,7 +1472,8 @@
   "es": "Hoy, la meditación de la bondad. Dilo primero para ti: «Que yo esté en paz.»",
   "fr": "Aujourd’hui, la méditation de la bienveillance. Dis-le d’abord pour toi : « Que je sois en paix. »",
   "de": "Heute die Meditation der Güte. Sag es zuerst zu dir: „Möge ich in Frieden sein.“",
-  "pt-BR": "Hoje, a meditação da bondade. Diga primeiro para você: “Que eu esteja em paz.”"
+  "pt-BR": "Hoje, a meditação da bondade. Diga primeiro para você: “Que eu esteja em paz.”",
+  "ko": "오늘은 자비 명상이란다. 먼저 너에게 말해 보렴. ‘내가 평안하기를.’"
  },
  {
   "id": "sit.kind.2",
@@ -1361,7 +1484,8 @@
   "es": "Ahora, alguien a quien quieras. «Que estés en paz.»",
   "fr": "Puis une personne qui t’est chère. « Que tu sois en paix. »",
   "de": "Dann ein Mensch, den du liebst. „Mögest du in Frieden sein.“",
-  "pt-BR": "Agora, alguém que você ama. “Que você esteja em paz.”"
+  "pt-BR": "Agora, alguém que você ama. “Que você esteja em paz.”",
+  "ko": "다음은 소중한 사람 한 명. ‘당신이 평안하기를.’"
  },
  {
   "id": "sit.kind.3",
@@ -1372,7 +1496,8 @@
   "es": "Después, alguien con quien solo te cruzaste. Las mismas palabras.",
   "fr": "Ensuite, quelqu’un que tu n’as fait que croiser. Les mêmes mots.",
   "de": "Dann jemand, an dem du nur vorbeigegangen bist. Dieselben Worte.",
-  "pt-BR": "Depois, alguém que só passou por você. As mesmas palavras."
+  "pt-BR": "Depois, alguém que só passou por você. As mesmas palavras.",
+  "ko": "그리고 그저 스쳐 지나간 사람에게도. 같은 말을."
  },
  {
   "id": "sit.rest.1",
@@ -1383,7 +1508,8 @@
   "es": "Acuéstate, y miremos juntos cómo sube tu vientre, solo diez veces.",
   "fr": "Allonge-toi, et regardons ensemble ton ventre se soulever, dix fois seulement.",
   "de": "Leg dich hin, und lass uns zusehen, wie sich dein Bauch hebt, nur zehnmal.",
-  "pt-BR": "Deite-se, e vamos observar juntos a sua barriga subir, só dez vezes."
+  "pt-BR": "Deite-se, e vamos observar juntos a sua barriga subir, só dez vezes.",
+  "ko": "누워서 배가 부풀어 오르는 걸, 딱 열 번만 같이 지켜보자."
  },
  {
   "id": "sit.rest.2",
@@ -1394,7 +1520,8 @@
   "es": "Puedes dormirte. Y si no llega el sueño, también está bien. Aquí estoy.",
   "fr": "Tu peux t’endormir. Et si le sommeil ne vient pas, ce n’est pas grave. Je suis là.",
   "de": "Du darfst einschlafen. Und wenn nicht, ist es auch gut. Ich bin da.",
-  "pt-BR": "Pode dormir. Se o sono não vier, tudo bem também. Estou aqui."
+  "pt-BR": "Pode dormir. Se o sono não vier, tudo bem também. Estou aqui.",
+  "ko": "잠들어도 돼. 잠이 안 와도 돼. 내가 여기 있을게."
  },
  {
   "id": "sit.just.1",
@@ -1405,7 +1532,8 @@
   "es": "Hoy, solo sentarse. No hay nada que encontrar.",
   "fr": "Aujourd’hui, assieds-toi, simplement. Il n’y a rien à trouver.",
   "de": "Heute nur sitzen. Es gibt nichts zu finden.",
-  "pt-BR": "Hoje, apenas sente-se. Não há nada para encontrar."
+  "pt-BR": "Hoje, apenas sente-se. Não há nada para encontrar.",
+  "ko": "오늘은 그냥 앉자. 아무것도 찾아내지 않아도 돼."
  },
  {
   "id": "walk.1",
@@ -1416,7 +1544,8 @@
   "es": "Caminemos despacio. No hay que llegar a ninguna parte.",
   "fr": "Marchons lentement. Il n’y a nulle part où arriver.",
   "de": "Lass uns langsam gehen. Wir müssen nirgends ankommen.",
-  "pt-BR": "Vamos caminhar devagar. Não precisa chegar a lugar nenhum."
+  "pt-BR": "Vamos caminhar devagar. Não precisa chegar a lugar nenhum.",
+  "ko": "천천히 걷자. 어디에도 도착하지 않아도 돼."
  },
  {
   "id": "walk.2",
@@ -1427,7 +1556,8 @@
   "es": "Pie derecho. Pie izquierdo. Antes de pisar, siente el pie que se levanta.",
   "fr": "Pied droit. Pied gauche. Sens le pied qui se lève, avant qu’il se pose.",
   "de": "Rechter Fuß. Linker Fuß. Spüre den Fuß, wenn er sich hebt.",
-  "pt-BR": "Pé direito. Pé esquerdo. Antes de pisar, sinta o pé que sobe."
+  "pt-BR": "Pé direito. Pé esquerdo. Antes de pisar, sinta o pé que sobe.",
+  "ko": "오른발. 왼발. 딛기 전에, 올라가는 발을 안다."
  },
  {
   "id": "walk.3",
@@ -1438,7 +1568,8 @@
   "es": "El cuerpo camina aquí. Trae también la mente.",
   "fr": "Le corps marche ici. Amène l’esprit avec lui.",
   "de": "Der Körper geht hier. Bring den Geist mit.",
-  "pt-BR": "O corpo está caminhando aqui. Traga a mente junto."
+  "pt-BR": "O corpo está caminhando aqui. Traga a mente junto.",
+  "ko": "몸은 여기를 걷고 있구나. 마음도 데리고 오렴."
  },
  {
   "id": "back.1",
@@ -1449,7 +1580,8 @@
   "es": "La mente se fue. No la regañes. Tómala de la mano y tráela a casa.",
   "fr": "L’esprit est parti se promener. Ne le gronde pas. Prends-le par la main et ramène-le.",
   "de": "Der Geist ist fortgewandert. Schimpf nicht. Nimm ihn an der Hand und führ ihn heim.",
-  "pt-BR": "A mente saiu para passear. Não brigue. Pegue-a pela mão e traga para casa."
+  "pt-BR": "A mente saiu para passear. Não brigue. Pegue-a pela mão e traga para casa.",
+  "ko": "마음이 떠났구나. 혼내지 않아도 돼. 손을 잡고 데려오렴."
  },
  {
   "id": "back.2",
@@ -1460,7 +1592,8 @@
   "es": "¿Dónde estabas ahora mismo? Si lo sabes, ya has vuelto.",
   "fr": "Où étais-tu à l’instant ? Si tu le sais, tu es déjà chez toi.",
   "de": "Wo warst du gerade? Wenn du es weißt, bist du schon zurück.",
-  "pt-BR": "Onde você estava agora? Se sabe, já voltou para casa."
+  "pt-BR": "Onde você estava agora? Se sabe, já voltou para casa.",
+  "ko": "방금 어디에 있었니? 알았다면, 벌써 돌아온 거란다."
  },
  {
   "id": "back.3",
@@ -1471,7 +1604,8 @@
   "es": "Qué calma. Tampoco te aferres a la calma.",
   "fr": "C’est calme. Ne t’accroche pas non plus au calme.",
   "de": "Es ist still. Halte auch die Stille nicht fest.",
-  "pt-BR": "Que silêncio. Também não se agarre ao silêncio."
+  "pt-BR": "Que silêncio. Também não se agarre ao silêncio.",
+  "ko": "고요하구나. 그 고요함도 붙잡지 말렴."
  },
  {
   "id": "back.4",
@@ -1482,7 +1616,8 @@
   "es": "Si te duelen las piernas, puedes moverte. Date cuenta de que te mueves, y muévete.",
   "fr": "Si tes jambes te font mal, tu peux bouger. Sache que tu bouges, et bouge.",
   "de": "Wenn die Beine wehtun, darfst du dich bewegen. Wisse, dass du dich bewegst, und beweg dich.",
-  "pt-BR": "Se as pernas doerem, pode se mexer. Saiba que está se mexendo, e mexa."
+  "pt-BR": "Se as pernas doerem, pode se mexer. Saiba que está se mexendo, e mexa.",
+  "ko": "다리가 아프면 움직여도 돼. 움직인다는 걸 알면서 움직이렴."
  },
  {
   "id": "sit.soon",
@@ -1493,7 +1628,8 @@
   "es": "La campana sonará pronto. Quedémonos así un poco más.",
   "fr": "La cloche va bientôt sonner. Restons ainsi encore un peu.",
   "de": "Bald erklingt die Glocke. Bleiben wir noch ein wenig so.",
-  "pt-BR": "Logo o sino vai tocar. Vamos ficar assim mais um pouco."
+  "pt-BR": "Logo o sino vai tocar. Vamos ficar assim mais um pouco.",
+  "ko": "곧 종이 울린단다. 조금만 더, 이대로 있자."
  },
  {
   "id": "sit.end",
@@ -1504,7 +1640,8 @@
   "es": "¿Cuántas veces se fue la mente? Cada vez que lo notaste, ya habías vuelto a casa.",
   "fr": "Combien de fois l’esprit est-il parti ? Chaque fois que tu l’as su, tu avais déjà retrouvé la maison.",
   "de": "Wie oft ist der Geist fortgewandert? Jedes Mal, als du es bemerkt hast, warst du schon zurück.",
-  "pt-BR": "Quantas vezes a mente saiu? Cada vez que você percebeu, já tinha voltado para casa."
+  "pt-BR": "Quantas vezes a mente saiu? Cada vez que você percebeu, já tinha voltado para casa.",
+  "ko": "마음이 몇 번이나 떠났니? 떠났다는 걸 안 만큼, 너는 돌아온 거란다."
  },
  {
   "id": "sit.early",
@@ -1515,7 +1652,8 @@
   "es": "Te sentaste, y también viste las ganas de parar. Mañana, obsérvalas una respiración más.",
   "fr": "Tu as essayé de t’asseoir, et tu as aussi vu l’envie d’arrêter. Demain, regarde-la une respiration de plus.",
   "de": "Du hast dich hingesetzt und auch die Lust aufzuhören gesehen. Schau sie morgen einen Atemzug länger an.",
-  "pt-BR": "Você se sentou e também viu a vontade de parar. Amanhã, observe-a por uma respiração a mais."
+  "pt-BR": "Você se sentou e também viu a vontade de parar. Amanhã, observe-a por uma respiração a mais.",
+  "ko": "앉아 보려 했구나. 그만두고 싶은 마음도 보였지. 내일은 그 마음을, 숨 한 번만큼 더 지켜보렴."
  },
  {
   "id": "walk.end",
@@ -1526,7 +1664,8 @@
   "es": "Has llegado. En cada paso, ahí estabas.",
   "fr": "Voilà l’arrivée. À chaque pas, tu étais là.",
   "de": "Du bist angekommen. In jedem Schritt warst du da.",
-  "pt-BR": "Você chegou. Em cada passo, você esteve ali."
+  "pt-BR": "Você chegou. Em cada passo, você esteve ali.",
+  "ko": "도착했구나. 걸어온 한 걸음 한 걸음에, 네가 있었단다."
  },
  {
   "id": "sit.length",
@@ -1537,7 +1676,8 @@
   "es": "Del tiempo me ocupo yo. Tú solo siéntate.",
   "fr": "La durée, je m’en occupe. Toi, assieds-toi simplement.",
   "de": "Auf die Dauer achte ich. Du brauchst nur zu sitzen.",
-  "pt-BR": "Do tempo cuido eu. Você só precisa se sentar."
+  "pt-BR": "Do tempo cuido eu. Você só precisa se sentar.",
+  "ko": "시간은 내가 보고 있을게. 너는 앉기만 하면 돼."
  },
  {
   "id": "deed.give.1",
@@ -1548,7 +1688,8 @@
   "es": "Te vendrá a la mente alguien a quien aún no has dado las gracias. Envíale ahora un «gracias». Y no esperes nada a cambio.",
   "fr": "Une personne que tu n’as pas encore remerciée te viendra à l’esprit. Envoie-lui un « merci » maintenant. Sans rien attendre en retour.",
   "de": "Dir fällt sicher ein Mensch ein, dem du noch nie gedankt hast. Schick jetzt ein „Danke“. Und erwarte nichts zurück.",
-  "pt-BR": "Você vai se lembrar de alguém a quem ainda não agradeceu. Mande um “obrigado” agora. E não espere nada em troca."
+  "pt-BR": "Você vai se lembrar de alguém a quem ainda não agradeceu. Mande um “obrigado” agora. E não espere nada em troca.",
+  "ko": "아직 고맙다는 말을 못 한 사람이 한 명 떠오르지? 지금 ‘고마워’라고 보내렴. 대가는 바라지 말고."
  },
  {
   "id": "deed.give.2",
@@ -1559,7 +1700,8 @@
   "es": "Hoy, escucha a alguien hasta el final. Sin preparar respuesta, solo escucha. Eso también es un regalo.",
   "fr": "Aujourd’hui, écoute quelqu’un jusqu’au bout. Sans préparer de réponse, juste écouter. C’est aussi un cadeau.",
   "de": "Hör heute jemandem bis zum Ende zu. Ohne eine Antwort vorzubereiten, nur zuhören. Auch das ist ein Geschenk.",
-  "pt-BR": "Hoje, ouça alguém até o fim. Sem preparar resposta, só ouça. Isso também é um presente."
+  "pt-BR": "Hoje, ouça alguém até o fim. Sem preparar resposta, só ouça. Isso também é um presente.",
+  "ko": "오늘은 누군가의 이야기를 끝까지 들어 주렴. 대답을 준비하지 말고, 그냥 듣는 거야. 그것도 선물이란다."
  },
  {
   "id": "deed.give.3",
@@ -1570,7 +1712,8 @@
   "es": "Un asiento, o tu turno en la fila. Hoy, cede uno primero.",
   "fr": "Une place assise, ou ton tour dans la file. Aujourd’hui, cèdes-en un.",
   "de": "Ein Sitzplatz oder dein Platz in der Schlange. Lass heute einmal jemandem den Vortritt.",
-  "pt-BR": "Um assento, ou a sua vez na fila. Hoje, ceda um deles."
+  "pt-BR": "Um assento, ou a sua vez na fila. Hoje, ceda um deles.",
+  "ko": "자리든 순서든 좋아. 오늘은 하나, 먼저 양보하렴."
  },
  {
   "id": "deed.give.4",
@@ -1581,7 +1724,8 @@
   "es": "Elige algo que no uses. Deja que llegue a quien lo necesite.",
   "fr": "Choisis une chose dont tu ne te sers pas. Laisse-la aller vers quelqu’un qui en a besoin.",
   "de": "Such etwas aus, das du nicht benutzt. Lass es zu jemandem gehen, der es braucht.",
-  "pt-BR": "Escolha uma coisa que você não usa. Deixe que vá para quem precisa."
+  "pt-BR": "Escolha uma coisa que você não usa. Deixe que vá para quem precisa.",
+  "ko": "안 쓰는 물건을 하나 고르렴. 필요한 사람에게 보내 주자."
  },
  {
   "id": "deed.keep.1",
@@ -1592,7 +1736,8 @@
   "es": "Esta noche, no hables mal de nadie ausente. Si te dan ganas, cierra la boca y respira una vez.",
   "fr": "Ce soir, ne dis pas de mal des absents. Si l’envie te prend, ferme la bouche et respire une fois.",
   "de": "Sprich heute Abend über niemanden schlecht, der nicht da ist. Kommt die Lust dazu, schließ den Mund und atme einmal.",
-  "pt-BR": "Hoje à noite, não fale mal de quem não está presente. Se der vontade, feche a boca e respire uma vez."
+  "pt-BR": "Hoje à noite, não fale mal de quem não está presente. Se der vontade, feche a boca e respire uma vez.",
+  "ko": "오늘 밤은 여기 없는 사람을 흉보지 않기. 말하고 싶어지면, 입을 다물고 숨 한 번."
  },
  {
   "id": "deed.keep.2",
@@ -1603,7 +1748,8 @@
   "es": "Hoy, habla sin adornar. Solo lo que pasó, tal como pasó.",
   "fr": "Aujourd’hui, parle sans rien ajouter. Seulement ce qui s’est passé, tel que c’est arrivé.",
   "de": "Sprich heute, ohne etwas auszuschmücken. Nur das, was war, so wie es war.",
-  "pt-BR": "Hoje, fale sem aumentar nada. Só o que aconteceu, do jeito que aconteceu."
+  "pt-BR": "Hoje, fale sem aumentar nada. Só o que aconteceu, do jeito que aconteceu.",
+  "ko": "오늘은 이야기를 부풀리지 말고 말하렴. 있었던 일만, 있었던 그대로."
  },
  {
   "id": "deed.keep.3",
@@ -1614,7 +1760,8 @@
   "es": "Si entra un insecto, sácalo afuera. Hasta una vida pequeña tiene un hogar al que volver.",
   "fr": "Si un insecte entre, raccompagne-le dehors. Même une petite vie a un endroit où rentrer.",
   "de": "Kommt ein Insekt herein, bring es hinaus. Auch ein kleines Leben hat einen Ort, an den es heimkehrt.",
-  "pt-BR": "Se um inseto entrar, leve-o para fora. Até uma vida pequena tem para onde voltar."
+  "pt-BR": "Se um inseto entrar, leve-o para fora. Até uma vida pequena tem para onde voltar.",
+  "ko": "벌레가 들어오면 밖으로 내보내 주렴. 작은 생명에게도 돌아갈 곳이 있단다."
  },
  {
   "id": "deed.keep.4",
@@ -1625,7 +1772,8 @@
   "es": "Recuerda una promesa. Puede ser pequeña. Cúmplela hoy.",
   "fr": "Repense à une promesse. Une petite suffit. Tiens-la aujourd’hui.",
   "de": "Erinnere dich an ein Versprechen. Ein kleines genügt. Halte es heute.",
-  "pt-BR": "Lembre-se de uma promessa. Pode ser pequena. Cumpra hoje."
+  "pt-BR": "Lembre-se de uma promessa. Pode ser pequena. Cumpra hoje.",
+  "ko": "약속을 하나 떠올려 보렴. 작은 것도 좋아. 오늘 지키자."
  },
  {
   "id": "deed.grow.1",
@@ -1636,7 +1784,8 @@
   "es": "A cada persona con la que te cruces, dile en tu corazón: «Que estés en paz.»",
   "fr": "À chaque personne que tu croises, dis dans ton cœur : « Que tu sois en paix. »",
   "de": "Sag jedem Menschen, dem du begegnest, in deinem Herzen: „Mögest du in Frieden sein.“",
-  "pt-BR": "A cada pessoa que passar por você, diga no coração: “Que você esteja em paz.”"
+  "pt-BR": "A cada pessoa que passar por você, diga no coração: “Que você esteja em paz.”",
+  "ko": "스쳐 지나가는 사람에게 마음속으로 말해 보렴. ‘당신이 평안하기를.’"
  },
  {
   "id": "deed.grow.2",
@@ -1647,7 +1796,8 @@
   "es": "Encuentra algo bueno en alguien que te cueste. No hace falta decirlo. Basta con saberlo.",
   "fr": "Trouve une qualité chez quelqu’un avec qui c’est difficile. Pas besoin de la dire. La connaître suffit.",
   "de": "Finde etwas Gutes an jemandem, mit dem du dich schwertust. Du musst es nicht sagen. Nur wissen.",
-  "pt-BR": "Encontre uma qualidade em alguém difícil para você. Não precisa dizer. Basta saber."
+  "pt-BR": "Encontre uma qualidade em alguém difícil para você. Não precisa dizer. Basta saber.",
+  "ko": "불편한 사람의 좋은 점을 하나 찾아보렴. 말하지 않아도 돼. 알기만 하면 된단다."
  },
  {
   "id": "deed.grow.3",
@@ -1658,7 +1808,8 @@
   "es": "Antes de comer, detén las manos. Durante una respiración, piensa en quienes te trajeron esto.",
   "fr": "Avant de manger, arrête tes mains. Le temps d’une respiration, pense à ceux qui ont apporté ce repas jusqu’à toi.",
   "de": "Halte vor dem Essen die Hände still. Denk einen Atemzug lang an die Menschen, die dir das gebracht haben.",
-  "pt-BR": "Antes de comer, pare as mãos. Por uma respiração, pense em quem trouxe isso até você."
+  "pt-BR": "Antes de comer, pare as mãos. Por uma respiração, pense em quem trouxe isso até você.",
+  "ko": "먹기 전에 손을 멈추렴. 이 음식을 여기까지 가져다준 사람들을, 숨 한 번만큼 떠올려 보렴."
  },
  {
   "id": "deed.grow.4",
@@ -1669,7 +1820,8 @@
   "es": "Cuando alguien te cuente una alegría, alégrate como si fuera tuya.",
   "fr": "Quand quelqu’un te raconte une bonne nouvelle, réjouis-toi comme si c’était la tienne.",
   "de": "Wenn dir jemand etwas Schönes erzählt, freu dich, als wäre es deins.",
-  "pt-BR": "Quando alguém contar uma boa notícia, alegre-se como se fosse sua."
+  "pt-BR": "Quando alguém contar uma boa notícia, alegre-se como se fosse sua.",
+  "ko": "누군가의 기쁜 이야기를, 네 일처럼 기뻐해 주렴."
  },
  {
   "id": "deed.done",
@@ -1680,7 +1832,8 @@
   "es": "¿Se te ensanchó el pecho o se te encogió? Recuerda esa sensación.",
   "fr": "Ton cœur s’est-il ouvert ou serré ? Garde en mémoire cette sensation.",
   "de": "Wurde dir weit ums Herz oder eng? Merk dir dieses Gefühl.",
-  "pt-BR": "Seu peito se abriu ou se apertou? Guarde essa sensação."
+  "pt-BR": "Seu peito se abriu ou se apertou? Guarde essa sensação.",
+  "ko": "가슴이 넓어졌니? 좁아졌니? 그 느낌을 기억해 두렴."
  },
  {
   "id": "deed.later",
@@ -1691,7 +1844,8 @@
   "es": "Está bien. Observa la mente que dice «luego».",
   "fr": "Très bien. Regarde l’esprit qui dit « plus tard ».",
   "de": "Ist gut. Schau dir den Geist an, der „später“ sagt.",
-  "pt-BR": "Tudo bem. Observe a mente que diz “depois”."
+  "pt-BR": "Tudo bem. Observe a mente que diz “depois”.",
+  "ko": "괜찮아. ‘나중에’라고 말하는 마음을 봐 두렴."
  },
  {
   "id": "mirror.open",
@@ -1702,7 +1856,8 @@
   "es": "Miremos el día en un espejo. No es para juzgar. Si encuentras una mancha, se lava.",
   "fr": "Regardons ta journée dans un miroir. Pas pour juger. Une tache, ça se lave.",
   "de": "Lass uns den Tag im Spiegel ansehen. Nicht um zu urteilen. Findest du Schmutz, wäschst du ihn ab.",
-  "pt-BR": "Vamos olhar o dia num espelho. Não é para julgar. Se achar uma mancha, é só lavar."
+  "pt-BR": "Vamos olhar o dia num espelho. Não é para julgar. Se achar uma mancha, é só lavar.",
+  "ko": "오늘을 거울로 보자. 심판하려는 게 아니란다. 얼룩을 찾으면, 닦으면 돼."
  },
  {
   "id": "mirror.harm.ask",
@@ -1713,7 +1868,8 @@
   "es": "¿Evitaste hacer daño a los seres vivos?",
   "fr": "As-tu évité de blesser des êtres vivants ?",
   "de": "Hast du keinem Lebewesen geschadet?",
-  "pt-BR": "Você evitou ferir seres vivos?"
+  "pt-BR": "Você evitou ferir seres vivos?",
+  "ko": "살아 있는 것을 해치지 않았니?"
  },
  {
   "id": "mirror.harm.kept",
@@ -1724,7 +1880,8 @@
   "es": "Lo guardaste bien.",
   "fr": "Bien tenu.",
   "de": "Gut bewahrt.",
-  "pt-BR": "Muito bem guardado."
+  "pt-BR": "Muito bem guardado.",
+  "ko": "잘 지켰구나."
  },
  {
   "id": "mirror.harm.hard",
@@ -1735,7 +1892,8 @@
   "es": "Antes de que se moviera la mano, habrá llegado el enojo. Mañana, descubre primero el enojo.",
   "fr": "La colère était là avant que la main bouge. Demain, repère d’abord la colère.",
   "de": "Bevor sich die Hand bewegte, war der Ärger da. Entdecke morgen zuerst den Ärger.",
-  "pt-BR": "Antes de a mão se mexer, a raiva já tinha vindo. Amanhã, encontre primeiro a raiva."
+  "pt-BR": "Antes de a mão se mexer, a raiva já tinha vindo. Amanhã, encontre primeiro a raiva.",
+  "ko": "손이 움직이기 전에, 화가 와 있었을 거야. 내일은 화를 먼저 찾아보렴."
  },
  {
   "id": "mirror.take.ask",
@@ -1746,7 +1904,8 @@
   "es": "¿Evitaste tomar lo que no te dieron?",
   "fr": "As-tu évité de prendre ce qui n’était pas donné ?",
   "de": "Hast du nichts genommen, was dir nicht gegeben wurde?",
-  "pt-BR": "Você evitou pegar o que não foi dado?"
+  "pt-BR": "Você evitou pegar o que não foi dado?",
+  "ko": "남이 주지 않은 것을 가져가지는 않았니?"
  },
  {
   "id": "mirror.take.kept",
@@ -1757,7 +1916,8 @@
   "es": "Reconoce esa mente.",
   "fr": "Apprends à reconnaître cet esprit-là.",
   "de": "Lerne diesen Geist kennen.",
-  "pt-BR": "Conheça essa mente."
+  "pt-BR": "Conheça essa mente.",
+  "ko": "그 마음을 알아 두렴."
  },
  {
   "id": "mirror.take.hard",
@@ -1768,7 +1928,8 @@
   "es": "Entre «quiero» y «tomo» hay un hueco del ancho de una respiración. Mañana, quédate ahí.",
   "fr": "Entre « je veux » et « je prends », il y a un espace, large d’une respiration. Demain, tiens-toi là.",
   "de": "Zwischen Wollen und Nehmen liegt ein Spalt, einen Atemzug breit. Steh morgen dort.",
-  "pt-BR": "Entre querer e pegar há um espaço, da largura de uma respiração. Amanhã, fique ali."
+  "pt-BR": "Entre querer e pegar há um espaço, da largura de uma respiração. Amanhã, fique ali.",
+  "ko": "‘갖고 싶다’와 ‘가져간다’ 사이에 숨 한 번만큼의 틈이 있단다. 내일은 거기에 서 보렴."
  },
  {
   "id": "mirror.body.ask",
@@ -1779,7 +1940,8 @@
   "es": "¿Evitaste hacer daño a alguien con el sexo?",
   "fr": "As-tu évité de faire du mal à quelqu’un par le sexe ?",
   "de": "Hast du niemandem durch Sexualität geschadet?",
-  "pt-BR": "Você evitou ferir alguém por meio do sexo?"
+  "pt-BR": "Você evitou ferir alguém por meio do sexo?",
+  "ko": "성으로 남을 해치지 않았니?"
  },
  {
   "id": "mirror.body.kept",
@@ -1790,7 +1952,8 @@
   "es": "Qué ligereza, ¿no? El día en que guardas un precepto, el corazón pesa poco.",
   "fr": "C’est léger, n’est-ce pas ? Un précepte tenu, et le cœur est léger.",
   "de": "Leicht, nicht wahr? Ein gehaltener Vorsatz macht das Herz leicht.",
-  "pt-BR": "É leve, não é? Quando o preceito é guardado, o coração fica leve."
+  "pt-BR": "É leve, não é? Quando o preceito é guardado, o coração fica leve.",
+  "ko": "가볍지. 지킨 날은 마음이 가볍단다."
  },
  {
   "id": "mirror.body.hard",
@@ -1801,7 +1964,8 @@
   "es": "El deseo no deja ver el rostro del otro. Mañana, mira cuánto sufriría.",
   "fr": "Le désir cache le visage de l’autre. Demain, regarde sa souffrance.",
   "de": "Begierde verdeckt das Gesicht des Gegenübers. Sieh morgen auf das Leid, das dahinter entstünde.",
-  "pt-BR": "O desejo esconde o rosto da outra pessoa. Amanhã, olhe para o sofrimento dela."
+  "pt-BR": "O desejo esconde o rosto da outra pessoa. Amanhã, olhe para o sofrimento dela.",
+  "ko": "욕망은 상대의 얼굴을 안 보이게 하지. 내일은 그 사람의 괴로움 쪽을 보렴."
  },
  {
   "id": "mirror.lie.ask",
@@ -1812,7 +1976,8 @@
   "es": "¿Evitaste mentir o exagerar?",
   "fr": "As-tu évité de mentir, ou d’exagérer ?",
   "de": "Hast du nicht gelogen und nicht übertrieben?",
-  "pt-BR": "Você evitou mentir ou exagerar?"
+  "pt-BR": "Você evitou mentir ou exagerar?",
+  "ko": "거짓말하지 않았니? 이야기를 부풀리지 않았니?"
  },
  {
   "id": "mirror.lie.kept",
@@ -1823,7 +1988,8 @@
   "es": "Recto y sin vueltas.",
   "fr": "Droit et franc.",
   "de": "Gerade und aufrichtig.",
-  "pt-BR": "Reto e verdadeiro."
+  "pt-BR": "Reto e verdadeiro.",
+  "ko": "곧구나."
  },
  {
   "id": "mirror.lie.hard",
@@ -1834,7 +2000,8 @@
   "es": "Una mentira pesa, porque hay que recordarla. Mañana, carga una menos.",
   "fr": "Un mensonge pèse lourd, car il faut s’en souvenir. Demain, portes-en un de moins.",
   "de": "Eine Lüge ist schwer, weil man sie sich merken muss. Trag morgen eine weniger.",
-  "pt-BR": "Uma mentira pesa, porque é preciso se lembrar dela. Amanhã, carregue uma a menos."
+  "pt-BR": "Uma mentira pesa, porque é preciso se lembrar dela. Amanhã, carregue uma a menos.",
+  "ko": "거짓말은 기억하고 있기가 무겁단다. 내일은 그 짐을 하나 줄이렴."
  },
  {
   "id": "mirror.cloud.ask",
@@ -1845,7 +2012,8 @@
   "es": "¿Evitaste nublar la mente con alcohol?",
   "fr": "As-tu évité de troubler ton esprit avec l’alcool ?",
   "de": "Hast du deinen Geist nicht mit Alkohol getrübt?",
-  "pt-BR": "Você evitou turvar a mente com álcool?"
+  "pt-BR": "Você evitou turvar a mente com álcool?",
+  "ko": "술로 마음을 흐리지 않았니?"
  },
  {
   "id": "mirror.cloud.kept",
@@ -1856,7 +2024,8 @@
   "es": "Todo claro.",
   "fr": "C’est limpide.",
   "de": "Ganz klar.",
-  "pt-BR": "Mente clara."
+  "pt-BR": "Mente clara.",
+  "ko": "맑구나."
  },
  {
   "id": "mirror.cloud.hard",
@@ -1867,7 +2036,8 @@
   "es": "¿Qué te dolía antes de beber? Mira eso, no la copa.",
   "fr": "Qu’est-ce qui faisait mal avant de boire ? Regarde cela, pas le verre.",
   "de": "Was tat weh, bevor du getrunken hast? Schau darauf, nicht auf das Glas.",
-  "pt-BR": "O que estava doendo antes de beber? Olhe para isso, não para o copo."
+  "pt-BR": "O que estava doendo antes de beber? Olhe para isso, não para o copo.",
+  "ko": "마시기 전에, 무엇이 괴로웠니? 잔이 아니라, 그쪽을 보렴."
  },
  {
   "id": "mirror.all",
@@ -1878,7 +2048,8 @@
   "es": "Guardaste los cinco. Quienes estuvieron hoy cerca de ti no tuvieron por qué temerte. Es un gran regalo.",
   "fr": "Tu as tenu les cinq. Aujourd’hui, les personnes près de toi n’ont rien eu à craindre. C’est un grand cadeau.",
   "de": "Du hast alle fünf gehalten. Wer heute in deiner Nähe war, musste dich nicht fürchten. Das ist ein großes Geschenk.",
-  "pt-BR": "Você guardou os cinco. Quem esteve perto de você hoje não precisou ter medo. Isso é um grande presente."
+  "pt-BR": "Você guardou os cinco. Quem esteve perto de você hoje não precisou ter medo. Isso é um grande presente.",
+  "ko": "다섯 가지를 지켰구나. 오늘 네 곁에 있던 사람은, 너를 무서워하지 않아도 됐단다. 그건 큰 선물이야."
  },
  {
   "id": "mirror.some",
@@ -1889,7 +2060,8 @@
   "es": "Has dicho con sinceridad lo que te costó. Quien sabe dónde tropezó, mañana puede darse cuenta ahí.",
   "fr": "Tu as dit avec franchise ce qui a été dur. Qui sait où il a trébuché peut y faire attention demain.",
   "de": "Du hast ehrlich gesagt, was schwer war. Wer weiß, wo er gestolpert ist, kann es morgen dort bemerken.",
-  "pt-BR": "Você disse com sinceridade o que foi difícil. Quem sabe onde tropeçou consegue perceber ali amanhã."
+  "pt-BR": "Você disse com sinceridade o que foi difícil. Quem sabe onde tropeçou consegue perceber ali amanhã.",
+  "ko": "‘어려웠다’고 솔직하게 말했구나. 넘어진 곳을 아는 사람은, 내일 거기서 알아차릴 수 있단다."
  },
  {
   "id": "jar.more",
@@ -1900,7 +2072,8 @@
   "es": "Una gota es pequeña. Pero gota a gota se llena el cántaro. Vuelve mañana.",
   "fr": "Une goutte, c’est petit. Mais goutte après goutte, la jarre se remplit. Reviens demain.",
   "de": "Ein Tropfen ist klein. Doch Tropfen um Tropfen füllt sich der Krug. Komm morgen wieder.",
-  "pt-BR": "Uma gota é pequena. Mas gota a gota o jarro se enche. Volte amanhã."
+  "pt-BR": "Uma gota é pequena. Mas gota a gota o jarro se enche. Volte amanhã.",
+  "ko": "한 방울은 작지. 그래도 물독은 한 방울씩 차오른단다. 내일도 오렴."
  },
  {
   "id": "jar.none",
@@ -1911,7 +2084,8 @@
   "es": "Hoy no hay ninguna gota. Aun así, el agua reunida no ha bajado. Si te sientas ahora, ahí habrá una.",
   "fr": "Aucune goutte aujourd’hui. Pourtant, l’eau recueillie n’a pas baissé. Assieds-toi maintenant, et en voilà une.",
   "de": "Heute noch kein Tropfen. Trotzdem ist dein gesammeltes Wasser nicht weniger geworden. Setz dich jetzt, und da ist einer.",
-  "pt-BR": "Hoje não há nenhuma gota. Mesmo assim, a água reunida não diminuiu. Sente-se agora, e ela vira uma gota."
+  "pt-BR": "Hoje não há nenhuma gota. Mesmo assim, a água reunida não diminuiu. Sente-se agora, e ela vira uma gota.",
+  "ko": "오늘은 아직 한 방울도 없구나. 그래도 모인 물은 줄지 않았단다. 지금 앉으면, 그게 한 방울이 되지."
  },
  {
   "id": "jar.empty",
@@ -1922,7 +2096,8 @@
   "es": "Tu cántaro está vacío. Por eso hay sitio. Si te sientas ahora, esa será la primera gota.",
   "fr": "Ta jarre est vide. C’est pour cela qu’il y a de la place. Assieds-toi maintenant, et voilà la première goutte.",
   "de": "Dein Krug ist leer. Darum ist Platz darin. Setz dich jetzt, und das ist der erste Tropfen.",
-  "pt-BR": "O seu jarro está vazio. Por isso há espaço. Sente-se agora, e essa será a primeira gota."
+  "pt-BR": "O seu jarro está vazio. Por isso há espaço. Sente-se agora, e essa será a primeira gota.",
+  "ko": "지금 물독은 비어 있구나. 비었으니, 이제부터 담을 수 있지. 지금 앉으면, 그게 첫 한 방울이 된단다."
  },
  {
   "id": "jar.full",
@@ -1933,7 +2108,8 @@
   "es": "Tu cántaro se ha llenado. He pasado el agua a uno más grande. No se ha perdido nada.",
   "fr": "Ta jarre est pleine. J’ai versé l’eau dans une plus grande. Rien ne s’est perdu.",
   "de": "Dein Krug ist voll. Ich habe das Wasser in einen größeren gegossen. Nichts ist verloren gegangen.",
-  "pt-BR": "O seu jarro encheu. Passei a água para um maior. Nada se perdeu."
+  "pt-BR": "O seu jarro encheu. Passei a água para um maior. Nada se perdeu.",
+  "ko": "물독이 가득 찼구나. 더 큰 물독에 옮겨 두었단다. 물은 줄지 않았어."
  },
  {
   "id": "hard.ask",
@@ -1944,7 +2120,8 @@
   "es": "Qué bien que hayas venido. ¿Estás a salvo ahora?",
   "fr": "Tu as bien fait de venir. Es-tu en sécurité, là, maintenant ?",
   "de": "Gut, dass du gekommen bist. Bist du gerade in Sicherheit?",
-  "pt-BR": "Que bom que você veio. Você está em segurança agora?"
+  "pt-BR": "Que bom que você veio. Você está em segurança agora?",
+  "ko": "와 줘서 다행이구나. 지금, 너는 안전하니?"
  },
  {
   "id": "hard.safe",
@@ -1955,7 +2132,8 @@
   "es": "Entonces apoya las plantas de los pies en el suelo y respira tres veces. Estoy aquí contigo.",
   "fr": "Alors pose la plante des pieds bien à plat sur le sol. Trois respirations. Je suis là, avec toi.",
   "de": "Dann stell die Füße flach auf den Boden. Drei Atemzüge. Ich bin bei dir.",
-  "pt-BR": "Então apoie a sola dos pés no chão e respire três vezes. Estou aqui com você."
+  "pt-BR": "Então apoie a sola dos pés no chão e respire três vezes. Estou aqui com você.",
+  "ko": "그럼 발바닥을 바닥에 대고, 숨을 세 번. 나도 같이 있을게."
  },
  {
   "id": "hard.help",
@@ -1966,7 +2144,8 @@
   "es": "No te quedes a solas. Busca ahora una voz humana.",
   "fr": "Ne reste pas sans compagnie. Cherche maintenant une voix humaine.",
   "de": "Bleib nicht allein. Such jetzt eine menschliche Stimme.",
-  "pt-BR": "Não fique só. Procure agora ouvir a voz de alguém."
+  "pt-BR": "Não fique só. Procure agora ouvir a voz de alguém.",
+  "ko": "혼자 있지 말렴. 지금 바로 누군가와 이야기를 나누렴."
  },
  {
   "id": "learn.end",
@@ -1977,7 +2156,8 @@
   "es": "Si me equivoco, bórralo. Volveré a aprender de ti las veces que haga falta.",
   "fr": "Si je me trompe, efface. Je réapprendrai à te connaître autant de fois qu’il le faudra.",
   "de": "Wenn ich falsch liege, lösch es. Ich lerne dich neu kennen, so oft es nötig ist.",
-  "pt-BR": "Se eu estiver errado, apague. Eu aprendo sobre você de novo, quantas vezes for preciso."
+  "pt-BR": "Se eu estiver errado, apague. Eu aprendo sobre você de novo, quantas vezes for preciso.",
+  "ko": "틀렸으면 지우렴. 몇 번이든 다시 배울게."
  },
  {
   "id": "away.1",
@@ -1988,7 +2168,8 @@
   "es": "Ayer no nos vimos. ¿Qué tal fue tu día?",
   "fr": "Nous ne nous sommes pas vus hier. Comment s’est passée ta journée ?",
   "de": "Gestern haben wir uns nicht gesehen. Wie war dein Tag?",
-  "pt-BR": "Ontem não nos vimos. Como foi o seu dia?"
+  "pt-BR": "Ontem não nos vimos. Como foi o seu dia?",
+  "ko": "어제는 못 만났구나. 어떤 하루였니?"
  },
  {
   "id": "away.3",
@@ -1999,7 +2180,8 @@
   "es": "Tres días sin sentarte. ¿Con qué cara llegó la pereza? ¿No te decía «mañana»?",
   "fr": "Trois jours sans t’asseoir. Quel visage avait la paresse ? Ne disait-elle pas « demain » ?",
   "de": "Drei Tage ohne Sitzen. Mit welchem Gesicht kam die Trägheit? Hat sie nicht „morgen“ gesagt?",
-  "pt-BR": "Três dias sem se sentar. Com que cara a preguiça chegou? Ela não disse “amanhã”?"
+  "pt-BR": "Três dias sem se sentar. Com que cara a preguiça chegou? Ela não disse “amanhã”?",
+  "ko": "사흘 동안 앉지 않았구나. 게으른 마음은 어떤 얼굴로 왔니? ‘내일 할게’라고 하지 않았니?"
  },
  {
   "id": "away.7",
@@ -2010,7 +2192,8 @@
   "es": "Quizá la cuerda estaba demasiado tensa. Olvida las sentadas largas. Una respiración, ahora. Con eso, la práctica de hoy está hecha.",
   "fr": "La corde était peut-être trop tendue. Oublie les longues assises. Une respiration, maintenant. Et la pratique du jour est faite.",
   "de": "Vielleicht war die Saite zu straff. Vergiss das lange Sitzen. Jetzt ein Atemzug. Damit ist die Übung für heute getan.",
-  "pt-BR": "Talvez a corda estivesse esticada demais. Esqueça as sessões longas. Uma respiração, agora. Com isso, a prática de hoje está feita."
+  "pt-BR": "Talvez a corda estivesse esticada demais. Esqueça as sessões longas. Uma respiração, agora. Com isso, a prática de hoje está feita.",
+  "ko": "줄을 너무 당겼나 보구나. 오래 앉는 건 잊어도 돼. 지금, 숨 한 번. 그걸로 오늘 수행은 끝이란다."
  },
  {
   "id": "away.14",
@@ -2021,7 +2204,8 @@
   "es": "Dejemos por un tiempo el tema de sentarse. ¿Qué te ha estado pesando estos días?",
   "fr": "Laissons de côté l’assise pour un temps. Qu’est-ce qui te pèse ces jours-ci ?",
   "de": "Reden wir eine Weile nicht vom Sitzen. Was lastet in letzter Zeit auf dir?",
-  "pt-BR": "Vamos deixar de lado esse assunto de sentar por um tempo. O que tem pesado ultimamente?"
+  "pt-BR": "Vamos deixar de lado esse assunto de sentar por um tempo. O que tem pesado ultimamente?",
+  "ko": "앉는 이야기는 잠시 접어 두자. 요즘 무엇이 무겁니?"
  },
  {
   "id": "away.30",
@@ -2032,7 +2216,8 @@
   "es": "A partir de ahora te llamaré solo una vez al mes. En una noche difícil, llama a la puerta cuando quieras. Está abierta.",
   "fr": "Désormais, je ne t’appellerai qu’une fois par mois. Les soirs difficiles, frappe quand tu veux. La porte est ouverte.",
   "de": "Von nun an melde ich mich nur einmal im Monat. In einer schweren Nacht klopf jederzeit an. Die Tür steht offen.",
-  "pt-BR": "De agora em diante, vou chamar só uma vez por mês. Numa noite difícil, bata à porta quando quiser. Ela está aberta."
+  "pt-BR": "De agora em diante, vou chamar só uma vez por mês. Numa noite difícil, bata à porta quando quiser. Ela está aberta.",
+  "ko": "앞으로는 한 달에 한 번만 말을 걸게. 힘든 밤에는 언제든 문을 두드리렴. 열려 있으니까."
  },
  {
   "id": "return.1",
@@ -2043,7 +2228,8 @@
   "es": "Ya estás en casa. Qué bueno que volviste.",
   "fr": "Te revoilà. Quel bonheur que tu aies retrouvé le chemin.",
   "de": "Willkommen zu Hause. Schön, dass du zurück bist.",
-  "pt-BR": "Que bom que você voltou para casa."
+  "pt-BR": "Que bom que você voltou para casa.",
+  "ko": "어서 오렴. 잘 돌아왔구나."
  },
  {
   "id": "return.2",
@@ -2054,7 +2240,8 @@
   "es": "Quien vivía sin atención y despierta ilumina el mundo, como la luna que sale de entre las nubes.",
   "fr": "Qui était négligent et s’éveille éclaire le monde, comme la lune sortant des nuages.",
   "de": "Wer nachlässig war und aufwacht, erhellt die Welt wie der Mond, der aus den Wolken tritt.",
-  "pt-BR": "Quem andava desatento e desperta ilumina o mundo, como a lua saindo das nuvens."
+  "pt-BR": "Quem andava desatento e desperta ilumina o mundo, como a lua saindo das nuvens.",
+  "ko": "게을렀던 사람이 눈을 뜨면, 구름에서 나온 달처럼 세상을 밝힌단다."
  },
  {
   "id": "return.3",
@@ -2065,7 +2252,8 @@
   "es": "Tu cántaro está vacío. Pero el camino que anduviste no se borra. Hoy, una respiración. Empecemos por ahí.",
   "fr": "Ta jarre est vide. Mais le chemin parcouru ne s’efface pas. Aujourd’hui, une respiration. Commençons par là.",
   "de": "Dein Krug ist jetzt leer. Doch der Weg, den du gegangen bist, bleibt. Heute ein Atemzug. Fang dort an.",
-  "pt-BR": "O seu jarro está vazio. Mas o caminho que você andou não se apaga. Hoje, uma respiração. Comece por aí."
+  "pt-BR": "O seu jarro está vazio. Mas o caminho que você andou não se apaga. Hoje, uma respiração. Comece por aí.",
+  "ko": "물독은 비었구나. 그래도 걸어온 길은 사라지지 않는단다. 오늘은 숨 한 번. 거기서부터 시작하자."
  },
  {
   "id": "offer.first",
@@ -2076,7 +2264,8 @@
   "es": "Ya se ha juntado una gota. ¿Quieres ver un camino más profundo? Empezar no cuesta nada.",
   "fr": "Une goutte s’est formée. Veux-tu voir un chemin plus profond ? Commencer ne coûte rien.",
   "de": "Ein Tropfen ist zusammengekommen. Möchtest du auch einen tieferen Weg sehen? Der Anfang kostet nichts.",
-  "pt-BR": "Uma gota já se juntou. Quer ver um caminho mais profundo? Começar não custa nada."
+  "pt-BR": "Uma gota já se juntou. Quer ver um caminho mais profundo? Começar não custa nada.",
+  "ko": "한 방울 모였구나. 더 깊은 길도 볼래? 처음에는 돈이 들지 않는단다."
  },
  {
   "id": "offer.compare",
@@ -2087,7 +2276,8 @@
   "es": "Las enseñanzas y las campanas son gratis para siempre. Más allá hay un camino para quien quiera sentarse más a fondo.",
   "fr": "Les enseignements et les cloches restent gratuits pour toujours. Au-delà, il y a un chemin pour qui veut méditer plus profondément.",
   "de": "Die Lehren und die Glocken bleiben immer kostenlos. Dahinter liegt ein Weg für alle, die tiefer sitzen möchten.",
-  "pt-BR": "Os ensinamentos e os sinos são sempre gratuitos. Além deles há um caminho para quem quer se aprofundar ao sentar."
+  "pt-BR": "Os ensinamentos e os sinos são sempre gratuitos. Além deles há um caminho para quem quer se aprofundar ao sentar.",
+  "ko": "가르침과 종은 언제나 무료란다. 더 깊이 앉고 싶은 사람에게, 이다음 길이 있지."
  },
  {
   "id": "offer.remind",
@@ -2098,7 +2288,8 @@
   "es": "Para que no se te olvide, te avisaré antes de que termine.",
   "fr": "Pour que tu n’oublies pas, je te préviendrai avant la fin.",
   "de": "Damit du es nicht vergisst, sage ich dir Bescheid, bevor es endet.",
-  "pt-BR": "Para você não esquecer, eu aviso antes de terminar."
+  "pt-BR": "Para você não esquecer, eu aviso antes de terminar.",
+  "ko": "잊지 않도록, 끝나기 전에 내가 알려 줄게."
  },
  {
   "id": "offer.stay",
@@ -2109,7 +2300,8 @@
   "es": "Muy bien. Puedes recorrer el camino tal como estás. Mañana por la mañana también vendré.",
   "fr": "Très bien. Tu peux suivre le chemin tel que tu es. Je viendrai aussi demain matin.",
   "de": "Gut. Du kannst den Weg gehen, so wie es jetzt ist. Morgen früh komme ich wieder.",
-  "pt-BR": "Tudo bem. Dá para trilhar o caminho assim mesmo. Amanhã de manhã eu venho também."
+  "pt-BR": "Tudo bem. Dá para trilhar o caminho assim mesmo. Amanhã de manhã eu venho também.",
+  "ko": "괜찮아. 지금 이대로도 길은 걸을 수 있단다. 내일 아침에도 올게."
  },
  {
   "id": "offer.ten",
@@ -2120,7 +2312,8 @@
   "es": "Diez días caminando juntos. Ya empiezo a conocerte un poco.",
   "fr": "Dix jours que nous marchons ensemble. Je commence à te connaître un peu.",
   "de": "Zehn Tage sind wir zusammen gegangen. Langsam lerne ich dich ein wenig kennen.",
-  "pt-BR": "Dez dias caminhando juntos. Já começo a conhecer você um pouco."
+  "pt-BR": "Dez dias caminhando juntos. Já começo a conhecer você um pouco.",
+  "ko": "열흘을 같이 걸었구나. 네가 어떤 사람인지, 조금 보이기 시작했단다."
  },
  {
   "id": "offer.plan",
@@ -2131,7 +2324,8 @@
   "es": "Con la práctica breve, el camino es el mismo. Si quieres sentarte más a fondo, te guiaré cada día.",
   "fr": "La pratique courte suit le même chemin. Si tu veux aller plus profond, je te guiderai chaque jour.",
   "de": "Auch die kurze Übung ist derselbe Weg. Wenn du tiefer sitzen möchtest, leite ich dich jeden Tag.",
-  "pt-BR": "Com a prática curta, o caminho é o mesmo. Se quiser se aprofundar, eu guio você todos os dias."
+  "pt-BR": "Com a prática curta, o caminho é o mesmo. Se quiser se aprofundar, eu guio você todos os dias.",
+  "ko": "짧은 수행만으로도 길은 같단다. 더 깊이 앉고 싶다면, 내가 매일 이끌어 줄게."
  },
  {
   "id": "offer.ending",
@@ -2142,7 +2336,8 @@
   "es": "Tus días gratis terminan pronto. ¿Quieres continuar? Aunque lo dejes, puedes seguir el camino.",
   "fr": "Tes jours gratuits s’achèvent bientôt. Veux-tu continuer ? Si tu arrêtes, le chemin te reste ouvert.",
   "de": "Deine kostenlosen Tage enden bald. Möchtest du weitermachen? Auch wenn du aufhörst, kannst du den Weg gehen.",
-  "pt-BR": "Os dias gratuitos terminam em breve. Quer continuar? Mesmo que pare, dá para seguir o caminho."
+  "pt-BR": "Os dias gratuitos terminam em breve. Quer continuar? Mesmo que pare, dá para seguir o caminho.",
+  "ko": "곧 무료 기간이 끝난단다. 계속할래? 그만두어도, 길은 걸을 수 있어."
  },
  {
   "id": "offer.renew",
@@ -2153,7 +2348,8 @@
   "es": "Tu año se renueva pronto. ¿Quieres continuar? Aunque lo dejes, el cántaro y las campanas se quedan.",
   "fr": "Ton année se renouvelle bientôt. Veux-tu continuer ? Si tu arrêtes, ta jarre et les cloches restent.",
   "de": "Dein Jahr verlängert sich bald. Möchtest du weitermachen? Auch wenn du aufhörst, bleiben Krug und Glocken.",
-  "pt-BR": "O seu ano será renovado em breve. Quer continuar? Mesmo que pare, o jarro e os sinos continuam."
+  "pt-BR": "O seu ano será renovado em breve. Quer continuar? Mesmo que pare, o jarro e os sinos continuam.",
+  "ko": "곧 일 년 치가 갱신된단다. 계속할래? 그만두어도, 물독과 종은 그대로란다."
  },
  {
   "id": "hundred.1",
@@ -2164,7 +2360,8 @@
   "es": "Al principio te llamaba yo. Últimamente te das cuenta antes de que te llame.",
   "fr": "Au début, c’est moi qui t’appelais. Maintenant, tu remarques avant que j’appelle.",
   "de": "Am Anfang habe ich dich gerufen. Inzwischen merkst du es, bevor ich rufe.",
-  "pt-BR": "No começo, era eu que chamava você. Agora você percebe antes que eu chame."
+  "pt-BR": "No começo, era eu que chamava você. Agora você percebe antes que eu chame.",
+  "ko": "처음에는 내가 불렀지. 요즘은 부르기도 전에 네가 먼저 알아차리는구나."
  },
  {
   "id": "hundred.2",
@@ -2175,7 +2372,8 @@
   "es": "Pero el camino no termina aquí. Sigamos juntos hasta que el corazón que se aferra se haya ablandado del todo.",
   "fr": "Mais le chemin ne s’arrête pas là. Marchons ensemble jusqu’à ce que le cœur qui s’agrippe se soit tout à fait adouci.",
   "de": "Doch der Weg endet hier nicht. Gehen wir weiter, bis das klammernde Herz ganz weich geworden ist.",
-  "pt-BR": "Mas o caminho não termina aqui. Vamos seguir juntos até o coração apegado se abrandar por inteiro."
+  "pt-BR": "Mas o caminho não termina aqui. Vamos seguir juntos até o coração apegado se abrandar por inteiro.",
+  "ko": "그래도 길은 여기서 끝나지 않는단다. 매달리는 마음이 다 풀릴 때까지, 같이 걷자."
  },
  {
   "id": "hundred.3",
@@ -2186,7 +2384,8 @@
   "es": "El agua que rebosa, compártela. La próxima vez, siéntate con alguien.",
   "fr": "Partage l’eau qui déborde. La prochaine fois, asseyez-vous à deux.",
   "de": "Was überfließt, teile mit jemandem. Nächstes Mal sitzt zu zweit.",
-  "pt-BR": "Reparta a água que transbordar. Da próxima vez, sente-se com alguém."
+  "pt-BR": "Reparta a água que transbordar. Da próxima vez, sente-se com alguém.",
+  "ko": "넘친 물은 누군가에게 나누어 주렴. 이번에는 둘이서 앉자."
  },
  {
   "id": "ui.next",
@@ -2197,7 +2396,8 @@
   "es": "Continuar",
   "fr": "Continuer",
   "de": "Weiter",
-  "pt-BR": "Continuar"
+  "pt-BR": "Continuar",
+  "ko": "계속하기"
  },
  {
   "id": "ui.yes",
@@ -2208,7 +2408,8 @@
   "es": "Sí, ven",
   "fr": "Oui, viens",
   "de": "Ja, komm",
-  "pt-BR": "Sim, venha"
+  "pt-BR": "Sim, venha",
+  "ko": "네, 와 주세요"
  },
  {
   "id": "ui.notnow",
@@ -2219,7 +2420,8 @@
   "es": "Ahora no",
   "fr": "Pas maintenant",
   "de": "Jetzt nicht",
-  "pt-BR": "Agora não"
+  "pt-BR": "Agora não",
+  "ko": "지금은 괜찮아요"
  },
  {
   "id": "ui.later",
@@ -2230,7 +2432,8 @@
   "es": "Más tarde",
   "fr": "Plus tard",
   "de": "Später",
-  "pt-BR": "Mais tarde"
+  "pt-BR": "Mais tarde",
+  "ko": "나중에"
  },
  {
   "id": "ui.aware",
@@ -2241,7 +2444,8 @@
   "es": "Me di cuenta",
   "fr": "J’ai remarqué",
   "de": "Gerade bemerkt",
-  "pt-BR": "Percebi"
+  "pt-BR": "Percebi",
+  "ko": "지금 알아차렸어요"
  },
  {
   "id": "ui.listen",
@@ -2252,7 +2456,8 @@
   "es": "Escuchar",
   "fr": "Écouter",
   "de": "Anhören",
-  "pt-BR": "Ouvir"
+  "pt-BR": "Ouvir",
+  "ko": "법문 읽기"
  },
  {
   "id": "ui.again",
@@ -2263,7 +2468,8 @@
   "es": "Escuchar otra vez",
   "fr": "Réécouter",
   "de": "Noch einmal hören",
-  "pt-BR": "Ouvir de novo"
+  "pt-BR": "Ouvir de novo",
+  "ko": "다시 듣기"
  },
  {
   "id": "ui.sit",
@@ -2274,7 +2480,8 @@
   "es": "Sentarme",
   "fr": "M’asseoir",
   "de": "Sitzen",
-  "pt-BR": "Sentar"
+  "pt-BR": "Sentar",
+  "ko": "앉기"
  },
  {
   "id": "ui.walkbtn",
@@ -2285,7 +2492,8 @@
   "es": "Caminar",
   "fr": "Marcher",
   "de": "Gehen",
-  "pt-BR": "Caminhar"
+  "pt-BR": "Caminhar",
+  "ko": "걷기"
  },
  {
   "id": "ui.show",
@@ -2296,7 +2504,8 @@
   "es": "Muéstrame",
   "fr": "Montre-moi",
   "de": "Zeig mir",
-  "pt-BR": "Me mostre"
+  "pt-BR": "Me mostre",
+  "ko": "보여 주세요"
  },
  {
   "id": "ui.done",
@@ -2307,7 +2516,8 @@
   "es": "Hecho",
   "fr": "C’est fait",
   "de": "Erledigt",
-  "pt-BR": "Feito"
+  "pt-BR": "Feito",
+  "ko": "했어요"
  },
  {
   "id": "ui.another",
@@ -2318,7 +2528,8 @@
   "es": "Otra cosa",
   "fr": "Une autre",
   "de": "Etwas anderes",
-  "pt-BR": "Outra"
+  "pt-BR": "Outra",
+  "ko": "다른 걸로"
  },
  {
   "id": "ui.look",
@@ -2329,7 +2540,8 @@
   "es": "Repasar los preceptos",
   "fr": "Revoir les préceptes",
   "de": "Vorsätze ansehen",
-  "pt-BR": "Rever os preceitos"
+  "pt-BR": "Rever os preceitos",
+  "ko": "오계 돌아보기"
  },
  {
   "id": "ui.kept",
@@ -2340,7 +2552,8 @@
   "es": "Lo cumplí",
   "fr": "J’ai tenu",
   "de": "Gehalten",
-  "pt-BR": "Consegui"
+  "pt-BR": "Consegui",
+  "ko": "지켰어요"
  },
  {
   "id": "ui.hard",
@@ -2351,7 +2564,8 @@
   "es": "Me costó",
   "fr": "C’était dur",
   "de": "War schwer",
-  "pt-BR": "Foi difícil"
+  "pt-BR": "Foi difícil",
+  "ko": "어려웠어요"
  },
  {
   "id": "ui.stop",
@@ -2362,7 +2576,8 @@
   "es": "Parar aquí",
   "fr": "M’arrêter ici",
   "de": "Hier aufhören",
-  "pt-BR": "Parar aqui"
+  "pt-BR": "Parar aqui",
+  "ko": "그만하기"
  },
  {
   "id": "ui.hardnow",
@@ -2373,7 +2588,8 @@
   "es": "Lo estoy pasando mal",
   "fr": "Ça ne va pas",
   "de": "Mir geht’s schlecht",
-  "pt-BR": "Está difícil agora"
+  "pt-BR": "Está difícil agora",
+  "ko": "지금 힘들어요"
  },
  {
   "id": "ui.safe",
@@ -2384,7 +2600,8 @@
   "es": "Estoy a salvo",
   "fr": "Je suis en sécurité",
   "de": "Ich bin in Sicherheit",
-  "pt-BR": "Estou em segurança"
+  "pt-BR": "Estou em segurança",
+  "ko": "안전해요"
  },
  {
   "id": "ui.help",
@@ -2395,7 +2612,8 @@
   "es": "Necesito ayuda",
   "fr": "J’ai besoin d’aide",
   "de": "Ich brauche Hilfe",
-  "pt-BR": "Preciso de ajuda"
+  "pt-BR": "Preciso de ajuda",
+  "ko": "도움이 필요해요"
  },
  {
   "id": "ui.menu",
@@ -2406,7 +2624,8 @@
   "es": "Menú",
   "fr": "Menu",
   "de": "Menü",
-  "pt-BR": "Menu"
+  "pt-BR": "Menu",
+  "ko": "메뉴"
  },
  {
   "id": "ui.voiceon",
@@ -2417,7 +2636,8 @@
   "es": "Activar la voz",
   "fr": "Activer la voix",
   "de": "Stimme an",
-  "pt-BR": "Ativar a voz"
+  "pt-BR": "Ativar a voz",
+  "ko": "소리 켜기"
  },
  {
   "id": "ui.voiceoff",
@@ -2428,7 +2648,8 @@
   "es": "Silenciar la voz",
   "fr": "Couper la voix",
   "de": "Stimme aus",
-  "pt-BR": "Desativar a voz"
+  "pt-BR": "Desativar a voz",
+  "ko": "소리 끄기"
  },
  {
   "id": "ui.close",
@@ -2439,7 +2660,8 @@
   "es": "Cerrar",
   "fr": "Fermer",
   "de": "Schließen",
-  "pt-BR": "Fechar"
+  "pt-BR": "Fechar",
+  "ko": "닫기"
  },
  {
   "id": "ui.jar",
@@ -2450,7 +2672,8 @@
   "es": "Tu cántaro",
   "fr": "Ta jarre",
   "de": "Dein Krug",
-  "pt-BR": "Seu jarro"
+  "pt-BR": "Seu jarro",
+  "ko": "물독"
  },
  {
   "id": "ui.days",
@@ -2461,7 +2684,8 @@
   "es": "Días de práctica",
   "fr": "Jours de pratique",
   "de": "Übungstage",
-  "pt-BR": "Dias de prática"
+  "pt-BR": "Dias de prática",
+  "ko": "수행한 날"
  },
  {
   "id": "ui.learned",
@@ -2472,7 +2696,8 @@
   "es": "Lo que sabe de ti",
   "fr": "Ce qu’il sait de toi",
   "de": "Was er über dich weiß",
-  "pt-BR": "O que sabe de você"
+  "pt-BR": "O que sabe de você",
+  "ko": "노스님이 기억하는 것"
  },
  {
   "id": "ui.forget",
@@ -2483,7 +2708,8 @@
   "es": "Borrar",
   "fr": "Effacer",
   "de": "Löschen",
-  "pt-BR": "Apagar"
+  "pt-BR": "Apagar",
+  "ko": "지우기"
  },
  {
   "id": "ui.minutes",
@@ -2494,7 +2720,8 @@
   "es": "min",
   "fr": "min",
   "de": "min",
-  "pt-BR": "min"
+  "pt-BR": "min",
+  "ko": "분"
  },
  {
   "id": "ui.path",
@@ -2505,7 +2732,8 @@
   "es": "El camino sentado",
   "fr": "La voie de l’assise",
   "de": "Der Weg des Sitzens",
-  "pt-BR": "O caminho de sentar"
+  "pt-BR": "O caminho de sentar",
+  "ko": "명상의 길"
  },
  {
   "id": "ui.w.words",
@@ -2516,7 +2744,8 @@
   "es": "Palabras de alguien",
   "fr": "Des mots entendus",
   "de": "Worte von anderen",
-  "pt-BR": "Palavras de alguém"
+  "pt-BR": "Palavras de alguém",
+  "ko": "누군가의 말"
  },
  {
   "id": "ui.w.work",
@@ -2527,7 +2756,8 @@
   "es": "Trabajo",
   "fr": "Le travail",
   "de": "Arbeit",
-  "pt-BR": "Trabalho"
+  "pt-BR": "Trabalho",
+  "ko": "일"
  },
  {
   "id": "ui.w.future",
@@ -2538,7 +2768,8 @@
   "es": "El futuro",
   "fr": "L’avenir",
   "de": "Die Zukunft",
-  "pt-BR": "O futuro"
+  "pt-BR": "O futuro",
+  "ko": "앞날 걱정"
  },
  {
   "id": "ui.w.blame",
@@ -2549,7 +2780,8 @@
   "es": "Me culpo",
   "fr": "Je m’en veux",
   "de": "Selbstvorwürfe",
-  "pt-BR": "Eu me culpo"
+  "pt-BR": "Eu me culpo",
+  "ko": "나를 탓하는 마음"
  },
  {
   "id": "ui.w.sleep",
@@ -2560,7 +2792,8 @@
   "es": "No puedo dormir",
   "fr": "Je dors mal",
   "de": "Schlaflos",
-  "pt-BR": "Não consigo dormir"
+  "pt-BR": "Não consigo dormir",
+  "ko": "잠이 안 와요"
  },
  {
   "id": "ui.w.none",
@@ -2571,7 +2804,8 @@
   "es": "Nada en especial",
   "fr": "Rien de spécial",
   "de": "Nichts Besonderes",
-  "pt-BR": "Nada em especial"
+  "pt-BR": "Nada em especial",
+  "ko": "딱히 없어요"
  },
  {
   "id": "ui.l.never",
@@ -2582,7 +2816,8 @@
   "es": "Nunca",
   "fr": "Jamais",
   "de": "Noch nie",
-  "pt-BR": "Nunca"
+  "pt-BR": "Nunca",
+  "ko": "처음이에요"
  },
  {
   "id": "ui.l.sometimes",
@@ -2593,7 +2828,8 @@
   "es": "A veces",
   "fr": "Parfois",
   "de": "Manchmal",
-  "pt-BR": "Às vezes"
+  "pt-BR": "Às vezes",
+  "ko": "가끔 해요"
  },
  {
   "id": "ui.l.daily",
@@ -2604,7 +2840,8 @@
   "es": "Cada día",
   "fr": "Chaque jour",
   "de": "Jeden Tag",
-  "pt-BR": "Todo dia"
+  "pt-BR": "Todo dia",
+  "ko": "매일 해요"
  },
  {
   "id": "ui.p.work",
@@ -2615,7 +2852,8 @@
   "es": "En el trabajo",
   "fr": "Au travail",
   "de": "Bei der Arbeit",
-  "pt-BR": "No trabalho"
+  "pt-BR": "No trabalho",
+  "ko": "회사"
  },
  {
   "id": "ui.p.school",
@@ -2626,7 +2864,8 @@
   "es": "En clase",
   "fr": "À l’école",
   "de": "In der Schule",
-  "pt-BR": "Na escola"
+  "pt-BR": "Na escola",
+  "ko": "학교"
  },
  {
   "id": "ui.p.family",
@@ -2637,7 +2876,8 @@
   "es": "En casa, en familia",
   "fr": "Chez moi, en famille",
   "de": "Daheim mit Familie",
-  "pt-BR": "Em casa, com a família"
+  "pt-BR": "Em casa, com a família",
+  "ko": "집, 가족과 함께"
  },
  {
   "id": "ui.p.alone",
@@ -2648,7 +2888,8 @@
   "es": "A solas",
   "fr": "En solitaire",
   "de": "Für mich allein",
-  "pt-BR": "A sós"
+  "pt-BR": "A sós",
+  "ko": "혼자"
  },
  {
   "id": "ui.m.words",
@@ -2659,7 +2900,8 @@
   "es": "Más meditación de la bondad",
   "fr": "Davantage de méditation de bienveillance",
   "de": "Mehr Meditation der Güte",
-  "pt-BR": "Mais meditação da bondade"
+  "pt-BR": "Mais meditação da bondade",
+  "ko": "자비 명상을 더 많이 할게"
  },
  {
   "id": "ui.m.work",
@@ -2670,7 +2912,8 @@
   "es": "Por la noche, llamo de vuelta a la mente que se fue al mañana",
   "fr": "Le soir, je rappelle l’esprit parti vers demain",
   "de": "Abends rufe ich den Geist aus dem Morgen zurück",
-  "pt-BR": "À noite, chamo de volta a mente que foi para o amanhã"
+  "pt-BR": "À noite, chamo de volta a mente que foi para o amanhã",
+  "ko": "밤에, 내일로 간 마음을 불러올게"
  },
  {
   "id": "ui.m.future",
@@ -2681,7 +2924,8 @@
   "es": "Por la noche, llamo de vuelta a la mente que se fue al mañana",
   "fr": "Le soir, je rappelle l’esprit parti vers demain",
   "de": "Abends rufe ich den Geist aus dem Morgen zurück",
-  "pt-BR": "À noite, chamo de volta a mente que foi para o amanhã"
+  "pt-BR": "À noite, chamo de volta a mente que foi para o amanhã",
+  "ko": "밤에, 내일로 간 마음을 불러올게"
  },
  {
   "id": "ui.m.blame",
@@ -2692,7 +2936,8 @@
   "es": "Más meditación de la bondad",
   "fr": "Davantage de méditation de bienveillance",
   "de": "Mehr Meditation der Güte",
-  "pt-BR": "Mais meditação da bondade"
+  "pt-BR": "Mais meditação da bondade",
+  "ko": "자비 명상을 더 많이 할게"
  },
  {
   "id": "ui.m.sleep",
@@ -2703,7 +2948,8 @@
   "es": "Por la noche, una práctica para hacer en la cama",
   "fr": "Le soir, une pratique en position allongée",
   "de": "Abends eine Übung im Liegen",
-  "pt-BR": "À noite, uma prática em posição deitada"
+  "pt-BR": "À noite, uma prática em posição deitada",
+  "ko": "밤에는 누워서 하는 명상으로 할게"
  },
  {
   "id": "ui.m.none",
@@ -2714,7 +2960,8 @@
   "es": "Desde aquí iré alargando tus sentadas",
   "fr": "À partir d’ici, j’allongerai tes assises",
   "de": "Von hier an verlängere ich dein Sitzen",
-  "pt-BR": "A partir daqui, vou aumentar o tempo sentado"
+  "pt-BR": "A partir daqui, vou aumentar o tempo sentado",
+  "ko": "앉는 시간을 여기서부터 늘릴게"
  },
  {
   "id": "ui.m.level",
@@ -2725,7 +2972,8 @@
   "es": "Desde aquí iré alargando tus sentadas",
   "fr": "À partir d’ici, j’allongerai tes assises",
   "de": "Von hier an verlängere ich dein Sitzen",
-  "pt-BR": "A partir daqui, vou aumentar o tempo sentado"
+  "pt-BR": "A partir daqui, vou aumentar o tempo sentado",
+  "ko": "앉는 시간을 여기서부터 늘릴게"
  },
  {
   "id": "ui.m.place",
@@ -2736,7 +2984,8 @@
   "es": "Te doy prácticas que se puedan hacer en ese lugar",
   "fr": "Je te donne des pratiques adaptées à ce lieu",
   "de": "Ich gebe dir Übungen, die an diesen Ort passen",
-  "pt-BR": "Dou a você práticas que cabem nesse lugar"
+  "pt-BR": "Dou a você práticas que cabem nesse lugar",
+  "ko": "그곳에서 할 수 있는 수행을 건넬게"
  },
  {
   "id": "ui.m.hard",
@@ -2747,7 +2996,8 @@
   "es": "Este será el precepto de mañana",
   "fr": "Ce sera le précepte de demain",
   "de": "Das wird der Vorsatz für morgen",
-  "pt-BR": "Este será o preceito de amanhã"
+  "pt-BR": "Este será o preceito de amanhã",
+  "ko": "내일의 계는 이걸로 할게"
  },
  {
   "id": "ui.m.bell",
@@ -2758,7 +3008,8 @@
   "es": "Ajusto las campanas a tus horas",
   "fr": "Je déplace les cloches selon ton rythme",
   "de": "Ich passe die Glockenzeiten an dich an",
-  "pt-BR": "Ajusto os horários dos sinos para você"
+  "pt-BR": "Ajusto os horários dos sinos para você",
+  "ko": "종 치는 시간을 너에게 맞출게"
  },
  {
   "id": "ui.k.first",
@@ -2769,7 +3020,8 @@
   "es": "Lo del primer día",
   "fr": "Choisi le premier jour",
   "de": "Am ersten Tag getippt",
-  "pt-BR": "Toque do primeiro dia"
+  "pt-BR": "Toque do primeiro dia",
+  "ko": "첫날에 누른 것"
  },
  {
   "id": "ui.k.level",
@@ -2780,7 +3032,8 @@
   "es": "Meditación",
   "fr": "Méditation",
   "de": "Meditation",
-  "pt-BR": "Meditação"
+  "pt-BR": "Meditação",
+  "ko": "명상"
  },
  {
   "id": "ui.k.place",
@@ -2791,7 +3044,8 @@
   "es": "Dónde pasas el día",
   "fr": "Ton lieu principal",
   "de": "Wo du meist bist",
-  "pt-BR": "Onde passa o dia"
+  "pt-BR": "Onde passa o dia",
+  "ko": "가장 오래 있는 곳"
  },
  {
   "id": "ui.k.hard",
@@ -2802,7 +3056,8 @@
   "es": "Un precepto difícil",
   "fr": "Un précepte difficile",
   "de": "Ein schwerer Vorsatz",
-  "pt-BR": "Um preceito difícil"
+  "pt-BR": "Um preceito difícil",
+  "ko": "어려웠던 계"
  },
  {
   "id": "ui.k.bell",
@@ -2813,7 +3068,8 @@
   "es": "Cuándo te diste cuenta",
   "fr": "Quand tu l’as remarqué",
   "de": "Wann du es bemerktest",
-  "pt-BR": "Quando você percebeu"
+  "pt-BR": "Quando você percebeu",
+  "ko": "알아차린 시간"
  },
  {
   "id": "ui.s.harm",
@@ -2824,7 +3080,8 @@
   "es": "No hacer daño",
   "fr": "Ne pas blesser",
   "de": "Nicht schaden",
-  "pt-BR": "Não ferir"
+  "pt-BR": "Não ferir",
+  "ko": "살아 있는 존재를 해치지 않기"
  },
  {
   "id": "ui.s.take",
@@ -2835,7 +3092,8 @@
   "es": "No tomar",
   "fr": "Ne pas prendre",
   "de": "Nicht nehmen",
-  "pt-BR": "Não pegar"
+  "pt-BR": "Não pegar",
+  "ko": "훔치지 않기"
  },
  {
   "id": "ui.s.body",
@@ -2846,7 +3104,8 @@
   "es": "No dañar con el sexo",
   "fr": "Aucun tort par le sexe",
   "de": "Sexuell nicht schaden",
-  "pt-BR": "Não ferir pelo sexo"
+  "pt-BR": "Não ferir pelo sexo",
+  "ko": "성으로 해치지 않기"
  },
  {
   "id": "ui.s.lie",
@@ -2857,7 +3116,8 @@
   "es": "No mentir",
   "fr": "Ne pas mentir",
   "de": "Nicht lügen",
-  "pt-BR": "Não mentir"
+  "pt-BR": "Não mentir",
+  "ko": "거짓말하지 않기"
  },
  {
   "id": "ui.s.cloud",
@@ -2868,7 +3128,8 @@
   "es": "No nublar la mente",
   "fr": "Garder l’esprit clair",
   "de": "Geist nicht trüben",
-  "pt-BR": "Não turvar a mente"
+  "pt-BR": "Não turvar a mente",
+  "ko": "술로 흐리지 않기"
  },
  {
   "id": "ui.medicine",
@@ -2879,7 +3140,8 @@
   "es": "Los medicamentos que te recetó tu médico no forman parte de esto. Sigue tomándolos.",
   "fr": "Les médicaments prescrits par ton médecin ne sont pas concernés. Continue à les prendre.",
   "de": "Ärztlich verordnete Medikamente gehören nicht dazu. Nimm sie weiter ein.",
-  "pt-BR": "Os remédios receitados pelo seu médico não fazem parte disso. Continue tomando."
+  "pt-BR": "Os remédios receitados pelo seu médico não fazem parte disso. Continue tomando.",
+  "ko": "의사가 처방한 약은 여기에 들어가지 않습니다. 계속 드세요."
  },
  {
   "id": "ui.g.give",
@@ -2890,7 +3152,8 @@
   "es": "Dar",
   "fr": "Donner",
   "de": "Geben",
-  "pt-BR": "Dar"
+  "pt-BR": "Dar",
+  "ko": "베풀기"
  },
  {
   "id": "ui.g.keep",
@@ -2901,7 +3164,8 @@
   "es": "Guardar",
   "fr": "Préserver",
   "de": "Bewahren",
-  "pt-BR": "Guardar"
+  "pt-BR": "Guardar",
+  "ko": "지키기"
  },
  {
   "id": "ui.g.grow",
@@ -2912,7 +3176,8 @@
   "es": "Cultivar",
   "fr": "Cultiver",
   "de": "Entfalten",
-  "pt-BR": "Cultivar"
+  "pt-BR": "Cultivar",
+  "ko": "기르기"
  },
  {
   "id": "ui.week",
@@ -2923,7 +3188,8 @@
   "es": "Bondades de la semana",
   "fr": "Le bien de la semaine",
   "de": "Gute Taten der Woche",
-  "pt-BR": "Boas ações da semana"
+  "pt-BR": "Boas ações da semana",
+  "ko": "이번 주 선행"
  },
  {
   "id": "ui.t.breath",
@@ -2934,7 +3200,8 @@
   "es": "La respiración",
   "fr": "Le souffle",
   "de": "Der Atem",
-  "pt-BR": "A respiração"
+  "pt-BR": "A respiração",
+  "ko": "숨 알기"
  },
  {
   "id": "ui.t.body",
@@ -2945,7 +3212,8 @@
   "es": "El cuerpo",
   "fr": "Le corps",
   "de": "Der Körper",
-  "pt-BR": "O corpo"
+  "pt-BR": "O corpo",
+  "ko": "몸 보기"
  },
  {
   "id": "ui.t.feel",
@@ -2956,7 +3224,8 @@
   "es": "Las sensaciones",
   "fr": "Les ressentis",
   "de": "Empfindungen",
-  "pt-BR": "As sensações"
+  "pt-BR": "As sensações",
+  "ko": "느낌 보기"
  },
  {
   "id": "ui.t.mind",
@@ -2967,7 +3236,8 @@
   "es": "La mente",
   "fr": "L’esprit",
   "de": "Der Geist",
-  "pt-BR": "A mente"
+  "pt-BR": "A mente",
+  "ko": "마음 보기"
  },
  {
   "id": "ui.t.kind",
@@ -2978,7 +3248,8 @@
   "es": "Bondad",
   "fr": "Bienveillance",
   "de": "Güte",
-  "pt-BR": "Bondade"
+  "pt-BR": "Bondade",
+  "ko": "자비"
  },
  {
   "id": "ui.t.rest",
@@ -2989,7 +3260,8 @@
   "es": "Acostarse",
   "fr": "S’allonger",
   "de": "Liegen",
-  "pt-BR": "Deitar"
+  "pt-BR": "Deitar",
+  "ko": "눕기"
  },
  {
   "id": "ui.t.just",
@@ -3000,7 +3272,8 @@
   "es": "Solo sentarse",
   "fr": "Juste s’asseoir",
   "de": "Einfach sitzen",
-  "pt-BR": "Só sentar"
+  "pt-BR": "Só sentar",
+  "ko": "그냥 앉기"
  },
  {
   "id": "ui.t.walk",
@@ -3011,7 +3284,8 @@
   "es": "Caminata consciente",
   "fr": "Marche méditative",
   "de": "Gehmeditation",
-  "pt-BR": "Meditação andando"
+  "pt-BR": "Meditação andando",
+  "ko": "걷기 명상"
  },
  {
   "id": "ui.d.begin",
@@ -3022,7 +3296,8 @@
   "es": "¿Cómo empezamos?",
   "fr": "Comment commencer ?",
   "de": "Wie fangen wir an?",
-  "pt-BR": "Como vamos começar?"
+  "pt-BR": "Como vamos começar?",
+  "ko": "어떻게 시작할까?"
  },
  {
   "id": "ui.d.try",
@@ -3033,7 +3308,8 @@
   "es": "Probar más a fondo",
   "fr": "Essayer d’approfondir",
   "de": "Vertiefung testen",
-  "pt-BR": "Testar a fundo"
+  "pt-BR": "Testar a fundo",
+  "ko": "깊은 수행 해 보기"
  },
  {
   "id": "ui.d.free",
@@ -3044,7 +3320,8 @@
   "es": "Seguir gratis",
   "fr": "Rester en gratuit",
   "de": "Kostenlos bleiben",
-  "pt-BR": "Ficar no gratuito"
+  "pt-BR": "Ficar no gratuito",
+  "ko": "무료로 계속하기"
  },
  {
   "id": "ui.d.table",
@@ -3055,7 +3332,8 @@
   "es": "Gratis y a fondo",
   "fr": "Gratuit et approfondi",
   "de": "Kostenlos & vertieft",
-  "pt-BR": "Gratuito e profundo"
+  "pt-BR": "Gratuito e profundo",
+  "ko": "무료와 깊은 수행"
  },
  {
   "id": "ui.d.colfree",
@@ -3066,7 +3344,8 @@
   "es": "Gratis",
   "fr": "Gratuit",
   "de": "Gratis",
-  "pt-BR": "Grátis"
+  "pt-BR": "Grátis",
+  "ko": "무료"
  },
  {
   "id": "ui.d.coldeep",
@@ -3077,7 +3356,8 @@
   "es": "A fondo",
   "fr": "Approfondi",
   "de": "Vertieft",
-  "pt-BR": "Profundo"
+  "pt-BR": "Profundo",
+  "ko": "깊은 수행"
  },
  {
   "id": "ui.d.r1",
@@ -3088,7 +3368,8 @@
   "es": "Sermones, campanas",
   "fr": "Sermons, cloches",
   "de": "Predigten, Glocken",
-  "pt-BR": "Sermões, sinos"
+  "pt-BR": "Sermões, sinos",
+  "ko": "아침 법문, 종"
  },
  {
   "id": "ui.d.r2",
@@ -3099,7 +3380,8 @@
   "es": "Preceptos, obras, cántaro",
   "fr": "Préceptes, actes, jarre",
   "de": "Vorsätze, Taten, Krug",
-  "pt-BR": "Preceitos, ações, jarro"
+  "pt-BR": "Preceitos, ações, jarro",
+  "ko": "오계, 선행, 물독"
  },
  {
   "id": "ui.d.r3",
@@ -3110,7 +3392,8 @@
   "es": "Sentarse, caminar",
   "fr": "Assise, marche",
   "de": "Sitzen, Gehen",
-  "pt-BR": "Sentar, caminhar"
+  "pt-BR": "Sentar, caminhar",
+  "ko": "앉기, 걷기"
  },
  {
   "id": "ui.d.r3f",
@@ -3121,7 +3404,8 @@
   "es": "Hasta 15 min",
   "fr": "Jusqu’à 15 min",
   "de": "Bis 15 min",
-  "pt-BR": "Até 15 min"
+  "pt-BR": "Até 15 min",
+  "ko": "15분까지"
  },
  {
   "id": "ui.d.r3d",
@@ -3132,7 +3416,8 @@
   "es": "Hasta 1 hora",
   "fr": "Jusqu’à 1 h",
   "de": "Bis 1 Stunde",
-  "pt-BR": "Até 1 hora"
+  "pt-BR": "Até 1 hora",
+  "ko": "1시간까지"
  },
  {
   "id": "ui.d.remind",
@@ -3143,7 +3428,8 @@
   "es": "Te avisaré antes",
   "fr": "Je te préviendrai",
   "de": "Ich sag dir Bescheid",
-  "pt-BR": "Eu aviso antes"
+  "pt-BR": "Eu aviso antes",
+  "ko": "끝나기 전에 알려 줄게"
  },
  {
   "id": "ui.d.today",
@@ -3154,7 +3440,8 @@
   "es": "Hoy",
   "fr": "Aujourd’hui",
   "de": "Heute",
-  "pt-BR": "Hoje"
+  "pt-BR": "Hoje",
+  "ko": "오늘"
  },
  {
   "id": "ui.d.todaysub",
@@ -3165,7 +3452,8 @@
   "es": "Se abre toda la práctica profunda. Sin pagar nada",
   "fr": "Toute la pratique approfondie s’ouvre. Rien à payer",
   "de": "Die ganze Vertiefung öffnet sich. Nichts zu bezahlen",
-  "pt-BR": "Toda a prática profunda se abre. Nada a pagar"
+  "pt-BR": "Toda a prática profunda se abre. Nada a pagar",
+  "ko": "깊은 수행이 모두 열립니다. ₩0"
  },
  {
   "id": "ui.d.tell",
@@ -3176,7 +3464,8 @@
   "es": "Anicca te avisa",
   "fr": "Anicca te prévient",
   "de": "Anicca sagt dir Bescheid",
-  "pt-BR": "Anicca avisa"
+  "pt-BR": "Anicca avisa",
+  "ko": "노스님이 알려 줍니다"
  },
  {
   "id": "ui.d.paid",
@@ -3187,7 +3476,8 @@
   "es": "Desde aquí es de pago. Si cancelas 24 horas antes, no pagas nada",
   "fr": "Payant à partir d’ici. Arrête 24 heures avant et tu ne paies rien",
   "de": "Ab hier kostenpflichtig. Kündige 24 Stunden vorher, dann zahlst du nichts",
-  "pt-BR": "A partir daqui é pago. Cancele 24 horas antes e não pague nada"
+  "pt-BR": "A partir daqui é pago. Cancele 24 horas antes e não pague nada",
+  "ko": "여기부터 유료. 24시간 전까지 해지하면 요금이 없습니다"
  },
  {
   "id": "ui.d.price",
@@ -3198,7 +3488,8 @@
   "es": "Ver el precio",
   "fr": "Voir le prix",
   "de": "Preis ansehen",
-  "pt-BR": "Ver o preço"
+  "pt-BR": "Ver o preço",
+  "ko": "가격 보기"
  },
  {
   "id": "ui.d.ten",
@@ -3209,7 +3500,8 @@
   "es": "Tus diez días",
   "fr": "Tes dix jours",
   "de": "Deine zehn Tage",
-  "pt-BR": "Seus dez dias"
+  "pt-BR": "Seus dez dias",
+  "ko": "너의 열흘"
  },
  {
   "id": "ui.d.tendays",
@@ -3220,7 +3512,8 @@
   "es": "Días de práctica",
   "fr": "Jours de pratique",
   "de": "Übungstage",
-  "pt-BR": "Dias de prática"
+  "pt-BR": "Dias de prática",
+  "ko": "수행한 날"
  },
  {
   "id": "ui.d.tenmin",
@@ -3231,7 +3524,8 @@
   "es": "Minutos de quietud",
   "fr": "Minutes assises",
   "de": "Minuten gesessen",
-  "pt-BR": "Minutos sentados"
+  "pt-BR": "Minutos sentados",
+  "ko": "앉은 시간(분)"
  },
  {
   "id": "ui.d.tenaware",
@@ -3242,7 +3536,8 @@
   "es": "Veces que lo notaste",
   "fr": "Prises de conscience",
   "de": "Mal bemerkt",
-  "pt-BR": "Vezes que percebeu"
+  "pt-BR": "Vezes que percebeu",
+  "ko": "알아차린 횟수"
  },
  {
   "id": "ui.rec",
@@ -3253,7 +3548,8 @@
   "es": "Registro",
   "fr": "Journal",
   "de": "Verlauf",
-  "pt-BR": "Registro"
+  "pt-BR": "Registro",
+  "ko": "기록"
  },
  {
   "id": "ui.pauseit",
@@ -3264,7 +3560,8 @@
   "es": "Pausar",
   "fr": "Pause",
   "de": "Pause",
-  "pt-BR": "Pausar"
+  "pt-BR": "Pausar",
+  "ko": "멈추기"
  },
  {
   "id": "ui.goon",
@@ -3275,7 +3572,8 @@
   "es": "Seguir",
   "fr": "Continuer",
   "de": "Weiter",
-  "pt-BR": "Continuar"
+  "pt-BR": "Continuar",
+  "ko": "이어 하기"
  },
  {
   "id": "ui.morewait",
@@ -3286,7 +3584,8 @@
   "es": "Otra cosa",
   "fr": "Autre chose",
   "de": "Etwas anderes",
-  "pt-BR": "Outra coisa"
+  "pt-BR": "Outra coisa",
+  "ko": "다른 것 하기"
  },
  {
   "id": "ui.inrow",
@@ -3297,7 +3596,8 @@
   "es": "días seguidos",
   "fr": "jours de suite",
   "de": "Tage in Folge",
-  "pt-BR": "dias seguidos"
+  "pt-BR": "dias seguidos",
+  "ko": "일 이어진 수행"
  },
  {
   "id": "ui.inrow.one",
@@ -3308,7 +3608,8 @@
   "es": "día seguido",
   "fr": "jour de suite",
   "de": "Tag in Folge",
-  "pt-BR": "dia seguido"
+  "pt-BR": "dia seguido",
+  "ko": "일 이어진 수행"
  },
  {
   "id": "ui.n.sermon",
@@ -3319,7 +3620,8 @@
   "es": "Sermón matutino",
   "fr": "Sermon du matin",
   "de": "Morgenpredigt",
-  "pt-BR": "Sermão da manhã"
+  "pt-BR": "Sermão da manhã",
+  "ko": "아침 법문"
  },
  {
   "id": "ui.n.left",
@@ -3330,7 +3632,8 @@
   "es": "Quedan",
   "fr": "Reste",
   "de": "Übrig",
-  "pt-BR": "Restam"
+  "pt-BR": "Restam",
+  "ko": "남은 시간"
  },
  {
   "id": "ui.medstop",
@@ -3341,7 +3644,8 @@
   "es": "Por favor, no dejes tu medicamento por tu cuenta. Consulta hoy mismo al médico o farmacéutico que te lo dio. Yo no puedo sustituir a un médico.",
   "fr": "S’il te plaît, n’arrête pas ton médicament de ta propre initiative. Parles-en aujourd’hui même au médecin ou au pharmacien qui te l’a donné. Je ne peux pas remplacer un médecin.",
   "de": "Bitte setz dein Medikament nicht eigenmächtig ab. Sprich noch heute mit der Ärztin, dem Arzt oder der Apotheke, von der du es bekommen hast. Ich kann keinen Arzt ersetzen.",
-  "pt-BR": "Por favor, não pare o seu remédio por conta própria. Fale hoje mesmo com o médico ou farmacêutico que o passou a você. Eu não posso substituir um médico."
+  "pt-BR": "Por favor, não pare o seu remédio por conta própria. Fale hoje mesmo com o médico ou farmacêutico que o passou a você. Eu não posso substituir um médico.",
+  "ko": "약을 스스로 끊지 마세요. 오늘 안에 처방한 의사나 약사와 상의하세요. 저는 의사를 대신할 수 없습니다."
  },
  {
   "id": "sit.more",
@@ -3352,7 +3656,8 @@
   "es": "Has terminado la sentada. Si no te duelen las piernas, ¿seguimos cinco minutos más?",
   "fr": "Tu es resté assis jusqu’au bout. Si tes jambes vont bien, on continue cinq minutes ?",
   "de": "Du hast bis zum Ende gesessen. Wenn die Beine es erlauben, noch fünf Minuten?",
-  "pt-BR": "Você ficou até o fim. Se as pernas estiverem bem, vamos mais cinco minutos?"
+  "pt-BR": "Você ficou até o fim. Se as pernas estiverem bem, vamos mais cinco minutos?",
+  "ko": "오 분 앉았구나. 다리가 아프지 않으면, 오 분만 더 해 볼래?"
  },
  {
   "id": "night.anger",
@@ -3363,7 +3668,8 @@
   "es": "Has traído a esa persona hasta tu cama. Pesa, ¿verdad?",
   "fr": "Tu as amené cette personne jusque dans ton lit. C’est lourd, n’est-ce pas ?",
   "de": "Du hast diesen Menschen mit ins Bett genommen. Schwer, nicht wahr?",
-  "pt-BR": "Você trouxe essa pessoa até a cama. Pesa, não é?"
+  "pt-BR": "Você trouxe essa pessoa até a cama. Pesa, não é?",
+  "ko": "그 사람을 이불 속까지 데려왔구나. 무겁겠다."
  },
  {
   "id": "night.blame",
@@ -3374,7 +3680,8 @@
   "es": "Un laúd con las cuerdas demasiado tensas no canta. Esta noche no hace falta sentarse.",
   "fr": "Un luth trop tendu ne chante pas. Ce soir, tu n’as pas besoin de t’asseoir.",
   "de": "Eine zu straff gespannte Laute klingt nicht. Heute Nacht brauchst du nicht zu sitzen.",
-  "pt-BR": "Um alaúde esticado demais não canta. Esta noite você não precisa se sentar."
+  "pt-BR": "Um alaúde esticado demais não canta. Esta noite você não precisa se sentar.",
+  "ko": "너무 당긴 줄은 좋은 소리가 안 난단다. 오늘 밤은 앉지 않아도 돼."
  },
  {
   "id": "month.look",
@@ -3385,7 +3692,8 @@
   "es": "Más que los números, mira esto: cuando te enfadaste, ¿lo notaste antes que otras veces?",
   "fr": "Plus que les chiffres, regarde ceci : dans la colère, l’as-tu remarquée plus tôt qu’avant ?",
   "de": "Schau nicht nur auf die Zahlen: Hast du deinen Ärger früher bemerkt als sonst?",
-  "pt-BR": "Mais do que os números, olhe para isto: na raiva, você percebeu mais cedo do que antes?"
+  "pt-BR": "Mais do que os números, olhe para isto: na raiva, você percebeu mais cedo do que antes?",
+  "ko": "숫자보다 여기를 보렴. 화가 났을 때, 전보다 빨리 알아차렸니?"
  },
  {
   "id": "hundred.sea",
@@ -3396,7 +3704,8 @@
   "es": "El río que llega al mar ya no lleva su propio nombre.",
   "fr": "Le fleuve qui atteint la mer ne porte plus son nom.",
   "de": "Ein Fluss, der das Meer erreicht, trägt keinen eigenen Namen mehr.",
-  "pt-BR": "O rio que chega ao mar já não carrega o próprio nome."
+  "pt-BR": "O rio que chega ao mar já não carrega o próprio nome.",
+  "ko": "바다에 닿은 강은, 이제 자기 이름이 없단다."
  },
  {
   "id": "renew.year",
@@ -3407,7 +3716,8 @@
   "es": "Entonces, caminemos juntos otro año.",
   "fr": "Alors, marchons ensemble encore un an.",
   "de": "Dann gehen wir noch ein Jahr zusammen.",
-  "pt-BR": "Então, vamos caminhar juntos mais um ano."
+  "pt-BR": "Então, vamos caminhar juntos mais um ano.",
+  "ko": "그럼 또 일 년, 같이 걷자."
  },
  {
   "id": "renew.on",
@@ -3418,7 +3728,8 @@
   "es": "Entonces, sigamos juntos.",
   "fr": "Alors, continuons ensemble.",
   "de": "Dann gehen wir gemeinsam weiter.",
-  "pt-BR": "Então, vamos continuar juntos."
+  "pt-BR": "Então, vamos continuar juntos.",
+  "ko": "그럼 같이 계속하자."
  },
  {
   "id": "renew.off",
@@ -3429,7 +3740,8 @@
   "es": "Entendido. Tu cántaro se queda como está. Las enseñanzas de la mañana siguen igual.",
   "fr": "Je comprends. Ta jarre reste telle quelle. Les enseignements du matin continuent comme avant.",
   "de": "Ich verstehe. Dein Krug bleibt, wie er ist. Die Morgenworte gehen weiter wie bisher.",
-  "pt-BR": "Entendi. O seu jarro fica como está. Os ensinamentos da manhã continuam como antes."
+  "pt-BR": "Entendi. O seu jarro fica como está. Os ensinamentos da manhã continuam como antes.",
+  "ko": "알았어. 물독은 그대로 남는단다. 아침 법문도 지금처럼 이어지고."
  },
  {
   "id": "ui.more5",
@@ -3440,7 +3752,8 @@
   "es": "Cinco más",
   "fr": "Encore cinq",
   "de": "Noch fünf",
-  "pt-BR": "Mais cinco"
+  "pt-BR": "Mais cinco",
+  "ko": "오 분 더"
  },
  {
   "id": "ui.enough",
@@ -3451,7 +3764,8 @@
   "es": "Hasta aquí",
   "fr": "C’est assez",
   "de": "Genug",
-  "pt-BR": "Até aqui"
+  "pt-BR": "Até aqui",
+  "ko": "여기까지"
  },
  {
   "id": "ui.d.see30",
@@ -3462,7 +3776,8 @@
   "es": "Ver los treinta días",
   "fr": "Voir les trente jours",
   "de": "Die dreißig Tage ansehen",
-  "pt-BR": "Ver os trinta dias"
+  "pt-BR": "Ver os trinta dias",
+  "ko": "30일 보기"
  },
  {
   "id": "ui.d.next30",
@@ -3473,7 +3788,8 @@
   "es": "Los próximos treinta días",
   "fr": "Les trente prochains jours",
   "de": "Die nächsten dreißig Tage",
-  "pt-BR": "Os próximos trinta dias"
+  "pt-BR": "Os próximos trinta dias",
+  "ko": "앞으로의 30일"
  },
  {
   "id": "ui.month",
@@ -3484,7 +3800,8 @@
   "es": "30 días de práctica",
   "fr": "30 jours de pratique",
   "de": "30 Tage Übung",
-  "pt-BR": "30 dias de prática"
+  "pt-BR": "30 dias de prática",
+  "ko": "수행 30일"
  },
  {
   "id": "ui.month.sit",
@@ -3495,7 +3812,8 @@
   "es": "Minutos sentados por semana",
   "fr": "Minutes assises par semaine",
   "de": "Minuten Sitzen pro Woche",
-  "pt-BR": "Minutos sentados por semana"
+  "pt-BR": "Minutos sentados por semana",
+  "ko": "앉은 시간(분, 주별)"
  },
  {
   "id": "ui.month.kept",
@@ -3506,7 +3824,8 @@
   "es": "Días con los cinco cumplidos, por semana",
   "fr": "Jours où les cinq sont tenus, par semaine",
   "de": "Tage mit allen fünf Vorsätzen, pro Woche",
-  "pt-BR": "Dias com os cinco cumpridos, por semana"
+  "pt-BR": "Dias com os cinco cumpridos, por semana",
+  "ko": "다섯 가지를 지킨 날(주별)"
  },
  {
   "id": "ui.month.deeds",
@@ -3517,7 +3836,8 @@
   "es": "Buenas acciones por semana",
   "fr": "Bonnes actions par semaine",
   "de": "Gute Taten pro Woche",
-  "pt-BR": "Boas ações por semana"
+  "pt-BR": "Boas ações por semana",
+  "ko": "선행(주별)"
  },
  {
   "id": "ui.month.aware",
@@ -3528,7 +3848,8 @@
   "es": "Momentos notados por semana",
   "fr": "Moments remarqués par semaine",
   "de": "Bemerkte Momente pro Woche",
-  "pt-BR": "Momentos notados por semana"
+  "pt-BR": "Momentos notados por semana",
+  "ko": "알아차린 횟수(주별)"
  },
  {
   "id": "ui.month.none",
@@ -3587,7 +3908,8 @@
   "es": "Las vasijas del camino",
   "fr": "Les vases du chemin",
   "de": "Die Gefäße des Weges",
-  "pt-BR": "Os vasos do caminho"
+  "pt-BR": "Os vasos do caminho",
+  "ko": "길의 그릇"
  },
  {
   "id": "ui.here",
@@ -3598,7 +3920,8 @@
   "es": "Estás aquí",
   "fr": "Tu es ici",
   "de": "Du bist hier",
-  "pt-BR": "Você está aqui"
+  "pt-BR": "Você está aqui",
+  "ko": "지금, 여기"
  },
  {
   "id": "ui.nocount",
@@ -3609,7 +3932,8 @@
   "es": "Ya no se cuenta",
   "fr": "On ne compte plus",
   "de": "Kein Zählen mehr",
-  "pt-BR": "Já não se conta"
+  "pt-BR": "Já não se conta",
+  "ko": "이제 세지 않는다"
  },
  {
   "id": "ui.v.1",
@@ -3620,7 +3944,8 @@
   "es": "Cuenco",
   "fr": "Bol",
   "de": "Schale",
-  "pt-BR": "Tigela"
+  "pt-BR": "Tigela",
+  "ko": "바리"
  },
  {
   "id": "ui.v.2",
@@ -3631,7 +3956,8 @@
   "es": "Cántaro",
   "fr": "Jarre",
   "de": "Krug",
-  "pt-BR": "Jarro"
+  "pt-BR": "Jarro",
+  "ko": "물독"
  },
  {
   "id": "ui.v.3",
@@ -3642,7 +3968,8 @@
   "es": "Pozo",
   "fr": "Puits",
   "de": "Brunnen",
-  "pt-BR": "Poço"
+  "pt-BR": "Poço",
+  "ko": "우물"
  },
  {
   "id": "ui.v.4",
@@ -3653,7 +3980,8 @@
   "es": "Río",
   "fr": "Fleuve",
   "de": "Fluss",
-  "pt-BR": "Rio"
+  "pt-BR": "Rio",
+  "ko": "강"
  },
  {
   "id": "ui.v.5",
@@ -3664,7 +3992,8 @@
   "es": "Mar",
   "fr": "Mer",
   "de": "Meer",
-  "pt-BR": "Mar"
+  "pt-BR": "Mar",
+  "ko": "바다"
  },
  {
   "id": "ui.pa.1",
@@ -3675,7 +4004,8 @@
   "es": "Semana 1",
   "fr": "Semaine 1",
   "de": "Woche 1",
-  "pt-BR": "Semana 1"
+  "pt-BR": "Semana 1",
+  "ko": "1주"
  },
  {
   "id": "ui.pa.2",
@@ -3686,7 +4016,8 @@
   "es": "Semana 2",
   "fr": "Semaine 2",
   "de": "Woche 2",
-  "pt-BR": "Semana 2"
+  "pt-BR": "Semana 2",
+  "ko": "2주"
  },
  {
   "id": "ui.pa.3",
@@ -3697,7 +4028,8 @@
   "es": "Mes 1",
   "fr": "Mois 1",
   "de": "Monat 1",
-  "pt-BR": "Mês 1"
+  "pt-BR": "Mês 1",
+  "ko": "1개월"
  },
  {
   "id": "ui.pa.4",
@@ -3708,7 +4040,8 @@
   "es": "Mes 2",
   "fr": "Mois 2",
   "de": "Monat 2",
-  "pt-BR": "Mês 2"
+  "pt-BR": "Mês 2",
+  "ko": "2개월"
  },
  {
   "id": "ui.pa.5",
@@ -3719,7 +4052,8 @@
   "es": "Más allá",
   "fr": "Au-delà",
   "de": "Danach",
-  "pt-BR": "Além"
+  "pt-BR": "Além",
+  "ko": "그다음"
  },
  {
   "id": "ui.wk.3",
@@ -3730,7 +4064,8 @@
   "es": "Semana 3",
   "fr": "Semaine 3",
   "de": "Woche 3",
-  "pt-BR": "Semana 3"
+  "pt-BR": "Semana 3",
+  "ko": "3주"
  },
  {
   "id": "ui.wk.4",
@@ -3741,7 +4076,8 @@
   "es": "Semana 4",
   "fr": "Semaine 4",
   "de": "Woche 4",
-  "pt-BR": "Semana 4"
+  "pt-BR": "Semana 4",
+  "ko": "4주"
  },
  {
   "id": "ui.renew.ask",
@@ -3752,7 +4088,8 @@
   "es": "¿Continuar?",
   "fr": "Continuer ?",
   "de": "Weitermachen?",
-  "pt-BR": "Continuar?"
+  "pt-BR": "Continuar?",
+  "ko": "계속할래?"
  },
  {
   "id": "ui.renew.stop",
@@ -3763,7 +4100,8 @@
   "es": "Detener",
   "fr": "Arrêter",
   "de": "Beenden",
-  "pt-BR": "Parar"
+  "pt-BR": "Parar",
+  "ko": "그만하기"
  },
  {
   "id": "ui.renew.apple",
@@ -3774,7 +4112,8 @@
   "es": "Ir a la pantalla para detener",
   "fr": "Aller à l’écran d’arrêt",
   "de": "Zum Beenden-Bildschirm",
-  "pt-BR": "Ir à tela para parar"
+  "pt-BR": "Ir à tela para parar",
+  "ko": "해지 화면으로"
  },
  {
   "id": "ui.start",
@@ -3785,7 +4124,8 @@
   "es": "Desde el día en que abres la app hasta que el apego se ablande. Recorre ese camino.",
   "fr": "Du jour où tu ouvres l’app jusqu’à ce que l’attachement s’adoucisse. Parcours ce chemin.",
   "de": "Vom Tag, an dem du die App zum ersten Mal öffnest, bis das Anhaften weicher wird. Geh diesen Weg.",
-  "pt-BR": "Do dia em que você abre o app até o apego se suavizar. Percorra esse caminho."
+  "pt-BR": "Do dia em que você abre o app até o apego se suavizar. Percorra esse caminho.",
+  "ko": "앱을 처음 여는 날부터, 집착이 옅어질 때까지. 그 길을 걷습니다."
  },
  {
   "id": "ui.start.voice",
@@ -3796,7 +4136,8 @@
   "es": "Empezar con voz y campana",
   "fr": "Commencer avec la voix et la cloche",
   "de": "Mit Stimme und Glocke beginnen",
-  "pt-BR": "Começar com voz e sino"
+  "pt-BR": "Começar com voz e sino",
+  "ko": "종소리와 함께 시작"
  },
  {
   "id": "ui.start.quiet",
@@ -3807,7 +4148,8 @@
   "es": "Empezar en silencio",
   "fr": "Commencer en silence",
   "de": "Lautlos beginnen",
-  "pt-BR": "Começar em silêncio"
+  "pt-BR": "Começar em silêncio",
+  "ko": "소리 없이 시작"
  },
  {
   "id": "ui.push.bell.open",
@@ -3818,7 +4160,8 @@
   "es": "¿Para qué abriste el teléfono? Si no hay motivo, ciérralo.",
   "fr": "Pourquoi as-tu ouvert ce téléphone ? Sans raison, ferme-le.",
   "de": "Warum hast du das Handy geöffnet? Ohne Grund darfst du es schließen.",
-  "pt-BR": "Por que abriu o telefone? Se não há motivo, pode fechar."
+  "pt-BR": "Por que abriu o telefone? Se não há motivo, pode fechar.",
+  "ko": "지금 왜 휴대폰을 열었니? 이유가 없다면 닫아도 돼."
  },
  {
   "id": "ui.push.bell.taste",
@@ -3829,7 +4172,8 @@
   "es": "¿Saboreaste el primer bocado? Vuelve, a la boca.",
   "fr": "As-tu goûté la première bouchée ? Reviens, dans la bouche.",
   "de": "Hast du den ersten Bissen geschmeckt? Komm zurück in den Mund.",
-  "pt-BR": "Sentiu o gosto da primeira garfada? Volte para a boca."
+  "pt-BR": "Sentiu o gosto da primeira garfada? Volte para a boca.",
+  "ko": "첫입의 맛은 알았니? 돌아오렴. 입안으로."
  },
  {
   "id": "ui.push.bell.speech",
@@ -3840,7 +4184,8 @@
   "es": "Antes de replicar, respira. ¿Es cierto? ¿Es el momento?",
   "fr": "Avant de répliquer, un souffle. Est-ce vrai ? Est-ce le moment ?",
   "de": "Vor der Widerrede ein Atemzug. Ist es wahr? Ist es Zeit?",
-  "pt-BR": "Antes de retrucar, respire. É verdade? É a hora?"
+  "pt-BR": "Antes de retrucar, respire. É verdade? É a hora?",
+  "ko": "받아치기 전에, 숨 한 번. 그 말은 사실이니? 지금 할 말이니?"
  },
  {
   "id": "ui.push.bell.walk",
@@ -3851,7 +4196,8 @@
   "es": "Tus pies andan; tu mente ya está en casa. Derecho. Izquierdo.",
   "fr": "Tes pieds marchent, ton esprit est déjà rentré. Droite. Gauche.",
   "de": "Die Füße gehen, der Geist ist schon zu Hause. Rechts. Links.",
-  "pt-BR": "Os pés andam; a mente já está em casa. Direito. Esquerdo."
+  "pt-BR": "Os pés andam; a mente já está em casa. Direito. Esquerdo.",
+  "ko": "발은 걷는데, 마음은 벌써 집에 있구나. 오른발. 왼발."
  },
  {
   "id": "ui.push.away.3",
@@ -3862,7 +4208,8 @@
   "es": "Tres días sin sentarte. ¿Con qué cara vino la pereza?",
   "fr": "Trois jours sans t’asseoir. Quel visage avait la paresse ?",
   "de": "Drei Tage nicht gesessen. Mit welchem Gesicht kam die Trägheit?",
-  "pt-BR": "Três dias sem sentar. Com que cara veio a preguiça?"
+  "pt-BR": "Três dias sem sentar. Com que cara veio a preguiça?",
+  "ko": "사흘 동안 앉지 않았구나. 게으른 마음은 어떤 얼굴로 왔니?"
  },
  {
   "id": "ui.push.away.7",
@@ -3873,7 +4220,8 @@
   "es": "Olvida las sentadas largas. Una respiración. Con eso basta hoy.",
   "fr": "Oublie les longues assises. Un souffle. C’est tout pour aujourd’hui.",
   "de": "Vergiss langes Sitzen. Ein Atemzug. Das reicht für heute.",
-  "pt-BR": "Esqueça as sentadas longas. Uma respiração. Por hoje, é só."
+  "pt-BR": "Esqueça as sentadas longas. Uma respiração. Por hoje, é só.",
+  "ko": "오래 앉는 건 잊어도 돼. 숨 한 번. 그걸로 오늘은 끝."
  },
  {
   "id": "ui.push.away.14",
@@ -3884,7 +4232,8 @@
   "es": "Dejemos lo de sentarse. ¿Qué te pesa estos días?",
   "fr": "Laissons l’assise de côté. Qu’est-ce qui te pèse ces jours-ci ?",
   "de": "Lassen wir das Sitzen. Was ist gerade schwer?",
-  "pt-BR": "Vamos deixar a sentada de lado. O que anda pesando?"
+  "pt-BR": "Vamos deixar a sentada de lado. O que anda pesando?",
+  "ko": "앉는 이야기는 잠시 접어 두자. 요즘 무엇이 무겁니?"
  },
  {
   "id": "ui.push.away.30",
@@ -3895,7 +4244,8 @@
   "es": "Desde ahora te llamaré una vez al mes. La puerta está abierta.",
   "fr": "Je t’appellerai une fois par mois. La porte reste ouverte.",
   "de": "Ich rufe jetzt einmal im Monat. Die Tür ist immer offen.",
-  "pt-BR": "Vou chamar uma vez por mês. A porta está sempre aberta."
+  "pt-BR": "Vou chamar uma vez por mês. A porta está sempre aberta.",
+  "ko": "이제 한 달에 한 번만 말을 걸게. 문은 늘 열려 있단다."
  },
  {
   "id": "ui.push.offer.ending",
@@ -3906,7 +4256,8 @@
   "es": "Tus días gratis acaban pronto. Si lo dejas, el camino sigue.",
   "fr": "Tes jours gratuits finissent. Si tu arrêtes, le chemin reste.",
   "de": "Deine freien Tage enden bald. Auch ohne geht der Weg weiter.",
-  "pt-BR": "Os dias grátis acabam logo. Se parar, o caminho continua."
+  "pt-BR": "Os dias grátis acabam logo. Se parar, o caminho continua.",
+  "ko": "곧 무료 기간이 끝난단다. 그만두어도 길은 걸을 수 있어."
  },
  {
   "id": "ui.push.offer.renew",
@@ -3917,7 +4268,8 @@
   "es": "Tu año se renueva pronto. ¿Seguimos?",
   "fr": "Ton année se renouvelle bientôt. On continue ?",
   "de": "Dein Jahr verlängert sich bald. Machen wir weiter?",
-  "pt-BR": "Seu ano renova em breve. Vamos continuar?"
+  "pt-BR": "Seu ano renova em breve. Vamos continuar?",
+  "ko": "곧 일 년 치가 갱신된단다. 계속할래?"
  },
  {
   "id": "ui.push.last",
@@ -3928,7 +4280,8 @@
   "es": "Si aún no duermes, respira una vez. Con eso basta por hoy.",
   "fr": "Si tu veilles encore, respire une fois. C’est assez pour ce soir.",
   "de": "Bist du noch wach? Ein Atemzug, das reicht für heute.",
-  "pt-BR": "Se ainda está de pé, respire uma vez. Por hoje, isso basta."
+  "pt-BR": "Se ainda está de pé, respire uma vez. Por hoje, isso basta.",
+  "ko": "아직 깨어 있다면, 숨 한 번. 그걸로 오늘은 끝."
  },
  {
   "id": "ui.push.seat",
@@ -3939,7 +4292,8 @@
   "es": "El asiento de ayer sigue libre. Sentémonos.",
   "fr": "La place d’hier est encore libre. Asseyons-nous.",
   "de": "Der Platz von gestern ist noch frei. Setzen wir uns.",
-  "pt-BR": "O lugar de ontem ainda está livre. Vamos sentar."
+  "pt-BR": "O lugar de ontem ainda está livre. Vamos sentar.",
+  "ko": "어제 그 자리가 비어 있단다. 같이 앉자."
  },
  {
   "id": "ui.push.recall.glass",
@@ -3950,7 +4304,8 @@
   "es": "¿Se rompió hoy algún vaso? Abre la mano y duerme.",
   "fr": "Un verre s’est cassé aujourd’hui ? Ouvre la main, puis dors.",
   "de": "Ist heute ein Glas zerbrochen? Öffne die Hand, dann schlaf.",
-  "pt-BR": "Algum copo quebrou hoje? Abra a mão e durma."
+  "pt-BR": "Algum copo quebrou hoje? Abra a mão e durma.",
+  "ko": "오늘 깨진 컵이 있었니? 꽉 쥔 손을 펴고 자자."
  },
  {
   "id": "ui.push.recall.arrows",
@@ -3961,7 +4316,8 @@
   "es": "¿Lanzaste hoy la segunda flecha? Si lo notaste, está bien.",
   "fr": "As-tu tiré la seconde flèche ? Si tu l’as vu, c’est bien.",
   "de": "Hast du den zweiten Pfeil geschossen? Bemerkt? Dann ist es gut.",
-  "pt-BR": "Você atirou a segunda flecha hoje? Se percebeu, está bem."
+  "pt-BR": "Você atirou a segunda flecha hoje? Se percebeu, está bem.",
+  "ko": "오늘 두 번째 화살을 쏘았니? 알아차렸다면 그걸로 돼."
  },
  {
   "id": "ui.push.recall.kurabe",
@@ -3972,7 +4328,8 @@
   "es": "¿Cuántas veces miraste el río de al lado? Vuelve a tu barca.",
   "fr": "Combien de fois as-tu regardé l’autre rivière ? Reviens à ta barque.",
   "de": "Wie oft sahst du zum Nachbarfluss? Komm zurück in dein Boot.",
-  "pt-BR": "Quantas vezes você olhou o rio ao lado? Volte ao seu barco."
+  "pt-BR": "Quantas vezes você olhou o rio ao lado? Volte ao seu barco.",
+  "ko": "오늘은 옆 강을 몇 번이나 봤니? 네 배로 돌아오렴."
  },
  {
   "id": "ui.push.recall.lute",
@@ -3983,7 +4340,8 @@
   "es": "¿Tensaste mucho la cuerda hoy? Esta noche, aflójala un poco.",
   "fr": "Ta corde était trop tendue ? Ce soir, relâche-la un peu.",
   "de": "War deine Saite heute zu straff? Lockere sie heute Abend etwas.",
-  "pt-BR": "Sua corda ficou tensa demais hoje? À noite, afrouxe um pouco."
+  "pt-BR": "Sua corda ficou tensa demais hoje? À noite, afrouxe um pouco.",
+  "ko": "오늘은 줄을 너무 팽팽하게 맸니? 오늘 밤은 조금 풀어 주자."
  },
  {
   "id": "ui.push.recall.kotoba",
@@ -3994,7 +4352,8 @@
   "es": "¿Hubo una brasa que no lanzaste? Esa mano no se quemó.",
   "fr": "Une braise que tu n’as pas lancée ? Cette main n’est pas brûlée.",
   "de": "Gab es eine Kohle, die du nicht warfst? Die Hand blieb heil.",
-  "pt-BR": "Houve uma brasa que você não jogou? Essa mão não se queimou."
+  "pt-BR": "Houve uma brasa que você não jogou? Essa mão não se queimou.",
+  "ko": "오늘 던지지 않은 숯이 있니? 그 손은 데지 않았구나."
  },
  {
   "id": "ui.push.recall.guest",
@@ -4005,7 +4364,8 @@
   "es": "¿Vino hoy la ira de visita? ¿Ya se fue a casa?",
   "fr": "La colère est-elle passée aujourd’hui ? Est-elle repartie ?",
   "de": "War der Ärger heute zu Gast? Ist er schon gegangen?",
-  "pt-BR": "A raiva veio visitar hoje? Já foi para casa?"
+  "pt-BR": "A raiva veio visitar hoje? Já foi para casa?",
+  "ko": "오늘도 화라는 손님이 찾아왔니? 이제 돌아갔을까?"
  },
  {
   "id": "ui.push.recall.kuyami",
@@ -4016,7 +4376,8 @@
   "es": "¿Fue amable hoy tu siguiente palabra?",
   "fr": "Ta parole suivante a-t-elle été douce aujourd’hui ?",
   "de": "War dein nächstes Wort heute ein freundliches?",
-  "pt-BR": "Sua palavra seguinte foi gentil hoje?"
+  "pt-BR": "Sua palavra seguinte foi gentil hoje?",
+  "ko": "오늘은 그다음 한마디가 다정했니?"
  },
  {
   "id": "ui.push.recall.rock",
@@ -4027,7 +4388,8 @@
   "es": "¿Qué viento sopló hoy? ¿Supiste que era viento?",
   "fr": "Quel vent a soufflé aujourd’hui ? As-tu su que c’était du vent ?",
   "de": "Welcher Wind wehte heute? Hast du ihn als Wind erkannt?",
-  "pt-BR": "Que vento soprou hoje? Você soube que era vento?"
+  "pt-BR": "Que vento soprou hoje? Você soube que era vento?",
+  "ko": "오늘은 어떤 바람이 불었니? ‘바람이구나’ 하고 알아차렸니?"
  },
  {
   "id": "ui.push.recall.isogi",
@@ -4038,7 +4400,8 @@
   "es": "¿Volviste hoy a tus pies, aunque fuera una vez?",
   "fr": "Es-tu revenu à tes pieds aujourd’hui, même une fois ?",
   "de": "Kamst du heute zu deinen Füßen zurück, auch nur einmal?",
-  "pt-BR": "Você voltou aos seus pés hoje, nem que fosse uma vez?"
+  "pt-BR": "Você voltou aos seus pés hoje, nem que fosse uma vez?",
+  "ko": "오늘 잠시라도 발밑으로 마음이 돌아온 적이 있니?"
  },
  {
   "id": "ui.push.recall.raft",
@@ -4049,7 +4412,8 @@
   "es": "¿Dejaste hoy algo en la orilla?",
   "fr": "As-tu laissé quelque chose sur la rive aujourd’hui ?",
   "de": "Hast du heute etwas am Ufer gelassen?",
-  "pt-BR": "Você deixou algo na margem hoje?"
+  "pt-BR": "Você deixou algo na margem hoje?",
+  "ko": "오늘 강가에 내려놓은 게 있니?"
  },
  {
   "id": "ui.push.recall.chou",
@@ -4060,7 +4424,8 @@
   "es": "Esta noche no persigas nada. Hay respiración. Eso es todo.",
   "fr": "Ce soir, ne poursuis rien. Il y a le souffle. C’est tout.",
   "de": "Jage heute Abend nichts. Der Atem ist da. Das ist alles.",
-  "pt-BR": "Hoje à noite, não persiga nada. Há a respiração. É só isso."
+  "pt-BR": "Hoje à noite, não persiga nada. Há a respiração. É só isso.",
+  "ko": "오늘 밤은 아무것도 쫓지 않아도 돼. 숨이 있잖니. 그걸로 충분해."
  },
  {
   "id": "ui.push.recall.leaves",
@@ -4071,7 +4436,8 @@
   "es": "¿Probaste hoy una hoja de las que tienes en la mano?",
   "fr": "As-tu essayé une feuille de ta main aujourd’hui ?",
   "de": "Hast du heute ein Blatt aus deiner Hand erprobt?",
-  "pt-BR": "Você experimentou hoje uma folha da sua mão?"
+  "pt-BR": "Você experimentou hoje uma folha da sua mão?",
+  "ko": "오늘은 손안의 잎 가운데 하나를 골라 실천해 봤니?"
  },
  {
   "id": "ui.push.recall.yoru",
@@ -4082,7 +4448,8 @@
   "es": "Pon el teléfono boca abajo. Tu descanso está ahí.",
   "fr": "Pose le téléphone face contre table. Ton repos est là.",
   "de": "Leg das Telefon mit dem Bildschirm nach unten. Dort ist Ruhe.",
-  "pt-BR": "Vire o telefone para baixo. Seu descanso está aí."
+  "pt-BR": "Vire o telefone para baixo. Seu descanso está aí.",
+  "ko": "휴대폰을 엎어 놓아 보렴. 쉴 곳은 바로 거기란다."
  },
  {
   "id": "ui.push.recall.mother",
@@ -4093,7 +4460,8 @@
   "es": "¿La paz de quién deseaste hoy? Si de nadie, empieza por ti.",
   "fr": "À qui as-tu souhaité la paix ? À personne ? Commence par toi.",
   "de": "Wem hast du heute Frieden gewünscht? Niemandem? Fang bei dir an.",
-  "pt-BR": "A paz de quem você desejou hoje? De ninguém? Comece por você."
+  "pt-BR": "A paz de quem você desejou hoje? De ninguém? Comece por você.",
+  "ko": "오늘은 누구의 평안을 빌었니? 아직이라면 너부터 시작하렴."
  },
  {
   "id": "ui.push.sermon.yoru.1",
@@ -4104,7 +4472,8 @@
   "es": "Anoche, al acostarte, volviste a abrirlo.",
   "fr": "Hier soir, au coucher, tu l’as encore ouvert.",
   "de": "Gestern vor dem Schlafen hast du es wieder geöffnet.",
-  "pt-BR": "Ontem, na hora de dormir, você abriu de novo."
+  "pt-BR": "Ontem, na hora de dormir, você abriu de novo.",
+  "ko": "어젯밤 잠들기 전에 또 휴대폰을 열었구나."
  },
  {
   "id": "ui.k.seat",
@@ -4115,7 +4484,8 @@
   "es": "Hora de práctica",
   "fr": "Heure de pratique",
   "de": "Übungszeit",
-  "pt-BR": "Hora da prática"
+  "pt-BR": "Hora da prática",
+  "ko": "수행하는 시간"
  },
  {
   "id": "ui.heard",
@@ -4126,7 +4496,8 @@
   "es": "¿Dónde supiste de mí?",
   "fr": "Où as-tu entendu parler de moi ?",
   "de": "Wo hast du von mir gehört?",
-  "pt-BR": "Onde você ouviu falar de mim?"
+  "pt-BR": "Onde você ouviu falar de mim?",
+  "ko": "나를 어디서 알게 됐니?"
  },
  {
   "id": "ui.skip",
@@ -4137,7 +4508,8 @@
   "es": "Omitir",
   "fr": "Passer",
   "de": "Überspringen",
-  "pt-BR": "Pular"
+  "pt-BR": "Pular",
+  "ko": "건너뛰기"
  },
  {
   "id": "ui.h.tiktok",
@@ -4148,7 +4520,8 @@
   "es": "TikTok",
   "fr": "TikTok",
   "de": "TikTok",
-  "pt-BR": "TikTok"
+  "pt-BR": "TikTok",
+  "ko": "TikTok"
  },
  {
   "id": "ui.h.instagram",
@@ -4159,7 +4532,8 @@
   "es": "Instagram",
   "fr": "Instagram",
   "de": "Instagram",
-  "pt-BR": "Instagram"
+  "pt-BR": "Instagram",
+  "ko": "Instagram"
  },
  {
   "id": "ui.h.youtube",
@@ -4170,7 +4544,8 @@
   "es": "YouTube",
   "fr": "YouTube",
   "de": "YouTube",
-  "pt-BR": "YouTube"
+  "pt-BR": "YouTube",
+  "ko": "YouTube"
  },
  {
   "id": "ui.h.x",
@@ -4181,7 +4556,8 @@
   "es": "X",
   "fr": "X",
   "de": "X",
-  "pt-BR": "X"
+  "pt-BR": "X",
+  "ko": "X"
  },
  {
   "id": "ui.h.appstore",
@@ -4192,7 +4568,8 @@
   "es": "Buscando en App Store",
   "fr": "Recherche App Store",
   "de": "App-Store-Suche",
-  "pt-BR": "Busca na App Store"
+  "pt-BR": "Busca na App Store",
+  "ko": "App Store에서 검색"
  },
  {
   "id": "ui.h.friend",
@@ -4203,7 +4580,8 @@
   "es": "Amigos o familia",
   "fr": "Amis ou famille",
   "de": "Freunde, Familie",
-  "pt-BR": "Amigos ou família"
+  "pt-BR": "Amigos ou família",
+  "ko": "친구나 가족"
  },
  {
   "id": "ui.h.ai",
@@ -4214,7 +4592,8 @@
   "es": "Pregunté a una IA",
   "fr": "J’ai demandé à une IA",
   "de": "Eine KI gefragt",
-  "pt-BR": "Perguntei a uma IA"
+  "pt-BR": "Perguntei a uma IA",
+  "ko": "AI에게 물어봄"
  },
  {
   "id": "ui.h.other",
@@ -4225,7 +4604,8 @@
   "es": "Otro",
   "fr": "Autre",
   "de": "Anderes",
-  "pt-BR": "Outro"
+  "pt-BR": "Outro",
+  "ko": "그 밖에"
  },
  {
   "id": "ui.taste.offer",
@@ -4236,7 +4616,8 @@
   "es": "Has meditado tres días. Hoy abro para ti el camino de veinte minutos, una sola vez. No cuesta nada.",
   "fr": "Tu as médité trois jours. Aujourd’hui, j’ouvre pour toi le chemin de vingt minutes, une seule fois. C’est gratuit.",
   "de": "Du hast drei Tage gesessen. Heute öffne ich dir einmal den Zwanzig-Minuten-Weg. Er kostet nichts.",
-  "pt-BR": "Você sentou por três dias. Hoje abro para você o caminho de vinte minutos, uma vez. Não custa nada."
+  "pt-BR": "Você sentou por três dias. Hoje abro para você o caminho de vinte minutos, uma vez. Não custa nada.",
+  "ko": "사흘을 앉았구나. 오늘은 딱 한 번, 이십 분의 길을 열어 둘게. 돈은 들지 않는단다."
  },
  {
   "id": "ui.taste.sit",
@@ -4247,7 +4628,8 @@
   "es": "Sentarse 20 minutos",
   "fr": "Méditer 20 minutes",
   "de": "20 Minuten sitzen",
-  "pt-BR": "Sentar 20 minutos"
+  "pt-BR": "Sentar 20 minutos",
+  "ko": "이십 분 앉기"
  },
  {
   "id": "ui.taste.usual",
@@ -4258,7 +4640,8 @@
   "es": "Mi duración habitual",
   "fr": "Ma durée habituelle",
   "de": "Meine gewohnte Dauer",
-  "pt-BR": "Minha duração de sempre"
+  "pt-BR": "Minha duração de sempre",
+  "ko": "늘 하던 시간으로"
  },
  {
   "id": "ui.taste.after",
@@ -4269,7 +4652,8 @@
   "es": "Qué silencio. También hay un camino donde cada día puede tener este tiempo.",
   "fr": "C’était paisible. Il existe aussi un chemin où chaque jour peut contenir ce temps.",
   "de": "Das war still. Es gibt auch einen Weg, auf dem jeder Tag diese Zeit haben kann.",
-  "pt-BR": "Foi silencioso. Também existe um caminho em que cada dia pode ter esse tempo."
+  "pt-BR": "Foi silencioso. Também existe um caminho em que cada dia pode ter esse tempo.",
+  "ko": "고요했지. 이런 시간을 매일 가질 수 있는 길도 있단다."
  },
  {
   "id": "sit.stand.1",
@@ -4280,7 +4664,8 @@
   "es": "Pongámonos de pie, con los pies a la anchura de los hombros.",
   "fr": "Mettons-nous debout, les pieds écartés à la largeur des épaules.",
   "de": "Stellen wir uns hin, die Füße schulterbreit.",
-  "pt-BR": "Vamos ficar de pé, com os pés na largura dos ombros."
+  "pt-BR": "Vamos ficar de pé, com os pés na largura dos ombros.",
+  "ko": "두 발을 어깨너비로 벌리고 서 보자."
  },
  {
   "id": "sit.stand.2",
@@ -4291,7 +4676,8 @@
   "es": "Nota las plantas de los pies. El peso del cuerpo baja hacia el suelo.",
   "fr": "Sens la plante des pieds. Le poids du corps descend vers le sol.",
   "de": "Spüre die Fußsohlen. Das Gewicht des Körpers sinkt in den Boden.",
-  "pt-BR": "Sinta as solas dos pés. O peso do corpo desce para o chão."
+  "pt-BR": "Sinta as solas dos pés. O peso do corpo desce para o chão.",
+  "ko": "발바닥을 느껴 보렴. 몸의 무게가 바닥으로 내려간다."
  },
  {
   "id": "sit.stand.3",
@@ -4302,7 +4688,8 @@
   "es": "Si te balanceas, nota que te balanceas. No hace falta pararlo.",
   "fr": "Si tu vacilles, sache que tu vacilles. Pas besoin de l’arrêter.",
   "de": "Wenn du schwankst, wisse, dass du schwankst. Du musst es nicht anhalten.",
-  "pt-BR": "Se balançar, note que balançou. Não precisa parar."
+  "pt-BR": "Se balançar, note que balançou. Não precisa parar.",
+  "ko": "흔들리면, 흔들린다고 안다. 멈추려 하지 않아도 돼."
  },
  {
   "id": "work.notice",
@@ -4313,7 +4700,8 @@
   "es": "Ten los ojos abiertos. Cuando notes que la mente se ha ido, toca. De vez en cuando también te llamaré yo.",
   "fr": "Garde les yeux ouverts. Quand tu remarques que l’esprit est parti, touche. De temps en temps, je t’appellerai aussi.",
   "de": "Lass die Augen offen. Wenn du merkst, dass der Geist abgeschweift ist, tippe. Ab und zu rufe ich dich auch.",
-  "pt-BR": "Fique de olhos abertos. Quando notar que a mente se foi, toque. De vez em quando, eu também chamo você."
+  "pt-BR": "Fique de olhos abertos. Quando notar que a mente se foi, toque. De vez em quando, eu também chamo você.",
+  "ko": "눈은 뜬 채로 두렴. 마음이 다른 데로 갔다는 걸 알아차리면 눌러 보렴. 가끔은 나도 불러 줄게."
  },
  {
   "id": "work.beat",
@@ -4324,7 +4712,8 @@
   "es": "Ten los ojos abiertos. Cada cinco segundos suena una gota. Toca en cuanto la oigas.",
   "fr": "Garde les yeux ouverts. Toutes les cinq secondes, un son. Touche dès que tu l’entends.",
   "de": "Lass die Augen offen. Alle fünf Sekunden kommt ein Ton. Tippe, sobald du ihn hörst.",
-  "pt-BR": "Fique de olhos abertos. A cada cinco segundos, há um som. Toque assim que ouvir."
+  "pt-BR": "Fique de olhos abertos. A cada cinco segundos, há um som. Toque assim que ouvir.",
+  "ko": "눈은 뜬 채로 두렴. 오 초마다 소리가 날 거야. 들리면 바로 누르렴."
  },
  {
   "id": "work.call",
@@ -4335,7 +4724,8 @@
   "es": "¿Dónde estás ahora?",
   "fr": "Où es-tu, là ?",
   "de": "Wo bist du gerade?",
-  "pt-BR": "Onde você está agora?"
+  "pt-BR": "Onde você está agora?",
+  "ko": "지금 어디에 있니?"
  },
  {
   "id": "work.returned",
@@ -4346,7 +4736,8 @@
   "es": "Cada vez que te vas, puedes volver.",
   "fr": "Chaque fois que tu pars, tu peux revenir.",
   "de": "Jedes Mal, wenn du abschweifst, kannst du zurückkommen.",
-  "pt-BR": "Cada vez que você se vai, pode voltar."
+  "pt-BR": "Cada vez que você se vai, pode voltar.",
+  "ko": "마음이 떠날 때마다, 다시 돌아올 수 있단다."
  },
  {
   "id": "work.late",
@@ -4357,7 +4748,8 @@
   "es": "Cuando te retrasaste, quizá la mente se había ido a otro sitio.",
   "fr": "Quand tu as tardé, l’esprit était peut-être parti ailleurs.",
   "de": "Als du spät warst, war der Geist vielleicht woanders.",
-  "pt-BR": "Quando você demorou, talvez a mente tivesse ido a outro lugar."
+  "pt-BR": "Quando você demorou, talvez a mente tivesse ido a outro lugar.",
+  "ko": "늦게 눌렀을 때는 마음이 어딘가로 떠나 있었을지도 모르겠구나."
  },
  {
   "id": "work.here",
@@ -4368,7 +4760,8 @@
   "es": "Has estado aquí todo el tiempo.",
   "fr": "Tu étais là tout du long.",
   "de": "Du warst die ganze Zeit hier.",
-  "pt-BR": "Você esteve aqui o tempo todo."
+  "pt-BR": "Você esteve aqui o tempo todo.",
+  "ko": "줄곧 여기 있었구나."
  },
  {
   "id": "ui.t.stand",
@@ -4379,7 +4772,8 @@
   "es": "De pie",
   "fr": "Debout",
   "de": "Stehen",
-  "pt-BR": "Em pé"
+  "pt-BR": "Em pé",
+  "ko": "서서 하는 명상"
  },
  {
   "id": "ui.t.notice",
@@ -4390,7 +4784,8 @@
   "es": "Toca al notarlo",
   "fr": "Touche quand tu remarques",
   "de": "Tippen beim Merken",
-  "pt-BR": "Toque ao notar"
+  "pt-BR": "Toque ao notar",
+  "ko": "알아차리면 누르기"
  },
  {
   "id": "ui.t.beat",
@@ -4401,7 +4796,8 @@
   "es": "Toca con el sonido",
   "fr": "Touche avec le son",
   "de": "Mit dem Ton tippen",
-  "pt-BR": "Toque com o som"
+  "pt-BR": "Toque com o som",
+  "ko": "소리에 맞춰 누르기"
  },
  {
   "id": "ui.begin",
@@ -4412,7 +4808,8 @@
   "es": "Empezar",
   "fr": "Commencer",
   "de": "Beginnen",
-  "pt-BR": "Começar"
+  "pt-BR": "Começar",
+  "ko": "시작하기"
  },
  {
   "id": "ui.tap",
@@ -4423,7 +4820,8 @@
   "es": "Tocar",
   "fr": "Toucher",
   "de": "Tippen",
-  "pt-BR": "Tocar"
+  "pt-BR": "Tocar",
+  "ko": "누르기"
  },
  {
   "id": "ui.own",
@@ -4434,7 +4832,8 @@
   "es": "Lo notaste por tu cuenta",
   "fr": "Remarqué par toi-même",
   "de": "Selbst gemerkt",
-  "pt-BR": "Notou por conta própria"
+  "pt-BR": "Notou por conta própria",
+  "ko": "스스로 알아차림"
  },
  {
   "id": "ui.bybell",
@@ -4445,7 +4844,8 @@
   "es": "Con la campana",
   "fr": "Avec la cloche",
   "de": "Mit der Glocke",
-  "pt-BR": "Com o sino"
+  "pt-BR": "Com o sino",
+  "ko": "종소리로 알아차림"
  },
  {
   "id": "ui.byvoice",
@@ -4456,7 +4856,8 @@
   "es": "Con la voz",
   "fr": "Avec la voix",
   "de": "Mit der Stimme",
-  "pt-BR": "Com a voz"
+  "pt-BR": "Com a voz",
+  "ko": "목소리로 알아차림"
  },
  {
   "id": "ui.said.own",
@@ -4467,7 +4868,8 @@
   "es": "Lo has notado por tu cuenta.",
   "fr": "Tu l’as remarqué par toi-même.",
   "de": "Du hast es selbst gemerkt.",
-  "pt-BR": "Você notou por conta própria."
+  "pt-BR": "Você notou por conta própria.",
+  "ko": "스스로 알아차렸구나."
  },
  {
   "id": "ui.said.back",
@@ -4478,7 +4880,8 @@
   "es": "Has vuelto.",
   "fr": "Te revoilà.",
   "de": "Du bist zurück.",
-  "pt-BR": "Você voltou."
+  "pt-BR": "Você voltou.",
+  "ko": "다시 돌아왔구나."
  },
  {
   "id": "ui.returned",
@@ -4489,7 +4892,8 @@
   "es": "Veces que volviste",
   "fr": "Tes retours",
   "de": "So oft kamst du zurück",
-  "pt-BR": "Vezes que você voltou"
+  "pt-BR": "Vezes que você voltou",
+  "ko": "알아차림으로 돌아온 횟수"
  },
  {
   "id": "ui.mindpath",
@@ -4500,7 +4904,8 @@
   "es": "El camino de tu mente",
   "fr": "Le chemin de ton esprit",
   "de": "Der Weg deines Geistes",
-  "pt-BR": "O caminho da sua mente"
+  "pt-BR": "O caminho da sua mente",
+  "ko": "그동안 마음이 걸어온 길"
  },
  {
   "id": "ui.late",
@@ -4511,7 +4916,8 @@
   "es": "Tarde",
   "fr": "En retard",
   "de": "Spät",
-  "pt-BR": "Atrasado"
+  "pt-BR": "Atrasado",
+  "ko": "늦게 누름"
  },
  {
   "id": "ui.missed",
@@ -4522,7 +4928,8 @@
   "es": "Sin tocar",
   "fr": "Manqué",
   "de": "Verpasst",
-  "pt-BR": "Não tocou"
+  "pt-BR": "Não tocou",
+  "ko": "누르지 못함"
  },
  {
   "id": "ui.bars",
@@ -4533,7 +4940,8 @@
   "es": "Cuanto más alta la barra, más tarde tocaste",
   "fr": "Plus la barre est haute, plus tu as tardé",
   "de": "Je höher der Balken, desto später getippt",
-  "pt-BR": "Quanto mais alta a barra, mais tarde o toque"
+  "pt-BR": "Quanto mais alta a barra, mais tarde o toque",
+  "ko": "막대가 높을수록 늦게 눌렀어요"
  },
  {
   "id": "ui.usual",
@@ -4544,7 +4952,8 @@
   "es": "Tu velocidad habitual",
   "fr": "Ta vitesse habituelle",
   "de": "Dein übliches Tempo",
-  "pt-BR": "Sua velocidade de sempre"
+  "pt-BR": "Sua velocidade de sempre",
+  "ko": "평소 속도"
  },
  {
   "id": "ui.sway",
@@ -4555,7 +4964,8 @@
   "es": "Cuánto varió",
   "fr": "Combien elle a varié",
   "de": "Wie sehr es schwankte",
-  "pt-BR": "Quanto variou"
+  "pt-BR": "Quanto variou",
+  "ko": "속도의 변화 폭"
  },
  {
   "id": "ui.seconds",
@@ -4566,7 +4976,8 @@
   "es": "s",
   "fr": "s",
   "de": "s",
-  "pt-BR": "s"
+  "pt-BR": "s",
+  "ko": "초"
  },
  {
   "id": "ui.bytouch",
@@ -4577,7 +4988,8 @@
   "es": "Con la vibración",
   "fr": "Avec la vibration",
   "de": "Mit dem Vibrieren",
-  "pt-BR": "Com a vibração"
+  "pt-BR": "Com a vibração",
+  "ko": "진동으로 알아차림"
  },
  {
   "id": "ui.wander",
@@ -4588,7 +5000,8 @@
   "es": "Altura: tiempo hasta volver. Amarillo: por tu cuenta",
   "fr": "Hauteur : temps avant ton retour. Jaune : par toi-même",
   "de": "Höhe: Zeit bis zur Rückkehr. Gelb: von selbst",
-  "pt-BR": "Altura: tempo até voltar. Amarelo: por conta própria"
+  "pt-BR": "Altura: tempo até voltar. Amarelo: por conta própria",
+  "ko": "막대 높이는 돌아오기까지 걸린 시간이에요. 노란색은 스스로 돌아온 때예요"
  },
  {
   "id": "ui.pocket",
@@ -4599,7 +5012,8 @@
   "es": "Sigue con la pantalla apagada. También sirve el botón de los auriculares.",
   "fr": "Ça continue écran éteint. Le bouton des écouteurs marche aussi.",
   "de": "Es läuft auch bei dunklem Display weiter. Die Taste am Kopfhörer geht auch.",
-  "pt-BR": "Continua com a tela apagada. O botão do fone também funciona."
+  "pt-BR": "Continua com a tela apagada. O botão do fone também funciona.",
+  "ko": "화면을 꺼도 계속된단다. 이어폰 버튼으로도 누를 수 있어."
  },
  {
   "id": "ui.sometimes",
@@ -4621,7 +5035,8 @@
   "es": "Ten los ojos abiertos. Cuando notes que la mente se ha ido, toca. Cada vez que lo notes por ti mismo, la próxima campana tardará más.",
   "fr": "Garde les yeux ouverts. Quand tu remarques que l’esprit est parti, touche. Chaque fois que tu le remarques sans aide, la prochaine cloche s’éloigne.",
   "de": "Lass die Augen offen. Wenn du merkst, dass der Geist abgeschweift ist, tippe. Jedes Mal, wenn du es selbst merkst, kommt die nächste Glocke später.",
-  "pt-BR": "Fique de olhos abertos. Quando notar que a mente se foi, toque. Cada vez que notar por conta própria, o próximo sino demora mais."
+  "pt-BR": "Fique de olhos abertos. Quando notar que a mente se foi, toque. Cada vez que notar por conta própria, o próximo sino demora mais.",
+  "ko": "눈은 뜬 채로 있어 보렴. 마음이 다른 데로 갔다는 걸 알아차리면 눌러 보렴. 스스로 알아차릴 때마다 다음 종이 울리기까지의 시간이 길어진단다."
  },
  {
   "id": "work.gong",
@@ -4632,7 +5047,8 @@
   "es": "Ten los ojos abiertos. Cada cinco segundos suena una gota. Toca en cuanto la oigas. Si tardas, suena la campana.",
   "fr": "Garde les yeux ouverts. Toutes les cinq secondes, un son. Touche dès que tu l’entends. Si tu tardes, la cloche sonne.",
   "de": "Lass die Augen offen. Alle fünf Sekunden kommt ein Ton. Tippe, sobald du ihn hörst. Bist du spät, läutet die Glocke.",
-  "pt-BR": "Fique de olhos abertos. A cada cinco segundos, há um som. Toque assim que ouvir. Se demorar, o sino toca."
+  "pt-BR": "Fique de olhos abertos. A cada cinco segundos, há um som. Toque assim que ouvir. Se demorar, o sino toca.",
+  "ko": "눈을 뜬 채로 있어 보렴. 5초마다 소리가 날 거야. 들리자마자 누르렴. 늦게 누르면 종이 울린단다."
  },
  {
   "id": "ui.t.fit",
@@ -4643,7 +5059,8 @@
   "es": "Una campana a tu medida",
   "fr": "Une cloche à ta mesure",
   "de": "Eine Glocke, die zu dir passt",
-  "pt-BR": "Um sino no seu ritmo"
+  "pt-BR": "Um sino no seu ritmo",
+  "ko": "나에게 맞춰지는 종"
  },
  {
   "id": "ui.t.gong",
@@ -4654,7 +5071,8 @@
   "es": "Si tardas, suena la campana",
   "fr": "En retard, la cloche sonne",
   "de": "Zu spät, die Glocke läutet",
-  "pt-BR": "Se demorar, o sino toca"
+  "pt-BR": "Se demorar, o sino toca",
+  "ko": "늦게 누르면 뎅"
  },
  {
   "id": "ui.nextbell",
@@ -4665,7 +5083,8 @@
   "es": "Espera hasta la próxima campana",
   "fr": "Attente avant la prochaine cloche",
   "de": "Zeit bis zur nächsten Glocke",
-  "pt-BR": "Tempo até o próximo sino"
+  "pt-BR": "Tempo até o próximo sino",
+  "ko": "다음 종이 울리기까지"
  },
  {
   "id": "ui.drift.feel",
@@ -4676,7 +5095,8 @@
   "es": "Cuando la mente estaba lejos, ¿cómo se sentía?",
   "fr": "Quand l’esprit était parti, c’était comment ?",
   "de": "Als der Geist weg war, wie hat es sich angefühlt?",
-  "pt-BR": "Quando a mente estava longe, como era?"
+  "pt-BR": "Quando a mente estava longe, como era?",
+  "ko": "마음이 다른 데로 갔을 때, 어떤 느낌이었니?"
  },
  {
   "id": "ui.drift.think",
@@ -4687,7 +5107,8 @@
   "es": "Cuando la mente estaba lejos, ¿en qué pensabas?",
   "fr": "Quand l’esprit était parti, à quoi pensais-tu ?",
   "de": "Als der Geist weg war, woran hast du gedacht?",
-  "pt-BR": "Quando a mente estava longe, em que você pensava?"
+  "pt-BR": "Quando a mente estava longe, em que você pensava?",
+  "ko": "마음이 다른 데로 갔을 때, 무슨 생각을 하고 있었니?"
  },
  {
   "id": "ui.drift.foggy",
@@ -4698,7 +5119,8 @@
   "es": "Con niebla",
   "fr": "Dans le flou",
   "de": "Benebelt",
-  "pt-BR": "Meio nublado"
+  "pt-BR": "Meio nublado",
+  "ko": "멍했어"
  },
  {
   "id": "ui.drift.restless",
@@ -4709,7 +5131,8 @@
   "es": "Con inquietud",
   "fr": "Agité",
   "de": "Unruhig",
-  "pt-BR": "Com inquietação"
+  "pt-BR": "Com inquietação",
+  "ko": "안절부절못했어"
  },
  {
   "id": "ui.drift.heavy",
@@ -4720,7 +5143,8 @@
   "es": "Con peso",
   "fr": "Lourd",
   "de": "Schwer",
-  "pt-BR": "Com peso"
+  "pt-BR": "Com peso",
+  "ko": "마음이 무거웠어"
  },
  {
   "id": "ui.drift.ahead",
@@ -4731,7 +5155,8 @@
   "es": "Lo que viene",
   "fr": "Ce qui vient",
   "de": "Was noch kommt",
-  "pt-BR": "O que vem depois"
+  "pt-BR": "O que vem depois",
+  "ko": "앞으로 일어날 일"
  },
  {
   "id": "ui.drift.past",
@@ -4742,7 +5167,8 @@
   "es": "Lo que ya pasó",
   "fr": "Ce qui est passé",
   "de": "Was schon war",
-  "pt-BR": "O que já passou"
+  "pt-BR": "O que já passou",
+  "ko": "이미 지나간 일"
  },
  {
   "id": "ui.drift.someone",
@@ -4753,7 +5179,8 @@
   "es": "En alguien",
   "fr": "Quelqu’un",
   "de": "An jemanden",
-  "pt-BR": "Em alguém"
+  "pt-BR": "Em alguém",
+  "ko": "누군가에 대한 생각"
  },
  {
   "id": "ui.drift.unsure",
@@ -4764,6 +5191,7 @@
   "es": "No lo sé",
   "fr": "Je ne sais pas",
   "de": "Ich weiß es nicht",
-  "pt-BR": "Não sei"
+  "pt-BR": "Não sei",
+  "ko": "잘 모르겠어"
  }
 ]

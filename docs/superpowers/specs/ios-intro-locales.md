@@ -2,7 +2,7 @@
 
 Use the selected app language for the onboarding questions, examples, choices,
 navigation, notification preview, and the Premium/free entry and comparison.
-Spanish, French, German and Brazilian Portuguese must not fall back to English.
+Spanish, French, German, Brazilian Portuguese and Korean must not fall back to English.
 Keep Japanese and English text, step order, option IDs, answer values, and
 all navigation and consent behavior unchanged. Premium is a shared product name.
 Use the same language for the reminder screen, its two relative day choices,
@@ -17,7 +17,35 @@ From apps/mobile/anicca-ios run
 The Swift check exercises the strings and answer structure. Check wrapping and
 tap targets in the simulator separately using -ANICCA_LANG with each locale.
 
-## Six-language simulator evidence
+## Korean practice path
+
+Keep Korean copy for the current set of guided practices, the notification
+schedule, and the current menu. Keep the order, trigger, timing, and all existing
+languages of the shipping practices intact. Count a practice as localized only
+when every script key and visible instruction is covered, including newly
+added standing and work exercises. The adaptive bell, delayed gong and interval
+label use the same Korean wording in the menu, practice and lock screen.
+Keep the user's exercise selection and the existing bell timing intact. When a
+practice asks how a wandering mind felt or what it was thinking about, show
+the prompt and all choices in Korean. Preserve the option to skip the prompt.
+
+Resolve ko and ko-KR to ko, and bundle Korean system strings. Use the Korean
+elder script, practice and record screens, share sheet copy and Premium steps.
+Keep all existing message IDs, choices, entitlements and notification times.
+Each daily word and the selected notification must use the same Korean wording.
+When tomorrow has no regular bells, the Korean message explains that the
+optional 10 pm reminder has its own setting.
+Local-only participation sends no data. In Korean, explain separately
+what sharing the view and sharing the optional answer each permit. Keep the
+same default, separate choices and ability to decline as in every other locale.
+A Korean-language UI does not establish the user's region for crisis support.
+In Korea provide the local 109 and 1577-0199 options. Preserve medication and
+immediate-safety routing. Localize the account recovery and withdrawal controls that existing members can still reach from Data Use. Do not add a call or chat surface. Keep recorded
+narration independent of the displayed language. Offer silent start even when
+only the bell is available. Korean audio, device checks
+and store availability each need their own evidence before claiming delivery.
+
+## Simulator evidence
 
 Use one unsigned build from main on a standard GitHub-hosted macOS runner.
 Run the existing gate journey on a fresh iOS 26.2 simulator per language.
