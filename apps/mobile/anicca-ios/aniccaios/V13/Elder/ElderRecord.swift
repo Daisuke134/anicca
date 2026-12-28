@@ -180,6 +180,8 @@ final class ElderRecord: ObservableObject {
     }
 
     private static var asking = false
+    // 返事を保存できなくても、その日の一度は使った。本人の情報や返事は残さない。
+    private static var unsavedPlan: (generation: UUID, day: String)?
 
     /// AIの長老に、明日までの一日を考えてもらう。まかせると言った人だけ、一日一度。返事がなければ、いつもの決まりのまま。
     static func askPlan() {
@@ -197,6 +199,7 @@ final class ElderRecord: ObservableObject {
         let known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
         // 認証待ちの間に一度取り消して再びまかせた場合も、古い依頼は送らない。
         let generation = AppState.shared.chatGeneration, revision = memory.lotRevision
+        if let failed = unsavedPlan, failed.generation == generation, failed.day == today { return }
         let permitted: @MainActor () -> Bool = {
             guard ChatClient.currentOwner() == owner, AppState.shared.chatGeneration == generation,
                   dayKey() == today, DailyWordPlan.current?.own == nil else { return false }
@@ -208,13 +211,17 @@ final class ElderRecord: ObservableObject {
             defer { asking = false }
             let answer = await ChatClient(baseURL: base).elderPlan(known, for: owner, permitted: permitted)
             guard case let .answered(made) = answer, permitted() else { return }
-            remember {
+            guard updateMemory({
                 $0.planAsked = today
                 guard var made, made.isFit else { return }
                 made.day = today
                 made.lang = lang
                 $0.plan = made
+            }) else {
+                unsavedPlan = (generation, today)
+                return
             }
+            unsavedPlan = nil
             guard let made, made.isFit else { return }
             V13Analytics.planned(made, practiceDays: practice.practiceDays)
             ReminderPlanner.scheduleNextDays()
