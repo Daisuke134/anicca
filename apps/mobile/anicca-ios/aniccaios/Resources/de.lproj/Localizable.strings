@@ -1306,6 +1306,7 @@
 "paywall_b_load_failed" = "Pläne konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.";
 "paywall_b_purchase_failed" = "Der Kauf konnte nicht abgeschlossen werden. Falls dir etwas berechnet wurde, tippe auf „Käufe wiederherstellen“.";
 "paywall_b_restore_failed" = "Käufe konnten nicht wiederhergestellt werden. Prüfe deine Verbindung und versuche es erneut.";
+"paywall_b_restore_no_entitlement" = "Kein aktiver Kauf gefunden. Prüfe, ob du mit dem Apple Account angemeldet bist, den du beim Kauf verwendet hast.";
 "paywall_b_lifetime_badge" = "EINMALIG";
 "paywall_b_per_lifetime" = " · einmalig";
 "paywall_b_plan_yearly" = "Jahresabo";

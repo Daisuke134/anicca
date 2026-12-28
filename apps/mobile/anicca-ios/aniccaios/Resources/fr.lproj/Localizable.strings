@@ -1306,6 +1306,7 @@
 "paywall_b_load_failed" = "Impossible de charger les offres. Vérifiez votre connexion et réessayez.";
 "paywall_b_purchase_failed" = "Impossible de finaliser l'achat. Si vous avez été débité, touchez « Restaurer les achats ».";
 "paywall_b_restore_failed" = "Impossible de restaurer les achats. Vérifiez votre connexion et réessayez.";
+"paywall_b_restore_no_entitlement" = "Aucun achat actif trouvé. Vérifiez que vous utilisez le compte Apple qui a servi à l’achat.";
 "paywall_b_lifetime_badge" = "UNIQUE";
 "paywall_b_per_lifetime" = " · paiement unique";
 "paywall_b_plan_yearly" = "Abonnement annuel";
