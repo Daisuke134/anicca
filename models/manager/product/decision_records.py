@@ -278,6 +278,7 @@ def audit_id_binding_join_rate(
     decisions = {}
     events = []
     revoked_people = set()
+    synthetic_keys = set()
     synthetic_excluded = 0
 
     for raw_line in journal_path.read_text(encoding='utf-8').splitlines():
@@ -297,12 +298,13 @@ def audit_id_binding_join_rate(
             if row['event'] == 'consent_revoked':
                 revoked_people.add(person_id)
                 continue
-            if row.get('is_synthetic') is True:
+            if row.get('is_synthetic', False) is not False:
                 synthetic_excluded += 1
                 continue
             events.append((key, row))
         else:
             if row.get('is_synthetic') is not False:
+                synthetic_keys.add(key)
                 synthetic_excluded += 1
                 continue
             decisions[key] = row
@@ -332,7 +334,7 @@ def audit_id_binding_join_rate(
         if key[0] in revoked_people:
             revoked_excluded += 1
             continue
-        if key in no_consent_keys:
+        if key in no_consent_keys or key in synthetic_keys:
             continue
         decision = decisions.get(key)
         if decision is None:

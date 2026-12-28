@@ -161,6 +161,29 @@ class TestDecisionIdBinding(unittest.TestCase):
             self.assertEqual(report['orphan_event_rate'], 0.5)
             self.assertEqual(report['excluded_no_consent'], 2)
 
+    def test_synthetic_case_callback_is_not_an_orphan_and_bad_flags_are_not_real(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / 'journal.jsonl'
+            t = 1700000010.0
+            fake = _decision_body('a' * 64, 'fake', is_synthetic=True)
+            fake['record']['consent']['research_data'] = False
+            ingest(journal, 'u1', fake)
+            ingest(journal, 'u1', _event_body('b' * 64, 'fake', 'notification_delivered', t))
+            real = _decision_body('c' * 64, 'real')
+            real['record']['surface'] = 'chat'
+            ingest(journal, 'u1', real)
+            shown = _event_body('d' * 64, 'real', 'shown', t)
+            shown['record']['is_synthetic'] = 'true'
+            ingest(journal, 'u1', shown)
+
+            report = audit_id_binding_join_rate(journal, min_delivery_binding_rate=0.5)
+            with self.subTest('excluded decision'):
+                self.assertEqual(report['orphan_events'], 0)
+            with self.subTest('invalid flag'):
+                self.assertEqual(report['delivered_count'], 0)
+                self.assertEqual(report['delivery_binding_rate'], 0.0)
+                self.assertFalse(report['passed'])
+
     def test_withdrawal_excludes_the_person_across_cases(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             journal = Path(tmp) / 'journal.jsonl'
