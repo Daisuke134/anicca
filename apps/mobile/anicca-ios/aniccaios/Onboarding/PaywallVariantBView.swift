@@ -170,8 +170,19 @@ struct PaywallVariantBView: View {
             if packages.isEmpty {
                 loadingContent
             } else if let package = selectedPackage ?? featuredPackages.first ?? packages.first {
-                // Never leave loaded products unrendered because the selection
-                // has not synchronized yet.
+                // What stays free, above the plans: a one-star review said the app
+                // looked paid-only. Same facts as the store listing, no price claim.
+                Text(L10n.t6(ja: "無料のまま: 15分までの瞑想、説法、鐘、善いこと、五戒、記録",
+                             en: "Free forever: meditation up to 15 minutes, talks, the bell, good deeds, the five precepts, your records",
+                             es: "Gratis para siempre: meditación de hasta 15 minutos, charlas, la campana, buenas acciones, los cinco preceptos, tus registros",
+                             fr: "Gratuit pour toujours : méditation jusqu’à 15 minutes, enseignements, la cloche, bonnes actions, les cinq préceptes, tes notes",
+                             de: "Dauerhaft gratis: Meditation bis 15 Minuten, Lehrreden, die Glocke, gute Taten, die fünf Übungsregeln, deine Einträge",
+                             ptBR: "Grátis para sempre: meditação de até 15 minutos, falas, o sino, boas ações, os cinco preceitos, seus registros"))
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(ElderInk.words.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall-free-scope")
                 planCards
                 Text(disclosure(for: package))
                     .font(.system(.footnote, design: .rounded))
