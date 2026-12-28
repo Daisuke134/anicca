@@ -5,13 +5,66 @@ import Foundation
 struct OnePracticeStore {
     enum State: Equatable {
         case unavailable, damaged, ready(OnePractice.Goal), active(OnePractice)
+        case pausePending, erasePending
+    }
+
+    enum EraseTarget: Codable, Equatable {
+        case practice(UUID), damaged(String)
+    }
+
+    // 目標や回答の写しは残さない。休止した時刻だけは再試行しても進めない。
+    private struct Stop: Codable {
+        let target: EraseTarget
+        let pausedAt: Date?    // 消去なら nil
+    }
+
+    private var damagedKey: String?
+    private var displayedStop: Stop?
+
+    var eraseTarget: EraseTarget? {
+        guard current else { return nil }
+        switch snapshot {
+        case .active(let practice): return .practice(practice.id)
+        case .damaged: return damagedKey.map { .damaged($0) }
+        default: return nil
+        }
+    }
+
+    private var pending: Stop? {
+        guard let key, let target = eraseTarget else { return nil }
+        guard let data = PracticeLog.unsavedStops[key] ?? defaults.data(forKey: key + ".stopping"),
+              let stop = try? JSONDecoder().decode(Stop.self, from: data), stop.target == target else { return nil }
+        return stop
+    }
+
+    private mutating func block(_ stop: Stop, key: String) {
+        displayedStop = stop
+        guard let data = try? JSONEncoder().encode(stop) else { return }
+        defaults.set(data, forKey: key + ".stopping")
+        PracticeLog.unsavedStops[key] = defaults.data(forKey: key + ".stopping") == data ? nil : data
+        notify()
+    }
+
+    private mutating func clearStop(_ key: String) {
+        PracticeLog.unsavedStops[key] = nil
+        defaults.removeObject(forKey: key + ".stopping")
+        displayedStop = pending
+        notify()
+    }
+
+    private func notify() {
+        DispatchQueue.main.async { NotificationCenter.default.post(name: PracticeLog.onePracticeChanged, object: nil) }
     }
 
     private var snapshot: State = .unavailable
     private var current: Bool {
         generation == AppState.shared.chatGeneration && key != nil && key == Self.currentKey()
     }
-    var state: State { current ? snapshot : .unavailable }
+    var state: State {
+        guard current else { return .unavailable }
+        guard let stop = displayedStop ?? pending else { return snapshot }
+        return stop.pausedAt == nil ? .erasePending : .pausePending
+    }
     private let defaults: UserDefaults
     private let generation: UUID
     private let key: String?
@@ -28,6 +81,8 @@ struct OnePracticeStore {
     }
 
     mutating func reload() {
+        defer { displayedStop = pending }
+        damagedKey = nil
         guard current, let key else {
             snapshot = .unavailable
             return
@@ -39,6 +94,10 @@ struct OnePracticeStore {
         }
         guard let data = saved as? Data,
               let practice = try? JSONDecoder().decode(OnePractice.self, from: data), practice.isValid else {
+            // 同じ人の別の壊れた記録にも古い消去確認を使わない。元データは複製しない。
+            if let bytes = try? PropertyListSerialization.data(fromPropertyList: [saved], format: .binary, options: 0) {
+                damagedKey = DecisionRecordBuilder.sha256Hex(bytes.base64EncodedString())
+            }
             snapshot = .damaged
             return
         }
@@ -59,9 +118,13 @@ struct OnePracticeStore {
     @discardableResult
     mutating func update(_ change: (inout OnePractice) -> Bool) -> Bool {
         guard let key = unchangedKey(), case .active(var practice) = state else { return false }
-        let original = practice.id
+        let original = practice.id, wasPaused = practice.paused
         guard change(&practice), practice.id == original else { return false }
-        return save(practice, key: key)
+        if save(practice, key: key) { return true }
+        if !wasPaused, practice.paused, eraseTarget == .practice(original) {
+            block(Stop(target: .practice(original), pausedAt: practice.updatedAt), key: key)
+        }
+        return false
     }
 
     @discardableResult
@@ -69,12 +132,30 @@ struct OnePracticeStore {
         guard current, practice.isValid, let data = try? JSONEncoder().encode(practice) else { return false }
         defaults.set(data, forKey: key)
         reload()
-        return state == .active(practice)
+        let persisted = current && snapshot == .active(practice)
+        if persisted { notify() }
+        return persisted
     }
 
-    mutating func erase() {
-        guard let key = unchangedKey() else { return }
+    mutating func erase(confirmed target: EraseTarget?) {
+        guard let target, let key = unchangedKey(), eraseTarget == target else { return }
         defaults.removeObject(forKey: key)
         reload()
+        if case .ready = snapshot {
+            clearStop(key)
+        } else if eraseTarget == target {
+            block(Stop(target: target, pausedAt: nil), key: key)
+        }
+    }
+
+    mutating func retryStop() {
+        guard let key = unchangedKey(), let stop = pending else { return }
+        guard let at = stop.pausedAt else {
+            erase(confirmed: stop.target)
+            return
+        }
+        guard case .active(var practice) = snapshot,
+              practice.paused || practice.setPaused(true, id: practice.id, now: at) else { return }
+        if save(practice, key: key) { clearStop(key) }
     }
 }

@@ -30,6 +30,20 @@ struct ElderMemory {
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) { hint = nil }
 }
 
+final class RefusingDefaults: UserDefaults {
+    var rejectPrimary = false
+    var rejectMarker = false
+    override func set(_ value: Any?, forKey key: String) {
+        if rejectPrimary && key.hasSuffix(PracticeLog.onePracticeSuffix) { return }
+        if rejectMarker && key.hasSuffix(".stopping") { return }
+        super.set(value, forKey: key)
+    }
+    override func removeObject(forKey key: String) {
+        if rejectPrimary && key.hasSuffix(PracticeLog.onePracticeSuffix) { return }
+        super.removeObject(forKey: key)
+    }
+}
+
 final class CorruptingDefaults: UserDefaults {
     override func set(_ value: Any?, forKey key: String) {
         super.set(Data([42]), forKey: key)
@@ -57,12 +71,12 @@ final class CorruptingDefaults: UserDefaults {
         precondition(first.update { $0.answer(.no, id: original.id, day: 0, now: next) })
         guard case let .active(answered) = load().state else { fatalError("reload") }
         precondition(answered != original && answered.questionDay(at: next) == nil)
-        stale.erase()
+        stale.erase(confirmed: stale.eraseTarget)
         precondition(load().state == .active(answered))
 
         ChatClient.owner = .member("same")
         precondition(first.state == .unavailable, "old goal still visible on account switch")
-        first.erase()
+        first.erase(confirmed: first.eraseTarget)
         precondition(first.state == .unavailable)
         for other in ["harm", "take", "body", "lie", "unknown"] {
             ElderMemory.hint = other
@@ -83,7 +97,7 @@ final class CorruptingDefaults: UserDefaults {
         AppState.shared.chatGeneration = UUID()
         precondition(member.state == .unavailable, "old display survived generation change")
         precondition(!member.update { $0.answer(.yes, id: enrolled.id, day: 0, now: next) })
-        member.erase()
+        member.erase(confirmed: member.eraseTarget)
         precondition(member.state == .unavailable && load().state == initial)
         PracticeLog.erase(for: ChatClient.owner, defaults: db)
         precondition(load().state == .ready(.aware))
@@ -92,7 +106,7 @@ final class CorruptingDefaults: UserDefaults {
 
         var reopened = load()
         var beforeErase = reopened
-        reopened.erase()
+        reopened.erase(confirmed: reopened.eraseTarget)
         precondition(load().state == .ready(.aware))
         reopened.start(.aware, now: next)
         guard case .active(let newRun) = reopened.state, newRun.id != answered.id else { fatalError("new start") }
@@ -112,7 +126,7 @@ final class CorruptingDefaults: UserDefaults {
             precondition(damaged.state == .damaged)
             damaged.start(.tobacco, now: next)
             precondition(load().state == .damaged)
-            damaged.erase()
+            damaged.erase(confirmed: damaged.eraseTarget)
             precondition(load().state == .ready(.aware))
         }
         var adjusted = load()
@@ -126,8 +140,69 @@ final class CorruptingDefaults: UserDefaults {
         let kept = [false, true].map { earlier.summary(cue: $0, at: next) }
         precondition(kept.map(\.achieved).reduce(0, +) == 1)
         precondition(kept.map(\.missing).reduce(0, +) == 0)
-        adjusted.erase()
+        adjusted.erase(confirmed: adjusted.eraseTarget)
         precondition(load().state == .ready(.aware))
+        db.set(Data([34]), forKey: key)
+        var corrupted = load()
+        let corruptTarget = corrupted.eraseTarget
+        db.set(Data([19]), forKey: key)
+        corrupted.reload()
+        corrupted.erase(confirmed: corruptTarget)
+        guard db.data(forKey: key) == Data([19]) else {
+            print("old confirmation erased another damaged record")
+            exit(19)
+        }
+        corrupted.erase(confirmed: corrupted.eraseTarget)
+        precondition(load().state == .ready(.aware))
+        // A refused pause must survive another view, and a second refusal, without offering a question.
+        let control = RefusingDefaults(suiteName: suite)!
+        var attempt = OnePracticeStore(defaults: control)
+        attempt.start(.aware, now: start)
+        guard case .active(let accepted) = attempt.state else { fatalError("missing practice") }
+        let oldTarget = attempt.eraseTarget
+        let refused = next.addingTimeInterval(10)
+        var staleTab = load()
+        control.rejectPrimary = true
+        precondition(!attempt.update { $0.setPaused(true, id: accepted.id, now: refused) })
+        precondition(attempt.state == .pausePending && load().state == .pausePending)
+        precondition(db.object(forKey: key + ".stopping") != nil)
+        precondition(!staleTab.update { $0.answer(.skip, id: accepted.id, day: 0, now: refused) })
+        attempt.retryStop()
+        precondition(attempt.state == .pausePending)
+        ChatClient.owner = .member("same")
+        precondition(attempt.state == .unavailable && load().state == .ready(.aware))
+        ChatClient.owner = .guest("same")
+        control.rejectPrimary = false
+        attempt.retryStop()
+        guard case .active(let held) = load().state else { fatalError("failed to retry pause") }
+        precondition(held.paused && held.updatedAt == refused && db.object(forKey: key + ".stopping") == nil)
+        let restarted = refused.addingTimeInterval(86400)
+        precondition(attempt.update { $0.setPaused(false, id: accepted.id, now: restarted) })
+        guard case .active(let resumed) = load().state else { fatalError("failed resume") }
+        precondition(resumed.questionDay(at: restarted) == nil)
+        control.rejectPrimary = true
+        control.rejectMarker = true
+        precondition(!attempt.update { $0.setPaused(true, id: accepted.id, now: restarted) })
+        precondition(load().state == .pausePending && db.object(forKey: key + ".stopping") == nil)
+        attempt.erase(confirmed: oldTarget)
+        precondition(load().state == .erasePending && attempt.state == .erasePending)
+        attempt.retryStop()
+        precondition(load().state == .erasePending)
+        control.rejectPrimary = false
+        control.rejectMarker = false
+        attempt.retryStop()
+        precondition(load().state == .ready(.aware))
+        attempt.start(.aware, now: restarted)
+        let newTarget = attempt.eraseTarget
+        attempt.reload()
+        attempt.erase(confirmed: oldTarget)
+        precondition(attempt.eraseTarget == newTarget && newTarget != oldTarget && newTarget != nil)
+        control.rejectPrimary = true
+        attempt.erase(confirmed: newTarget)
+        precondition(attempt.state == .erasePending && load().state == .erasePending)
+        precondition(db.object(forKey: key + ".stopping") != nil)
+        PracticeLog.erase(for: ChatClient.owner, defaults: db)
+        precondition(db.object(forKey: key + ".stopping") == nil && load().state == .ready(.aware))
         ChatClient.owner = nil
         var unknown = load()
         unknown.start(.aware, now: next)

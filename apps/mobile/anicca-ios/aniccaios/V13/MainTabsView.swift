@@ -117,6 +117,18 @@ struct GrowthView: View {
 struct PracticeLog {
     static let minuteTotals = [0, 15, 30, 60]
     static let onePracticeSuffix = ".onePractice"
+    static let onePracticeChanged = Notification.Name("v13.practice.oneChanged")
+    /// 端末の保存欄と停止印の両方を書けない間も、本人のデータ消去から片づけられる。
+    final class StopMemory: @unchecked Sendable {
+        private let lock = NSLock()
+        private var entries: [String: Data] = [:]
+
+        subscript(key: String) -> Data? {
+            get { lock.withLock { entries[key] } }
+            set { lock.withLock { entries[key] = newValue } }
+        }
+    }
+    static let unsavedStops = StopMemory()
 
     struct Day: Codable, Equatable {
         var precepts: [Int: Bool] = [:]
@@ -149,6 +161,11 @@ struct PracticeLog {
             defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: key + ".closed")
             defaults.removeObject(forKey: key + onePracticeSuffix)
+            if defaults.object(forKey: key + onePracticeSuffix) == nil {
+                unsavedStops[key + onePracticeSuffix] = nil
+                defaults.removeObject(forKey: key + onePracticeSuffix + ".stopping")
+            }
+            DispatchQueue.main.async { NotificationCenter.default.post(name: onePracticeChanged, object: nil) }
             ElderMemory.erase(for: owner, defaults: defaults)
         }
     }

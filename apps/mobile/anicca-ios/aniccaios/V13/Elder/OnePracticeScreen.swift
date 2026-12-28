@@ -6,7 +6,7 @@ struct OnePracticeScreen: View {
     @ObservedObject private var account = AppState.shared
     @State private var store = OnePracticeStore()
     @Environment(\.dismiss) private var dismiss
-    @State private var confirmingErase = false
+    @State private var eraseTarget: OnePracticeStore.EraseTarget?
     @State private var answerSaveFailed = false
 
     var body: some View {
@@ -15,6 +15,10 @@ struct OnePracticeScreen: View {
                 switch store.state {
                 case .unavailable:
                     Text(Words.unavailable)
+                case .pausePending:
+                    stopPending(Words.pausePending, canErase: true)
+                case .erasePending:
+                    stopPending(Words.erasePending, canErase: false)
                 case .damaged:
                     Form {
                         Text(Words.damaged)
@@ -37,12 +41,20 @@ struct OnePracticeScreen: View {
         .navigationTitle(Words.title)
         .navigationBarTitleDisplayMode(.inline)
         .alert(Words.answerSaveFailed, isPresented: $answerSaveFailed) {}
+        .onReceive(NotificationCenter.default.publisher(for: PracticeLog.onePracticeChanged)) { _ in
+            eraseTarget = nil
+            store.reload()
+        }
         .onChange(of: account.chatGeneration) { _ in
-            confirmingErase = false
+            eraseTarget = nil
             answerSaveFailed = false
             store.reload()
         }
-        .onChange(of: phase) { if $0 == .active { store.reload() } }
+        .onChange(of: phase) { next in
+            eraseTarget = nil
+            if next == .active { store.reload() }
+        }
+        .onDisappear { eraseTarget = nil }
     }
 
     private func enrollment(_ goal: OnePractice.Goal) -> some View {
@@ -141,11 +153,26 @@ struct OnePracticeScreen: View {
         }
     }
 
+    private func stopPending(_ warning: String, canErase: Bool) -> some View {
+        Form {
+            Section {
+                Text(warning)
+                Text(Words.stopUntilRestart)
+                Button(Words.retryStop) { store.retryStop() }
+                    .accessibilityIdentifier("one-practice-retry-stop")
+            }
+            if canErase { eraseButton }
+        }
+    }
+
     private var eraseButton: some View {
-        Button(Words.erase, role: .destructive) { confirmingErase = true }
+        Button(Words.erase, role: .destructive) { eraseTarget = store.eraseTarget }
             .accessibilityIdentifier("one-practice-erase")
-            .confirmationDialog(Words.confirmErase, isPresented: $confirmingErase, titleVisibility: .visible) {
-                Button(Words.erase, role: .destructive) { store.erase() }
+            .confirmationDialog(Words.confirmErase, isPresented: Binding(
+                get: { eraseTarget != nil },
+                set: { if !$0 { eraseTarget = nil } }
+            ), titleVisibility: .visible, presenting: eraseTarget) { target in
+                Button(Words.erase, role: .destructive) { store.erase(confirmed: target) }
                 Button(Words.cancel, role: .cancel) {}
             }
     }

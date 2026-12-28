@@ -143,6 +143,47 @@ enum OnePracticeWords {
         )
     }
 
+    static var pausePending: String {
+        L10n.lang == "ko" ? "일시 정지 설정이 저장되었는지 확인할 수 없어요." : L10n.t6(
+            ja: "休止の設定が保存されたことを確認できませんでした。",
+            en: "We couldn’t confirm that your pause was saved.",
+            es: "No se pudo confirmar que se guardara la pausa.",
+            fr: "Impossible de confirmer l’enregistrement de la pause.",
+            de: "Es ließ sich nicht bestätigen, dass die Pause gespeichert wurde.",
+            ptBR: "Não foi possível confirmar se a pausa foi salva."
+        )
+    }
+
+    static var erasePending: String {
+        L10n.lang == "ko" ? "기록이 삭제되었는지 확인할 수 없어요. 기록이 남아 있을 수 있어요." : L10n.t6(
+            ja: "消去を確認できませんでした。記録が残っている可能性があります。",
+            en: "We couldn’t confirm deletion. Your records may still be on this device.",
+            es: "No se pudo confirmar el borrado. Tus datos podrían seguir en este dispositivo.",
+            fr: "Impossible de confirmer la suppression. Tes données peuvent encore se trouver sur cet appareil.",
+            de: "Die Löschung ließ sich nicht bestätigen. Deine Einträge könnten noch auf diesem Gerät sein.",
+            ptBR: "Não foi possível confirmar a exclusão. Seus registros ainda podem estar neste aparelho."
+        )
+    }
+
+    static var stopUntilRestart: String {
+        L10n.lang == "ko" ? "지금은 질문과 한마디를 멈추고 새 답변을 받지 않아요. 중단 상태를 저장하지 못하면 앱을 다시 시작할 때 재개될 수 있어요." : L10n.t6(
+            ja: "今は質問とひと言を止め、新しい回答を受け付けていません。停止状態を保存できないと、アプリの再起動後に再開することがあります。",
+            en: "Questions and reminders are off, and new answers are disabled. If this device can’t save that setting, they may resume when you restart the app.",
+            es: "Las preguntas y los avisos están en pausa y no se aceptan respuestas nuevas. Si el dispositivo no guarda la pausa, podrían reactivarse al reiniciar la app.",
+            fr: "Les questions et rappels sont suspendus et les nouvelles réponses désactivées. Si cet état ne peut pas être enregistré, tout peut reprendre au redémarrage de l’app.",
+            de: "Fragen und Hinweise sind gestoppt. Neue Antworten sind gesperrt. Kann das Gerät diesen Zustand nicht speichern, kann nach einem Neustart der App alles wieder aktiv sein.",
+            ptBR: "As perguntas e os lembretes estão suspensos e não aceitamos novas respostas. Se o aparelho não salvar esse estado, tudo poderá voltar a funcionar ao reiniciar o app."
+        )
+    }
+
+    static var retryStop: String {
+        L10n.lang == "ko" ? "다시 시도" : L10n.t6(
+            ja: "もう一度試す", en: "Try again",
+            es: "Volver a intentar", fr: "Réessayer",
+            de: "Erneut versuchen", ptBR: "Tentar novamente"
+        )
+    }
+
     static var erase: String {
         L10n.lang == "ko" ? "기록 삭제" : L10n.t6(
             ja: "記録を消す", en: "Delete records",
