@@ -348,9 +348,6 @@ final class OfflineScreensTests: XCTestCase {
         for gone in ["v13-menu-practice", "v13-menu-interview", "v13-menu-share", "v13-tab-0", "v13-consent"] {
             XCTAssertFalse(element(gone).exists, "A retired screen can still be opened: \(gone)")
         }
-        reveal(element("v13-menu-friend"))
-        XCTAssertTrue(element("v13-menu-friend").exists, "The invite-a-friend row is missing from the menu.")
-        shot("41-friend")
 
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
@@ -363,6 +360,10 @@ final class OfflineScreensTests: XCTestCase {
         reveal(element("v13-daily-close"))
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
+
+        reveal(element("v13-menu-friend"))
+        XCTAssertTrue(element("v13-menu-friend").exists, "The invite-a-friend row is missing from the menu.")
+        shot("41-friend")
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
@@ -449,7 +450,22 @@ final class OfflineScreensTests: XCTestCase {
                 shot("73-seven-share")
                 tap("elder-share")
                 let sheet = app.otherElements["ActivityListView"].firstMatch
-                XCTAssertTrue(sheet.waitForExistence(timeout: 20), "The share sheet did not open.")
+                // The container appears while only the dimmed background is visible.
+                let controls = [sheet.cells.firstMatch, sheet.buttons.firstMatch]
+                let deadline = Date().addingTimeInterval(20)
+                var previous = [CGRect?](repeating: nil, count: controls.count)
+                var ready = false
+                while Date() < deadline {
+                    let frames = controls.map { position($0) }
+                    ready = controls.indices.contains { index in
+                        guard let frame = frames[index], frame == previous[index], isOnScreen(frame) else { return false }
+                        return controls[index].isEnabled && controls[index].isHittable
+                    }
+                    if ready { break }
+                    previous = frames
+                    RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+                }
+                guard ready else { return XCTFail("No share sheet control became usable.") }
                 shot("74-share-sheet")
             }
             if scene == "relief" {
