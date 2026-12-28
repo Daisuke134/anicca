@@ -221,6 +221,7 @@ class ElderDaysTest(unittest.TestCase):
 
         days.connect = after_deletion
         self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).status_code, 410)
+        self.assertEqual(phone.post('/manager/elder-plan', json={**KNOWN, 'hard': True}).status_code, 410)
         self.assertFalse(self.asked)
         with connect() as db:
             self.assertEqual(db.execute('SELECT count(*) FROM plans').fetchone()[0], 0)

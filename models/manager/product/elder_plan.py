@@ -228,15 +228,15 @@ class ElderDays:
         return sqlite3.connect(self.path, timeout=10)
 
     def __call__(self, owner, body, *, require_active=None):
-        known = clean_known(body)
-        if known['hard']:
-            raise ValueError('a hard day is kept on the phone')
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
             # Account erasure marks the owner before removing their plan.
             # Check under the plan writer lock so a late POST cannot recreate it.
             if require_active is not None:
                 require_active()
+            known = clean_known(body)
+            if known['hard']:
+                raise ValueError('a hard day is kept on the phone')
             now = self.clock()
             day = int((now + body.get('utc_offset', 0) * 60) // 86400)
             utc_day = int(now // 86400)
