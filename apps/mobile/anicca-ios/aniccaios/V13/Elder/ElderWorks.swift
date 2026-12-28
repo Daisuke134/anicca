@@ -108,8 +108,10 @@ struct ElderWorkView: View {
             .frame(height: high, alignment: .bottom)
             .accessibilityHidden(true)
             Text(ui("bars")).font(ElderFont.small).foregroundStyle(ElderInk.soft)
-            ElderCard(title: ui("usual"), detail: seconds(beats.usual))
-            ElderCard(title: ui("sway"), detail: seconds(beats.sway))
+            if !beats.taps.isEmpty {
+                ElderCard(title: ui("usual"), detail: seconds(beats.usual))
+                ElderCard(title: ui("sway"), detail: seconds(beats.sway))
+            }
             Text("\(ui("late")) \(marks.filter { $0 == .late }.count)   \(ui("missed")) \(marks.filter { $0 == .missed }.count)").font(ElderFont.small)
         }
     }
@@ -176,11 +178,12 @@ struct ElderWorkView: View {
                 let next = from + ElderNotices.wait(learned: learned ? record.memory.drifts : nil, roll: .random(in: 0...1))
                 guard await reach(min(next, total), unless: { notices.own + notices.called != count }) else { return }
                 if notices.own + notices.called != count { continue }
-                guard next < total else { break }
-                notices.call(at: next)
+                let issued = CACurrentMediaTime() - begun
+                guard next < total, issued < total else { break }
+                notices.call(at: issued)
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 if sign == "voice" { ElderVoice.shared.say("work.call") } else { ElderVoice.shared.bell() }
-                guard await reach(min(next + 7, total), unless: { notices.own + notices.called != count }) else { return }
+                guard await reach(min(issued + ElderNotices.responseWindow, total), unless: { notices.own + notices.called != count }) else { return }
             }
         }
         finish()
@@ -217,13 +220,17 @@ struct ElderWorkView: View {
 
     private func finish() {
         guard phase == .running else { return }
-        let seconds = Int(min(total, max(0, CACurrentMediaTime() - begun)))
+        let duration = min(total, max(0, CACurrentMediaTime() - begun))
+        let seconds = Int(duration)
+        if listens {
+            rung = beats.finish(played: rung, at: duration - AVAudioSession.sharedInstance().outputLatency)
+        } else {
+            notices.finish(at: duration)
+        }
         UIApplication.shared.isIdleTimerDisabled = false
         ElderVoice.shared.letGo()
         ElderVoice.shared.hush()
         ElderVoice.shared.bell()
-        // まだ答えを待っている最後の音は、押せなかった数に入れない。
-        if listens, seconds < Int(total), rung > 0, beats.taps[rung - 1] == nil { rung -= 1 }
         phase = .done
         record.sat(seconds: seconds)
         if seconds >= 30 {
@@ -232,10 +239,14 @@ struct ElderWorkView: View {
         }
         if listens {
             let marks = self.marks
-            V13Analytics.worked(plan.kind, seconds: seconds, result: [
+            var result: [String: MixpanelType] = [
                 "now": marks.filter { $0 == .now }.count, "late": marks.filter { $0 == .late }.count,
-                "missed": marks.filter { $0 == .missed }.count, "usual_ms": Int(beats.usual * 1000), "sway_ms": Int(beats.sway * 1000),
-                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ",")])
+                "missed": marks.filter { $0 == .missed }.count,
+                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ",")]
+            if !beats.taps.isEmpty {
+                result.merge(["usual_ms": Int(beats.usual * 1000), "sway_ms": Int(beats.sway * 1000)]) { value, _ in value }
+            }
+            V13Analytics.worked(plan.kind, seconds: seconds, result: result)
         } else {
             record.remember { $0.drifts = Array((($0.drifts ?? []) + notices.gaps).suffix(20)) }
             V13Analytics.worked(plan.kind, seconds: seconds, result: [

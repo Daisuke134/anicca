@@ -186,6 +186,24 @@ for (n, late) in [0.3, 0.3, 0.3, 0.3].enumerated() { even.tap(at: Double(n) * 5 
 for (n, late) in [0.2, 0.4, 0.2, 0.4].enumerated() { uneven.tap(at: Double(n) * 5 + late) }
 check(even.sway < 0.001 && abs(uneven.sway - 0.1) < 0.001 && ElderBeats().sway == 0, "how much the speed varies")
 
+// A tap for a beat that never sounded cannot change the speed or labels.
+func finishBeats(_ played: Int, _ end: Double, _ taps: [Double]) -> (ElderBeats, Int) {
+    var b = ElderBeats()
+    for t in taps { b.tap(at: t) }
+    let count = b.finish(played: played, at: end)
+    return (b, count)
+}
+let (lastBeat, allBeats) = finishBeats(12, 60, [0.875, 59.75])
+check(allBeats == 12 && lastBeat.taps == [0: 0.875], "ignore a tap for the thirteenth sound")
+check(lastBeat.usual == 0.875 && lastBeat.sway == 0 && lastBeat.marks(12)[0] == .now, "keep the observed baseline")
+check(finishBeats(0, -0.1, [-0.2]).0.taps.isEmpty, "no sound yet")
+check(finishBeats(2, 9.549, [0.875]).1 == 1, "interrupted while still waiting")
+check(finishBeats(2, 9.550, [0.875]).1 == 2, "closed at the next tap boundary")
+let (cut, closed) = finishBeats(2, 9.9, [0.875, 9.75])
+check(closed == 2 && cut.speeds(closed) == [875, nil] && cut.marks(closed) == [.now, .missed], "a completed miss survives interruption")
+let (played, playedCount) = finishBeats(3, 10.2, [0.875, 5.875, 9.75])
+check(playedCount == 3 && played.speeds(playedCount) == [875, 875, -250], "keep early taps when the sound did play")
+
 // Tap when you notice: by yourself and by the call are counted apart.
 var notices = ElderNotices()
 check(notices.tap(at: 14) && notices.own == 1 && notices.gaps == [14], "noticed alone")
@@ -203,6 +221,23 @@ check(notices.returns.map(\.own) == [true, false, true, true] && notices.returns
 check(ElderNotices.wait(learned: nil, roll: 0) == 20 && ElderNotices.wait(learned: nil, roll: 1) == 50, "random wait")
 check(ElderNotices.wait(learned: [30, 40, 50], roll: 0.5) == 32, "just before the mind usually leaves")
 check(ElderNotices.wait(learned: [2, 2, 2], roll: 0) == 10 && ElderNotices.wait(learned: [500], roll: 0) == 60, "never too often, never too late")
+// A final response window can expire without another call or tap.
+for delta in [6.999, 7.0, 7.001, 10.0] {
+    for tapped in [false, true] {
+        var n = ElderNotices()
+        n.call(at: 30)
+        if tapped { n.tap(at: 30 + delta) }
+        n.finish(at: 30 + delta)
+        n.finish(at: 60)
+        check(n.passed == (delta >= 7 ? 1 : 0), "count a closed response window exactly once")
+        check(n.own == (tapped && delta >= 7 ? 1 : 0) && n.called == (tapped && delta < 7 ? 1 : 0), "do not invent a response")
+    }
+}
+var unanswered = ElderNotices()
+unanswered.call(at: 25)
+unanswered.call(at: 49)
+unanswered.finish(at: 60)
+check(unanswered.passed == 2 && unanswered.log.isEmpty, "count the first and last unanswered calls")
 check(old.drifts == nil, "old memory has no drifts")
 
 let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count

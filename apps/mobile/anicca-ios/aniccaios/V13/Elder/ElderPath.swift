@@ -323,16 +323,26 @@ struct ElderMemory: Codable, Equatable {
 struct ElderBeats: Equatable {
     enum Mark: Equatable { case now, late, missed }
     static let gap = 5.0
+    private static let lead = 0.45
     private(set) var taps: [Int: Double] = [:]
 
     /// `second` は最初の音からの秒。音のすぐ前に押した時は、その音の分。同じ音に二度目は数えない。
     @discardableResult
     mutating func tap(at second: Double) -> Int? {
-        guard second >= -0.45 else { return nil }
-        let beat = Int(((second + 0.45) / Self.gap).rounded(.down))
+        guard second >= -Self.lead else { return nil }
+        let beat = Int(((second + Self.lead) / Self.gap).rounded(.down))
         guard taps[beat] == nil else { return nil }
         taps[beat] = second - Double(beat) * Self.gap
         return beat
+    }
+
+    /// 鳴らなかった音への先押しは、速さの集計にも含めない。
+    /// まだ押せる最後の音だけを未判定にする。時刻は tap と同じく音の遅れを引いた値。
+    mutating func finish(played: Int, at second: Double) -> Int {
+        taps = taps.filter { $0.key < played }
+        guard played > 0 else { return 0 }
+        let waiting = taps[played - 1] == nil && second < Double(played) * Self.gap - Self.lead
+        return waiting ? played - 1 : played
     }
 
     /// その人の、いつもの速さ（まん中の値）。
@@ -361,6 +371,7 @@ struct ElderBeats: Equatable {
 
 /// 気づいたら押すワーク。自分で気づいた数と、合図で気づいた数を分けて数える。
 struct ElderNotices: Equatable {
+    static let responseWindow = 7.0
     private(set) var own = 0
     private(set) var called = 0
     /// 始まり、または前にもどった時から、自分で気づくまでの秒。
@@ -377,14 +388,20 @@ struct ElderNotices: Equatable {
     struct Return: Equatable { let own: Bool; let after: Double }
 
     mutating func call(at second: Double) {
-        if call != nil { passed += 1 }
+        finish(at: second)
         call = second
+    }
+
+    /// 次の合図が来ないまま終わっても、七秒待てた合図だけを一度数える。
+    mutating func finish(at second: Double) {
+        if let call, second - call >= Self.responseWindow { passed += 1 }
+        call = nil
     }
 
     /// 押した。自分で気づいたのなら true。合図から七秒のうちなら、合図で気づいた分。
     @discardableResult
     mutating func tap(at second: Double) -> Bool {
-        let mine = call.map { second - $0 >= 7 } ?? true
+        let mine = call.map { second - $0 >= Self.responseWindow } ?? true
         if mine { own += 1; gaps.append(Int(second - last)) } else { called += 1 }
         if mine, call != nil { passed += 1 }
         log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))")
