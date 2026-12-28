@@ -12,6 +12,9 @@ class ReminderChatReturn(unittest.TestCase):
     def test_personal_one_shot(self):
         planner = PLANNER[PLANNER.index("enum ReminderPlanner {"):PLANNER.index("    static func request(for fire:")]
         later = PLANNER[PLANNER.index("    @MainActor static func answerBell("):PLANNER.index("        let minute = calendar.component(.hour, from: deliveredAt)")]
+        batch = PLANNER.split("while let (count, permission) = requestedBatch {", 1)[1]
+        cancel = batch[batch.index("            let expectedOwner"):batch.index("            let settings")]
+        install = batch[batch.index("            let requests = planned"):batch.index("            let activeIDs")]
         source = """
 import Foundation
 struct UNNotificationRequest {
@@ -29,6 +32,14 @@ struct DailyWord {
     static let center = UNUserNotificationCenter()
     static func current() -> UNUserNotificationCenter { center }
     var pending = Set(["unrelated"])
+    var addDuringRead: (() async -> Void)?
+    func pendingNotificationRequests() async -> [UNNotificationRequest] {
+        let snapshot = pending.map { UNNotificationRequest(identifier: $0, trigger: nil) }
+        let action = addDuringRead
+        addDuringRead = nil
+        await action?()
+        return snapshot
+    }
     var attemptedID = ""
     var duringAdd: () throws -> Void = {}
     func add(_ request: UNNotificationRequest) async throws {
@@ -59,6 +70,13 @@ final class DecisionRecorder {
         .init(identifier: "anicca-dm" + UUID().uuidString, trigger: UNCalendarNotificationTrigger(fire: fire))
     }
 """ + later + """
+    }
+    @MainActor static func replaceWithEmptyPlan() async {
+        let center = UNUserNotificationCenter.current()
+        let planned = [(Date, UNNotificationRequest)]()
+""" + cancel + """
+        _ = revision
+""" + install + """
     }
     @MainActor static var activeRequests = [UNNotificationRequest]()
     static func scheduleNextDays() {}
@@ -112,8 +130,14 @@ MainActor.assumeIsolated {
     R.setPaused(false)
     R.rememberChatReturn(original, owner: "A")
     center.duringAdd = change
-    await R.answerBell(.later, id: original, text: "bell", deliveredAt: Date())
-    if event == "after" { R.setPaused(true) }
+    let ring = { await R.answerBell(.later, id: original, text: "bell", deliveredAt: Date()) }
+    if event.hasPrefix("scan") {
+        center.addDuringRead = ring
+        await R.replaceWithEmptyPlan()
+    } else {
+        await ring()
+    }
+    if event == "after" || event == "scanStop" { R.setPaused(true) }
     DecisionRecorder.shared.owner = "A"
     let added = center.pending.subtracting(["unrelated"])
     if R.isPaused { R.setPaused(false) }
@@ -129,6 +153,8 @@ await tryLater("consent") { ConsentStore.period = "third" }
 await tryLater("error") { throw CocoaError(.fileWriteUnknown) }
 await tryLater("after") {}
 await tryLater("normal") {}
+await tryLater("scan") {}
+await tryLater("scanStop") {}
 """
         with tempfile.TemporaryDirectory() as folder:
             script = Path(folder) / "main.swift"
@@ -137,6 +163,7 @@ await tryLater("normal") {}
             self.assertEqual(run.stdout.splitlines(), [
                 "pause 0 0 true", "resume 0 0 true", "switch 0 0 true", "consent 0 0 true",
                 "error 0 0 true", "after 0 0 true", "normal 1 1 true",
+                "scan 1 1 true", "scanStop 0 0 true",
             ])
 
     def test_route(self):

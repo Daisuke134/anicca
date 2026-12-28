@@ -409,12 +409,16 @@ enum ReminderPlanner {
             requestedBatch = nil
             let expectedOwner = DecisionRecorder.shared.account()
             let revision = ConsentStore.revision()
+            // 一覧の取得中にも「あとで」が追加される。古い一覧で新しい予約と印を消さない。
+            let previous = activeRequests
             let pending = await center.pendingNotificationRequests()
             let ours = pendingIDs(in: pending.map(\.identifier))
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
-            if let owner = expectedOwner, !ours.isEmpty || !activeRequests.isEmpty {
+            let replaced = Set(ours + previous.map(\.identifier))
+            activeRequests.removeAll { replaced.contains($0.identifier) }
+            if let owner = expectedOwner, !replaced.isEmpty {
                 let remaining = ours.isEmpty ? pending : await center.pendingNotificationRequests()
-                forgetCancelled(pending + activeRequests, remaining: remaining.map(\.identifier), owner: owner)
+                forgetCancelled(pending + previous, remaining: remaining.map(\.identifier), owner: owner)
             }
             let settings = await center.notificationSettings()
             guard requestedBatch == nil, let owner = expectedOwner, owner == DecisionRecorder.shared.account(),
@@ -472,7 +476,7 @@ enum ReminderPlanner {
             // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
             let planned = bells.prefix(54) + calls + (last.map { [$0] } ?? [])
             let requests = planned.map { $0.1 }
-            activeRequests = requests
+            activeRequests += requests
             let activeIDs = requests.map(\.identifier)
             DecisionRecorder.shared.bindReminders(activeIDs, replacing: ours, permission: permission)
             for (fire, notification) in planned {
