@@ -107,6 +107,101 @@ class TestDecisionIdBinding(unittest.TestCase):
             self.assertEqual(report['synthetic_excluded'], 1)
             self.assertEqual(report['revoked_excluded'], 1)
 
+    def test_delivery_matches_surface_and_optional_delivery_id(self) -> None:
+        for surface, event, delivery_id, expected in (
+            ('chat', 'shown', 'del-c1', 1),
+            ('chat', 'shown', None, 1),
+            ('chat', 'shown', 'del-other', 0),
+            ('chat', 'notification_delivered', 'del-c1', 0),
+            ('push', 'shown', 'del-c1', 0),
+            ('push', 'notification_delivered', 'del-other', 0),
+            ('push', 'notification_delivered', None, 1),
+        ):
+            with self.subTest(surface=surface, event=event, delivery_id=delivery_id), tempfile.TemporaryDirectory() as tmp:
+                journal = Path(tmp) / 'journal.jsonl'
+                decision = _decision_body('a' * 64, 'c1')
+                decision['record']['surface'] = surface
+                ingest(journal, 'u1', decision)
+                for i, rid in enumerate(('b', 'c')):
+                    body = _event_body(rid * 64, 'c1', event, 1700000010.0 + i)
+                    if delivery_id is None:
+                        body['record'].pop('delivery_id')
+                    else:
+                        body['record']['delivery_id'] = delivery_id
+                    ingest(journal, 'u1', body)
+
+                report = audit_id_binding_join_rate(journal, min_delivery_binding_rate=0.9)
+                self.assertEqual(report['delivered_count'], expected)
+                self.assertEqual(report['passed'], bool(expected))
+                self.assertEqual(report['opened_count'], 0)
+                self.assertEqual(report['action_or_relief_count'], 0)
+
+    def test_declined_cases_and_their_events_stay_out_of_binding_and_orphan_rates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / 'journal.jsonl'
+            t = 1700000010.0
+            for rid, case, sent in (('a', 'declined', True), ('b', 'control', False)):
+                body = _decision_body(rid * 64, case, treatment_assigned=sent)
+                body['record']['consent']['research_data'] = False
+                ingest(journal, 'u1', body)
+            ingest(journal, 'u1', _event_body('c' * 64, 'declined', 'notification_delivered', t))
+            ingest(journal, 'u1', _event_body('d' * 64, 'declined', 'notification_opened', t))
+            ingest(journal, 'u1', _event_body('e' * 64, 'control', 'completed_step', t))
+            ingest(journal, 'u1', _decision_body('f' * 64, 'allowed'))
+            ingest(journal, 'u1', _event_body('1' * 64, 'allowed', 'notification_delivered', t))
+            ingest(journal, 'u1', _event_body('2' * 64, 'unknown', 'app_opened', t))
+
+            report = audit_id_binding_join_rate(journal)
+            self.assertEqual(report['treated_decisions'], 1)
+            self.assertEqual(report['delivered_count'], 1)
+            self.assertEqual(report['opened_count'], 0)
+            self.assertEqual(report['no_send_control_decisions'], 0)
+            self.assertEqual(report['no_send_action_or_relief_count'], 0)
+            self.assertEqual(report['orphan_events'], 1)
+            self.assertEqual(report['orphan_event_rate'], 0.5)
+            self.assertEqual(report['excluded_no_consent'], 2)
+
+    def test_synthetic_case_callback_is_not_an_orphan_and_bad_flags_are_not_real(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / 'journal.jsonl'
+            t = 1700000010.0
+            fake = _decision_body('a' * 64, 'fake', is_synthetic=True)
+            fake['record']['consent']['research_data'] = False
+            ingest(journal, 'u1', fake)
+            ingest(journal, 'u1', _event_body('b' * 64, 'fake', 'notification_delivered', t))
+            real = _decision_body('c' * 64, 'real')
+            real['record']['surface'] = 'chat'
+            ingest(journal, 'u1', real)
+            shown = _event_body('d' * 64, 'real', 'shown', t)
+            shown['record']['is_synthetic'] = 'true'
+            ingest(journal, 'u1', shown)
+
+            report = audit_id_binding_join_rate(journal, min_delivery_binding_rate=0.5)
+            with self.subTest('excluded decision'):
+                self.assertEqual(report['orphan_events'], 0)
+            with self.subTest('invalid flag'):
+                self.assertEqual(report['delivered_count'], 0)
+                self.assertEqual(report['delivery_binding_rate'], 0.0)
+                self.assertFalse(report['passed'])
+
+    def test_withdrawal_excludes_the_person_across_cases(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / 'journal.jsonl'
+            for person, rid in (('u1', 'a'), ('u2', 'b')):
+                decision = _decision_body(rid * 64, 'c1')
+                decision['record']['surface'] = 'chat'
+                ingest(journal, person, decision)
+            ingest(journal, 'u1', _event_body('c' * 64, 'c1', 'shown', 1700000010.0))
+            ingest(journal, 'u1', _decision_body('d' * 64, 'c2', treatment_assigned=False))
+            ingest(journal, 'u1', _event_body('e' * 64, 'c2', 'consent_revoked', 1700000020.0))
+
+            report = audit_id_binding_join_rate(journal)
+            self.assertEqual(report['treated_decisions'], 1)
+            self.assertEqual(report['no_send_control_decisions'], 0)
+            self.assertEqual(report['delivered_count'], 0)
+            self.assertEqual(report['orphan_events'], 0)
+            self.assertEqual(report['revoked_excluded'], 3)
+
     def test_orphan_events_and_zero_delivery_binding_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             j = Path(tmp) / 'broken.jsonl'

@@ -1,5 +1,6 @@
 // astryx-exception-file: the shared picture is a drawing of one fixed size (360 x 450). Its proportions belong to the picture; text, colors and spacing come from ElderFont, ElderInk and AstryxTokens.
 import SwiftUI
+import UIKit
 
 /// 友だちに見せる一枚と、「いっしょに座ろう」の招待カード。悩みや答えは、ここへ渡さない。
 struct ElderSharePicture: View {
@@ -63,9 +64,13 @@ struct ElderSharePicture: View {
     }
 
     @MainActor func render() -> Image? {
+        renderUIImage().map(Image.init(uiImage:))
+    }
+
+    @MainActor func renderUIImage() -> UIImage? {
         let renderer = ImageRenderer(content: self)
         renderer.scale = 3
-        return renderer.uiImage.map(Image.init(uiImage:))
+        return renderer.uiImage
     }
 }
 
@@ -81,7 +86,7 @@ struct ElderShareButton: View {
     let surface: Surface
     var days: Int = 0
     var fill: Double = 0
-    @State private var picture: Image?
+    @State private var picture: UIImage?
 
     static var friendHeadline: String {
         L10n.t6(ko: "같이 앉자", ja: "いっしょに座ろう", en: "Sit with me", es: "Siéntate conmigo",
@@ -115,13 +120,6 @@ struct ElderShareButton: View {
         return prompt + "\n" + surface.link
     }
 
-    static func previewTitle(for surface: Surface) -> String {
-        guard surface == .friend else { return "Anicca" }
-        return L10n.t6(ko: "같이 앉자 · 아니짜", ja: "いっしょに座ろう · アニッチャ", en: "Sit with me · Anicca",
-                       es: "Siéntate conmigo · Anicca", fr: "Assieds-toi avec moi · Anicca",
-                       de: "Sitz mit mir · Anicca", ptBR: "Sente-se comigo · Anicca")
-    }
-
     private var buttonTitle: String {
         surface == .friend
             ? Self.friendButtonTitle
@@ -135,24 +133,21 @@ struct ElderShareButton: View {
     var body: some View {
         ZStack {
             if let picture {
-                ShareLink(item: picture, message: Text(verbatim: Self.message(for: surface)),
-                          preview: SharePreview(Self.previewTitle(for: surface), image: picture)) {
+                ElderShareAction(surface: surface, picture: picture) {
                     Label(buttonTitle, systemImage: buttonIcon)
                 }
                 .buttonStyle(ElderButtonStyle(quiet: true))
-                // 送った先はわからない。押したことだけを数える。
-                .simultaneousGesture(TapGesture().onEnded { V13Analytics.shareTapped(surface.rawValue) })
                 .accessibilityIdentifier(buttonID)
             }
         }
-        .onAppear { picture = ElderSharePicture(surface: surface, days: days, fill: fill).render() }
+        .onAppear { picture = ElderSharePicture(surface: surface, days: days, fill: fill).renderUIImage() }
     }
 }
 
 /// メニューからいつでも出せる「いっしょに座ろう」の行。サーバーなしで、絵と文と App Store へのリンクを送る。
 struct ElderFriendInviteRow: View {
     private let surface: ElderShareButton.Surface = .friend
-    @State private var picture: Image?
+    @State private var picture: UIImage?
 
     private var rowLabel: some View {
         Label {
@@ -169,25 +164,45 @@ struct ElderFriendInviteRow: View {
     }
 
     var body: some View {
-        Group {
-            if let picture {
-                ShareLink(item: picture, message: Text(verbatim: ElderShareButton.message(for: surface)),
-                          preview: SharePreview(ElderShareButton.previewTitle(for: surface), image: picture)) {
-                    rowLabel
-                }
-            } else if let url = URL(string: surface.link) {
-                ShareLink(item: url, message: Text(verbatim: ElderShareButton.friendPrompt)) {
-                    rowLabel
-                }
-            }
+        ElderShareAction(surface: surface, picture: picture) {
+            rowLabel
         }
-        // 送った先はわからない。押したことだけを数える。
-        .simultaneousGesture(TapGesture().onEnded { V13Analytics.shareTapped(surface.rawValue) })
         .accessibilityIdentifier("v13-menu-friend")
         .onAppear {
             if picture == nil {
-                picture = ElderSharePicture(surface: surface).render()
+                picture = ElderSharePicture(surface: surface).renderUIImage()
             }
+        }
+    }
+}
+
+/// メニューと実践画面で同じ操作を数える。完了には保存やコピーも含まれる。
+private struct ElderShareAction<Content: View>: View {
+    let surface: ElderShareButton.Surface
+    let picture: UIImage?
+    @ViewBuilder let label: () -> Content
+    @State private var sharing = false
+
+    private var items: [Any] {
+        if let picture { return [picture, ElderShareButton.message(for: surface)] }
+        if let url = URL(string: surface.link) { return [url, ElderShareButton.friendPrompt] }
+        return [ElderShareButton.message(for: surface)]
+    }
+
+    var body: some View {
+        Button {
+            guard !sharing else { return }
+            V13Analytics.shareTapped(surface.rawValue)
+            sharing = true
+        } label: {
+            label()
+        }
+        .sheet(isPresented: $sharing) {
+            ShareSheet(items: items, onComplete: {
+                V13Analytics.shareCompleted(surface.rawValue)
+            }, onPresented: {
+                V13Analytics.sharePresented(surface.rawValue)
+            })
         }
     }
 }
