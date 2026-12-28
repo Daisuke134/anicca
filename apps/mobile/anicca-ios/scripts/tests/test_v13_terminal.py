@@ -53,12 +53,17 @@ class Terminal(unittest.TestCase):
         @MainActor final class Journey {
             var name = "", goal = ""
             var step = 0
+            var offering = false
             var points = 0
         """ + method + """
         }
         MainActor.assumeIsolated {
             let journey = Journey()
-            for _ in OnboardingConfig.steps { journey.advance() }
+            for _ in OnboardingConfig.steps {
+                journey.offering = true
+                journey.advance()
+                precondition(!journey.offering)
+            }
             print(V13Analytics.events)
             journey.advance()
             print(journey.step, journey.points)
