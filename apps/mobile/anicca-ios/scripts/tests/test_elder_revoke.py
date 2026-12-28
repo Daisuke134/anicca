@@ -9,7 +9,15 @@ V13 = Path(__file__).resolve().parents[2] / "aniccaios/V13"
 
 TEST = r'''
 import Foundation
-enum ChatClient { typealias Owner = String }
+enum ChatClient {
+    typealias Owner = String
+    static func currentOwner() -> String? { "a" }
+}
+enum ElderRecord { static let activeStarts: [Date] = [] }
+enum V13Analytics {
+    static var reports = 0
+    static func bell(_ value: ElderMemory.Rung) { reports += 1 }
+}
 enum PracticeLog {
     static func storageKey(for owner: String?) -> String? { owner }
 }
@@ -35,6 +43,12 @@ func checkStopped(_ id: UUID?) {
     precondition(current.lots != true && current.lotRevision != id)
     precondition(current.plan == nil && current.draw(on: day) == nil)
     precondition(!current.asksPlan(on: day) && load(b).lots == true)
+}
+
+func collect() {
+    let now = Date(), person = ChatClient.currentOwner()
+    var memory = load(a)
+    // COLLECT
 }
 
 let file = URL(fileURLWithPath: "pause.json")
@@ -83,7 +97,8 @@ for failure in [Set([key]), Set([key, stopped]), Set<String>()] {
     precondition(!stale.save(for: a))
     precondition(load(a).lotRevision == new.lotRevision)
 }
-let raw = db.values[key]!, saved = load(a).lotRevision
+let allowed = load(a)
+let raw = db.values[key]!, saved = allowed.lotRevision
 db.values[key] = Data([0xff])
 precondition(!choose(false, a) && db.values[key] == Data([0xff]))
 db.values[key] = raw
@@ -94,7 +109,23 @@ checkStopped(saved)
 db.reject = []
 precondition(choose(false, a))
 checkStopped(saved)
+// Also wait for confirmation before counting a result that had no lottery.
+var usual = load(a)
+usual.rung = (0..<6).map { i in
+    .init(at: Date().addingTimeInterval(-7400 - Double(i)), kind: "usual", text: "bell", minute: i, why: "usual")
+}
+precondition(usual.save(for: a))
+db.reject = [key]
+collect()
+collect()
+let beforeRecovery = V13Analytics.reports
+db.reject = []
+collect()
+collect()
 ElderMemory.erase(for: a)
+let restored = allowed.save(for: a)
+precondition(!restored && beforeRecovery == 0 && V13Analytics.reports == 6,
+             "unexpected results before recovery: \(beforeRecovery), total: \(V13Analytics.reports), stale write: \(restored)")
 precondition(load(a).lots == nil && load(b).lots == true)
 precondition(!db.values.keys.contains(where: { $0.hasPrefix(key) }))
 print("ok")
@@ -106,11 +137,14 @@ class ElderRevoke(unittest.TestCase):
     def test_persistence_failure_never_restores_the_previous_permission(self):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         storage = record[record.index("extension ElderMemory {"):].replace("UserDefaults", "TestDefaults")
+        planner = (V13 / "OnboardingState.swift").read_text()
+        start = planner.index("            let results = memory.takeRung(now: now")
+        collect = planner[start:planner.index("            let words = DailyWordPlan.effective(", start)]
         crisis = (V13 / "CrisisSupport.swift").read_text()
         support = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
         with tempfile.TemporaryDirectory() as tmp:
             main = Path(tmp) / "main.swift"
-            main.write_text(TEST.replace("// STORE", storage) + "\n" + support)
+            main.write_text(TEST.replace("// STORE", storage).replace("// COLLECT", collect) + "\n" + support)
             exe = str(Path(tmp) / "revoke")
             source = [V13 / x for x in ("Elder/ElderPath.swift", "Elder/ElderRelief.swift", "OnboardingConfig.swift")]
             build = subprocess.run(["swiftc", *source, main, "-o", exe], capture_output=True, text=True)
@@ -129,3 +163,7 @@ class ElderRevoke(unittest.TestCase):
         self.assertIn("ReminderPlanner.replanBells(for: person)", save)
         self.assertLess(save.index("requestAuthorizationIfNeeded()"), save.index("dismiss()"))
         self.assertEqual(words.count("if saveFailed {"), 2)
+        prompt = words.split("struct ElderTimesView: View", 1)[1].split("struct DailyWordsView: View", 1)[0]
+        failure = prompt.split("if saveFailed {", 1)[1].split("}", 1)[0]
+        self.assertIn("ElderBellList.saveError", failure)
+        self.assertIn('Button(ElderScript.ui("close"), action: onDone)', failure)

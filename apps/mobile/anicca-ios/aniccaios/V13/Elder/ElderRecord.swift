@@ -377,7 +377,7 @@ extension ElderMemory {
         // 通知の計画など、表示用の初期値を受け取った経路からも上書きしない。
         guard let key = Self.key(owner), let current = Self.read(for: owner, defaults: defaults) else { return false }
         // 取り消し前に読み込んだ写しから古い委任を復活させない。
-        if current.lots != nil, lots != current.lots || (lots == true && lotRevision != current.lotRevision) { return false }
+        guard lots == current.lots, lots != true || lotRevision == current.lotRevision else { return false }
         return write(key, defaults: defaults)
     }
 

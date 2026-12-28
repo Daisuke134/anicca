@@ -345,6 +345,12 @@ struct ElderTimesView: View {
                                   fr: "C’est moi qui choisirai quand t’appeler", de: "Ich wähle, wann ich dich rufe", ptBR: "Eu escolho quando chamar você")) {
             ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
             Text(ElderBellList.note).font(ElderFont.small).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
+            if saveFailed {
+                Text(ElderBellList.saveError).font(.footnote).multilineTextAlignment(.center)
+                Button(ElderScript.ui("close"), action: onDone)
+                    .buttonStyle(ElderButtonStyle(quiet: true))
+                    .accessibilityIdentifier("elder-times-close")
+            }
         } footer: {
             Button(L10n.t6(ko: "맡길게요", ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
                 choose(true)
@@ -355,9 +361,6 @@ struct ElderTimesView: View {
                 choose(false)
             }
             .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-later")
-            if saveFailed {
-                Text(ElderBellList.saveError).font(.footnote).multilineTextAlignment(.center)
-            }
             Text(ElderBellList.sentTo).font(.caption2).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         }
         .onAppear { record.remember { $0.timesDay = ElderRecord.dayKey() } }
