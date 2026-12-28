@@ -159,7 +159,15 @@ struct V13MenuSheet: View {
                     }
                 }
                 if let onLearned {
-                    Section { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
+                    Section {
+                        destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned)
+                        NavigationLink {
+                            OnePracticeScreen()
+                        } label: {
+                            Label(OnePracticeWords.title, systemImage: "calendar.badge.checkmark")
+                        }
+                        .accessibilityIdentifier("v13-menu-one-practice")
+                    }
                 }
                 Section {
                     Toggle(isOn: Binding(get: { proactive }, set: { enabled in
