@@ -33,6 +33,8 @@ Resolve ko and ko-KR to ko, and bundle Korean system strings. Use the Korean
 elder script, practice and record screens, share sheet copy and Premium steps.
 Keep all existing message IDs, choices, entitlements and notification times.
 Each daily word and the selected notification must use the same Korean wording.
+When tomorrow has no regular bells, the Korean message explains that the
+optional 10 pm reminder has its own setting.
 Local-only participation sends no data. In Korean, explain separately
 what sharing the view and sharing the optional answer each permit. Keep the
 same default, separate choices and ability to decline as in every other locale.

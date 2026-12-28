@@ -223,7 +223,7 @@ struct ElderBellList: View {
 
     var body: some View {
         if plan?.bells.isEmpty == true {
-            Text(L10n.t6(ko: "내일은 종을 울리지 않으마. 고요한 날도 좋은 날이란다", ja: "明日は、鐘を鳴らさない。静かな日も、いい日だ", en: "No bells tomorrow. A quiet day is a good day too", es: "Mañana, sin campanas. Un día tranquilo también es bueno",
+            Text(L10n.t6(ko: "내일은 정기 알림이 없어. 밤 10시 알림은 따로 설정할 수 있어.", ja: "明日は、鐘を鳴らさない。静かな日も、いい日だ", en: "No bells tomorrow. A quiet day is a good day too", es: "Mañana, sin campanas. Un día tranquilo también es bueno",
                          fr: "Pas de cloche demain. Un jour calme est aussi un bon jour", de: "Morgen keine Glocken. Auch ein stiller Tag ist ein guter Tag", ptBR: "Amanhã, sem sinos. Um dia quieto também é bom"))
         }
         ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3), plan: plan), id: \.slot) { bell in

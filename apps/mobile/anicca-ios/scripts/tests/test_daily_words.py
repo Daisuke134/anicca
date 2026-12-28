@@ -46,6 +46,8 @@ class DailyWords(unittest.TestCase):
         self.assertIn("content.body = word.text", state)
         self.assertIn('content.title = L10n.lang == "ko" ? "아니짜"', state)
         self.assertIn('ko: "매일의 한마디"', self.swift)
+        empty = self.swift.split("if plan?.bells.isEmpty == true {", 1)[1].split("ForEach(", 1)[0]
+        self.assertRegex(empty, r'ko: "[^"]*정기[^"]*밤 10시[^"]*따로[^"]*"')
         self.assertIn('ko: text', state.split("if action == .later {", 1)[1].split("let again", 1)[0])
         ai_toggle = self.swift.split("Toggle(isOn: $lets)", 1)[1].split('accessibilityIdentifier("v13-daily-ai")', 1)
         self.assertEqual(len(ai_toggle), 2)
