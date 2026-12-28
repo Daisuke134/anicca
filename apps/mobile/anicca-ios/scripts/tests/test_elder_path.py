@@ -185,6 +185,16 @@ for (name, menu) in ElderPath.menus {
     check(lines["ui.push.recall." + name] != nil, "the evening asks about the morning: " + name)
 }
 check(Set(ElderPath.menus.values.map(\.precept)) == Set(ElderPath.precepts), "all five precepts come around")
+// AI tells its own story. Only the closing precept uses the matching menu.
+check(Set(ElderPlan.cards.values).count == ElderPlan.cards.count, "one menu per AI teaching")
+for (name, teaching) in ElderPlan.cards {
+    let menu = ElderPath.menus[name]!
+    for heard in 0..<5 {
+        check(ElderPath.precept(for: nil, teaching: teaching, heard: heard, hard: nil) == menu.precept, "precept for \(teaching)")
+        check(ElderPath.precept(for: nil, teaching: teaching, heard: heard, hard: "body") == "body", "last night's precept has priority")
+    }
+}
+check(ElderPath.precept(for: nil, teaching: "unmapped", heard: 2, hard: nil) == ElderPath.precept(heard: 2, hard: nil), "unknown teaching keeps the old order")
 func fortnight(_ worry: String?, _ place: String?, hard: String? = nil) -> [String] {
     var memory = ElderMemory(); memory.worry = worry; memory.place = place
     return (0..<28).map { day in
@@ -557,9 +567,38 @@ check(Double(long) / 60 < Double(short) / 5, "longer sits are quieter")
 
 // Partial sits still count.
 var memory = ElderMemory()
-check(memory.addSit(seconds: 40, on: "2026-12-25") == 0 && memory.spareSeconds == 40, "forty seconds kept")
-check(memory.addSit(seconds: 30, on: "2026-12-25") == 1 && memory.spareSeconds == 10, "and added up")
+check(memory.addSit(seconds: 40, on: "2026-12-25").journal == 0 && memory.spareSeconds == 40, "forty seconds kept")
+check(memory.addSit(seconds: 30, on: "2026-12-25").journal == 1 && memory.spareSeconds == 10, "and added up")
 check(memory.sitDays == 1, "one day")
+var fragments = ElderMemory()
+check(fragments.addSit(seconds: 30, on: "2026-12-25").journal == 0, "a short practice is not a full minute")
+check(fragments.addSit(seconds: 30, on: "2026-12-26").journal == 0, "yesterday's seconds stay on yesterday")
+let savedFragments = try! JSONEncoder().encode(fragments)
+var continued = try! JSONDecoder().decode(ElderMemory.self, from: savedFragments)
+check(continued.addSit(seconds: 30, on: "2026-12-26").journal == 1, "finish one minute on the same day after reopening")
+check(continued.sitDays == 2, "two days of practice, one credited minute")
+var brief = ElderMemory()
+check(brief.addSit(seconds: 20, on: "2026-12-25").journal == 0 && brief.addSit(seconds: 40, on: "2026-12-26").journal == 0,
+      "sub-threshold time also stays on its own date")
+
+for durations in [[20, 40], [40, 20], [30, 30], [90, 30], [40, 20, 30]] {
+    var state = ElderMemory()
+    var journal = 0, history = 0
+    for duration in durations {
+        let delta = state.addSit(seconds: duration, on: "2026-12-25")
+        journal += delta.journal
+        history += delta.history
+        state = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(state))
+    }
+    check(journal == durations.reduce(0, +) / 60, "the journal includes brief attempts")
+    check(history == durations.filter { $0 >= 30 }.reduce(0, +) / 60, "history sums eligible attempts in either order")
+    check(state.addSit(seconds: 30, on: "2026-12-26").history == 0, "historical seconds stay on their day")
+}
+var legacy = ElderMemory()
+legacy.spareSeconds = 55
+let restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(legacy))
+var upgraded = restored
+check(upgraded.addSit(seconds: 30, on: "2026-12-26") == (0, 0), "unknown date never creates a minute")
 
 // Good deeds come from the thinnest shelf.
 let week = ElderPath.week(ending: "2027-01-02")
@@ -757,6 +796,13 @@ check((0..<14).allSatisfy { asked.sermonsHeard = $0; return ElderPath.sermon(ask
 asked.sermonsHeard = 0
 asked.bells = [480: [false, true]]
 asked.practise(at: Date(), day: "2026-12-28", minute: 430, sat: true, kind: "breath", minutes: 5)
+let fullDay = [0: true, 1: true, 2: true, 3: true, 4: true]
+let incompleteDay = [0: true]
+let noneKept = fullDay.mapValues { _ in false }
+let invalidDay = [0: true, 1: true, 2: true, 3: true, 9: true]
+let daysKept = [fullDay, incompleteDay, [:], invalidDay, noneKept, [0: true, 1: false, 2: false, 3: false, 4: false]]
+    .compactMap(ElderPath.keptIfComplete)
+check(daysKept == [5, 0, 1], "only all five answers count, including a real zero")
 let known = asked.known(language: "ja", day: 0, precepts: [5, 4], utcOffset: 540)
 check(Set(known.keys) == ["language", "worry", "level", "place", "day", "precepts", "hard", "utc_offset", "practised", "bells", "told"], "only these are sent")
 check(JSONSerialization.isValidJSONObject(known) && known["day"] as? Int == 1 && known["hard"] as? Bool == false, "codes and numbers")
@@ -1280,6 +1326,21 @@ class ElderPathTests(unittest.TestCase):
             self.assertLess(source.index("ElderRecord.endSitting("), source.index("record.sat(seconds: seconds)"))
             self.assertIn("as: plan.kind, start: start", source)
 
+    def test_plan_history_counts_only_eligible_practice_minutes(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        sat = record.split("func sat(seconds:", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("return minutes.history", sat)
+        self.assertIn("adding(minutes.journal,", sat)
+        self.assertIn("addSit(seconds: seconds, on: key)", sat)
+        self.assertIn("practice(on: key)", sat)
+        self.assertIn("Self.practice(on: key, change)", record)
+        self.assertIn("let key = dateKey ?? dayKey()", record)
+        for view in ("ElderPractices", "ElderWorks"):
+            source = (V13 / f"Elder/{view}.swift").read_text()
+            self.assertIn("let minutes = record.sat(seconds: seconds)", source)
+            self.assertRegex(source, r"ElderRecord\.practised\([^\n]+minutes: minutes, as: plan.kind")
+        self.assertIn("kind: name, minutes: minutes)", record)
+
     def test_the_voice_goes_on_when_the_screen_goes_off(self):
         self.assertIn("<string>audio</string>", (APP / "aniccaios/Info.plist").read_text())
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
@@ -1345,6 +1406,18 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("stored.comparable(bell)", planner)
         self.assertIn("savedDraws.comparable(bell)", planner)
         self.assertNotIn("lotRevision", (V13 / "V13Analytics.swift").read_text())
+
+    def test_daily_plan_only_counts_complete_reviews(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        plan = record.split("static func askPlan()", 1)[1].split("let known =", 1)[0]
+        self.assertIn("ElderPath.keptIfComplete(", plan)
+        self.assertIn("let practice = current", plan)
+
+    def test_ai_teaching_reaches_the_closing_precept_only(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        self.assertIn("SermonView(record: record, name: nil, made: plan", room)
+        self.assertIn("ElderPath.precept(for: name, teaching: made?.teaching,", room)
+        self.assertIn("$0.heard(name, made, on: key)", room)
 
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):

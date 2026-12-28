@@ -84,8 +84,10 @@ struct ElderMemory: Codable, Equatable {
     /// 日付ごとの、行った善いことの種類。
     var deeds: [String: [String]] = [:]
     var deedTurn = 0
-    /// 1分に満たない座った秒。次に足す。
+    /// 1分に満たない秒は、記録した日だけ合算する。
     var spareSeconds = 0
+    var spareDay: String?
+    var historySpareSeconds: Int?
     var sitDays = 0
     var lastSitDay: String?
     var firstDay: String?
@@ -370,11 +372,17 @@ struct ElderMemory: Codable, Equatable {
         cameDays = nil
     }
 
-    mutating func addSit(seconds: Int, on day: String) -> Int {
-        let total = spareSeconds + max(0, seconds)
+    mutating func addSit(seconds: Int, on day: String) -> (journal: Int, history: Int) {
+        guard seconds > 0 else { return (0, 0) }
+        let sameDay = spareDay == day
+        let total = (sameDay ? spareSeconds : 0) + seconds
+        // 長老に記録しない短い中断は、実践の前でも後でも日誌だけに含める。
+        let eligible = (sameDay ? historySpareSeconds ?? 0 : 0) + (seconds >= 30 ? seconds : 0)
+        spareDay = day
         spareSeconds = total % 60
+        historySpareSeconds = eligible % 60
         if seconds >= 30, lastSitDay != day { sitDays += 1; lastSitDay = day }
-        return total / 60
+        return (total / 60, eligible / 60)
     }
 
     mutating func ring(_ minute: Int, answered: Bool) {
@@ -694,6 +702,13 @@ enum ElderPath {
     static let sermons = ["glass", "arrows", "kurabe", "lute", "kotoba", "guest", "kuyami",
                           "rock", "isogi", "raft", "chou", "leaves", "yoru", "mother"]
 
+    /// 途中の回答を「難しかった」に数えない。5問に答えた日の0は残す。
+    static func keptIfComplete(_ answers: [Int: Bool]) -> Int? {
+        let recorded = precepts.indices.compactMap { answers[$0] }
+        guard recorded.count == precepts.count else { return nil }
+        return recorded.filter { $0 }.count
+    }
+
     // MARK: 今日の説法と戒
 
     /// 一つの教えでつながる一日。説法のほかに、すわる種類、その日の戒、昼の言葉（鐘の文か、毎日のひとこと）。
@@ -767,9 +782,10 @@ enum ElderPath {
     }
 
     /// 前の夜に難しかった戒があれば、それ。なければ、その日の説法に合う戒。
-    static func precept(for name: String?, heard: Int, hard: String?) -> String {
+    static func precept(for name: String?, teaching: String? = nil, heard: Int, hard: String?) -> String {
         if let hard, precepts.contains(hard) { return hard }
-        return name.flatMap { menus[$0]?.precept } ?? precept(heard: heard, hard: nil)
+        let sermon = name ?? teaching.flatMap { card in ElderPlan.cards.first { $0.value == card }?.key }
+        return sermon.flatMap { menus[$0]?.precept } ?? precept(heard: heard, hard: nil)
     }
 
     /// その日に使ってよい、AIの長老の計画。作った日と次の日だけ。まかせていない人と、つらい日には使わない。

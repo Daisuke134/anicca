@@ -297,10 +297,10 @@ struct ElderWorkView: View {
             return
         }
         phase = notices.returns.isEmpty || group == "none" ? .done : .asking
-        record.sat(seconds: seconds)
+        let minutes = record.sat(seconds: seconds)
         if seconds >= 30 {
             practised = true
-            ElderRecord.practised(.sit, seconds: seconds, as: plan.kind, start: start)
+            ElderRecord.practised(.sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start)
         }
         if listens {
             let marks = self.marks

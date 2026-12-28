@@ -96,7 +96,7 @@ final class ElderRecord: ObservableObject {
 
     var today: ElderPath.Today {
         ElderPath.Today(aware: day.aware ?? 0, minutes: day.minutes ?? 0, deeds: day.deeds ?? 0,
-                        mirrored: (0..<5).allSatisfy { day.precepts[$0] != nil },
+                        mirrored: ElderPath.keptIfComplete(day.precepts) != nil,
                         heard: memory.sermonDay == Self.dayKey())
     }
 
@@ -112,12 +112,12 @@ final class ElderRecord: ObservableObject {
 
     /// 記録を一つ足す。通知のボタンからも、画面からも、ここを通る。
     @discardableResult
-    static func practice(manualBellOn date: String? = nil, _ change: (inout PracticeLog.Day) -> Void) -> Bool {
+    static func practice(manualBellOn date: String? = nil, on dateKey: String? = nil, _ change: (inout PracticeLog.Day) -> Void) -> Bool {
         // PracticeLog treats a non-Data value as an absent log.
         if date != nil, let key = PracticeLog.storageKey(for: ChatClient.currentOwner()),
            let value = UserDefaults.standard.object(forKey: key), !(value is Data) { return false }
         guard var log = log() else { return false }
-        let key = date ?? dayKey()
+        let key = date ?? dateKey ?? dayKey()
         let latest = max(key, log.days.keys.max() ?? key)
         let before = PracticeProgress(days: log.days, today: latest)
         let sevenKey = ElderMemory.sevenKey(for: ChatClient.currentOwner())
@@ -176,11 +176,11 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。座る・歩くときは実際に始めた時刻を渡す。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, as sitting: String? = nil, start: Date = Date()) {
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil, start: Date = Date()) {
         V13Analytics.practiced(kind)
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
-        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: max(kind == .sit || kind == .walk ? 1 : 0, seconds / 60)) }
+        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: minutes) }
         ReminderPlanner.scheduleNextDays()
     }
 
@@ -195,11 +195,9 @@ final class ElderRecord: ObservableObject {
         guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
         #endif
         let practice = current
-        let history = log()?.days ?? [:]
-        let kept = ElderPath.week(ending: today).compactMap { key -> Int? in
-            let answers = ElderPath.precepts.indices.compactMap { history[key]?.precepts[$0] }
-            guard answers.count == ElderPath.precepts.count else { return nil }
-            return answers.filter { $0 }.count
+        let days = log()?.days ?? [:]
+        let kept = ElderPath.week(ending: today).compactMap { day in
+            ElderPath.keptIfComplete(days[day]?.precepts ?? [:])
         }
         let known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
         // 認証待ちの間に一度取り消して再びまかせた場合も、古い依頼は送らない。
@@ -239,8 +237,8 @@ final class ElderRecord: ObservableObject {
         }
     }
 
-    func practice(_ change: (inout PracticeLog.Day) -> Void) {
-        Self.practice(change)
+    func practice(on key: String? = nil, _ change: (inout PracticeLog.Day) -> Void) {
+        Self.practice(on: key, change)
         reload()
     }
 
@@ -263,11 +261,15 @@ final class ElderRecord: ObservableObject {
         return recorded
     }
 
-    func sat(seconds: Int) {
-        var minutes = 0
+    /// 日誌を更新し、長老の履歴に加算する分を返す。
+    func sat(seconds: Int) -> Int {
+        var minutes = (journal: 0, history: 0)
         let key = Self.dayKey()
         remember { minutes = $0.addSit(seconds: seconds, on: key) }
-        if minutes > 0 { practice { $0.minutes = PracticeCheckIn.adding(minutes, to: $0.minutes) } }
+        if minutes.journal > 0 {
+            practice(on: key) { $0.minutes = PracticeCheckIn.adding(minutes.journal, to: $0.minutes) }
+        }
+        return minutes.history
     }
 
     /// 開いた日を残し、最後に来た日から何日空いたかを返す。
