@@ -6,10 +6,26 @@ import sys
 import tempfile
 import unittest
 
+import yaml
+
 SCRIPT = Path(__file__).resolve().parents[1] / "run-e2e-gate.sh"
 
 
 class GateRunnerTests(unittest.TestCase):
+    def test_elder_plans_require_products_and_enabled_purchase_without_buying(self):
+        path = SCRIPT.parents[1] / "maestro/gate/05-settings-round-trip.yaml"
+        _, commands = yaml.safe_load_all(path.read_text())
+        price = commands[:commands.index({"takeScreenshot": "gate-05-plans-3-price"})]
+        self.assertIn({"id": "paywall-plan-annual"},
+                      [c["extendedWaitUntil"].get("visible") for c in price if "extendedWaitUntil" in c])
+        self.assertIn({"assertVisible": {"id": "paywall-plan-monthly"}}, price)
+        self.assertIn({"id": "paywall-billing-disclosure"},
+                      [c["scrollUntilVisible"]["element"] for c in price if "scrollUntilVisible" in c])
+        self.assertIn({"assertVisible": {"id": "paywall-plan-cta", "enabled": True}}, price)
+        taps = [c["tapOn"]["id"] for c in commands if "tapOn" in c]
+        self.assertNotIn("paywall-plan-cta", taps)
+        self.assertIn("paywall-stay-free", taps)
+
     def test_every_numbered_gate_is_run(self):
         listed = SCRIPT.read_text().split("FLOWS=(", 1)[1].split(")", 1)[0].replace('"', "").split()
         files = [path.stem for path in (SCRIPT.parents[1] / "maestro/gate").glob("[0-9]*.yaml")]
