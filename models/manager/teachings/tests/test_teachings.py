@@ -40,3 +40,5 @@ def test_quotes_and_operators_in_a_message_are_only_words():
 def test_notes_stay_short_and_forbid_invented_quotations():
     text = teachings.notes('怒りと呼吸と四諦と八正道について')
     assert len(text) < 2600 and 'Do not attribute it to any modern teacher' in text
+    assert 'Name only a sutta name and number shown in brackets above' in text
+    assert '[AN 8.39 4 · Overflowing Merit]' in teachings.notes('お酒をやめたい')
