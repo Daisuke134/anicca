@@ -39,7 +39,9 @@ struct ElderWeek {
               (-840...840).contains(utcOffset) else { return nil }
         var week: [[String: Int?]?] = []
         for delta in -7 ... -1 {
-            guard let date = Self.calendar.date(byAdding: .day, value: delta, to: today) else { return nil }
+            // yyyy-MM-dd drops the era. Reject a BC start before reading any history.
+            guard let date = Self.calendar.date(byAdding: .day, value: delta, to: today),
+                  Self.calendar.component(.era, from: date) == 1 else { return nil }
             let day = practice(Self.format.string(from: date))
             guard (0...1440).contains(day.minutes ?? 0), (day.deeds ?? 0) >= 0 else { return nil }
             let deed = day.deeds.map { $0 > 0 ? 1 : 0 }

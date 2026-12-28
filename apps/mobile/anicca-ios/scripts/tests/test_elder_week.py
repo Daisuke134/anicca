@@ -53,6 +53,21 @@ if CommandLine.arguments.count == 3 {
         return (1,nil,[:])
     }
     precondition(days == (3...9).map { "2026-03-0\($0)" })
+    for day in 1...8 {
+        days = []
+        let result = context("0001-01-0\(day)")!.request(worry: "none", utcOffset: 0) { date in
+            days.append(date)
+            return (1,nil,[:])
+        }
+        if day <= 7 {
+            guard result == nil && days.isEmpty else {
+                fputs("Invalid history before year 1: \(days)\n", stderr)
+                exit(1)
+            }
+        } else {
+            precondition(result != nil && days == (1...7).map { "0001-01-0\($0)" })
+        }
+    }
     print(String(decoding: request!, as: UTF8.self))
 } else {
     let reply = Data(CommandLine.arguments[3].utf8)
