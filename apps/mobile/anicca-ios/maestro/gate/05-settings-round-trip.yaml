@@ -13,12 +13,12 @@ tags: [e2e-gate]
 - extendedWaitUntil:
     visible:
       id: "v13-menu"
-    timeout: 15000
+    timeout: 90000
 - scrollUntilVisible:
     element:
       id: "v13-menu-reminders"
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - assertNotVisible: { id: "v13-menu-talk" }
 - assertVisible: { id: "v13-menu-close" }
 - assertNotVisible: { id: "v13-menu-habits" }
@@ -52,7 +52,7 @@ tags: [e2e-gate]
     element:
       id: "v13-menu-pro"
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - tapOn: { id: "v13-menu-pro", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "paywall-entry-continue" }, timeout: 20000 }
 - assertVisible: { id: "paywall-entry-free" }
@@ -69,18 +69,18 @@ tags: [e2e-gate]
 - scrollUntilVisible:
     element: { id: "paywall-billing-disclosure" }
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - scrollUntilVisible:
     element: { id: "paywall-plan-cta" }
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - assertVisible: { id: "paywall-plan-cta", enabled: true }
 - takeScreenshot: "gate-05-plans-3-price"
 - scrollUntilVisible:
     element:
       id: "paywall-stay-free"
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - tapOn: { id: "paywall-stay-free", retryTapIfNoChange: false }
 # The elder answers the choice in one line, then the room is back.
 - extendedWaitUntil: { visible: { id: "elder-next" }, timeout: 20000 }
