@@ -80,8 +80,10 @@ struct ElderMemory: Codable, Equatable {
     /// 日付ごとの、行った善いことの種類。
     var deeds: [String: [String]] = [:]
     var deedTurn = 0
-    /// 1分に満たない座った秒。次に足す。
+    /// 1分に満たない秒は、記録した日だけ合算する。
     var spareSeconds = 0
+    var spareDay: String?
+    var historySpareSeconds: Int?
     var sitDays = 0
     var lastSitDay: String?
     var firstDay: String?
@@ -217,11 +219,17 @@ struct ElderMemory: Codable, Equatable {
         cameDays = nil
     }
 
-    mutating func addSit(seconds: Int, on day: String) -> Int {
-        let total = spareSeconds + max(0, seconds)
+    mutating func addSit(seconds: Int, on day: String) -> (journal: Int, history: Int) {
+        guard seconds > 0 else { return (0, 0) }
+        let sameDay = spareDay == day
+        let total = (sameDay ? spareSeconds : 0) + seconds
+        // 長老に記録しない短い中断は、実践の前でも後でも日誌だけに含める。
+        let eligible = (sameDay ? historySpareSeconds ?? 0 : 0) + (seconds >= 30 ? seconds : 0)
+        spareDay = day
         spareSeconds = total % 60
+        historySpareSeconds = eligible % 60
         if seconds >= 30, lastSitDay != day { sitDays += 1; lastSitDay = day }
-        return total / 60
+        return (total / 60, eligible / 60)
     }
 
     mutating func ring(_ minute: Int, answered: Bool) {

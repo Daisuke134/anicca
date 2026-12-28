@@ -275,10 +275,10 @@ struct ElderWorkView: View {
         // まだ答えを待っている最後の音は、押せなかった数に入れない。
         if listens, seconds < Int(total), rung > 0, beats.taps[rung - 1] == nil { rung -= 1 }
         phase = notices.returns.isEmpty || group == "none" ? .done : .asking
-        record.sat(seconds: seconds)
+        let minutes = record.sat(seconds: seconds)
         if seconds >= 30 {
             practised = true
-            ElderRecord.practised(.sit, seconds: seconds, as: plan.kind)
+            ElderRecord.practised(.sit, seconds: seconds, minutes: minutes, as: plan.kind)
         }
         if listens {
             let marks = self.marks

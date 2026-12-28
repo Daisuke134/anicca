@@ -262,9 +262,38 @@ check(Double(long) / 60 < Double(short) / 5, "longer sits are quieter")
 
 // Partial sits still count.
 var memory = ElderMemory()
-check(memory.addSit(seconds: 40, on: "2026-12-25") == 0 && memory.spareSeconds == 40, "forty seconds kept")
-check(memory.addSit(seconds: 30, on: "2026-12-25") == 1 && memory.spareSeconds == 10, "and added up")
+check(memory.addSit(seconds: 40, on: "2026-12-25").journal == 0 && memory.spareSeconds == 40, "forty seconds kept")
+check(memory.addSit(seconds: 30, on: "2026-12-25").journal == 1 && memory.spareSeconds == 10, "and added up")
 check(memory.sitDays == 1, "one day")
+var fragments = ElderMemory()
+check(fragments.addSit(seconds: 30, on: "2026-12-25").journal == 0, "a short practice is not a full minute")
+check(fragments.addSit(seconds: 30, on: "2026-12-26").journal == 0, "yesterday's seconds stay on yesterday")
+let savedFragments = try! JSONEncoder().encode(fragments)
+var continued = try! JSONDecoder().decode(ElderMemory.self, from: savedFragments)
+check(continued.addSit(seconds: 30, on: "2026-12-26").journal == 1, "finish one minute on the same day after reopening")
+check(continued.sitDays == 2, "two days of practice, one credited minute")
+var brief = ElderMemory()
+check(brief.addSit(seconds: 20, on: "2026-12-25").journal == 0 && brief.addSit(seconds: 40, on: "2026-12-26").journal == 0,
+      "sub-threshold time also stays on its own date")
+
+for durations in [[20, 40], [40, 20], [30, 30], [90, 30], [40, 20, 30]] {
+    var state = ElderMemory()
+    var journal = 0, history = 0
+    for duration in durations {
+        let delta = state.addSit(seconds: duration, on: "2026-12-25")
+        journal += delta.journal
+        history += delta.history
+        state = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(state))
+    }
+    check(journal == durations.reduce(0, +) / 60, "the journal includes brief attempts")
+    check(history == durations.filter { $0 >= 30 }.reduce(0, +) / 60, "history sums eligible attempts in either order")
+    check(state.addSit(seconds: 30, on: "2026-12-26").history == 0, "historical seconds stay on their day")
+}
+var legacy = ElderMemory()
+legacy.spareSeconds = 55
+let restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(legacy))
+var upgraded = restored
+check(upgraded.addSit(seconds: 30, on: "2026-12-26") == (0, 0), "unknown date never creates a minute")
 
 // Good deeds come from the thinnest shelf.
 let week = ElderPath.week(ending: "2027-01-02")
@@ -690,6 +719,17 @@ class ElderPathTests(unittest.TestCase):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
+
+    def test_plan_history_counts_only_eligible_practice_minutes(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        sat = record.split("func sat(seconds:", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("return minutes.history", sat)
+        self.assertIn("adding(minutes.journal,", sat)
+        for view in ("ElderPractices", "ElderWorks"):
+            source = (V13 / f"Elder/{view}.swift").read_text()
+            self.assertIn("let minutes = record.sat(seconds: seconds)", source)
+            self.assertRegex(source, r"ElderRecord\.practised\([^\n]+minutes: minutes, as: plan.kind")
+        self.assertIn("kind: name, minutes: minutes)", record)
 
     def test_the_voice_goes_on_when_the_screen_goes_off(self):
         self.assertIn("<string>audio</string>", (APP / "aniccaios/Info.plist").read_text())
