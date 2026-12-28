@@ -22,6 +22,26 @@ struct ElderRelief: Codable, Equatable {
 
     func avoidsMoney(on today: String) -> Bool { shownDay == today }
 
+    /// 表示の許可はその場の一問だけ。質問が実際に現れるまで使わない。
+    enum ViewConsent {
+        case local, pending(String), approved(String)
+
+        init(build: String?) {
+            self = build.map(Self.pending) ?? .local
+        }
+
+        mutating func choose(share: Bool, currentBuild: String?) {
+            guard case .pending(let build) = self else { return }
+            self = share && build == currentBuild ? .approved(build) : .local
+        }
+
+        mutating func takeBuild(currentBuild: String?) -> String? {
+            guard case .approved(let build) = self else { return nil }
+            self = .local
+            return build == currentBuild ? build : nil
+        }
+    }
+
     enum Answer: String, CaseIterable {
         case lighter, little, same, heavier
     }

@@ -82,14 +82,51 @@ enum ElderReliefCopy {
                 fr: "Passer cette question", de: "Frage überspringen", ptBR: "Pular esta pergunta")
     }
 
+    static var trialTitle: String {
+        L10n.t6(
+            ko: "이번 테스트를 위해 질문이 표시된 사실을 공유하시겠어요?",
+            ja: "試験のために、質問が表示されたことを共有しますか？",
+            en: "For this test, can we record that you saw the question?",
+            es: "¿Podemos registrar para esta prueba que viste la pregunta?",
+            fr: "Pour ce test, veux-tu partager le fait que tu as vu la question ?",
+            de: "Dürfen wir für diesen Test erfassen, dass du die Frage gesehen hast?",
+            ptBR: "Para este teste, quer compartilhar que viu a pergunta?"
+        )
+    }
+
     static var trialNotice: String {
         L10n.t6(
-            ko: "이 테스트에서는 답하지 않아도, 이 화면을 열었다는 사실이 사용자 ID와 함께 Mixpanel로 전송됩니다.", ja: "この試験では回答しなくても、この画面を開いたことを利用者IDとともにMixpanelに送ります。",
-            en: "In this test, Mixpanel records this screen view with your user ID even if you skip.",
-            es: "En esta prueba, Mixpanel registra que abriste esta pantalla con tu ID de usuario, aunque no respondas.",
-            fr: "Pour ce test, Mixpanel enregistre l’ouverture de cet écran avec ton ID utilisateur, même sans réponse.",
-            de: "In diesem Test protokolliert Mixpanel den Aufruf mit deiner Nutzer-ID, auch wenn du nicht antwortest.",
-            ptBR: "Neste teste, o Mixpanel registra que você abriu esta tela com seu ID de usuário, mesmo sem responder."
+            ko: "표시 기록을 공유하면 답하지 않아도 질문이 표시된 사실을 사용자 ID, 세션, 앱 버전, 언어, 지역 등의 정보와 함께 Mixpanel로 보냅니다. 답을 공유할지는 다음 화면에서 따로 선택할 수 있습니다.\n\n이 기기에서만 계속하면 표시 기록도 답도 보내지 않습니다. 질문과 답변에 대한 안내는 동일합니다.",
+            ja: "表示を共有すると、回答しなくても、質問が表示されたことを利用者ID、利用セッション、アプリの版、言語、地域などとともにMixpanelに送ります。回答の共有は任意で、次の画面で別に選べます。\n\nこの端末だけで続けると、表示の記録も回答も送りません。質問と返事は同じです。",
+            en: "If you share, we’ll tell Mixpanel the question was shown even if you skip it. This includes your user ID, session, app version, language and region. Sharing your answer is optional. You decide separately on the next screen.\n\nIf you continue on this device only, we’ll send neither the view nor your answer. You’ll get the same question and reply.",
+            es: "Si compartes la visualización, enviaremos a Mixpanel un registro de que viste la pregunta aunque no respondas. Incluye tu ID de usuario, sesión, versión de la app, idioma y región. Compartir tu respuesta es opcional y se decide aparte en la siguiente pantalla.\n\nSi continúas solo en este dispositivo, no enviaremos ni el registro ni tu respuesta. La pregunta y la contestación que recibas serán las mismas.",
+            fr: "Si tu partages l’affichage, nous signalerons à Mixpanel que la question s’est affichée, même sans réponse. Cela inclut ton ID utilisateur, ta session, la version de l’app, ta langue et ta région. Le partage de ta réponse est facultatif. Tu pourras le choisir séparément à l’écran suivant.\n\nSi tu continues sur cet appareil uniquement, nous ne transmettrons ni l’affichage ni ta réponse. La question et le retour seront les mêmes.",
+            de: "Wenn du den Aufruf teilst, melden wir Mixpanel, dass die Frage angezeigt wurde, auch wenn du nicht antwortest. Dazu gehören deine Nutzer-ID, Sitzung, App-Version, Sprache und Region. Deine Antwort zu teilen ist optional. Das entscheidest du separat auf dem nächsten Bildschirm.\n\nWenn du nur auf diesem Gerät fortfährst, senden wir weder den Aufruf noch deine Antwort. Frage und Rückmeldung bleiben gleich.",
+            ptBR: "Se você compartilhar a visualização, avisaremos ao Mixpanel que a pergunta apareceu, mesmo sem responder. Isso inclui seu ID de usuário, sessão, versão do app, idioma e região. Compartilhar sua resposta é opcional. Você decide isso separadamente na próxima tela.\n\nSe continuar só neste dispositivo, não enviaremos a visualização nem sua resposta. A pergunta e o retorno serão os mesmos."
+        )
+    }
+
+    static var keepLocal: String {
+        L10n.t6(
+            ko: "이 기기에서만 계속하기",
+            ja: "この端末だけで続ける",
+            en: "Continue on this device only",
+            es: "Continuar solo en este dispositivo",
+            fr: "Continuer sur cet appareil uniquement",
+            de: "Nur auf diesem Gerät fortfahren",
+            ptBR: "Continuar só neste dispositivo"
+        )
+    }
+
+    static var shareView: String {
+        L10n.t6(
+            ko: "표시 기록을 공유하고 계속하기",
+            ja: "表示を共有して続ける",
+            en: "Share the view and continue",
+            es: "Compartir la visualización y continuar",
+            fr: "Partager l’affichage et continuer",
+            de: "Aufruf teilen und fortfahren",
+            ptBR: "Compartilhar a visualização e continuar"
         )
     }
 

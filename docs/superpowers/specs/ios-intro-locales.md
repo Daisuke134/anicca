@@ -23,6 +23,9 @@ Resolve ko and ko-KR to ko, and bundle Korean system strings. Use the Korean
 elder script, practice and record screens, share sheet copy and Premium steps.
 Keep all existing message IDs, choices, entitlements and notification times.
 Each daily word and the selected notification must use the same Korean wording.
+Local-only participation sends no data. In Korean, explain separately
+what sharing the view and sharing the optional answer each permit. Keep the
+same default, separate choices and ability to decline as in every other locale.
 A Korean-language UI does not establish the user's region for crisis support.
 In Korea provide the local 109 and 1577-0199 options. Preserve medication and
 immediate-safety routing. Do not add a call or chat surface. Keep recorded

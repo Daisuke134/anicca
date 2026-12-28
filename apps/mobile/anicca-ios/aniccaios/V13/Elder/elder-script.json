@@ -285,7 +285,7 @@
   "fr": "Le temps passé en solitaire est un bon lieu de pratique. Ce soir, pose ton téléphone et assieds-toi le temps d’une respiration.",
   "de": "Zeit für dich allein ist ein guter Ort zum Üben. Leg heute Abend das Handy weg und setz dich für einen Atemzug hin.",
   "pt-BR": "O tempo a sós é um bom lugar de prática. Hoje à noite, largue o celular e sente-se por uma respiração.",
-  "ko": "혼자 있는 시간은 좋은 수행처란다. 오늘 밤, 휴대폰을 내려놓고 숨 한 번만 앉아 보렴."
+  "ko": "혼자 있는 시간은 좋은 수행처란다. 오늘 밤, 휴대폰을 내려놓고 숨을 한 번 들이쉬고 내쉬는 동안만 앉아 보렴."
  },
  {
   "id": "sermon.glass.1",
@@ -1029,7 +1029,7 @@
   "fr": "L’ancien enseignement dit : comme une mère veille sur son enfant unique, porte ainsi tous les êtres dans ton cœur.",
   "de": "Die alte Lehre sagt: Wie eine Mutter ihr einziges Kind behütet, so wende dein Herz allen Wesen zu.",
   "pt-BR": "O antigo ensinamento diz: como uma mãe protege seu único filho, volte o seu coração para todos os seres.",
-  "ko": "어머니가 외아들을 지키듯, 모든 생명에게 마음을 내라고, 옛 가르침은 말한단다."
+  "ko": "어머니가 하나뿐인 자식을 지키듯, 모든 생명을 향해 마음을 내라고 옛 가르침은 말한단다."
  },
  {
   "id": "sermon.mother.3",
@@ -1689,7 +1689,7 @@
   "fr": "Une personne que tu n’as pas encore remerciée te viendra à l’esprit. Envoie-lui un « merci » maintenant. Sans rien attendre en retour.",
   "de": "Dir fällt sicher ein Mensch ein, dem du noch nie gedankt hast. Schick jetzt ein „Danke“. Und erwarte nichts zurück.",
   "pt-BR": "Você vai se lembrar de alguém a quem ainda não agradeceu. Mande um “obrigado” agora. E não espere nada em troca.",
-  "ko": "아직 고맙다는 말을 못 한 사람이 한 명 떠오르지? 지금 ‘고마워’라고 보내렴. 답은 기다리지 말고."
+  "ko": "아직 고맙다는 말을 못 한 사람이 한 명 떠오르지? 지금 ‘고마워’라고 보내렴. 대가는 바라지 말고."
  },
  {
   "id": "deed.give.2",
@@ -1905,7 +1905,7 @@
   "fr": "As-tu évité de prendre ce qui n’était pas donné ?",
   "de": "Hast du nichts genommen, was dir nicht gegeben wurde?",
   "pt-BR": "Você evitou pegar o que não foi dado?",
-  "ko": "주지 않은 것을 갖지 않았니?"
+  "ko": "남이 주지 않은 것을 가져가지는 않았니?"
  },
  {
   "id": "mirror.take.kept",
@@ -1929,7 +1929,7 @@
   "fr": "Entre « je veux » et « je prends », il y a un espace, large d’une respiration. Demain, tiens-toi là.",
   "de": "Zwischen Wollen und Nehmen liegt ein Spalt, einen Atemzug breit. Steh morgen dort.",
   "pt-BR": "Entre querer e pegar há um espaço, da largura de uma respiração. Amanhã, fique ali.",
-  "ko": "‘갖고 싶다’와 ‘갖는다’ 사이에, 숨 한 번만큼의 틈이 있단다. 내일은 거기에 서 보렴."
+  "ko": "‘갖고 싶다’와 ‘가져간다’ 사이에 숨 한 번만큼의 틈이 있단다. 내일은 거기에 서 보렴."
  },
  {
   "id": "mirror.body.ask",
@@ -2145,7 +2145,7 @@
   "fr": "Ne reste pas sans compagnie. Cherche maintenant une voix humaine.",
   "de": "Bleib nicht allein. Such jetzt eine menschliche Stimme.",
   "pt-BR": "Não fique só. Procure agora ouvir a voz de alguém.",
-  "ko": "혼자 있지 말렴. 지금, 사람의 목소리와 이어지렴."
+  "ko": "혼자 있지 말렴. 지금 바로 누군가와 이야기를 나누렴."
  },
  {
   "id": "learn.end",
@@ -3081,7 +3081,7 @@
   "fr": "Ne pas blesser",
   "de": "Nicht schaden",
   "pt-BR": "Não ferir",
-  "ko": "해치지 않기"
+  "ko": "살아 있는 존재를 해치지 않기"
  },
  {
   "id": "ui.s.take",

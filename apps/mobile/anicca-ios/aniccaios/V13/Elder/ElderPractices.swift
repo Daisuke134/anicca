@@ -331,6 +331,14 @@ struct ElderJarView: View {
             .accessibilityElement(children: .combine)
             ElderSteps(done: lit ?? (dropping && !landed ? week - 1 : week), all: 7, numbers: true, next: firstDrop ? 2 : nil)
                 .accessibilityIdentifier(dropping && !landed ? "elder-jar-dropping" : "elder-jar-steps")
+            Text(L10n.t6(ko: "매일 첫 수행을 마치면 한 방울이 쌓여요. 이레 동안 하루도 빠짐없이 해 보세요.",
+                         ja: "その日の最初の修行で一滴。七日続けてみよう。",
+                         en: "Your first practice each day adds one drop. Try it for seven days in a row.",
+                         es: "La primera práctica de cada día suma una gota. Prueba siete días seguidos.",
+                         fr: "La première pratique du jour ajoute une goutte. Essaie sept jours de suite.",
+                         de: "Die erste Übung am Tag bringt einen Tropfen. Versuch es sieben Tage in Folge.",
+                         ptBR: "A primeira prática do dia acrescenta uma gota. Tente por sete dias seguidos."))
+                .font(ElderFont.label).multilineTextAlignment(.center)
             Text("\(ui("days")) \(days)")
                 .font(ElderFont.label.monospacedDigit())
                 .accessibilityLabel("\(ui("days")) \(days)")
