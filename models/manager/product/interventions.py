@@ -151,7 +151,7 @@ _CITE_FULL = re.compile(
     r'therig[aā]th[aā])(?:\s+nik[aā]ya)?\s*(?:No\.?|number|verse|v\.?)?\s*'
     r'(\d+(?:[.:]\d+)?)(?![0-9])')
 _CITE_JA = re.compile(r'(増支部|相応部|中部|長部|法句経|自説経|如是語経|スッタニパータ|小誦経|長老偈|長老尼偈)\s*第?\s*(\d+(?:[.:]\d+)?)')
-_SUTTA_NAME = re.compile(r"\b((?:[A-Z][\w'’\-]*\s+)+)Sutta\b")
+_SUTTA_NAME = re.compile(r"\b((?:[A-Z][\w'’\-]*\s+)+)Sutta\b(?!\s+Nip[aā]ta)")
 _JA_SUTTA_ENDING = re.compile(r'[\u30a1-\u30f6ー]{2,}経')
 _NAME_STOP = set('the a an this that these those in on of for to with and or is are was were'.split())
 
