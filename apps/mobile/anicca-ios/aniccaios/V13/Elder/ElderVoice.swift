@@ -140,6 +140,15 @@ final class ElderVoice: ObservableObject {
         play("elder_bell")
     }
 
+    /// 自分でたたくワンタップの鐘。声の設定が「なし」でも、たたいた人に音とふるえを返す。
+    func tapBell() {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        guard let url = Bundle.main.url(forResource: "elder_bell", withExtension: "m4a"),
+              let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        chime = sound
+        start(sound)
+    }
+
     func drop() { play("elder_drop") }
 
     private func play(_ name: String) {

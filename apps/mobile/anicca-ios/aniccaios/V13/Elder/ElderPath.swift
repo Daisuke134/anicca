@@ -74,6 +74,9 @@ struct ElderMemory: Codable, Equatable {
     /// 返事をした鐘の時刻と、どこまで数えたか。
     var answered: [Date] = []
     var bellsCounted: Date?
+    /// 自分で鐘を鳴らし、一分の案内を見た現地日。通知への返事は含めない。
+    var manualBellDay: String?
+    var manualBellWord: String?
     var sermonsHeard = 0
     var sermonDay: String?
     /// いまの一巡で聞いた説法。十四を聞き終えたら、新しい一巡になる。
