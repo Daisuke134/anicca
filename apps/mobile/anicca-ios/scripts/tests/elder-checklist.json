@@ -168,6 +168,55 @@
   "picture": "09-sit"
  },
  {
+  "scene": "日替わり",
+  "what": "ふだんは座る。ときどき長老が、立つ瞑想と音のワークを渡す",
+  "file": "V13/Elder/ElderPath.swift",
+  "proof": "static func variety(",
+  "picture": "77-stand"
+ },
+ {
+  "scene": "日替わり",
+  "what": "気づいたら押す。自分で気づいた数と、合図で気づいた数を分ける",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "notices.own",
+  "picture": "79-notice-end"
+ },
+ {
+  "scene": "日替わり",
+  "what": "五秒ごとの音に合わせて五分押す。おくれた所と押せなかった所が見える",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "beats.marks(",
+  "picture": "81-beat-end"
+ },
+ {
+  "scene": "日替わり",
+  "what": "始める前に、目を開けたままと伝える",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "\"work.\" + plan.kind",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "日替わり",
+  "what": "「気づいたら、押す」は画面を消しても呼び続け、イヤホンのボタンで押せる",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ElderVoice.shared.hold(",
+  "picture": ""
+ },
+ {
+  "scene": "日替わり",
+  "what": "台本の説法は、画面を消しても最後まで話す",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "ElderVoice.shared.carry(",
+  "picture": ""
+ },
+ {
+  "scene": "日替わり",
+  "what": "「気づいたら、押す」は、ホームからいつでも始められ、やめるまで続く。音を消した人には震えで呼ぶ",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "elder-notice",
+  "picture": "05-home"
+ },
+ {
   "scene": "座る",
   "what": "もう五分",
   "file": "V13/Elder/ElderPractices.swift",
@@ -225,13 +274,6 @@
  },
  {
   "scene": "水がめ",
-  "what": "今日の一滴が、どの修行だったか",
-  "file": "V13/Elder/ElderPractices.swift",
-  "proof": "今日の一滴",
-  "picture": "12-first-drop"
- },
- {
-  "scene": "水がめ",
   "what": "三日までのあいだなら、同じ日の三種類の修行でつながる。しなくてもいいと言う",
   "file": "V13/Elder/ElderPractices.swift",
   "proof": "elder-jar-mend",
@@ -239,9 +281,9 @@
  },
  {
   "scene": "水がめ",
-  "what": "最初の一滴のあと、明日どうなるかを日数の札の中で言う",
+  "what": "最初の一滴のあと、明日の場所（二つ目の点）を見せる",
   "file": "V13/Elder/ElderPractices.swift",
-  "proof": "明日も修行すれば、二滴目。",
+  "proof": "next: firstDrop ? 2 : nil",
   "picture": "08-jar"
  },
  {
@@ -273,22 +315,15 @@
   "picture": "64-island"
  },
  {
-  "scene": "水がめ",
-  "what": "最初の一滴のあとと、届いた日に、つづける日数を選べる。選ばずに進める",
-  "file": "V13/Elder/ElderPractices.swift",
-  "proof": "elder-goal-",
-  "picture": "08-jar"
- },
- {
   "scene": "メニュー",
-  "what": "つづける日数、もらったしるし、次のしるしを、今の記録から見せる",
+  "what": "もらったしるし、次のしるしを、今の記録から見せる",
   "file": "V13/MenuSheet.swift",
   "proof": "v13-menu-next-mark",
   "picture": ""
  },
  {
   "scene": "メニュー",
-  "what": "長老にまかせない人は、朝・昼・夜の鐘の時刻を、5時から21時半の間で選べる。前後の鐘と60分あき、選んだ時刻は動かない",
+  "what": "前の版で時刻を決めた人だけ、朝・昼・夜の鐘の時刻を、5時から21時半の間で変えられる。新しい人には出さない。前後の鐘と60分あき、選んだ時刻は動かない",
   "file": "V13/DailyWords.swift",
   "proof": "in: pickable",
   "picture": "21-daily-words-preview"
@@ -302,9 +337,16 @@
  },
  {
   "scene": "水がめ",
-  "what": "はじめての次の日から、最初の修行のあとに一度だけ「いつ声をかけるかは、わたしが決めるよ」。自分で決める道もある",
+  "what": "はじめての次の日から、最初の修行のあとに一度だけ「いつ声をかけるかは、わたしが決めるよ」。選ぶことはなく、「まかせる」か「今はしない」だけ。断った人には、もう聞かない",
   "file": "V13/DailyWords.swift",
-  "proof": "elder-times-self",
+  "proof": "elder-times-later",
+  "picture": "71-times"
+ },
+ {
+  "scene": "水がめ",
+  "what": "「まかせる」の前に、一行だけ見せる。AIの会社へ送ることと、鐘が休む日があること。押した人だけ始まる。休ませるのは一日に一つまで、つらい日は休ませない",
+  "file": "V13/DailyWords.swift",
+  "proof": "static var note",
   "picture": "71-times"
  },
  {

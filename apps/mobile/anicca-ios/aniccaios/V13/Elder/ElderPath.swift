@@ -96,10 +96,6 @@ struct ElderMemory: Codable, Equatable {
     var learnedShown: Bool?
     var monthShown: Bool?
     var relief: ElderRelief?
-    /// 本人が決めた、つづける日数。決めない人と、届いたあとの人は nil。
-    var goal: Int?
-    /// 日数を一度たずねたか。選ばずに進んだ人に、くり返し聞かない。
-    var goalAsked: Bool?
     /// 七日のお祝いを見せたか。一度だけ。
     var sevenSeen: Bool?
     /// 「いつ声をかけるかは、わたしが決めるよ」を見せた日。一度だけ。
@@ -112,6 +108,54 @@ struct ElderMemory: Codable, Equatable {
     var cameDays: [String]?
     /// 予約した鐘。二時間たったら結果を一度だけ送って消す。
     var rung: [Rung]?
+    /// 鐘のくじを聞いたうえで「まかせる」を押したか。押していない人の鐘は、くじで休ませない。
+    var lots: Bool?
+    /// 日ごとに引いたくじ。直近七日分。
+    var draws: [String: Draw]?
+    /// AIの長老が考えた一日。作った日と、その次の日に使う。
+    var plan: ElderPlan?
+    /// 今日の分をたずねた日。返事が使えなくても、その日はもうたずねない。
+    var planAsked: String?
+    /// 聞いた話の札。同じ話を二度しないため。
+    var told: [String]?
+    /// 最後に聞いた説法。「もう一度」で使う。AIの長老の話なら `lastPlan` に入る。
+    var lastSermon: String?
+    var lastPlan: ElderPlan?
+    /// 直近の修行。時刻と種類と長さだけ。
+    var recent: [ElderPlan.Did]?
+    /// 心がそれたと自分で気づくまでの秒。直近二十回。合図をいつ出すかに使う。
+    var drifts: [Int]?
+
+    /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
+    struct Draw: Codable, Equatable {
+        let id: String
+        /// 0から9。0〜5なら、朝・昼・夜のどれか一つを休ませる。
+        let roll: Int
+        /// 一つの鐘が鳴る確率。
+        static let chance = 0.8
+
+        /// つらいと言った日は、必ず鳴らす。
+        func lot(_ slot: Int, hard: Bool) -> Lot {
+            Lot(id: "\(id).\(slot)", sent: hard || roll / 2 != slot, chance: hard ? 1 : Self.chance)
+        }
+    }
+
+    struct Lot: Codable, Equatable {
+        let id: String
+        let sent: Bool
+        let chance: Double
+    }
+
+    mutating func draw(on day: String, id: String = UUID().uuidString, roll: Int = .random(in: 0..<10)) -> (draw: Draw, new: Bool)? {
+        guard lots == true else { return nil }
+        if let known = draws?[day] { return (known, false) }
+        let drawn = Draw(id: id, roll: roll)
+        var all = draws ?? [:]
+        all[day] = drawn
+        for old in all.keys.sorted().dropLast(7) { all[old] = nil }
+        draws = all
+        return (drawn, true)
+    }
 
     struct Practised: Codable, Equatable {
         var day: String
@@ -126,10 +170,12 @@ struct ElderMemory: Codable, Equatable {
         let minute: Int
         let why: String
         var practised = false
+        var lot: Lot?
     }
 
-    mutating func practise(at date: Date, day: String, minute: Int, sat: Bool) {
+    mutating func practise(at date: Date, day: String, minute: Int, sat: Bool, kind: String? = nil, minutes: Int = 0) {
         if practised?.day != day { practised = Practised(day: day, minute: minute, sat: sat) }
+        if let kind { recent = Array(((recent ?? []) + [.init(minute: minute, kind: kind, minutes: minutes)]).suffix(14)) }
         rung = rung?.map { bell in
             var bell = bell
             if (0..<7200).contains(date.timeIntervalSince(bell.at)) { bell.practised = true }
@@ -167,17 +213,6 @@ struct ElderMemory: Codable, Equatable {
         cameDays = nil
     }
 
-    mutating func choose(goal: Int?) {
-        self.goal = goal
-        goalAsked = true
-    }
-
-    /// 選ばずに水がめを閉じた。届いた目標は、一度だけ喜んで終わりにする。
-    mutating func leaveGoal(row: Int) {
-        guard ElderPath.asksGoal(self, row: row) else { return }
-        choose(goal: nil)
-    }
-
     mutating func addSit(seconds: Int, on day: String) -> Int {
         let total = spareSeconds + max(0, seconds)
         spareSeconds = total % 60
@@ -206,6 +241,152 @@ struct ElderMemory: Codable, Equatable {
     }
 }
 
+/// 音に合わせて押すワーク。五秒ごとの音に、どれだけおくれて押したか。
+struct ElderBeats: Equatable {
+    enum Mark: Equatable { case now, late, missed }
+    static let gap = 5.0
+    private(set) var taps: [Int: Double] = [:]
+
+    /// `second` は最初の音からの秒。音のすぐ前に押した時は、その音の分。同じ音に二度目は数えない。
+    @discardableResult
+    mutating func tap(at second: Double) -> Int? {
+        guard second >= -0.45 else { return nil }
+        let beat = Int(((second + 0.45) / Self.gap).rounded(.down))
+        guard taps[beat] == nil else { return nil }
+        taps[beat] = second - Double(beat) * Self.gap
+        return beat
+    }
+
+    /// その人の、いつもの速さ（まん中の値）。
+    var usual: Double {
+        let sorted = taps.values.sorted()
+        guard !sorted.isEmpty else { return 0 }
+        return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
+    }
+
+    /// 速さのゆれ（標準偏差、秒）。心がそれると大きくなりやすい。
+    var sway: Double {
+        guard !taps.isEmpty else { return 0 }
+        let mean = taps.values.reduce(0, +) / Double(taps.count)
+        return (taps.values.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(taps.count)).squareRoot()
+    }
+
+    /// 音ごとの速さ（ミリ秒）。押せなかった音は nil、音より先に押した時は0より小さい。
+    func speeds(_ count: Int) -> [Int?] { (0..<count).map { taps[$0].map { Int(($0 * 1000).rounded()) } } }
+
+    /// いつもより0.3秒おくれたら「おくれた」。ただし0.7秒までは、おくれにしない。1.3秒をすぎたら、いつも遅い人でもおくれ。
+    func marks(_ count: Int) -> [Mark] {
+        let limit = max(0.7, min(usual, 1) + 0.3)
+        return (0..<count).map { beat in taps[beat].map { $0 > limit ? .late : .now } ?? .missed }
+    }
+}
+
+/// 気づいたら押すワーク。自分で気づいた数と、合図で気づいた数を分けて数える。
+struct ElderNotices: Equatable {
+    private(set) var own = 0
+    private(set) var called = 0
+    /// 始まり、または前にもどった時から、自分で気づくまでの秒。
+    private(set) var gaps: [Int] = []
+    /// 気づかれずに過ぎた合図。
+    private(set) var passed = 0
+    /// 一回ごとの記録。始まりからの秒。合図でもどった時は、合図から押すまでのミリ秒を足す（33+2100）。
+    private(set) var log: [String] = []
+    private(set) var returns: [Return] = []
+    private var last = 0.0
+    private var call: Double?
+
+    /// `after` は、始まりか、前にもどった時からの秒。
+    struct Return: Equatable { let own: Bool; let after: Double }
+
+    mutating func call(at second: Double) {
+        if call != nil { passed += 1 }
+        call = second
+    }
+
+    /// 押した。自分で気づいたのなら true。合図から七秒のうちなら、合図で気づいた分。
+    @discardableResult
+    mutating func tap(at second: Double) -> Bool {
+        let mine = call.map { second - $0 >= 7 } ?? true
+        if mine { own += 1; gaps.append(Int(second - last)) } else { called += 1 }
+        if mine, call != nil { passed += 1 }
+        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))")
+        returns.append(Return(own: mine, after: second - last))
+        call = nil
+        last = second
+        return mine
+    }
+
+    /// 次の合図までの秒。ふつうは20〜50秒のどこか。その人のそれやすい間がわかれば、その少し前。
+    static func wait(learned: [Int]?, roll: Double) -> Double {
+        guard let learned, !learned.isEmpty else { return 20 + 30 * roll }
+        return min(60, max(10, Double(learned.sorted()[learned.count / 2]) * 0.8))
+    }
+}
+
+/// AIの長老が、その人のために考えた一日。鐘の時刻と文、説法を一つ、座る長さ。
+struct ElderPlan: Codable, Equatable {
+    struct Bell: Codable, Equatable { let minute: Int; let text: String }
+    struct Sit: Codable, Equatable { let kind: String; let minutes: Int }
+    struct Did: Codable, Equatable { let minute: Int; let kind: String; let minutes: Int }
+
+    let teaching, source: String
+    let bells: [Bell]
+    let sermon: [String]
+    let sit: Sit
+    let model: String
+    /// この端末で足す。作った日と、その時の言葉。
+    var day: String?
+    var lang: String?
+
+    /// サーバーでも見ているが、画面と通知に出す前に、もう一度たしかめる。
+    var isFit: Bool {
+        let times = bells.map(\.minute)
+        func good(_ text: String, _ most: Int) -> Bool {
+            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && text.count <= most
+        }
+        return times.count <= 3 && times.allSatisfy { (ElderPath.earliestBell...ElderPath.latestBell).contains($0) }
+            && zip(times, times.dropFirst()).allSatisfy { $1 - $0 >= 60 } && bells.allSatisfy { good($0.text, 120) }
+            && (4...6).contains(sermon.count) && sermon.allSatisfy { good($0, 240) }
+            && good(teaching, 40) && good(source, 20) && good(model, 80) && (1...60).contains(sit.minutes)
+    }
+
+    /// 端末の説法と同じ教えの札。
+    static let cards = ["arrows": "arrows", "lute": "strings", "kuyami": "one_night", "rock": "winds",
+                        "raft": "raft", "leaves": "leaves", "mother": "mother"]
+}
+
+extension ElderMemory {
+    /// AIの長老に伝えること。押した答えの記号と、時刻と、回数だけ。日記や自由に書いた文、どの戒が難しかったかは入れない。
+    func known(language: String, day: Int, precepts: [Int], utcOffset: Int) -> [String: Any] {
+        let rungBells = bells.sorted { ($1.value.count, $0.key) < ($0.value.count, $1.key) }.prefix(24)
+        return ["language": language, "worry": worry ?? NSNull(), "level": level ?? NSNull(), "place": place ?? NSNull(),
+                "day": max(1, day), "precepts": Array(precepts.suffix(7)), "hard": false, "utc_offset": utcOffset,
+                "practised": (recent ?? []).map { ["minute": $0.minute, "kind": $0.kind, "minutes": min(600, $0.minutes)] as [String: Any] },
+                "bells": rungBells.map { ["minute": $0.key, "rung": $0.value.count, "answered": $0.value.filter { $0 }.count] },
+                "told": toldCards]
+    }
+
+    /// 前の版で聞いた話も数える。まだ話していない、いまの計画の話も、くり返さない。
+    var toldCards: [String] {
+        let before = told ?? (0..<min(sermonsHeard, ElderPath.sermons.count)).compactMap {
+            ElderPlan.cards[ElderPath.sermon(heard: $0, worry: worry)]
+        }
+        return Set(before + [plan?.teaching].compactMap { $0 }).sorted()
+    }
+
+    /// まかせると言った人に、一日一度。つらいと言った日は、たずねない。
+    func asksPlan(on day: String) -> Bool { lots == true && planAsked != day && hardDay != day && worry != nil }
+
+    /// 説法を聞き終えた。どちらの長老の話でも、聞いた話として覚える。
+    mutating func heard(_ name: String?, _ made: ElderPlan?, on day: String) {
+        if told == nil { told = toldCards.filter { $0 != plan?.teaching } }
+        if let card = made?.teaching ?? name.flatMap({ ElderPlan.cards[$0] }), told?.contains(card) != true { told?.append(card) }
+        (lastSermon, lastPlan) = (name, made)
+        sermonDay = day
+        sermonsHeard += 1
+    }
+}
+
 /// 長老が次に何をするか。時刻、その日の記録、覚えたことだけで決まる。画面を持たないので、そのまま試験できる。
 enum ElderPath {
     static let precepts = ["harm", "take", "body", "lie", "cloud"]
@@ -219,8 +400,29 @@ enum ElderPath {
     static func sermon(heard: Int, worry: String?) -> String {
         let opening = ["words": "arrows", "work": "lute", "future": "isogi", "blame": "mother", "sleep": "yoru", "none": "chou"]
         let first = worry.flatMap { opening[$0] } ?? "glass"
-        let order = [first] + sermons.filter { $0 != first }
+        // 先のことが不安な人に、「必ず割れる」のコップの話は最後にする。
+        let late = worry == "future" ? ["glass"] : []
+        let order = [first] + sermons.filter { $0 != first && !late.contains($0) } + late
         return order[((heard % order.count) + order.count) % order.count]
+    }
+
+    /// 今日の説法。AIの長老から聞いた話は、とばす。
+    static func sermon(_ memory: ElderMemory) -> String {
+        let next = (0..<sermons.count).map { sermon(heard: memory.sermonsHeard + $0, worry: memory.worry) }
+        guard memory.told != nil else { return next[0] }
+        return next.first { name in !(ElderPlan.cards[name].map { memory.toldCards.contains($0) } ?? false) } ?? next[0]
+    }
+
+    /// その日に使ってよい、AIの長老の計画。作った日と次の日だけ。まかせていない人と、つらい日には使わない。
+    static func planned(_ memory: ElderMemory, on day: String, lang: String) -> ElderPlan? {
+        guard memory.lots == true, memory.hardDay != day, let plan = memory.plan, plan.lang == lang, let made = plan.day,
+              week(ending: day).suffix(2).contains(made) else { return nil }
+        return plan
+    }
+
+    /// まだ話していない計画の説法。
+    static func plannedSermon(_ memory: ElderMemory, on day: String, lang: String) -> ElderPlan? {
+        planned(memory, on: day, lang: lang).flatMap { memory.told?.contains($0.teaching) == true ? nil : $0 }
     }
 
     /// 前の夜に難しかった戒があれば、それ。なければ順番に。
@@ -287,6 +489,17 @@ enum ElderPath {
     static let freeMinutes = 15
     static let sitLengths = [5, 10, 15, 20, 30, 45, 60]
 
+    /// 日替わり。ふだんは座る。ときどき、立つ瞑想と、音のワークを長老が渡す。音に合わせて押すワークは、音のない人には出さない。
+    static func variety(_ usual: Sit, days: Int, hour: Int, sound: Bool, hard: Bool) -> Sit {
+        guard days >= 4, (4..<21).contains(hour), !hard else { return usual }
+        switch days % 7 {
+        case 4: return Sit(kind: "stand", minutes: 2, full: 2)
+        case 6: return Sit(kind: "notice", minutes: 2, full: 2)
+        case 1 where sound: return Sit(kind: "beat", minutes: 5, full: 5)
+        default: return usual
+        }
+    }
+
     static func hasDeepAccess(entitled: Bool, until: Date?, now: Date = Date()) -> Bool {
         entitled && (until.map { $0 > now } ?? true)
     }
@@ -315,6 +528,13 @@ enum ElderPath {
             guard declinedDay != today, hardDay != today else { return false }
         }
         return true
+    }
+
+    /// AIの長老が選んだ種類と長さ。夜は、いつもの決まりのまま。いつもの長さは越えない。
+    static func sit(_ usual: Sit, planned: ElderPlan.Sit?, hour: Int) -> Sit {
+        guard let planned, (4..<21).contains(hour) else { return usual }
+        let kinds = ["breath": "breath", "body": "body", "feel": "feel", "mind": "mind", "kind": "kind", "lie": "rest", "open": "just"]
+        return Sit(kind: kinds[planned.kind] ?? usual.kind, minutes: max(1, min(planned.minutes, usual.minutes)), full: usual.full)
     }
 
     /// 日が変わっても同じ長さで、夜でも横にならずに座れる二十の一座。
@@ -418,7 +638,7 @@ enum ElderPath {
         at += quiet - gap
         while !back.isEmpty {
             // 横になる人を、足の話で起こさない。
-            let id = back[turn % (kind == "rest" || kind == "walk" ? min(3, back.count) : back.count)]
+            let id = back[turn % (["rest", "walk", "stand"].contains(kind) ? min(3, back.count) : back.count)]
             let end = at + length(id)
             guard end < (minutes <= 1 ? total - 4 : closing - 10) else { break }
             result.append(Cue(second: at, id: id))
@@ -480,25 +700,11 @@ enum ElderPath {
     static func celebrates(_ memory: ElderMemory, row: Int, today: Bool) -> Bool { today && row == 7 && memory.sevenSeen != true }
 
     /// 「いつ声をかけるかは、わたしが決めるよ」を、今日見せるか。はじめての次の日からで、手で決めた人には見せない。
+    /// くじの話がなかった版で見た人には、もう一度だけ見せる。
     /// 七日のお祝い（今日つなぎ直して七日になりうる日も）、楽になったかの問い、値段の画面、つらい日とは重ねず、次の日へ回す。
     static func tellsTimes(_ memory: ElderMemory, day: Int, today: String, row: Int, mend: Int?, byHand: Bool) -> Bool {
-        day >= 2 && memory.timesDay == nil && !byHand && row != 7 && mend != 6 && memory.hardDay != today
+        day >= 2 && (memory.timesDay == nil || memory.lots == nil && memory.timesDay != today) && !byHand && row != 7 && mend != 6 && memory.hardDay != today
             && memory.relief?.avoidsMoney(on: today) != true && memory.relief?.moneyDay != today
-    }
-
-    // MARK: つづける日数
-
-    static let goals = [7, 14, 30, 50]
-
-    /// もう歩いた日数は、目標として出さない。
-    static func goalChoices(row: Int) -> [Int] { goals.filter { $0 > row } }
-
-    static func goalMet(_ goal: Int?, row: Int) -> Bool { goal.map { row >= $0 } ?? false }
-
-    /// 水がめで、日数の札を出すか。最初の一滴のあとと、目標に届いた時だけ。
-    static func asksGoal(_ memory: ElderMemory, row: Int) -> Bool {
-        if memory.goal != nil { return goalMet(memory.goal, row: row) }
-        return memory.goalAsked != true && row > 0 && !goalChoices(row: row).isEmpty
     }
 
     // MARK: しるし
@@ -599,7 +805,7 @@ enum ElderPath {
     }
 
     /// その鐘を、その時刻にした理由。画面の文と計測の両方に使う。
-    enum Why: String { case practice, often, moved, watching, new, rest }
+    enum Why: String { case practice, often, moved, watching, new, rest, plan }
 
     struct Bell: Equatable {
         /// 朝0、昼1、夜2。
@@ -613,7 +819,8 @@ enum ElderPath {
 
     /// 長老が決める鐘。修行の時刻にいちばん近い鐘を置きかえ、残りは返事を見てずらすか休む。
     /// いつもの鐘は四時間半以上あいているので、置きかえても、ずらしても、鐘どうしは60分より近くならない。
-    static func bells(_ memory: ElderMemory, usual: [Int]) -> [Bell] {
+    static func bells(_ memory: ElderMemory, usual: [Int], plan: ElderPlan? = nil) -> [Bell] {
+        if let plan { return plan.bells.enumerated().map { Bell(slot: $0.offset, minute: $0.element.minute, why: .plan) } }
         let moved = shifted(usual, outcomes: memory.bells)
         let practice = memory.practised.map { practiceBell($0.minute) }
         let nearest = practice.flatMap { bell in usual.indices.min { abs(usual[$0] - bell) < abs(usual[$1] - bell) } }

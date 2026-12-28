@@ -17,7 +17,6 @@ struct V13MenuSheet: View {
 
     @State private var proactive = false
     @State private var lastCall = false
-    @State private var goal: Int?
     @State private var row = 0
     @State private var passes = 0
     @State private var marks: [ElderPath.Mark] = []
@@ -95,9 +94,6 @@ struct V13MenuSheet: View {
         return "\(v) (\(b))"
     }
 
-    /// 決めてある日数は、もう歩き終えていても一覧に残す。
-    private var goals: [Int] { ElderPath.goals.filter { $0 > row || $0 == goal } }
-
     private func name(_ mark: ElderPath.Mark) -> String {
         let n = mark.count
         switch mark.kind {
@@ -109,18 +105,6 @@ struct V13MenuSheet: View {
 
     private var walked: some View {
         Section(L10n.t6(ja: "つづける日としるし", en: "Days and marks", es: "Días y señales", fr: "Jours et marques", de: "Tage und Zeichen", ptBR: "Dias e marcas")) {
-            if !goals.isEmpty {
-                Picker(L10n.t6(ja: "何日つづける", en: "Days to walk", es: "Días por caminar", fr: "Jours à marcher", de: "Tage, die ich gehe", ptBR: "Dias para caminhar"),
-                       selection: Binding(get: { goal }, set: { days in
-                           goal = days
-                           ElderRecord.remember { $0.choose(goal: days) }
-                       })) {
-                    Text(L10n.t6(ja: "決めない", en: "No goal", es: "Sin meta", fr: "Sans objectif", de: "Kein Ziel", ptBR: "Sem meta")).tag(Int?.none)
-                    ForEach(goals, id: \.self) { Text(dayCount($0)).tag(Int?.some($0)) }
-                }
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("v13-menu-days")
-            }
             if row > 0 {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                     Label(L10n.t6(ja: "休みの札　あと\(passes)枚", en: "Rest passes left: \(passes)", es: "Pases de descanso: \(passes)",
@@ -144,7 +128,6 @@ struct V13MenuSheet: View {
             }
         }
         .onAppear {
-            goal = ElderMemory.load(for: ChatClient.currentOwner()).goal
             let practice = ElderRecord.current.practice
             (row, passes) = (practice.current, practice.passes)
             marks = ElderRecord.marks
@@ -179,9 +162,9 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-proactive")
                     Button { showDailyWords = true } label: {
                         Label(L10n.t6(
-                            ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
-                            es: "Palabra del día (tema y hora)", fr: "Mot du jour (thème et heure)",
-                            de: "Wort des Tages (Thema und Uhrzeit)", ptBR: "Palavra do dia (tema e horário)"),
+                            ja: "毎日のひとこと", en: "Daily word",
+                            es: "Palabra del día", fr: "Mot du jour",
+                            de: "Wort des Tages", ptBR: "Palavra do dia"),
                               systemImage: "text.bubble")
                     }
                     .disabled(!proactive)

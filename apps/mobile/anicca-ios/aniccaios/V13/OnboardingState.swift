@@ -362,7 +362,7 @@ enum ReminderPlanner {
         ElderRecord.remember { $0.answer(deliveredAt, minute: minute) }
         guard action == .noticed else { return }
         ElderRecord.practice { $0.aware = min(999, ($0.aware ?? 0) + 1) }
-        V13Analytics.practiced(.aware)
+        V13Analytics.practiced(.aware, by: "bell")
         // 開かずに答える人の鐘が、二日で止まらないように作り直す。
         scheduleNextDays()
     }
@@ -397,6 +397,7 @@ enum ReminderPlanner {
         Task { @MainActor in
             _ = observer
             await replace(days: days)
+            ElderRecord.askPlan()
         }
     }
 
@@ -439,31 +440,52 @@ enum ReminderPlanner {
             var rung: [String: ElderMemory.Rung] = [:]
             let authorized = settings.authorizationStatus == .authorized
             let bellDays = saved?.own == nil ? min(count, ElderPath.bellDays) : count
-            let dates = plan.fireDates(now: now, calendar: calendar, authorized: authorized,
-                                       minutes: words.minutes, days: bellDays)
+            // AIの長老が考えた日は、その時刻と文で鳴らす。ほかの日は、いつもの決まり。
+            func planned(_ date: Date) -> ElderPlan? {
+                saved?.own == nil ? ElderPath.planned(memory, on: ElderRecord.dayKey(date), lang: L10n.lang) : nil
+            }
+            let dates = (plan.fireDates(now: now, calendar: calendar, authorized: authorized,
+                                        minutes: words.minutes, days: bellDays).filter { planned($0) == nil }
+                + plan.fireDates(now: now, calendar: calendar, authorized: authorized,
+                                 minutes: memory.plan?.bells.map(\.minute) ?? [], days: min(2, bellDays)).filter { planned($0) != nil }).sorted()
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
             // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
             let calls: [(Date, UNNotificationRequest)] = authorized && !plan.paused && count > 0
                 ? awayRequests(after: now, from: saved?.own == nil ? bellDays : 0, minute: words.minutes.first ?? 480, calendar: calendar) : []
+            var held: [ElderMemory.Rung] = [], fresh: Set<String> = []
             let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
                 guard !calls.contains(where: { $0.0 == fire }) else { return nil }
                 let minute = calendar.component(.hour, from: fire) * 60 + calendar.component(.minute, from: fire)
                 let noon = saved?.own == nil && minute != words.minutes.first && minute != words.minutes.last
                 let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
                 let bell = noon ? ElderPath.noonBell(day: day, place: memory.place).flatMap { ElderScript.notice($0) } : nil
-                let placed = elder.first { $0.minute == minute }
-                guard let line = seat(for: placed, on: fire, memory: memory) ?? bell.map({ word($0, theme: "bell") })
+                let made = planned(fire)
+                let placed = (made.map { ElderPath.bells(memory, usual: [], plan: $0) } ?? elder).first { $0.minute == minute }
+                guard let line = made?.bells.first(where: { $0.minute == minute }).map({ DailyWord.planned($0.text) })
+                    ?? seat(for: placed, on: fire, memory: memory) ?? bell.map({ word($0, theme: "bell") })
                     ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
                 let notification = request(for: fire, calendar: calendar, word: line)
+                let date = ElderRecord.dayKey(fire)
+                let drawn = placed == nil ? nil : memory.draw(on: date)
+                let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date) }
                 // 自分で選んだ時刻とテーマは、サーバーへ送らない約束。時刻を選んだ人の鐘は測らず、選んだテーマの文は番号を伏せる。
                 if let placed {
                     rung[notification.identifier] = .init(at: fire, kind: placed.why == .practice ? "practice" : "usual",
                                                           text: line.theme == saved?.theme.rawValue ? "theme" : line.id,
-                                                          minute: minute, why: placed.why.rawValue)
+                                                          minute: minute, why: placed.why.rawValue, lot: lot)
+                }
+                if drawn?.new == true { fresh.insert(date) }
+                if fresh.contains(date), let bell = rung[notification.identifier] { V13Analytics.bellDrawn(bell) }
+                // くじで休んだ鐘は予約しない。返事のない鐘としても数えない。修行したかは、鳴らした鐘と同じように見る。
+                guard lot?.sent != false else {
+                    rung[notification.identifier].map { held.append($0) }
+                    return nil
                 }
                 return (fire, notification)
             }
+            let draws = memory.draws
+            ElderRecord.remember { $0.draws = draws; $0.rung = ($0.rung ?? []) + held }
             let practice = ElderRecord.current.practice
             let last = (authorized && !plan.paused && count > 0 && plan.lastCall != false
                 ? ElderPath.lastCall(now: now, row: practice.current, doneToday: practice.doneToday,

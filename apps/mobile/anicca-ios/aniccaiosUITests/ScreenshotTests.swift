@@ -285,6 +285,8 @@ final class OfflineScreensTests: XCTestCase {
     @MainActor
     func testScreens() throws {
         continueAfterFailure = false
+        // More than fifty screens, with the sermons at their own speed. Xcode stops a test after ten minutes otherwise.
+        executionTimeAllowance = 1200
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_SCREENS_LOCALE"],
               let said = Self.walked[lang] else {
             throw XCTSkip("Screen capture requires a fresh simulator and an explicit locale.")
@@ -327,7 +329,6 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-next")
         tap("elder-jar")
         XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
-        XCTAssertTrue(element("elder-goal-7").waitForExistence(timeout: 5), "After the first drop the days to walk were not offered.")
         shot("08-jar")
         tap("elder-close")
         tap("elder-tile-sit")
@@ -355,9 +356,11 @@ final class OfflineScreensTests: XCTestCase {
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
         tap("v13-menu-daily")
-        XCTAssertTrue(element("v13-daily-theme-anger").waitForExistence(timeout: 10), "Daily words did not open.")
+        XCTAssertTrue(element("v13-daily-ai").waitForExistence(timeout: 10), "Daily words did not open.")
+        for id in ["v13-daily-theme-anger", "v13-daily-auto", "v13-daily-count", "v13-daily-time-0"] {
+            XCTAssertFalse(element(id).exists, "A new person is asked to choose: \(id)")
+        }
         shot("20-daily-words")
-        tap("v13-daily-theme-anger")
         reveal(element("v13-daily-save"))
         shot("21-daily-words-preview")
         reveal(element("v13-daily-close"))
@@ -432,7 +435,8 @@ final class OfflineScreensTests: XCTestCase {
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
-                     ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"),
+                     ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
+                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-begin"), ("80-beat", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -443,6 +447,21 @@ final class OfflineScreensTests: XCTestCase {
                 // Three days were missed, more than the passes cover: the row is zero, the total stays.
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '0' AND label CONTAINS %@", said.inRow)).firstMatch.exists, "The row did not go back to zero.")
                 XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The practised days were lost.")
+            }
+            if scene == "told" {
+                // The words made for one person show who wrote them first, and where the story comes from last.
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'SN 36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
+                shot("76-told-source")
+            }
+            if scene == "notice" || scene == "beat" {
+                // One tap, then stop: the counts are shown even when the work was short.
+                tap("elder-work-begin")
+                XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
+                RunLoop.current.run(until: Date().addingTimeInterval(3))
+                tap("elder-work-tap")
+                tap("elder-work-stop")
+                XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
+                shot(scene == "notice" ? "79-notice-end" : "81-beat-end")
             }
             if scene == "seven" {
                 XCTAssertTrue(element("elder-share").waitForExistence(timeout: 20), "The seventh day cannot be shown to a friend.")
@@ -465,11 +484,9 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("elder-hard-safe").waitForExistence(timeout: 10))
             }
             if scene == "times" {
-                tap("elder-times-self")
-                XCTAssertTrue(element("v13-daily-time-0").waitForExistence(timeout: 10), "The person cannot set the times.")
-                reveal(element("v13-daily-close"))
-                tap("v13-daily-close")
-                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Closing the times did not lead home.")
+                XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
+                tap("elder-times-later")
+                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
             }
             if scene == "reliefskip" {
                 tap("elder-relief-skip")

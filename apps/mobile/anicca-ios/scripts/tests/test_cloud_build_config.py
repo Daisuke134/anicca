@@ -27,6 +27,20 @@ class CloudBuildConfigTests(unittest.TestCase):
         self.target.parent.mkdir()
         self.target.write_text("existing production config\n")
 
+    def test_the_release_profile_is_read_by_sh_and_a_cloud_value_wins(self):
+        import json
+        profile = SCRIPT.with_name("release-profile.sh")
+        read = lambda **env: subprocess.run(
+            ["/bin/sh", "-euc", '. "$1"; printf "%s\\n" "$ANICCA_RELEASE_VERSION" "$ANICCA_RELEASE_ENTITLEMENT_MAP" '
+             '"$ANICCA_CLOUD_PROFILE_SHA256" "$ANICCA_RELEASE_PROFILE_SHA256"', "sh", str(profile)],
+            env=env, capture_output=True, text=True, check=True).stdout.splitlines()
+        version, rights, cloud, release = read()
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        self.assertEqual(len(json.loads(rights)), 1)
+        for digest in (cloud, release):
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+        self.assertEqual(read(ANICCA_RELEASE_VERSION="9.9.9")[0], "9.9.9")
+
     def test_archive_reports_only_missing_names_or_failure_stage(self):
         import hashlib
         pre = self.hook.with_name("ci_pre_xcodebuild.sh")

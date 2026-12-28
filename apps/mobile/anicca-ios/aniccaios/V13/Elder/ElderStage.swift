@@ -285,6 +285,9 @@ struct ElderPanel<Content: View, Footer: View>: View {
 struct ElderTalk: View {
     var scene: ElderScene = .now
     let ids: [String]
+    /// AIの長老が書いた文。`ids` の同じ番目の代わりに出す。声はまだない。
+    var said: [String] = []
+    var source = ""
     var glasses: [Int] = []
     let button: String
     let onDone: () -> Void
@@ -295,18 +298,28 @@ struct ElderTalk: View {
     var joy: ElderJoy?
     var hopsIn = false
     var steps: Int?
+    /// 画面を消しても、最後まで話す。
+    var carries = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var index = 0
     @State private var left = false
+    /// 画面が消えていて、声だけが先へ進んでいる。
+    @State private var carried = false
 
     /// 画面を読み上げている人は、自分の速さで進めるように、ボタンを出す。
     private var goesOn: Bool { flows && !UIAccessibility.isVoiceOverRunning }
 
     private var id: String { ids[min(index, ids.count - 1)] }
     private var isLast: Bool { index >= ids.count - 1 }
+    private var text: String { said.indices.contains(index) ? said[index] : ElderScript.text(id) }
+
+    private var note: String? {
+        index == said.count - 1 ? source : ElderScript.talkNote(ids, at: index)
+    }
 
     var body: some View {
-        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: ElderScript.text(id),
-                   note: ElderScript.talkNote(ids, at: index), steps: steps,
+        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: text,
+                   note: note, steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)
@@ -321,13 +334,27 @@ struct ElderTalk: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { advance() }
-        .task(id: index) {
-            let wait = ElderVoice.shared.say(id)
+        .onChange(of: scenePhase) { phase in
+            guard carries, ElderVoice.isEnabled else { return }
+            if phase == .background {
+                carried = true
+                ElderVoice.shared.carry(ids, from: index) { index = $0 }
+            } else if phase == .active, carried {
+                ElderVoice.shared.letGo()
+                carried = false
+            }
+        }
+        .task(id: "\(index) \(carried)") {
+            guard !carried else { return }
+            let wait = ElderVoice.shared.say(id, text: text)
             guard !isLast || goesOn else { return }
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-            if !Task.isCancelled { advance() }
+            if !Task.isCancelled, !carried { advance() }
         }
-        .onDisappear { ElderVoice.shared.hush() }
+        .onDisappear {
+            if carries { ElderVoice.shared.letGo() }
+            ElderVoice.shared.hush()
+        }
     }
 
     private func advance() {

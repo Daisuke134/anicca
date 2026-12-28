@@ -69,7 +69,16 @@ class DailyWords(unittest.TestCase):
         self.assertNotRegex(row["ja"], r"失|なくな|途切|切れ|消え|まだ間に合|急|今すぐ|連続|日目|！")
         self.assertNotRegex(row["en"], r"(?i)streak|lose|lost|miss|hurry|last chance|before it|row|!")
 
-    def test_the_person_picks_times_between_five_and_half_past_nine(self):
+    def test_the_elder_decides_and_nothing_is_left_to_choose(self):
+        self.assertNotIn("v13-daily-theme-", self.swift)
+        self.assertNotIn("elder-times-self", self.swift)
+        # Only someone who set times in an older version still sees the switch that hands them over.
+        self.assertIn("byHand = saved?.own != nil", self.swift)
+        self.assertLess(self.swift.index("if byHand {"), self.swift.index('accessibilityIdentifier("v13-daily-auto")'))
+        # Data goes to AI companies only after a yes, and a no is not asked again every day.
+        self.assertIn("record.remember { $0.lots = false }", self.swift)
+
+    def test_times_kept_from_an_older_version_stay_between_five_and_half_past_nine(self):
         self.assertIn("in: pickable(index), displayedComponents: .hourAndMinute", self.swift)
         self.assertIn("minutes = ElderPath.move(index,", self.swift)
         # A time saved by an older version is shown and saved as it is.
