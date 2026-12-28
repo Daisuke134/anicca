@@ -12,7 +12,7 @@ if [ "${CI_WORKFLOW:-}" = 'Elder walk' ] && [ "${CI_XCODEBUILD_ACTION:?}" = buil
   exit 0
 fi
 [ "${CI_XCODEBUILD_ACTION:?}" = archive ] || exit 0
-. "$(CDPATH= cd "$(dirname "$0")" && pwd)/release-profile.env"
+. "$(CDPATH= cd "$(dirname "$0")" && pwd)/release-profile.sh"
 set -- "${CI_ARCHIVE_PATH:?}"/Products/Applications/*.app
 [ "$#" = 1 ] && [ -d "$1" ] || exit 1
 plist=$1/Info.plist

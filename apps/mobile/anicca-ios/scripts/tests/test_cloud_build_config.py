@@ -29,7 +29,7 @@ class CloudBuildConfigTests(unittest.TestCase):
 
     def test_the_release_profile_is_read_by_sh_and_a_cloud_value_wins(self):
         import json
-        profile = SCRIPT.with_name("release-profile.env")
+        profile = SCRIPT.with_name("release-profile.sh")
         read = lambda **env: subprocess.run(
             ["/bin/sh", "-euc", '. "$1"; printf "%s\\n" "$ANICCA_RELEASE_VERSION" "$ANICCA_RELEASE_ENTITLEMENT_MAP" '
              '"$ANICCA_CLOUD_PROFILE_SHA256" "$ANICCA_RELEASE_PROFILE_SHA256"', "sh", str(profile)],
