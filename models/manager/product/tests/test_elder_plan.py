@@ -25,6 +25,21 @@ def answers(*texts):
 
 
 class ElderPlanTest(unittest.TestCase):
+    def test_korean_plans_use_korean_on_each_line_and_avoid_blame(self):
+        known = dict(KNOWN, language='ko')
+        plan = dict(PLAN, bells=[dict(time='20:00', text='오늘은 잠시 쉬어 볼까요?')],
+                    sermon=['강가에 거북이가 살았어요.', '자칼이 다가오자 팔다리를 숨겼어요.',
+                            '마음도 잠시 멈출 수 있어요.', '숨 한 번을 가만히 느껴 봐요.'])
+        seen = []
+        made = ElderPlanner(lambda p: seen.append(p) or json.dumps(plan), 'm')(known)
+        self.assertIn('Korean', seen[0])
+        self.assertEqual(made['sermon'], plan['sermon'])
+        self.assertEqual(made['bells'][0]['text'], plan['bells'][0]['text'])
+        for line in ('Breathe slowly.', '약을 끊으세요.', '약만 끊으세요.', '당신 탓이에요.', '반드시 해야 해요.'):
+            with self.subTest(line=line):
+                self.assertTrue(check(dict(plan, sermon=[line] + plan['sermon'][1:]), known))
+                self.assertTrue(check(dict(plan, bells=[dict(time='20:00', text=line)]), known))
+
     def test_a_good_plan_comes_back_with_the_source_from_our_card(self):
         plan = ElderPlanner(answers(json.dumps({**PLAN, 'source': 'made up'}, ensure_ascii=False)), 'm')(KNOWN)
         self.assertEqual(plan['source'], 'SN 35.240')
@@ -194,22 +209,51 @@ class ElderDaysTest(unittest.TestCase):
             days('a', KNOWN)
         self.assertEqual(len(self.asked), 2)
 
+    def test_erased_before_daily_reservation_cannot_recreate_plan(self):
+        days = self.days()
+        phone = self.local_phone(days)
+        connect = days.connect
+
+        def after_deletion():
+            days.connect = connect
+            self.assertEqual(phone.delete('/manager/evidence').status_code, 200)
+            return connect()
+
+        days.connect = after_deletion
+        self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).status_code, 410)
+        self.assertEqual(phone.post('/manager/elder-plan', json={**KNOWN, 'hard': True}).status_code, 410)
+        self.assertFalse(self.asked)
+        with connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM plans').fetchone()[0], 0)
+
+    def local_phone(self, elder):
+        app = create_app(self.path / 'store.sqlite', b'k' * 32, 'token', elder=elder)
+        return TestClient(app, headers={'Authorization': 'Bearer token', 'X-Manager-Subject': 'someone'})
+
+    def test_account_deletion_also_clears_the_disabled_planner(self):
+        days = ElderDays(self.path / 'store.sqlite.elder.sqlite',
+                         ElderPlanner(answers(json.dumps(PLAN)), 'm'))
+        self.assertEqual(self.local_phone(days).post('/manager/elder-plan', json=KNOWN).status_code, 200)
+        self.assertEqual(self.local_phone(None).delete('/manager/evidence').status_code, 200)
+        with days.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM plans').fetchone()[0], 0)
+            self.assertEqual(db.execute('SELECT sum(used) FROM daily_usage').fetchone()[0], 1)
+
     def test_the_route_answers_deletes_and_can_be_turned_off(self):
-        def client(elder):
-            app = create_app(self.path / 'store.sqlite', b'k' * 32, 'token', elder=elder)
-            return TestClient(app, headers={'Authorization': 'Bearer token', 'X-Manager-Subject': 'someone'})
-        self.assertEqual(client(None).post('/manager/elder-plan', json=KNOWN).status_code, 503)
+        self.assertEqual(self.local_phone(None).post('/manager/elder-plan', json=KNOWN).status_code, 503)
         self.assertIsNone(from_env({'MANAGER_ELDER_MODEL': 'off'}, self.path / 'x', 'key'))
         self.assertIsNone(from_env({}, self.path / 'x', None))
         self.assertEqual(from_env({}, self.path / 'x', 'key').daily_limit, 10)
         days = self.days()
-        phone = client(days)
+        phone = self.local_phone(days)
         self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).json()['source'], 'SN 35.240')
         self.assertEqual(phone.post('/manager/elder-plan', json={**KNOWN, 'diary': 'x'}).status_code, 422)
         self.assertEqual(phone.post('/manager/elder-plan', json={**KNOWN, 'hard': True}).status_code, 422)
         self.assertEqual(phone.delete('/manager/evidence').status_code, 200)
         with days.connect() as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM plans').fetchone()[0], 0)
+        self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).status_code, 410)
+        self.assertEqual(len(self.asked), 1)
 
 
 if __name__ == '__main__':

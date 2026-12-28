@@ -16,6 +16,7 @@ import time
 import urllib.request
 import uuid
 from contextlib import closing
+from pathlib import Path
 
 from .interventions import ELDER_ANSWER_RULES
 
@@ -49,7 +50,8 @@ TEACHINGS = {
     'mother': ('Snp 1.8', 'Picture the care of a mother guarding her only child with her life. Cultivate a kindness that extends out in every direction to all living beings.'),
 }
 LANGUAGES = {'ja': ('Japanese, gentle spoken Japanese in easy words', 40), 'en': ('English', 90), 'es': ('Spanish', 90),
-             'fr': ('French', 90), 'de': ('German', 90), 'pt-BR': ('Brazilian Portuguese', 90)}
+             'fr': ('French', 90), 'de': ('German', 90), 'pt-BR': ('Brazilian Portuguese', 90),
+             'ko': ('Korean, in simple, warm, respectful everyday language', 40)}
 CODES = {
     'worry': {'work', 'words', 'future', 'blame', 'sleep', 'none', None},
     'level': {'never', 'sometimes', 'daily', None},
@@ -60,6 +62,7 @@ PRACTICES = SITS | {'deed', 'sermon', 'precepts'}
 # Medicine, treatment, "must", blame. A plan with one of these is refused whatever the rest says.
 REFUSED = re.compile(r'薬|治療|診断|病気|治る|治り|べきだ|べきです|なければならない|サボ|怠け|\b(medication|medicine|therapy|diagnos\w+|cure[sd]?|'
                      r'you must|you should|lazy|medicament\w+|Medikament\w*|remédio\w*|médicament\w*)\b|https?:|[<>{}`]', re.I)
+KO_REFUSED = re.compile(r'약(?:을|이|은|도|만|까지|부터|으로|\s|$)|약물|처방|복용|치료|진단|게으|게을|(?:네|당신)\s*탓|반드시|해야\s*(?:해|합|한|돼|됩|된)')
 
 
 def clean_known(body):
@@ -149,7 +152,13 @@ def check(plan, known):
             wrong.append('sermon: 4 to 6 short sentences')
         if plan['sit']['kind'] not in SITS or type(plan['sit']['minutes']) is not int or not 1 <= plan['sit']['minutes'] <= 45:
             wrong.append('sit: a listed kind, 1 to 45 minutes')
-        words = ' '.join([b['text'] for b in plan['bells']] + plan['sermon'])
+        lines = [b['text'] for b in plan['bells']] + plan['sermon']
+        words = ' '.join(lines)
+        if known['language'] == 'ko':
+            if any(not re.search('[가-힣]', line) for line in lines):
+                wrong.append('write every line in Korean')
+            if KO_REFUSED.search(words):
+                wrong.append('avoid treatment instructions, blame and pressure in Korean')
         if found := REFUSED.search(words):
             wrong.append(f'the words may not say "{found[0]}"')
         if known['language'] == 'ja' and not re.search('[\u3040-\u30ff]', words):
@@ -218,12 +227,16 @@ class ElderDays:
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
 
-    def __call__(self, owner, body):
-        known = clean_known(body)
-        if known['hard']:
-            raise ValueError('a hard day is kept on the phone')
+    def __call__(self, owner, body, *, require_active=None):
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
+            # Account erasure marks the owner before removing their plan.
+            # Check under the plan writer lock so a late POST cannot recreate it.
+            if require_active is not None:
+                require_active()
+            known = clean_known(body)
+            if known['hard']:
+                raise ValueError('a hard day is kept on the phone')
             now = self.clock()
             day = int((now + body.get('utc_offset', 0) * 60) // 86400)
             utc_day = int(now // 86400)
@@ -255,6 +268,17 @@ class ElderDays:
 
     def delete(self, owner):
         with closing(self.connect()) as db, db:
+            db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
+
+
+def erase_plan(elder, store_path, owner):
+    if elder is not None:
+        elder.delete(owner)
+        return
+    # The planner can be off after a restart. Never create a replacement store.
+    path = Path(str(store_path) + '.elder.sqlite').absolute()
+    if path.exists():
+        with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True)) as db, db:
             db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
 
 
