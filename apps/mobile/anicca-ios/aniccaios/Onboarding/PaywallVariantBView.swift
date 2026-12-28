@@ -355,6 +355,7 @@ struct PaywallVariantBView: View {
             UISelectionFeedbackGenerator().selectionChanged()
             selectedPackage = package
             AnalyticsManager.shared.track(.productSelected, properties: [
+                "flow_id": flowID,
                 "product_id": package.storeProduct.productIdentifier,
                 "offering_id": offering?.identifier ?? "unknown",
                 "source": "paywall",
