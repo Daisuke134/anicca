@@ -3874,7 +3874,7 @@
  {
   "id": "ui.taste.offer",
   "face": "happy",
-  "ref": "MN 62",
+  "ref": "",
   "ja": "三日、座ったね。今日は一度だけ、二十分の道を開けておくよ。お金はいらない。",
   "en": "You have sat for three days. Today I open the 20-minute path for you, once. It costs nothing.",
   "es": "Has meditado tres días. Hoy abro para ti el camino de veinte minutos, una sola vez. No cuesta nada.",
@@ -3885,7 +3885,7 @@
  {
   "id": "ui.taste.sit",
   "face": "happy",
-  "ref": "MN 62",
+  "ref": "",
   "ja": "二十分、座る",
   "en": "Sit 20 minutes",
   "es": "Sentarse 20 minutos",
@@ -3896,7 +3896,7 @@
  {
   "id": "ui.taste.usual",
   "face": "happy",
-  "ref": "MN 62",
+  "ref": "",
   "ja": "いつもの長さで",
   "en": "My usual length",
   "es": "Mi duración habitual",
@@ -3907,7 +3907,7 @@
  {
   "id": "ui.taste.after",
   "face": "happy",
-  "ref": "MN 62",
+  "ref": "",
   "ja": "静かだったね。こういう時間を、毎日もてる道もあるよ。",
   "en": "That was quiet. There is a path where every day can hold this.",
   "es": "Qué silencio. También hay un camino donde cada día puede tener este tiempo.",
