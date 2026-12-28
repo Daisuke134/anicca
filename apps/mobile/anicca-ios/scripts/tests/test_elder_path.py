@@ -146,7 +146,7 @@ for worry in [nil, "words", "blame", "sleep"] as [String?] {
 
 // Guidance never talks over itself or over the closing bell.
 let speak: (String) -> Double = { _ in 7 }
-for kind in ["breath", "body", "feel", "mind", "kind", "rest", "just", "walk"] {
+for kind in ["breath", "body", "feel", "mind", "kind", "rest", "just", "stand", "walk"] {
     for minutes in [1, 3, 5, 10, 15, 20, 30, 45, 60] {
         let cues = ElderPath.cues(kind: kind, minutes: minutes, lines: lines, length: speak)
         check(!cues.isEmpty, "\(kind) \(minutes) has guidance")
@@ -155,6 +155,41 @@ for kind in ["breath", "body", "feel", "mind", "kind", "rest", "just", "walk"] {
         check(cues.allSatisfy { lines[$0.id] != nil }, "\(kind) \(minutes) unknown line")
     }
 }
+check(ElderPath.cues(kind: "stand", minutes: 2, lines: lines, length: speak).count >= 3, "standing is guided too")
+
+// Most days are plain sitting. The elder hands over something else now and then, never at night, on a hard day or without sound.
+let plain = ElderPath.Sit(kind: "breath", minutes: 3, full: 3)
+func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false) -> String {
+    ElderPath.variety(plain, days: days, hour: hour, sound: sound, hard: hard).kind
+}
+check((0..<4).allSatisfy { handed($0) == "breath" }, "the first days are plain sitting")
+check((4..<11).map { handed($0) } == ["stand", "breath", "notice", "breath", "beat", "breath", "breath"], "one week")
+check((4..<11).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
+check((4..<11).allSatisfy { !["notice", "beat"].contains(handed($0, sound: false)) }, "no sound work without sound")
+check(ElderPath.variety(plain, days: 8, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
+
+// Tap with the sound: how late, against one's own usual speed. A tap just before the sound belongs to it.
+var beats = ElderBeats()
+for (n, late) in [0.30, 0.32, 0.28, 1.6, 0.31].enumerated() { check(beats.tap(at: Double(n) * 5 + late) == n, "beat \(n)") }
+check(beats.tap(at: 21) == nil, "a second tap on the same sound is not counted")
+check(beats.tap(at: 29.8) == 6 && beats.tap(at: -1) == nil, "just before the sound; before the first sound")
+check(beats.marks(8) == [.now, .now, .now, .late, .now, .missed, .now, .missed], "late and missed")
+check(abs(beats.usual - 0.305) < 0.001, "one's own usual speed")
+check(ElderBeats().marks(2) == [.missed, .missed], "no taps at all")
+
+// Tap when you notice: by yourself and by the call are counted apart.
+var notices = ElderNotices()
+check(notices.tap(at: 14) && notices.own == 1 && notices.gaps == [14], "noticed alone")
+notices.call(at: 30)
+check(!notices.tap(at: 33) && notices.called == 1, "came back with the call")
+check(notices.tap(at: 36) && notices.own == 2 && notices.gaps == [14, 3], "one call brings back once")
+notices.call(at: 50)
+check(notices.tap(at: 60) && notices.called == 1, "long after the call is one's own")
+check(ElderNotices.wait(learned: nil, roll: 0) == 20 && ElderNotices.wait(learned: nil, roll: 1) == 50, "random wait")
+check(ElderNotices.wait(learned: [30, 40, 50], roll: 0.5) == 32, "just before the mind usually leaves")
+check(ElderNotices.wait(learned: [2, 2, 2], roll: 0) == 10 && ElderNotices.wait(learned: [500], roll: 0) == 60, "never too often, never too late")
+check(old.drifts == nil, "old memory has no drifts")
+
 let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count
 let long = ElderPath.cues(kind: "breath", minutes: 60, lines: lines, length: speak).count
 check(Double(long) / 60 < Double(short) / 5, "longer sits are quieter")
@@ -585,7 +620,7 @@ class ElderPathTests(unittest.TestCase):
     def test_every_practice_but_a_noticing_tap_sets_the_bell(self):
         for path in V13.rglob("*.swift"):
             for call in re.findall(r"V13Analytics\.practiced\((.+?)\)", path.read_text()):
-                self.assertIn(call, (".aware", "kind"), path.name)
+                self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))

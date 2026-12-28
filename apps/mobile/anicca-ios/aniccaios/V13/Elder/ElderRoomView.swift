@@ -77,7 +77,9 @@ struct ElderRoomView: View {
         let usual = ElderPath.sit(days: record.memory.sitDays, level: record.memory.level, worry: record.memory.worry,
                                   hour: hour, deep: deep, chosenMinutes: chosenMinutes)
         guard chosenMinutes == nil else { return usual }
-        return ElderPath.sit(usual, planned: ElderPath.planned(record.memory, on: ElderRecord.dayKey(), lang: L10n.lang)?.sit, hour: hour)
+        let planned = ElderPath.sit(usual, planned: ElderPath.planned(record.memory, on: ElderRecord.dayKey(), lang: L10n.lang)?.sit, hour: hour)
+        return ElderPath.variety(planned, days: record.memory.sitDays, hour: hour,
+                                 sound: ElderVoice.isEnabled && !UIAccessibility.isVoiceOverRunning, hard: record.memory.hardDay == ElderRecord.dayKey())
     }
 
     /// 今日の説法。AIの長老が考えた話があれば、それ。
@@ -198,7 +200,7 @@ struct ElderRoomView: View {
         } else {
             switch offer {
             case .sermon: main(ui("listen")) { act = sermon }
-            case .sit, .night: main("\(ui("sit"))  \(plan().minutes) \(ui("minutes"))") { act = .sit(plan()) }
+            case .sit, .night: main(sitTitle(plan())) { act = .sit(plan()) }
             case .aware: main(ui("aware")) { notice() }
             case .deed: main(ui("show")) { act = .deed }
             case .mirror: main(ui("look")) { act = .mirror }
@@ -207,6 +209,10 @@ struct ElderRoomView: View {
             case .done: main(ui("walkbtn"), quiet: true) { act = .sit(walk) }
             }
         }
+    }
+
+    private func sitTitle(_ plan: ElderPath.Sit) -> String {
+        "\(ui(["stand", "notice", "beat"].contains(plan.kind) ? "t." + plan.kind : "sit"))  \(plan.minutes) \(ui("minutes"))"
     }
 
     private func main(_ title: String, quiet: Bool = false, action: @escaping () -> Void) -> some View {
@@ -221,7 +227,7 @@ struct ElderRoomView: View {
 
     private func notice() {
         record.notice()
-        V13Analytics.practiced(.aware)
+        V13Analytics.practiced(.aware, by: opened == nil ? "self" : "bell")
         ElderVoice.shared.bell()
         opened = nil
         noticed = true
@@ -296,6 +302,8 @@ struct ElderRoomView: View {
             SermonView(record: record, name: name, made: nil, onDone: finish)
         case .told(let plan):
             SermonView(record: record, name: nil, made: plan, onDone: finish)
+        case .sit(let plan) where plan.kind == "notice" || plan.kind == "beat":
+            ElderWorkView(plan: plan, record: record) { $0 ? afterPractice() : finish() }
         case .sit(let plan):
             ElderSitView(plan: plan, record: record, onDeep: {
                 finish()
@@ -458,6 +466,8 @@ struct ElderRoomView: View {
             case "month": act = .month
             case "vessels": act = .vessels
             case "times": act = .times
+            case "stand", "notice": act = .sit(.init(kind: scene, minutes: 2, full: 2))
+            case "beat": act = .sit(.init(kind: scene, minutes: 5, full: 5))
             case "told": act = .told(.shown)
             case "broken", "mend", "rest": act = .jar(dropping: false)
             case "seven": act = .jar(dropping: true)

@@ -434,6 +434,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
+                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-begin"), ("80-beat", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -449,6 +450,16 @@ final class OfflineScreensTests: XCTestCase {
                 // The words made for one person show who wrote them first, and where the story comes from last.
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'SN 36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
                 shot("76-told-source")
+            }
+            if scene == "notice" || scene == "beat" {
+                // One tap, then stop: the counts are shown even when the work was short.
+                tap("elder-work-begin")
+                XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
+                RunLoop.current.run(until: Date().addingTimeInterval(3))
+                tap("elder-work-tap")
+                tap("elder-work-stop")
+                XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
+                shot(scene == "notice" ? "79-notice-end" : "81-beat-end")
             }
             if scene == "seven" {
                 XCTAssertTrue(element("elder-share").waitForExistence(timeout: 20), "The seventh day cannot be shown to a friend.")

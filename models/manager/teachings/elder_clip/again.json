@@ -1,38 +1,68 @@
 {
  "ja": [
-  "first_promise_today",
-  "level_daily",
-  "level_never",
-  "level_sometimes"
+  "sit_stand_1",
+  "sit_stand_2",
+  "sit_stand_3",
+  "work_notice",
+  "work_beat",
+  "work_call",
+  "work_returned",
+  "work_late",
+  "work_here"
  ],
  "en": [
-  "first_promise_today",
-  "level_daily",
-  "level_never",
-  "level_sometimes"
+  "sit_stand_1",
+  "sit_stand_2",
+  "sit_stand_3",
+  "work_notice",
+  "work_beat",
+  "work_call",
+  "work_returned",
+  "work_late",
+  "work_here"
  ],
  "es": [
-  "first_promise_today",
-  "level_daily",
-  "level_never",
-  "level_sometimes"
+  "sit_stand_1",
+  "sit_stand_2",
+  "sit_stand_3",
+  "work_notice",
+  "work_beat",
+  "work_call",
+  "work_returned",
+  "work_late",
+  "work_here"
  ],
  "fr": [
-  "first_promise_today",
-  "level_daily",
-  "level_never",
-  "level_sometimes"
+  "sit_stand_1",
+  "sit_stand_2",
+  "sit_stand_3",
+  "work_notice",
+  "work_beat",
+  "work_call",
+  "work_returned",
+  "work_late",
+  "work_here"
  ],
  "de": [
-  "first_promise_today",
-  "level_daily",
-  "level_never",
-  "level_sometimes"
+  "sit_stand_1",
+  "sit_stand_2",
+  "sit_stand_3",
+  "work_notice",
+  "work_beat",
+  "work_call",
+  "work_returned",
+  "work_late",
+  "work_here"
  ],
  "pt-BR": [
-  "first_promise_today",
-  "level_daily",
-  "level_never",
-  "level_sometimes"
+  "sit_stand_1",
+  "sit_stand_2",
+  "sit_stand_3",
+  "work_notice",
+  "work_beat",
+  "work_call",
+  "work_returned",
+  "work_late",
+  "work_here"
  ]
 }

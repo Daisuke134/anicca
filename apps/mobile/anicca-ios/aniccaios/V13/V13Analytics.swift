@@ -73,8 +73,15 @@ enum V13Analytics {
 
     /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
-    static func practiced(_ practice: Practice) {
-        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice])
+    /// `by` は「気づいた」だけに付ける。自分で開いて押したか、鐘に気づかされて押したか。
+    static func practiced(_ practice: Practice, by: String? = nil) {
+        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice]
+            .merging(by.map { ["by": $0] } ?? [:]) { mine, _ in mine })
+    }
+
+    /// 音のワークの結果。数と、合図の種類だけ。
+    static func worked(_ kind: String, seconds: Int, result: [String: MixpanelType]) {
+        AnalyticsManager.shared.track(.elderWork, properties: ["flow": flow, "kind": kind, "seconds": seconds].merging(result) { mine, _ in mine })
     }
 
     /// 長老の問いに押した答え（悩み、経験、どこで知ったか、いる場所、守れた戒の数）。守れなかった戒の名前は送らない。

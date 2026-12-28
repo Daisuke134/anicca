@@ -606,6 +606,7 @@ enum AnalyticsEvent: String {
     case elderPlan = "elder_plan"
     case elderShareTapped = "elder_share_tapped"
     case elderPractice = "elder_practice"
+    case elderWork = "elder_work"
     case elderAnswer = "elder_answer"
     case onboardingStarted = "onboarding_started"
     case onboardingStepCompleted = "onboarding_step_completed"

@@ -123,6 +123,8 @@ struct ElderMemory: Codable, Equatable {
     var lastPlan: ElderPlan?
     /// 直近の修行。時刻と種類と長さだけ。
     var recent: [ElderPlan.Did]?
+    /// 心がそれたと自分で気づくまでの秒。直近二十回。合図をいつ出すかに使う。
+    var drifts: [Int]?
 
     /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
     struct Draw: Codable, Equatable {
@@ -236,6 +238,64 @@ struct ElderMemory: Codable, Equatable {
             if !answered.contains(where: { abs($0.timeIntervalSince(bell)) < 120 }) { ring(minute(bell), answered: false) }
         }
         bellsCounted = max(bellsCounted ?? .distantPast, until)
+    }
+}
+
+/// 音に合わせて押すワーク。五秒ごとの音に、どれだけおくれて押したか。
+struct ElderBeats: Equatable {
+    enum Mark: Equatable { case now, late, missed }
+    static let gap = 5.0
+    private(set) var taps: [Int: Double] = [:]
+
+    /// `second` は最初の音からの秒。音のすぐ前に押した時は、その音の分。同じ音に二度目は数えない。
+    @discardableResult
+    mutating func tap(at second: Double) -> Int? {
+        guard second >= -0.45 else { return nil }
+        let beat = Int(((second + 0.45) / Self.gap).rounded(.down))
+        guard taps[beat] == nil else { return nil }
+        taps[beat] = max(0, second - Double(beat) * Self.gap)
+        return beat
+    }
+
+    /// その人の、いつもの速さ（まん中の値）。
+    var usual: Double {
+        let sorted = taps.values.sorted()
+        guard !sorted.isEmpty else { return 0 }
+        return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
+    }
+
+    /// いつもより0.3秒おくれたら「おくれた」。ただし0.7秒までは、おくれにしない。
+    func marks(_ count: Int) -> [Mark] {
+        let limit = max(0.7, usual + 0.3)
+        return (0..<count).map { beat in taps[beat].map { $0 > limit ? .late : .now } ?? .missed }
+    }
+}
+
+/// 気づいたら押すワーク。自分で気づいた数と、合図で気づいた数を分けて数える。
+struct ElderNotices: Equatable {
+    private(set) var own = 0
+    private(set) var called = 0
+    /// 始まり、または前にもどった時から、自分で気づくまでの秒。
+    private(set) var gaps: [Int] = []
+    private var last = 0.0
+    private var call: Double?
+
+    mutating func call(at second: Double) { call = second }
+
+    /// 押した。自分で気づいたのなら true。合図から七秒のうちなら、合図で気づいた分。
+    @discardableResult
+    mutating func tap(at second: Double) -> Bool {
+        let mine = call.map { second - $0 >= 7 } ?? true
+        if mine { own += 1; gaps.append(Int(second - last)) } else { called += 1 }
+        call = nil
+        last = second
+        return mine
+    }
+
+    /// 次の合図までの秒。ふつうは20〜50秒のどこか。その人のそれやすい間がわかれば、その少し前。
+    static func wait(learned: [Int]?, roll: Double) -> Double {
+        guard let learned, !learned.isEmpty else { return 20 + 30 * roll }
+        return min(60, max(10, Double(learned.sorted()[learned.count / 2]) * 0.8))
     }
 }
 
@@ -405,6 +465,17 @@ enum ElderPath {
     static let freeMinutes = 15
     static let sitLengths = [5, 10, 15, 20, 30, 45, 60]
 
+    /// 日替わり。ふだんは座る。ときどき、立つ瞑想と、音のワークを長老が渡す。目を開けて画面を押すので、音のない人には出さない。
+    static func variety(_ usual: Sit, days: Int, hour: Int, sound: Bool, hard: Bool) -> Sit {
+        guard days >= 4, (4..<21).contains(hour), !hard else { return usual }
+        switch days % 7 {
+        case 4: return Sit(kind: "stand", minutes: 2, full: 2)
+        case 6 where sound: return Sit(kind: "notice", minutes: 2, full: 2)
+        case 1 where sound: return Sit(kind: "beat", minutes: 5, full: 5)
+        default: return usual
+        }
+    }
+
     static func hasDeepAccess(entitled: Bool, until: Date?, now: Date = Date()) -> Bool {
         entitled && (until.map { $0 > now } ?? true)
     }
@@ -543,7 +614,7 @@ enum ElderPath {
         at += quiet - gap
         while !back.isEmpty {
             // 横になる人を、足の話で起こさない。
-            let id = back[turn % (kind == "rest" || kind == "walk" ? min(3, back.count) : back.count)]
+            let id = back[turn % (["rest", "walk", "stand"].contains(kind) ? min(3, back.count) : back.count)]
             let end = at + length(id)
             guard end < (minutes <= 1 ? total - 4 : closing - 10) else { break }
             result.append(Cue(second: at, id: id))

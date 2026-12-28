@@ -140,6 +140,13 @@ class Measurement(unittest.TestCase):
         self.assertEqual(set(re.findall(r'"(\w+)":', lot)), {"lot", "sent", "chance"})
         self.assertIn('case elderBellDrawn = "elder_bell_drawn"', MANAGER)
 
+    def test_a_work_sends_only_counts_and_how_it_was_called(self):
+        self.assertIn('case elderWork = "elder_work"', MANAGER)
+        payload = V13.split("static func worked(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "kind", "seconds"})
+        works = (APP / "V13/Elder/ElderWorks.swift").read_text()
+        self.assertEqual(set(re.findall(r'"(\w+)":', works)), {"own", "called", "timing", "sign", "now", "late", "missed", "usual_ms"})
+
     def test_sharing_counts_the_tap_and_the_screen_only(self):
         """iOS does not say where a picture went, so nothing may claim it was sent."""
         self.assertIn('case elderShareTapped = "elder_share_tapped"', MANAGER)

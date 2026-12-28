@@ -362,7 +362,7 @@ enum ReminderPlanner {
         ElderRecord.remember { $0.answer(deliveredAt, minute: minute) }
         guard action == .noticed else { return }
         ElderRecord.practice { $0.aware = min(999, ($0.aware ?? 0) + 1) }
-        V13Analytics.practiced(.aware)
+        V13Analytics.practiced(.aware, by: "bell")
         // 開かずに答える人の鐘が、二日で止まらないように作り直す。
         scheduleNextDays()
     }
