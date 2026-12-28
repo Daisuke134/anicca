@@ -135,6 +135,10 @@ The phone sends codes and numbers only (`clean_known`); free text is refused. Th
 `TEACHINGS`, and its source comes from the card. A plan that breaks a rule is asked for once more, then refused, and
 the phone keeps its own rules. Hard days never reach the model.
 After account deletion, another request for that subject returns HTTP 410 before the planner is called.
+The deletion check also runs inside the transaction that admits a daily plan, before it can reserve
+a model call. If a request is interrupted before reservation and deletion finishes first, do not
+recreate that day's plan. Remove saved plans even when the model is switched off. Deletion does
+not refund model usage.
 
 For Korean (`ko`), use Korean text for each bell and sermon line. Check for Hangul on every line and
 reject medical instructions, blame and pressure covered by the Korean wording rules. The app keeps its

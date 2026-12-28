@@ -16,6 +16,7 @@ import time
 import urllib.request
 import uuid
 from contextlib import closing
+from pathlib import Path
 
 from .interventions import ELDER_ANSWER_RULES
 
@@ -61,9 +62,7 @@ PRACTICES = SITS | {'deed', 'sermon', 'precepts'}
 # Medicine, treatment, "must", blame. A plan with one of these is refused whatever the rest says.
 REFUSED = re.compile(r'薬|治療|診断|病気|治る|治り|べきだ|べきです|なければならない|サボ|怠け|\b(medication|medicine|therapy|diagnos\w+|cure[sd]?|'
                      r'you must|you should|lazy|medicament\w+|Medikament\w*|remédio\w*|médicament\w*)\b|https?:|[<>{}`]', re.I)
-
-
-KO_REFUSED = re.compile(r'약(?:을|이|은|도|부터|으로|\s|$)|약물|처방|복용|치료|진단|게으|게을|(?:네|당신)\s*탓|반드시|해야\s*(?:해|합|한|돼|됩|된)')
+KO_REFUSED = re.compile(r'약(?:을|이|은|도|만|까지|부터|으로|\s|$)|약물|처방|복용|치료|진단|게으|게을|(?:네|당신)\s*탓|반드시|해야\s*(?:해|합|한|돼|됩|된)')
 
 
 def clean_known(body):
@@ -228,12 +227,16 @@ class ElderDays:
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
 
-    def __call__(self, owner, body):
+    def __call__(self, owner, body, *, require_active=None):
         known = clean_known(body)
         if known['hard']:
             raise ValueError('a hard day is kept on the phone')
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
+            # Account erasure marks the owner before removing their plan.
+            # Check under the plan writer lock so a late POST cannot recreate it.
+            if require_active is not None:
+                require_active()
             now = self.clock()
             day = int((now + body.get('utc_offset', 0) * 60) // 86400)
             utc_day = int(now // 86400)
@@ -265,6 +268,17 @@ class ElderDays:
 
     def delete(self, owner):
         with closing(self.connect()) as db, db:
+            db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
+
+
+def erase_plan(elder, store_path, owner):
+    if elder is not None:
+        elder.delete(owner)
+        return
+    # The planner can be off after a restart. Never create a replacement store.
+    path = Path(str(store_path) + '.elder.sqlite').absolute()
+    if path.exists():
+        with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True)) as db, db:
             db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
 
 
