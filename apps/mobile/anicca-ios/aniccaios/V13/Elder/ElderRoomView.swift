@@ -23,6 +23,7 @@ struct ElderRoomView: View {
     @ObservedObject private var account = AppState.shared
     @State private var choosingLength = false
     @State private var showMenu = false
+    @State private var showBell = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
     @State private var plansFlowID = "v13-elder"
@@ -56,6 +57,9 @@ struct ElderRoomView: View {
             showPlans = true
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned })
+        }
+        .sheet(isPresented: $showBell) {
+            OneTapBellView(record: record)
         }
         .fullScreenCover(isPresented: $showPlans) {
             // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
@@ -163,6 +167,8 @@ struct ElderRoomView: View {
         HStack(spacing: AstryxTokens.space.s2) {
             ElderRound(icon: "line.3.horizontal", label: ui("menu"), id: "elder-menu") { showMenu = true }
             Spacer()
+            ElderRound(icon: "bell", label: L10n.t6(ja: "鐘", en: "Bell", es: "Campana", fr: "Cloche", de: "Glocke", ptBR: "Sino"),
+                       id: "one-tap-bell-open") { showBell = true }
             ElderSpeaker()
         }
     }
