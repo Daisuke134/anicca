@@ -12,6 +12,8 @@ struct V13MenuSheet: View {
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
     var onLearned: (() -> Void)?
+    /// 気づきのワークを、いつでも始める。
+    var onWork: ((String) -> Void)?
     @State private var showFeedbackSheet = false
     @State private var showDailyWords = false
 
@@ -145,6 +147,13 @@ struct V13MenuSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if let onWork {
+                    Section {
+                        destination(ElderScript.ui("t.notice"), "bell", "notice") { onWork("notice") }
+                        // 音に合わせて押すので、音を切っている人には出さない。
+                        if ElderVoice.isEnabled { destination(ElderScript.ui("t.beat"), "waveform", "beat") { onWork("beat") } }
+                    }
+                }
                 if let onLearned {
                     Section { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
                 }
