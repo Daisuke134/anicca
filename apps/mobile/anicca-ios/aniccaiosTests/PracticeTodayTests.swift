@@ -127,6 +127,13 @@ final class PracticeTodayTests: XCTestCase {
         XCTAssertEqual(seen[6], seen[0], "the longest unseen line comes back")
         var heavy = ElderMemory()
         XCTAssertEqual(heavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw.line, "call.heavy", "a hard day shows only the heavy line")
+        var lateHeavy = ElderMemory()
+        XCTAssertEqual(lateHeavy.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 }).draw.line, "call.teeth")
+        let replaced = lateHeavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 })
+        XCTAssertEqual(replaced.draw.line, "call.heavy", "a hard day declared after the normal draw still shows only the heavy line")
+        XCTAssertEqual(replaced.draw.chance, 1.0)
+        XCTAssertTrue(replaced.new)
+        XCTAssertEqual(lateHeavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw, replaced.draw, "the heavy line stays for the day")
         var other = ElderMemory()
         XCTAssertEqual(other.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0.reversed() }).draw.line, "call.good", "the first order is drawn per person")
     }

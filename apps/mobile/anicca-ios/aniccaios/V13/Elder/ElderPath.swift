@@ -208,7 +208,18 @@ struct ElderMemory: Codable, Equatable {
     /// 夜10時のひとことのくじを引く。はじめの順は人ごとのくじで決め、最後に見せてからいちばん長くたった文を出す。
     mutating func lastCallDraw(on day: String, hard: Bool, ids: [String] = ElderPath.callLines,
                                shuffle: ([String]) -> [String] = { $0.shuffled() }) -> (draw: LastDraw, new: Bool) {
-        if let known = lastDraws?[day] { return (known, false) }
+        if let known = lastDraws?[day] {
+            if !hard || known.line == "call.heavy" { return (known, false) }
+            // つらいと言った日は、先に引いた文があっても重い文だけにする。
+            let heavy = LastDraw(id: UUID().uuidString, line: "call.heavy", chance: 1)
+            var all = lastDraws ?? [:]
+            all[day] = heavy
+            lastDraws = all
+            var seen = lastShown ?? [:]
+            seen["call.heavy"] = day
+            lastShown = seen
+            return (heavy, true)
+        }
         if lastOrder == nil { lastOrder = shuffle(ids) }
         let order = lastOrder ?? ids
         let shown = lastShown ?? [:]
