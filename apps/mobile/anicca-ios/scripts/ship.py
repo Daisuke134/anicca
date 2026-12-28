@@ -129,7 +129,7 @@ def submit(version: str, build: str) -> None:
     if wrong := problems(version, build):
         raise SystemExit("Not submitted.\n- " + "\n- ".join(wrong))
     run("gh", "workflow", "run", "anicca-ios-submit-appstore.yml", "-R", REPO,
-        "-f", f"marketing_version={version}", "-f", f"build_number={build}")
+        "-f", f"marketing_version={version}", "-f", f"build_number={build}", "-f", "release_type=AFTER_APPROVAL")
     for _ in range(40):
         time.sleep(30)
         rows = json.loads(run("asc", "versions", "list", "--app", APP, "--output", "json"))["data"]

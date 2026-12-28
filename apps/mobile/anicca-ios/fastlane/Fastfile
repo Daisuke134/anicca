@@ -451,13 +451,6 @@ platform :ios do
       UI.user_error!("Submission attempted. #{release_type} release, review status or build unconfirmed. Check App Store Connect before retrying.")
     end
     UI.success("✅ Build #{build_number} submitted for App Store review with #{release_type} release.")
-    
-    # macOS通知
-    notification(
-      title: "Anicca iOS",
-      message: "Build #{build_number} submitted for App Store review!",
-      sound: "default"
-    )
   end
 
   desc "Complete automated release: build, upload, wait, and submit for review"
