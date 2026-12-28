@@ -350,6 +350,7 @@ final class OfflineScreensTests: XCTestCase {
         }
         reveal(element("v13-menu-friend"))
         XCTAssertTrue(element("v13-menu-friend").exists, "The invite-a-friend row is missing from the menu.")
+        shot("41-friend")
 
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
