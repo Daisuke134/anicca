@@ -262,7 +262,18 @@ struct ElderMemory: Codable, Equatable {
         }
     }
 
+    /// 通知の再予約を端末に頼んでいる間にも、準備中の開始・停止が起こり得る。
+    private mutating func adjustReplacement(at start: Date, by delta: Int) {
+        for (day, draw) in draws ?? [:] {
+            for (id, slot) in draw.assignments ?? [:] {
+                guard let n = slot.replacing, slot.original.includes(start) else { continue }
+                draws?[day]?.assignments?[id]?.replacing = n + delta > 0 ? n + delta : nil
+            }
+        }
+    }
+
     mutating func beginSitting(at start: Date) {
+        adjustReplacement(at: start, by: 1)
         rung = rung?.map { bell in
             guard !bell.practised, bell.includes(start) else { return bell }
             var bell = bell
@@ -273,6 +284,7 @@ struct ElderMemory: Codable, Equatable {
 
     /// 三十秒に満たない停止が確かめられた分だけを取り消す。強制終了した前の一座は未確認のまま。
     mutating func cancelSitting(at start: Date) {
+        adjustReplacement(at: start, by: -1)
         rung = rung?.map { bell in
             guard let n = bell.unfinished, bell.includes(start) else { return bell }
             var bell = bell

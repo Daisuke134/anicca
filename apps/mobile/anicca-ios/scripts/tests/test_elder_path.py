@@ -680,6 +680,18 @@ func checkActivePractice() {
         check(countdown.takeRung(now: fire.addingTimeInterval(-1), activeStarts: [justAfter]).isEmpty,
               "future bell is pending during countdown")
         check(!countdown.register(signal, on: day, firstPlan: false), "never draw another assignment")
+        var stoppedWhileAdding = countdown
+        stoppedWhileAdding.cancelSitting(at: justAfter)
+        stoppedWhileAdding.appendRung([signal], activeStarts: [])
+        check(stoppedWhileAdding.takeRung(now: deadline) == [signal],
+              "known cancellation during async add must not turn into missing data")
+        var differentSession = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(countdown))
+        let secondStart = justAfter.addingTimeInterval(1)
+        differentSession.beginSitting(at: secondStart)
+        differentSession.appendRung([signal], activeStarts: [secondStart])
+        differentSession.cancelSitting(at: secondStart)
+        check(differentSession.takeRung(now: deadline).isEmpty,
+              "a new practice after restart cannot resolve a previous unfinished replacement")
         countdown.appendRung([signal], activeStarts: [justAfter])
         var restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(countdown))
         check(restored.takeRung(now: deadline).isEmpty, "replaced bell must not lose the unfinished interval")
