@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import UIKit
 
 /// ホーム。長老が、いまの時刻と今日の記録を見て、することを一つだけ渡す。
@@ -314,7 +315,13 @@ struct ElderRoomView: View {
             record.memory, day: record.dayNumber, today: ElderRecord.dayKey(), row: progress.practice.current,
             mend: progress.mend?.days, byHand: DailyWordPlan.current?.own != nil)
         finish()
-        if tells { act = .times }
+        guard tells else { return }
+        // 通知を断っている人には、届かない時刻を約束しない。
+        Task { @MainActor in
+            let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+            guard status == .authorized, act == nil, opened == nil, !showMenu, !showPlans else { return }
+            act = .times
+        }
     }
 
     /// 段が変わった時だけ、瞑想の道を見せる。途中でやめた日と、歩いた日には出さない。
