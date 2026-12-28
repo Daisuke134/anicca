@@ -204,8 +204,8 @@ struct V13FeedbackSheet: View {
                 Text(L10n.t("使ってみて、どうでしたか?", "How is Anicca feeling so far?"))
                     .font(.headline)
                     .foregroundStyle(Theme.ink)
-                Text(L10n.t("1タップで届きます。やめたくなった理由や小さな違和感も大歓迎です。",
-                            "Takes one tap. Honest reactions—including anything frustrating—help most."))
+                Text(L10n.t("やめたくなった理由や小さな違和感も大歓迎です。",
+                            "Please tell us what worked and what got in your way."))
                     .font(.subheadline)
                     .foregroundStyle(Theme.grey)
             }
