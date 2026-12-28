@@ -12,6 +12,8 @@ struct PaywallVariantBView: View {
     let onPurchaseSuccess: (CustomerInfo) -> Void
     let onDismiss: () -> Void
     var flowID: String = "onboarding"
+    /// 復元は、新しく始めた人と分ける。渡さなければ、買った時と同じ。
+    var onRestored: ((CustomerInfo) -> Void)?
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
@@ -657,7 +659,7 @@ struct PaywallVariantBView: View {
                     let restored = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]?.isActive == true
                     AnalyticsManager.shared.trackRestoreResult(restored ? "restored" : "no_entitlement", source: "paywall", flowID: flowID)
                     if restored {
-                        onPurchaseSuccess(customerInfo)
+                        (onRestored ?? onPurchaseSuccess)(customerInfo)
                     }
                 }
             } catch {

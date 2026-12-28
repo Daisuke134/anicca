@@ -66,6 +66,11 @@ enum RenewalNotice {
         store.set(store.object(forKey: Saved.end) as? Date, forKey: Saved.answered)
     }
 
+    /// 知らせを組んだ期限が、この期限と同じか。
+    static func isSet(for end: Date, in store: UserDefaults = .standard) -> Bool {
+        (store.object(forKey: Saved.end) as? Date) == end
+    }
+
     static func update(_ info: CustomerInfo) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
@@ -88,6 +93,19 @@ enum RenewalNotice {
         let trigger = UNCalendarNotificationTrigger(
             dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    /// 「知らせる」と約束してよいか。通知が許されていて、この期限の知らせが本当に登録されている時だけ。
+    static func registered(for end: Date) async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        // 買った直後は、登録が少し遅れて終わる。
+        for _ in 0..<6 {
+            let status = await center.notificationSettings().authorizationStatus
+            guard [.authorized, .provisional, .ephemeral].contains(status) else { return false }
+            if isSet(for: end), await center.pendingNotificationRequests().contains(where: { $0.identifier == id }) { return true }
+            guard (try? await Task.sleep(nanoseconds: 500_000_000)) != nil else { return false }
+        }
+        return false
     }
 
     static func fires(end: Date, trial: Bool) -> Date? {
@@ -313,16 +331,17 @@ struct PaywallBegunStepView: View {
         init(start: Date, end: Date) { self.start = start; self.end = end }
 
         init?(_ info: CustomerInfo) {
-            let plan = info.entitlements[AppConfig.revenueCatEntitlementId]
-            guard ElderPath.trialJustBegan(trial: plan?.periodType == .trial, bought: plan?.latestPurchaseDate, end: plan?.expirationDate),
-                  let start = plan?.latestPurchaseDate, let end = plan?.expirationDate else { return nil }
+            // 更新を止めてある人に「ここから有料」と言わない。
+            guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew,
+                  ElderPath.trialJustBegan(trial: plan.periodType == .trial, bought: plan.latestPurchaseDate, end: plan.expirationDate),
+                  let start = plan.latestPurchaseDate, let end = plan.expirationDate else { return nil }
             self.init(start: start, end: end)
         }
     }
 
     let trial: Trial
     let next: () -> Void
-    /// 通知を断った人に「知らせる」と約束しない。分かるまでも約束しない。
+    /// 知らせが登録されたと分かるまで、「知らせる」と約束しない。
     @State private var told = false
 
     private func date(_ day: Date) -> String {
@@ -359,8 +378,7 @@ struct PaywallBegunStepView: View {
             }
         } extra: { EmptyView() }
         .task {
-            let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-            told = [.authorized, .provisional, .ephemeral].contains(status)
+            told = await RenewalNotice.registered(for: trial.end)
         }
     }
 }

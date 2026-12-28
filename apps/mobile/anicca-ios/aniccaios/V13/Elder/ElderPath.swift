@@ -198,7 +198,8 @@ enum ElderPath {
     /// お試しが、たったいま始まったか。買い直しや復元で「はじまったよ」と言わないため。
     static func trialJustBegan(trial: Bool, bought: Date?, end: Date?, now: Date = Date()) -> Bool {
         guard trial, let bought, let end else { return false }
-        return end > now && abs(now.timeIntervalSince(bought)) < 600
+        let passed = now.timeIntervalSince(bought)
+        return end > now && passed >= 0 && passed < 600
     }
 
     static func canChooseLength(hour: Int, deep: Bool) -> Bool {

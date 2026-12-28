@@ -32,7 +32,9 @@ class PaywallCopyTests(unittest.TestCase):
         self.assertEqual(before.count("PaywallPage(title:"), 3)  # choose, compare, reminder: "stay free" on each
         self.assertEqual(before.count("onFree: onFree"), 3)
         self.assertEqual(after.count("PaywallPage(title:"), 1)  # after the trial began
-        self.assertIn("told = [.authorized, .provisional, .ephemeral]", after)  # no promise to someone who refused
+        # No promise to someone who refused, or whose notice was never set.
+        self.assertIn("told = await RenewalNotice.registered(for: trial.end)", after)
+        self.assertIn("guard [.authorized, .provisional, .ephemeral].contains(status) else { return false }", before)
         room = (app / "V13/Elder/ElderRoomView.swift").read_text(encoding="utf-8")
         self.assertIn("plansFirst: false", room)
         self.assertNotIn("plansFirst = true", room)

@@ -90,6 +90,10 @@ check(ElderPath.trialJustBegan(trial: true, bought: now, end: trialEnd, now: now
 check(!ElderPath.trialJustBegan(trial: false, bought: now, end: trialEnd, now: now), "paid without a trial")
 check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(-3 * 86_400), end: trialEnd, now: now), "restored on day three")
 check(!ElderPath.trialJustBegan(trial: true, bought: now, end: nil, now: now), "no end date")
+check(ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(-599), end: trialEnd, now: now), "within ten minutes")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(-600), end: trialEnd, now: now), "ten minutes is over")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(120), end: now.addingTimeInterval(60), now: now), "starts after it ends")
+check(!ElderPath.trialJustBegan(trial: true, bought: now.addingTimeInterval(1), end: trialEnd, now: now), "not started yet")
 let options = [5, 10, 15, 20, 30, 45, 60]
 check(ElderPath.sitLengths == options, "fixed lengths")
 for hour in [3, 4, 20, 21] {

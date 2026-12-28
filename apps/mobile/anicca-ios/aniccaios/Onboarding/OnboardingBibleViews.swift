@@ -161,7 +161,8 @@ struct PaywallFlowContainer: View {
                         if let trial = PaywallBegunStepView.Trial(info) { begun = (trial, info) } else { onPurchaseSuccess(info) }
                     },
                     onDismiss: { dismissPaywall(.free) },
-                    flowID: flowID
+                    flowID: flowID,
+                    onRestored: onPurchaseSuccess
                 )
                     .onAppear { V13Analytics.paywallStage(.plans, flowID: flowID) }
                 .transition(.opacity)
