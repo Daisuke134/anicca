@@ -10,6 +10,7 @@
 - 成田さんへの報告は日本語。承認は不要（全部承認済み）。
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
+- [Codex] Anicca iOS の「購入を復元」で有効な購入がない時の案内。担当範囲は結果表示と6言語の文言、確認用テスト。
 - [Codex] 公開入口の会社、iPhoneアプリ、研究、Life Managerの説明を日英でそろえる。
 - 12/15 Codex R-02 本番中継503時の自動再送と手動復旧を検証（ChatClient、ChatDeadlineTests）。
 - [Codex] R-07 日英の時点判断144問と現在のみ72問の再生・比較。eval/current-context-1215
