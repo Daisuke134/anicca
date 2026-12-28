@@ -327,22 +327,34 @@ struct ElderBeats: Equatable {
     private(set) var taps: [Int: Double] = [:]
     private var skipped: Set<Int> = []
 
-    /// 処理が止まっている間に次の音の受付に移ったら、その音は鳴らさず、採点もしない。
+    private var requested: [Int: Double] = [:]
+    private var pending: [Int: [Double]] = [:]
+
+    /// 五秒の間隔を保つ。先押し幅以上に遅れた音を追いかけて鳴らすと、次の音の反応と混ざる。
     mutating func shouldPlay(_ beat: Int, at second: Double) -> Bool {
-        guard second < Double(beat + 1) * Self.gap - Self.lead else {
+        guard requested[beat] == nil, !skipped.contains(beat) else { return false }
+        let early = pending.removeValue(forKey: beat) ?? []
+        guard second < Double(beat) * Self.gap + Self.lead else {
             skipped.insert(beat)
+            taps[beat] = nil
             return false
         }
+        requested[beat] = second
+        taps[beat] = early.first { $0 >= second - Self.lead }.map { $0 - second }
         return true
     }
 
-    /// `second` は最初の音からの秒。音のすぐ前に押した時は、その音の分。同じ音に二度目は数えない。
+    /// 速さは音を頼んだ時刻から測る。先押しは実際に音を頼んでから範囲内の最初の一回を確定する。
     @discardableResult
     mutating func tap(at second: Double) -> Int? {
         guard second >= -Self.lead else { return nil }
         let beat = Int(((second + Self.lead) / Self.gap).rounded(.down))
+        guard !skipped.contains(beat) else { return nil }
+        if requested[beat] == nil { pending[beat, default: []].append(second) }
         guard taps[beat] == nil else { return nil }
-        taps[beat] = second - Double(beat) * Self.gap
+        let start = requested[beat] ?? Double(beat) * Self.gap
+        guard second >= start - Self.lead else { return nil }
+        taps[beat] = second - start
         return beat
     }
 
@@ -357,6 +369,8 @@ struct ElderBeats: Equatable {
         for (index, beat) in issued.enumerated() { answers[index] = taps[beat] }
         taps = answers
         skipped.removeAll()
+        requested.removeAll()
+        pending.removeAll()
         return issued.count
     }
 
