@@ -51,3 +51,22 @@ class MacRetryTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertEqual(self.replay(WAIT, dict(WAIT, **change)), "")
         self.assertEqual(self.replay(WAIT, total=2), "")
+
+
+class MacShareTests(unittest.TestCase):
+    """Five Macs run at a time for the whole account. One app change may ask for two, never one per language."""
+
+    def test_an_app_change_asks_for_two_macs(self):
+        macs = []
+        for name in ("anicca-elder-walk.yml", "anicca-ios-build.yml"):
+            jobs = yaml.safe_load((WORKFLOW.parent / name).read_text())["jobs"]
+            for key, job in jobs.items():
+                if job["runs-on"].startswith("macos") and key != "maestro":  # maestro starts only by hand
+                    langs = job.get("strategy", {}).get("matrix", {}).get("langs")
+                    macs += json.loads(langs.split("||")[1].split("'")[1]) if langs else [key]
+        self.assertEqual(macs, ["ja,en", "unit-tests"])
+
+    def test_no_mac_is_asked_for_before_the_cheap_tests_pass(self):
+        jobs = yaml.safe_load((WORKFLOW.parent / "anicca-elder-walk.yml").read_text())["jobs"]
+        self.assertEqual(jobs["walk"]["needs"], "checklist")
+        self.assertEqual(jobs["checklist"]["runs-on"], "ubuntu-latest")

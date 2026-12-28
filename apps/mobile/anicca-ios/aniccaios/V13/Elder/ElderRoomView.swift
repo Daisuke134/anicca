@@ -519,7 +519,7 @@ private struct SermonView: View {
                 ElderRecord.practised(.sermon)
             }
             onDone()
-        }, endNote: ElderScript.lines[lines.last ?? ""]?.ref)
+        })
     }
 
     /// コップの話だけ、話に合わせて器がひび割れ、割れる。「使いなさい」で、また手に戻る。
