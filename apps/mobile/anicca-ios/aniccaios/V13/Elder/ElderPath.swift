@@ -456,6 +456,11 @@ struct ElderBeats: Equatable {
         return beat
     }
 
+    /// finish の速度列と同じく、出さなかった拍は飛ばす。未判定の最後の音は速度列の直後になる。
+    fileprivate func issuedIndex(of beat: Int) -> Int {
+        beat - skipped.filter { $0 < beat }.count
+    }
+
     /// 鳴らなかった音への先押しは、速さの集計にも含めない。
     /// まだ押せる最後の音だけを未判定にする。時刻は tap と同じく音の遅れを引いた値。
     mutating func finish(played: Int, at second: Double) -> Int {
@@ -531,7 +536,7 @@ struct ElderGongs: Equatable {
             }
         }
         let rings = later ? due.remove(beat) != nil : calls
-        if rings { rung.append(beat) }
+        if rings { rung.append(beats.issuedIndex(of: beat)) }
         return rings
     }
 }

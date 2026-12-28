@@ -15,9 +15,13 @@ class PreceptHistory(unittest.TestCase):
         calculation = plan.split("let practice = current", 1)[1].split("let known = memory.known", 1)[0]
         self.assertIn("precepts: kept", plan)
         # Compile the actual calculation. Stand in for the private store and the calendar.
+        path = (V13 / "Elder/ElderPath.swift").read_text()
+        start = path.index("    static func keptIfComplete(")
+        kept = path[start:path.index("\n    }",start)+6]
         code = """
 struct Day { var precepts: [Int: Bool] }
 enum ElderPath {
+""" + kept + """
     static let precepts = ["harm", "take", "body", "lie", "cloud"]
     static func week(ending today: String) -> [String] {
         ["one", "two", "three", "four", "five", "six", today]

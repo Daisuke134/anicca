@@ -46,6 +46,8 @@ final class BellDefaults {
     static let standard = BellDefaults()
     var data = [String: Any]()
     var refused: String?
+    func bool(forKey key: String) -> Bool { data[key] as? Bool ?? false }
+    func set(_ value: Bool, forKey key: String) { data[key] = value }
     func data(forKey key: String) -> Data? { data[key] as? Data }
     func object(forKey key: String) -> Any? { data[key] }
     var writes = 0
@@ -64,6 +66,7 @@ enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { 
 struct AppState { static let shared = AppState(); let chatGeneration = UUID() }
 enum ReminderPlanner {
     static var calls = 0
+    static func replanBells(for owner: ChatClient.Owner) { calls += 1 }
     static func cancelLastCall() { calls += 1 }
     static func scheduleNextDays() { calls += 1 }
 }
@@ -73,6 +76,7 @@ struct ElderVoice {
     func tapBell() { Self.rings += 1 }
 }
 enum V13Analytics {
+    static func milestone(_ m: PracticeProgress.Milestone) {}
     enum Practice { case aware }
     static var events = 0
     static func practiced(_ practice: Practice, by: String) { events += 1 }
@@ -523,7 +527,26 @@ func checkGongAndFitting() {
     check(g.shouldPlay(6, at: 30), "next beat")
     check(g.tap(at: 30.7) == 6 && !ring(6, at: 30.8), "a tap stops the gong")
     check(g.shouldPlay(7, at: 35) && !ring(7, at: 39.6), "do not catch up at the next beat")
-    check(immediate.rung == [0, 1, 2, 5], "no replay or catch-up")
+    check(immediate.rung == [0, 1, 2, 4], "skip the same unplayed beat in speeds and gong positions")
+    for later in [false, true] {
+        var timed = ElderGongs(later: later), run = ElderBeats()
+        for beat in 0..<60 {
+            let now = Double(beat) * ElderBeats.gap
+            if beat == 1 {
+                check(!run.shouldPlay(beat, at: now + 0.6), "never count an unissued sound")
+                continue
+            }
+            check(run.shouldPlay(beat, at: now), "on-time beat")
+            if beat != (later ? 57 : 59) { run.tap(at: now + 0.15) }
+            _ = timed.rings(beat, of: 60, beats: run, at: now + 0.7, roll: 0)
+        }
+        var partial = run
+        let observed = run.finish(played: 60, at: 300)
+        check(observed == 59 && timed.rung == [58], "last gong aligns to last issued beat")
+        check(run.speeds(observed)[58] == (later ? 150 : nil), "reaction on the intended beat")
+        let stopped = partial.finish(played: 60, at: 296)
+        check(stopped == (later ? 59 : 58), "never create a miss for an unfinished beat")
+    }
     for offset in 2...6 {
         var gongs = ElderGongs(later: true), sequence = ElderBeats()
         let roll = (Double(offset - 2) + 0.25) / 5
@@ -1334,7 +1357,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("addSit(seconds: seconds, on: key)", sat)
         self.assertIn("practice(on: key)", sat)
         self.assertIn("Self.practice(on: key, change)", record)
-        self.assertIn("let key = dateKey ?? dayKey()", record)
+        self.assertIn("let key = date ?? dateKey ?? dayKey()", record)
         for view in ("ElderPractices", "ElderWorks"):
             source = (V13 / f"Elder/{view}.swift").read_text()
             self.assertIn("let minutes = record.sat(seconds: seconds)", source)
@@ -1431,10 +1454,11 @@ class ElderPathTests(unittest.TestCase):
             record = (V13 / "Elder/ElderRecord.swift").read_text()
             tabs = (V13 / "MainTabsView.swift").read_text()
             storage = tabs[tabs.index("struct PracticeLog {"):tabs.index("    func isClosed(")] + "}\n"
+            storage += (V13 / "PracticeToday.swift").read_text().split("import SwiftUI")[1].split("\n}", 1)[0] + "\n}\n"
             storage += record[record.index("extension ElderMemory {"):]
             methods = record[record.index("func reload("):record.index("    private static func showOutside(")]
             methods += record[record.index("private static func log()"):record.index("    var day:")]
-            methods += record[record.index("static func practice("):record.index("    static func practised(")]
+            methods += record[record.index("static func practice("):record.index("    private struct Sitting {")]
             methods += record[record.index("static func remember("):record.index("    func sat(")]
             harness = HARNESS.replace("// BELL_STORAGE", storage.replace("UserDefaults", "BellDefaults"))
             change = record.split("self?.reload(", 1)[1].split(")", 1)[0]
@@ -1442,7 +1466,7 @@ class ElderPathTests(unittest.TestCase):
             harness = harness.replace("// BELL_RECORD", methods.replace("UserDefaults", "BellDefaults"))
             main.write_text(harness.replace("// BELL_TAP", tap).replace("import Foundation\n", "import Foundation\n" + medicine, 1))
             exe = Path(tmp) / "elder"
-            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
+            build = subprocess.run(["swiftc", str(V13 / "PracticeProgress.swift"), str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             words = ",".join(w["id"] for w in json.loads((V13 / "daily-words.json").read_text()))

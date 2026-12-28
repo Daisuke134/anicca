@@ -29,7 +29,7 @@ class Measurement(unittest.TestCase):
         record = (APP / "V13/Elder/ElderRecord.swift").read_text()
         self.assertEqual(record.count("V13Analytics.milestone("), 1)
         save = record.split("static func practice(")[1].split("\n    }")[0]
-        order = ["let key = dayKey()", "let before = PracticeProgress(days: log.days, today: latest)",
+        order = ["let key = date ?? dateKey ?? dayKey()", "let before = PracticeProgress(days: log.days, today: latest)",
                  "log.save(day, for: key, current: AppState.shared.chatGeneration)",
                  "let after = PracticeProgress(days: log.days, today: key)",
                  "after.milestone(since: before, onLatestDay: latest == key)",

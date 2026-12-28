@@ -7,7 +7,7 @@ import SwiftUI
 /// 音のワーク。どれも目を開けたまま。
 /// `notice` は心がそれたと気づいたら押す。`fit` は同じで、鐘の間がその人に合っていく。
 /// `beat` は五秒ごとの音に合わせて押す。`gong` は同じで、おくれた時だけ鐘が鳴る。
-/// 長老が渡した `beat` では、おくれたその場で鳴らすか、同じ数をあとで鳴らすかを、くじで決めて比べる。
+/// 長老が渡した `beat` では、おくれたその場で鳴らすか、あとで鳴らすかを、くじで決めて比べる。
 @MainActor
 struct ElderWorkView: View {
     private enum Phase { case intro, running, asking, done }

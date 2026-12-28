@@ -37,6 +37,7 @@ final class DecisionRecorder {
 }
 struct DailyWord {
     var id, theme, ref, ja, en, es, fr, de, ptBR: String
+    var ko: String?
 }
 @MainActor final class AppState {
     static let shared = AppState()
