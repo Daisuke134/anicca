@@ -12,6 +12,7 @@ if [ "${CI_WORKFLOW:-}" = 'Elder walk' ] && [ "${CI_XCODEBUILD_ACTION:?}" = buil
   exit 0
 fi
 [ "${CI_XCODEBUILD_ACTION:?}" = archive ] || exit 0
+. "$(CDPATH= cd "$(dirname "$0")" && pwd)/release-profile.sh"
 set -- "${CI_ARCHIVE_PATH:?}"/Products/Applications/*.app
 [ "$#" = 1 ] && [ -d "$1" ] || exit 1
 plist=$1/Info.plist
@@ -20,7 +21,7 @@ check() {
   [ "$value" = "$2" ] || { echo "Invalid archive field: $1" >&2; exit 1; }
 }
 check CFBundleIdentifier ai.anicca.app.ios
-check CFBundleShortVersionString 1.12.5
+check CFBundleShortVersionString "${ANICCA_RELEASE_VERSION:?}"
 check CFBundleVersion "${CI_BUILD_NUMBER:?}"
 check AniccaValidationSHA "${CI_COMMIT:?}"
 check ANICCA_PROXY_BASE_URL https://anicca-proxy-production.up.railway.app/api

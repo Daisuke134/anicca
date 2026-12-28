@@ -73,8 +73,15 @@ enum V13Analytics {
 
     /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
-    static func practiced(_ practice: Practice) {
-        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice])
+    /// `by` は「気づいた」だけに付ける。自分で開いて押したか、鐘に気づかされて押したか。
+    static func practiced(_ practice: Practice, by: String? = nil) {
+        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice]
+            .merging(by.map { ["by": $0] } ?? [:]) { mine, _ in mine })
+    }
+
+    /// 音のワークの結果。数と、合図の種類だけ。
+    static func worked(_ kind: String, seconds: Int, result: [String: MixpanelType]) {
+        AnalyticsManager.shared.track(.elderWork, properties: ["flow": flow, "kind": kind, "seconds": seconds].merging(result) { mine, _ in mine })
     }
 
     /// 長老の問いに押した答え（悩み、経験、どこで知ったか、いる場所、守れた戒の数）。守れなかった戒の名前は送らない。
@@ -111,7 +118,28 @@ enum V13Analytics {
     /// 鐘が鳴って二時間のうちに、修行したか。鐘の種類、文の番号、予定の分、時刻の理由だけを送る。
     static func bell(_ rung: ElderMemory.Rung) {
         AnalyticsManager.shared.track(.elderBell, properties: [
-            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why, "practised": rung.practised])
+            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why, "practised": rung.practised
+        ].merging(lot(rung.lot)) { mine, _ in mine })
+    }
+
+    /// 鐘のくじを引いた。結果より先に送るので、そのあと来なかった人も「結果なし」として数えられる。
+    static func bellDrawn(_ rung: ElderMemory.Rung) {
+        AnalyticsManager.shared.track(.elderBellDrawn, properties: [
+            "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why
+        ].merging(lot(rung.lot)) { mine, _ in mine })
+    }
+
+    /// AIの長老の計画が届いた。話の札、鐘の数、座る種類と長さ、AIの名前だけ。書かれた文は送らない。
+    static func planned(_ plan: ElderPlan, practiceDays: Int) {
+        AnalyticsManager.shared.track(.elderPlan, properties: [
+            "flow": flow, "teaching": plan.teaching, "bells": plan.bells.count, "sit": plan.sit.kind, "minutes": plan.sit.minutes,
+            "model": plan.model, "practice_days": practiceDays
+        ])
+    }
+
+    /// くじの番号、鳴らしたか、鳴る確率。まかせていない人の鐘には、つかない。
+    private static func lot(_ lot: ElderMemory.Lot?) -> [String: MixpanelType] {
+        lot.map { ["lot": $0.id, "sent": $0.sent, "chance": $0.chance] } ?? [:]
     }
 
     private static var elderVoice: String {

@@ -19,6 +19,12 @@ tap targets in the simulator separately using -ANICCA_LANG with each locale.
 
 ## Korean practice path
 
+Keep Korean copy for the current set of guided practices, the notification
+schedule, and the current menu. Keep the order, trigger, timing, and all existing
+languages of the shipping practices intact. Count a practice as localized only
+when every script key and visible instruction is covered, including newly
+added standing and work exercises.
+
 Resolve ko and ko-KR to ko, and bundle Korean system strings. Use the Korean
 elder script, practice and record screens, share sheet copy and Premium steps.
 Keep all existing message IDs, choices, entitlements and notification times.
@@ -28,7 +34,7 @@ what sharing the view and sharing the optional answer each permit. Keep the
 same default, separate choices and ability to decline as in every other locale.
 A Korean-language UI does not establish the user's region for crisis support.
 In Korea provide the local 109 and 1577-0199 options. Preserve medication and
-immediate-safety routing. Do not add a call or chat surface. Keep recorded
+immediate-safety routing. Localize the account recovery and withdrawal controls that existing members can still reach from Data Use. Do not add a call or chat surface. Keep recorded
 narration independent of the displayed language. Offer silent start even when
 only the bell is available. Korean audio, device checks
 and store availability each need their own evidence before claiming delivery.

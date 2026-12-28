@@ -26,6 +26,12 @@ for tag in ["ko", "ko_KR", "KO-kr"] {
             source.write_text(code)
             subprocess.run(["swift", str(source)], check=True)
 
+    def test_existing_member_consent_in_the_menu_uses_korean(self):
+        text = (APP / "V13/VoiceDuet.swift").read_text()
+        controls = text.split("struct VoiceDuet: View", 1)[0] + text.split("struct VoiceConsentWithdrawal: View", 1)[1]
+        self.assertEqual(controls.count('L10n.t6(ko: "'), 5)
+        self.assertIn("음성 전송 동의 철회", controls)
+
     def test_current_surfaces(self):
         for file in ["V13/Elder/ElderShare", "V13/Elder/ElderPractices", "V13/Elder/ElderRecord",
                      "V13/Elder/ElderRoomView", "V13/MenuSheet", "Onboarding/PaywallIntroSteps",
