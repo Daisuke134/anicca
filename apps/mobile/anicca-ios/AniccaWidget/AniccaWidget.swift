@@ -4,7 +4,8 @@ import WidgetKit
 struct ElderEntry: TimelineEntry {
     let date: Date
     let counts: ElderCounts
-    var look: ElderLook { ElderLook(hour: Calendar.current.component(.hour, from: date), done: counts.done) }
+    var look: ElderLook = .morning
+    var lang = "en"
 }
 
 struct ElderTimeline: TimelineProvider {
@@ -17,7 +18,13 @@ struct ElderTimeline: TimelineProvider {
     /// いまと、顔か日付が変わる時刻。数が増えた時は、アプリが作り直しを頼む。
     func getTimeline(in context: Context, completion: @escaping (Timeline<ElderEntry>) -> Void) {
         let now = Date()
-        let entries = ([now] + ElderLook.turns(after: now, calendar: .current)).map { ElderEntry(date: $0, counts: .load(on: $0)) }
+        // Pictures only: the four looks in turn, fifteen seconds each, in two languages, for ten minutes.
+        let looks: [ElderLook] = [.morning, .day, .night, .done]
+        let entries = (0..<40).map { i in
+            ElderEntry(date: now.addingTimeInterval(Double(i) * 15),
+                       counts: ElderCounts(aware: 2, deeds: 1, days: 6, row: looks[i % 4] == .done ? 7 : 6, done: looks[i % 4] == .done),
+                       look: looks[i % 4], lang: (i / 4) % 2 == 0 ? "en" : "ja")
+        }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
@@ -26,7 +33,7 @@ struct AniccaWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AniccaWidget", provider: ElderTimeline()) { entry in
             if #available(iOS 17.0, *) {
-                ElderCountsView(counts: entry.counts, look: entry.look).containerBackground(for: .widget) { WidgetAppearance.gradient }
+                ElderCountsView(counts: entry.counts, look: entry.look, lang: entry.lang).containerBackground(for: .widget) { WidgetAppearance.gradient }
             } else {
                 ElderCountsView(counts: entry.counts, look: entry.look)
             }
@@ -41,6 +48,7 @@ struct ElderCountsView: View {
     @Environment(\.widgetFamily) private var family
     let counts: ElderCounts
     let look: ElderLook
+    var lang = "en"
 
     private var today: String { "\(WidgetWords.aware) \(counts.aware)  \(WidgetWords.deeds) \(counts.deeds)" }
     private var number: Int { counts.row ?? counts.days }
@@ -61,6 +69,7 @@ struct ElderCountsView: View {
     }
 
     var body: some View {
+        let _ = (WidgetWords.shown = lang)
         switch family {
         case .accessoryInline:
             Label(today, systemImage: "drop.fill")

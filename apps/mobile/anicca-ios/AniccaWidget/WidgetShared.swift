@@ -30,8 +30,9 @@ enum AppGroup {
 }
 
 enum WidgetWords {
+    nonisolated(unsafe) static var shown = "en"
     private static func pick(_ words: [String: String]) -> String {
-        let language = Locale.preferredLanguages.first ?? "en"
+        let language = shown
         return words.first { language.hasPrefix($0.key) }?.value ?? words["en"] ?? ""
     }
     static var aware: String { pick(["ja": "気づき", "en": "Noticed", "es": "Notado", "fr": "Remarqué", "de": "Bemerkt", "pt": "Notou"]) }

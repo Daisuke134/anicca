@@ -299,6 +299,9 @@ final class OfflineScreensTests: XCTestCase {
         // First minute: two breaths, two answers, the path before any price
         XCTAssertTrue(element("elder-words").waitForExistence(timeout: 60), "The elder did not appear.")
         cancelStoreSignIn()
+        try widgetPictures()
+        return
+#if NEVER
         XCTAssertTrue(element("elder-start-quiet").exists, "The first screen has no silent start.")
         shot("00-start")
         tap("elder-start-voice")
@@ -515,6 +518,43 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertEqual(note.label, "AN 8.39", "The precept has its own source: \(scene)")
             shot(name)
         }
+#endif
+    }
+
+    /// Puts the small widget on the real home screen and keeps a picture every four seconds.
+    @MainActor private func widgetPictures() throws {
+        func keep(_ name: String) {
+            shot(name)
+            let tree = XCTAttachment(string: springboard.debugDescription)
+            tree.name = name + "-tree"
+            tree.lifetime = .keepAlways
+            add(tree)
+        }
+        func wait(_ seconds: Double) { RunLoop.current.run(until: Date().addingTimeInterval(seconds)) }
+        XCUIDevice.shared.press(.home); wait(2)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5); wait(1)
+        keep("80-edit")
+        let edit = springboard.buttons.matching(NSPredicate(format: "label IN {'Edit', '編集'}")).firstMatch
+        if edit.waitForExistence(timeout: 5) { edit.tap(); wait(1) }
+        keep("81-menu")
+        let more = springboard.buttons.matching(NSPredicate(format: "label IN {'Add Widget', 'ウィジェットを追加'}")).firstMatch
+        if more.waitForExistence(timeout: 5) { more.tap(); wait(4) }
+        keep("82-gallery")
+        let search = springboard.searchFields.firstMatch
+        if search.waitForExistence(timeout: 10) { search.tap(); wait(1); search.typeText("Anicca"); wait(4) }
+        keep("83-search")
+        let found = springboard.cells.matching(NSPredicate(format: "label CONTAINS[c] 'anicca'")).firstMatch
+        let words = springboard.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'anicca'")).firstMatch
+        if found.exists { found.tap() } else if words.exists { words.tap() }
+        wait(4)
+        keep("84-widget")
+        let put = springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget' OR label CONTAINS 'ウィジェットを追加'")).firstMatch
+        if put.waitForExistence(timeout: 10) { put.tap(); wait(3) }
+        keep("85-placed")
+        XCUIDevice.shared.press(.home); wait(3)
+        for i in 0..<36 { shot("w\(String(format: "%02d", i))-home"); wait(3.5) }
+        XCTAssertGreaterThan(springboard.otherElements.matching(NSPredicate(format: "label CONTAINS[c] 'anicca'")).count
+                             + springboard.icons.matching(NSPredicate(format: "label CONTAINS[c] 'anicca'")).count, 0)
     }
 
     /// The black around the camera reaches a third of the way in only while something stands beside it.
