@@ -22,9 +22,10 @@ struct ElderWorkView: View {
     /// 鳴らし終えた音の数。
     @State private var rung = 0
     @State private var practised = false
-    /// 合図の時刻と、鐘か声かは、くじで決めて比べる。
+    /// 合図の時刻の決め方は、くじで決めて比べる。
     @State private var learned = false
-    @State private var sign = "bell"
+    /// 音で呼ぶか、震えだけか。
+    @State private var sign = "sound"
     /// イヤホンのボタンで押した数。
     @State private var ear = 0
 
@@ -70,7 +71,8 @@ struct ElderWorkView: View {
             ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: endLine.map { ElderScript.text($0) } ?? "") {
                 if listens { path } else {
                     ElderCard(title: ui("own"), detail: "\(notices.own)")
-                    ElderCard(title: ui(sign == "voice" ? "byvoice" : sign == "touch" ? "bytouch" : "bybell"), detail: "\(notices.called)")
+                    ElderCard(title: ui(sign == "touch" ? "bytouch" : "bybell"), detail: "\(notices.called - notices.byVoice)")
+                    if notices.byVoice > 0 { ElderCard(title: ui("byvoice"), detail: "\(notices.byVoice)") }
                     if !notices.returns.isEmpty { wander }
                 }
             } footer: {
@@ -139,7 +141,7 @@ struct ElderWorkView: View {
         ElderVoice.shared.hush()
         learned = (record.memory.drifts?.count ?? 0) >= 5 && Bool.random()
         // 音を消した人には、震えだけで呼ぶ。電車の中でもできる。
-        sign = !ElderVoice.isEnabled ? "touch" : ElderVoice.url("work.call") != nil && Bool.random() ? "voice" : "bell"
+        sign = ElderVoice.isEnabled ? "sound" : "touch"
         // 音のワークは、最初の音を0秒とする。押す用意のために三秒あける。
         begun = CACurrentMediaTime() + (listens ? 3 : 0)
         phase = .running
@@ -170,18 +172,25 @@ struct ElderWorkView: View {
             }
             guard await reach(total) else { return }
         } else {
+            var rang = 0.0
             while true {
-                // 押したら、次の合図はそこから数え直す。
-                let from = CACurrentMediaTime() - begun, count = notices.own + notices.called
+                // くじの時は、前の合図から数える。押すたびに数え直すと、よく気づく人ほど鳴らなくなる。
+                // その人の間に合わせる時だけ、もどった所から数え直す。
+                let from = learned ? CACurrentMediaTime() - begun : rang, count = learned ? notices.own + notices.called : 0
+                let moved = { learned && notices.own + notices.called != count }
                 let next = from + ElderNotices.wait(learned: learned ? record.memory.drifts : nil, roll: .random(in: 0...1))
-                guard await reach(min(next, total), unless: { notices.own + notices.called != count }) else { return }
-                if notices.own + notices.called != count { continue }
+                guard await reach(min(next, total), unless: moved) else { return }
+                if moved() { continue }
+                guard next < total else { break }
+                let speaks = sign == "sound" && ElderVoice.url("work.call") != nil && ElderNotices.speaks(roll: .random(in: 0..<1))
+                // 次の間隔も七秒の判定も、実際に合図を出す時点から測る。
                 let issued = CACurrentMediaTime() - begun
-                guard next < total, issued < total else { break }
-                notices.call(at: issued)
+                guard issued < total else { break }
+                notices.call(at: issued, voice: speaks)
+                rang = issued
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                if sign == "voice" { ElderVoice.shared.say("work.call") } else { ElderVoice.shared.bell() }
-                guard await reach(min(issued + ElderNotices.responseWindow, total), unless: { notices.own + notices.called != count }) else { return }
+                if speaks { ElderVoice.shared.say("work.call") } else { ElderVoice.shared.bell() }
+                guard await reach(min(issued + ElderNotices.responseWindow, total), unless: moved) else { return }
             }
         }
         finish()

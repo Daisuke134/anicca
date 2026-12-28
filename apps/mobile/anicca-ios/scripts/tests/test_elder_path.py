@@ -50,6 +50,52 @@ for name in ElderPath.sermons { check(ElderScript.ids("sermon." + name, in: line
 check(ElderPath.precept(heard: 0, hard: nil) == "lie", "first precept")
 check(ElderPath.precept(heard: 2, hard: "harm") == "harm", "a hard precept comes back")
 check(Set((0..<5).map { ElderPath.precept(heard: $0, hard: nil) }).count == 5, "all five precepts")
+// Today's menu: the bell, the sermon, the sitting and the precept share one teaching.
+check(Set(ElderPath.menus.keys) == Set(ElderPath.sermons), "every sermon has a menu")
+let wordIDs = Set(CommandLine.arguments[2].split(separator: ",").map(String.init))
+for (name, menu) in ElderPath.menus {
+    check(ElderPath.precepts.contains(menu.precept) && ["breath", "body", "feel", "mind", "kind", "just"].contains(menu.sit), "menu parts exist: " + name)
+    check(lines[menu.noon] != nil || wordIDs.contains(menu.noon), "noon words exist: " + name)
+    check(lines["ui.push.recall." + name] != nil, "the evening asks about the morning: " + name)
+}
+check(Set(ElderPath.menus.values.map(\.precept)) == Set(ElderPath.precepts), "all five precepts come around")
+func fortnight(_ worry: String?, _ place: String?, hard: String? = nil) -> [String] {
+    var memory = ElderMemory(); memory.worry = worry; memory.place = place
+    return (0..<28).map { day in
+        if day == 1 { memory.hardPrecept = hard }
+        let name = ElderPath.sermon(memory)
+        memory.heard(name, nil, on: "d\(day)")
+        return name
+    }
+}
+let sleepless = fortnight("sleep", "alone"), hurt = fortnight("words", "family")
+for days in [sleepless, hurt, fortnight(nil, nil), fortnight("future", "school")] {
+    check(Set(days.prefix(14)).count == 14 && Set(days.suffix(14)).count == 14, "no sermon twice before all are told, in every round")
+    check(days[13] != days[14], "nor two days running")
+}
+check(sleepless[0] == "yoru" && hurt[0] == "arrows" && fortnight(nil, nil)[0] == "glass", "the first one still meets the worry")
+check(zip(sleepless, hurt).prefix(7).filter { $0 != $1 }.count >= 5, "two people do not get the same week")
+check(hurt.prefix(4).allSatisfy { ElderPath.fits["words"]!.contains($0) }, "the first days stay near the worry")
+check(fortnight("future", nil)[13] == "glass", "the breaking glass still comes last for someone afraid")
+check(ElderPath.menus[fortnight("sleep", nil, hard: "harm")[1]]?.precept == "harm", "a hard precept brings a sermon about it")
+var midway = ElderMemory(); midway.worry = "sleep"; midway.sermonsHeard = 5
+let beforeUpdate = Set((0..<5).map { ElderPath.sermon(heard: $0, worry: "sleep") })
+check(!beforeUpdate.contains(ElderPath.sermon(midway)), "an update does not repeat what was told")
+var menuDay = ElderMemory(); menuDay.worry = "words"; menuDay.firstDay = "2026-12-20"
+func bell(_ minute: Int, _ day: String, _ now: String = "2026-12-28") -> String? { ElderPath.menuBell(menuDay, on: day, today: now, minute: minute, last: 1200) }
+check(bell(480, "2026-12-28") == "sermon.arrows.1", "the morning bell is the sermon's own first line")
+check(bell(480, "2026-12-29") == nil, "not the same bell two mornings running")
+check(bell(750, "2026-12-28") == "worry-2" && bell(1200, "2026-12-28") == nil, "no question about a sermon not heard")
+menuDay.heard("arrows", nil, on: "2026-12-28")
+let following = ElderPath.sermon(menuDay)
+check(bell(480, "2026-12-28") == nil && bell(750, "2026-12-28") == "worry-2" && bell(1200, "2026-12-28") == "recall.arrows", "after the sermon the day keeps to it")
+check(bell(480, "2026-12-29") == "sermon.\(following).1" && bell(750, "2026-12-29") == ElderPath.menus[following]!.noon, "tomorrow has its own")
+check(ElderPath.menuSermon(menuDay, on: "2026-12-28") == "arrows" && ElderPath.menuSermon(menuDay, on: "2026-12-29") == following, "the sermon of each day")
+check(ElderPath.precept(for: "arrows", heard: 0, hard: nil) == ElderPath.menus["arrows"]!.precept && ElderPath.precept(for: "arrows", heard: 0, hard: "harm") == "harm", "precept of the menu")
+let usualBreath = ElderPath.Sit(kind: "breath", minutes: 5, full: 5)
+check(ElderPath.sit(usualBreath, menu: "arrows", days: 20, level: nil, hour: 9).kind == "feel", "the sitting follows the sermon")
+check(ElderPath.sit(usualBreath, menu: "arrows", days: 2, level: nil, hour: 9) == usualBreath, "but not before it has been taught")
+check(ElderPath.sit(usualBreath, menu: "arrows", days: 20, level: nil, hour: 23) == usualBreath, "and nights keep their rule")
 // Each source belongs to the words on screen, including when a modern story has no reference.
 for name in ["arrows", "guest", "chou", "yoru"] {
     let ids = ElderScript.ids("sermon." + name, in: lines) + ["precept.lie"]
@@ -258,11 +304,15 @@ check(notices.passed == 1, "a call nobody answered")
 notices.call(at: 80); notices.call(at: 100)
 check(notices.passed == 2, "the next call closes the last one")
 // Every return is kept: when, and how long after the call.
-check(notices.log == ["14", "33+3000", "36", "60"], "the record of each return")
+check(notices.log == ["14", "33+3000", "36", "50-", "60", "80-"], "the record of each return")
 check(notices.returns.map(\.own) == [true, false, true, true] && notices.returns.map(\.after) == [14, 19, 3, 24], "time until each return")
-check(ElderNotices.wait(learned: nil, roll: 0) == 20 && ElderNotices.wait(learned: nil, roll: 1) == 50, "random wait")
+check(ElderNotices.wait(learned: nil, roll: 0) == 15 && ElderNotices.wait(learned: nil, roll: 1) == 35, "random wait")
 check(ElderNotices.wait(learned: [30, 40, 50], roll: 0.5) == 32, "just before the mind usually leaves")
-check(ElderNotices.wait(learned: [2, 2, 2], roll: 0) == 10 && ElderNotices.wait(learned: [500], roll: 0) == 60, "never too often, never too late")
+check(ElderNotices.wait(learned: [2, 2, 2], roll: 0) == 10 && ElderNotices.wait(learned: [500], roll: 0) == 35, "never too often, never too late")
+var spokenTo = ElderNotices()
+spokenTo.call(at: 20, voice: true); spokenTo.tap(at: 22); spokenTo.call(at: 40, voice: true); spokenTo.call(at: 60); spokenTo.tap(at: 61)
+check(spokenTo.called == 2 && spokenTo.byVoice == 1 && spokenTo.log == ["22+2000v", "40-v", "61+1000"], "voice and bell are counted apart")
+check((0..<100).filter { ElderNotices.speaks(roll: Double($0) / 100) }.count == 25, "three bells for each voice")
 // A final response window can expire without another call or tap.
 for delta in [6.999, 7.0, 7.001, 10.0] {
     for tapped in [false, true] {
@@ -279,7 +329,27 @@ var unanswered = ElderNotices()
 unanswered.call(at: 25)
 unanswered.call(at: 49)
 unanswered.finish(at: 60)
-check(unanswered.passed == 2 && unanswered.log.isEmpty, "count the first and last unanswered calls")
+check(unanswered.passed == 2 && unanswered.log == ["25-", "49-"], "count the first and last unanswered calls")
+var finalVoice = ElderNotices()
+finalVoice.call(at: 28.5, voice: true)
+finalVoice.finish(at: 35.5)
+finalVoice.finish(at: 60)
+check(finalVoice.passed == 1 && finalVoice.byVoice == 0 && finalVoice.log == ["28-v"], "a final unanswered voice is logged exactly once")
+var shortVoice = ElderNotices()
+shortVoice.call(at: 28.5, voice: true)
+shortVoice.finish(at: 35.499)
+shortVoice.finish(at: 60)
+check(shortVoice.passed == 0 && shortVoice.log.isEmpty, "exclude an incomplete voice window even after a second finish")
+var voiceBoundary = ElderNotices()
+voiceBoundary.call(at: 30, voice: true)
+voiceBoundary.tap(at: 37)
+voiceBoundary.finish(at: 44)
+check(voiceBoundary.own == 1 && voiceBoundary.byVoice == 0 && voiceBoundary.passed == 1 && voiceBoundary.log == ["30-v", "37"], "a late return does not answer the voice")
+var overlapped = ElderNotices()
+overlapped.call(at: 40, voice: true)
+overlapped.call(at: 46)
+overlapped.tap(at: 47)
+check(overlapped.log == ["47+1000"] && overlapped.called == 1 && overlapped.byVoice == 0 && overlapped.passed == 0, "a superseded short window is unmeasured")
 check(old.drifts == nil, "old memory has no drifts")
 
 let short = ElderPath.cues(kind: "breath", minutes: 5, lines: lines, length: speak).count
@@ -933,7 +1003,8 @@ class ElderPathTests(unittest.TestCase):
             build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
-            run = subprocess.run([str(exe), str(SCRIPT)], capture_output=True, text=True)
+            words = ",".join(w["id"] for w in json.loads((V13 / "daily-words.json").read_text()))
+            run = subprocess.run([str(exe), str(SCRIPT), words], capture_output=True, text=True)
             self.assertEqual(run.stdout.strip(), "ok", run.stderr[-500:])
 
 
