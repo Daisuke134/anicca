@@ -139,6 +139,7 @@ final class ElderRecord: ObservableObject {
         #if targetEnvironment(simulator)
         guard ProcessInfo.processInfo.environment["V13_MANAGER_BASE_URL"] != "offline-screens" else { return }
         #endif
+        let practice = current
         let days = log()?.days ?? [:]
         let kept = ElderPath.week(ending: today).compactMap { day in
             ElderPath.keptIfComplete(days[day]?.precepts ?? [:])

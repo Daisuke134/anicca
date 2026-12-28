@@ -762,6 +762,7 @@ class ElderPathTests(unittest.TestCase):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         plan = record.split("static func askPlan()", 1)[1].split("let known =", 1)[0]
         self.assertIn("ElderPath.keptIfComplete(", plan)
+        self.assertIn("let practice = current", plan)
 
     def test_ai_teaching_reaches_the_closing_precept_only(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
