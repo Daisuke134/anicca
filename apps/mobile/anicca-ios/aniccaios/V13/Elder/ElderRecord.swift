@@ -107,9 +107,9 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 記録を一つ足す。通知のボタンからも、画面からも、ここを通る。
-    static func practice(_ change: (inout PracticeLog.Day) -> Void) {
+    static func practice(on dateKey: String? = nil, _ change: (inout PracticeLog.Day) -> Void) {
         guard var log = log() else { return }
-        let key = dayKey()
+        let key = dateKey ?? dayKey()
         var day = log.days[key] ?? .init()
         change(&day)
         log.save(day, for: key, current: AppState.shared.chatGeneration)
@@ -120,12 +120,12 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。`seconds` は座った・歩いた長さで、始めた時刻を出すため。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, as sitting: String? = nil) {
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil) {
         V13Analytics.practiced(kind)
         let start = Date().addingTimeInterval(-Double(seconds))
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
-        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: max(kind == .sit || kind == .walk ? 1 : 0, seconds / 60)) }
+        remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: minutes) }
         ReminderPlanner.scheduleNextDays()
     }
 
@@ -172,8 +172,8 @@ final class ElderRecord: ObservableObject {
         memory.save(for: owner)
     }
 
-    func practice(_ change: (inout PracticeLog.Day) -> Void) {
-        Self.practice(change)
+    func practice(on key: String? = nil, _ change: (inout PracticeLog.Day) -> Void) {
+        Self.practice(on: key, change)
         reload()
     }
 
@@ -184,11 +184,15 @@ final class ElderRecord: ObservableObject {
 
     func notice() { practice { $0.aware = min(999, ($0.aware ?? 0) + 1) } }
 
-    func sat(seconds: Int) {
-        var minutes = 0
+    /// 日誌を更新し、長老の履歴に加算する分を返す。
+    func sat(seconds: Int) -> Int {
+        var minutes = (journal: 0, history: 0)
         let key = Self.dayKey()
         remember { minutes = $0.addSit(seconds: seconds, on: key) }
-        if minutes > 0 { practice { $0.minutes = PracticeCheckIn.adding(minutes, to: $0.minutes) } }
+        if minutes.journal > 0 {
+            practice(on: key) { $0.minutes = PracticeCheckIn.adding(minutes.journal, to: $0.minutes) }
+        }
+        return minutes.history
     }
 
     /// 開いた日を残し、最後に来た日から何日空いたかを返す。
