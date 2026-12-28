@@ -4966,5 +4966,65 @@
   "de": "Es läuft auch bei dunklem Display weiter. Die Taste am Kopfhörer geht auch.",
   "pt-BR": "Continua com a tela apagada. O botão do fone também funciona.",
   "ko": "화면을 꺼도 계속된단다. 이어폰 버튼으로도 누를 수 있어."
+ },
+ {
+  "id": "work.fit",
+  "face": "happy",
+  "ref": "",
+  "ja": "目は、開けたまま。心がそれたと気づいたら、押す。自分で気づけたら、次の鐘は遠くなるよ。",
+  "en": "Keep your eyes open. When you notice the mind has drifted, tap. Each time you notice on your own, the next bell moves further away.",
+  "es": "Ten los ojos abiertos. Cuando notes que la mente se ha ido, toca. Cada vez que lo notes por ti mismo, la próxima campana tardará más.",
+  "fr": "Garde les yeux ouverts. Quand tu remarques que l’esprit est parti, touche. Chaque fois que tu le remarques sans aide, la prochaine cloche s’éloigne.",
+  "de": "Lass die Augen offen. Wenn du merkst, dass der Geist abgeschweift ist, tippe. Jedes Mal, wenn du es selbst merkst, kommt die nächste Glocke später.",
+  "pt-BR": "Fique de olhos abertos. Quando notar que a mente se foi, toque. Cada vez que notar por conta própria, o próximo sino demora mais.",
+  "ko": "눈은 뜬 채로 있어 보렴. 마음이 다른 데로 갔다는 걸 알아차리면 눌러 보렴. 스스로 알아차릴 때마다 다음 종이 울리기까지의 시간이 길어진단다."
+ },
+ {
+  "id": "work.gong",
+  "face": "happy",
+  "ref": "",
+  "ja": "目は、開けたまま。五秒ごとに、音が鳴る。鳴ったら、すぐ押す。おくれたら、鐘が鳴るよ。",
+  "en": "Keep your eyes open. Every five seconds there is a sound. Tap as soon as you hear it. If you are late, the bell rings.",
+  "es": "Ten los ojos abiertos. Cada cinco segundos suena una gota. Toca en cuanto la oigas. Si tardas, suena la campana.",
+  "fr": "Garde les yeux ouverts. Toutes les cinq secondes, un son. Touche dès que tu l’entends. Si tu tardes, la cloche sonne.",
+  "de": "Lass die Augen offen. Alle fünf Sekunden kommt ein Ton. Tippe, sobald du ihn hörst. Bist du spät, läutet die Glocke.",
+  "pt-BR": "Fique de olhos abertos. A cada cinco segundos, há um som. Toque assim que ouvir. Se demorar, o sino toca.",
+  "ko": "눈을 뜬 채로 있어 보렴. 5초마다 소리가 날 거야. 들리자마자 누르렴. 늦게 누르면 종이 울린단다."
+ },
+ {
+  "id": "ui.t.fit",
+  "face": "",
+  "ref": "",
+  "ja": "あなたに合っていく鐘",
+  "en": "A bell that fits you",
+  "es": "Una campana a tu medida",
+  "fr": "Une cloche à ta mesure",
+  "de": "Eine Glocke, die zu dir passt",
+  "pt-BR": "Um sino no seu ritmo",
+  "ko": "나에게 맞춰지는 종"
+ },
+ {
+  "id": "ui.t.gong",
+  "face": "",
+  "ref": "",
+  "ja": "おくれた時に、ゴーン",
+  "en": "Late tap, bell rings",
+  "es": "Si tardas, suena la campana",
+  "fr": "En retard, la cloche sonne",
+  "de": "Zu spät, die Glocke läutet",
+  "pt-BR": "Se demorar, o sino toca",
+  "ko": "늦게 누르면 뎅"
+ },
+ {
+  "id": "ui.nextbell",
+  "face": "",
+  "ref": "",
+  "ja": "次の鐘までの長さ",
+  "en": "Wait until the next bell",
+  "es": "Espera hasta la próxima campana",
+  "fr": "Attente avant la prochaine cloche",
+  "de": "Zeit bis zur nächsten Glocke",
+  "pt-BR": "Tempo até o próximo sino",
+  "ko": "다음 종이 울리기까지"
  }
 ]

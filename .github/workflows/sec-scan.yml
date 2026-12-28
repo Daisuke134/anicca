@@ -23,6 +23,8 @@ jobs:
           fetch-depth: 2
       - name: Verify canonical agent instructions and cleanup contract
         run: bash scripts/verify-agent-contract.sh "$GITHUB_WORKSPACE"
+      - name: A changed app has a new version name
+        run: sh apps/mobile/anicca-ios/scripts/check_version_bump.sh
 
       # Compare both sides of renames against the actual merge parent. An
       # unknown path, parent mismatch, or Git error keeps native tests on.
