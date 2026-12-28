@@ -95,6 +95,17 @@ class ElderDaysTest(unittest.TestCase):
         days('c', KNOWN)
         self.assertEqual(len(self.asked), 3)
 
+    def test_the_day_is_the_persons_own(self):
+        days, tokyo = self.days(), {**KNOWN, 'utc_offset': 540}
+        self.now = 1_800_000_000 // 86400 * 86400 + 14 * 3600  # 23:00 in Tokyo
+        days('a', tokyo)
+        self.now += 8 * 3600  # 7:00 the next morning there, the same day in UTC
+        days('a', tokyo)
+        self.assertEqual(len(self.asked), 2)
+        self.assertNotIn('540', self.asked[0])
+        with self.assertRaises(ValueError):
+            clean_known({**KNOWN, 'utc_offset': 9999})
+
     def test_a_failure_is_not_paid_for_again_the_same_day(self):
         days = self.days('not json')
         with self.assertRaises(ValueError):
