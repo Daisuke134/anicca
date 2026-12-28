@@ -8,7 +8,7 @@ esac
 cd "$(dirname "$0")/.."
 if [ -f ci_scripts/release-profile.sh ]; then
   . ./ci_scripts/release-profile.sh
-  sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $ANICCA_RELEASE_VERSION;/" aniccaios.xcodeproj/project.pbxproj
+  sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $ANICCA_RELEASE_VERSION;/; s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = ${CI_BUILD_NUMBER:?};/" aniccaios.xcodeproj/project.pbxproj
 fi
 python3 - <<'PYTHON'
 import hashlib
