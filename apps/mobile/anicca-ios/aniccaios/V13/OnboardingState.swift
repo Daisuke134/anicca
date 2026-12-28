@@ -360,6 +360,10 @@ enum ReminderPlanner {
         DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
     }
 
+    private static func word(_ line: LastCallLine) -> DailyWord {
+        DailyWord(id: line.id, theme: "last", ref: "", ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
+    }
+
     /// 通知のボタン。「いま、気づいた」はアプリを開かずに記録し、「あとで」は一時間後にもう一度鳴らす。
     @MainActor static func answerBell(_ action: BellAction?, id: String, text: String, deliveredAt: Date) async {
         guard isMine(id), let owner = DecisionRecorder.shared.account() else { return }
@@ -506,26 +510,28 @@ enum ReminderPlanner {
             let lastAt = (authorized && !plan.paused && count > 0 && plan.lastCall != false
                 ? ElderPath.lastCall(now: now, row: practice.current, doneToday: practice.doneToday,
                                      quiet: [plan.lastUse, plan.proactive].compactMap { $0 }, bells: words.minutes, calendar: calendar) : nil)
-            let lastDrawn: (fire: Date, draw: ElderMemory.LastDraw, new: Bool)? = lastAt.map { fire in
+            let lastDrawn: (day: String, fire: Date, draw: ElderMemory.LastDraw, new: Bool)? = lastAt.map { fire in
                 let day = ElderRecord.dayKey(fire)
                 let drawn = memory.lastCallDraw(on: day, hard: memory.hardDay == day)
-                return (fire: fire, draw: drawn.draw, new: drawn.new)
+                return (day: day, fire: fire, draw: drawn.draw, new: drawn.new)
+            }
+            // 夜10時のひとことのくじは、同意した人だけ記録する。
+            let lastRung: (rung: ElderMemory.Rung, sendDrawn: Bool)? = lastDrawn.flatMap { item in
+                guard memory.lots == true else { return nil }
+                let sendDrawn = item.new || item.draw.lotRecorded != true
+                if sendDrawn { memory.lastDraws?[item.day]?.lotRecorded = true }
+                let minute = calendar.component(.hour, from: item.fire) * 60 + calendar.component(.minute, from: item.fire)
+                let rung = ElderMemory.Rung(at: item.fire, kind: "last", text: item.draw.line, minute: minute, why: "last",
+                                            lot: .init(id: item.draw.id, sent: true, chance: item.draw.chance))
+                return (rung: rung, sendDrawn: sendDrawn)
             }
             if lastDrawn != nil {
                 let draws = memory.lastDraws, shown = memory.lastShown, order = memory.lastOrder
                 ElderRecord.remember { $0.lastDraws = draws; $0.lastShown = shown; $0.lastOrder = order }
             }
-            // 夜10時のひとことのくじは、同意した人だけ記録する。
-            let lastRung: (rung: ElderMemory.Rung, new: Bool)? = lastDrawn.flatMap { item in
-                guard memory.lots == true else { return nil }
-                let minute = calendar.component(.hour, from: item.fire) * 60 + calendar.component(.minute, from: item.fire)
-                let rung = ElderMemory.Rung(at: item.fire, kind: "last", text: item.draw.line, minute: minute, why: "last",
-                                            lot: .init(id: item.draw.id, sent: true, chance: item.draw.chance))
-                return (rung: rung, new: item.new)
-            }
-            if let lastRung = lastRung, lastRung.new { V13Analytics.lastCallDrawn(lastRung.rung) }
+            if let lastRung = lastRung, lastRung.sendDrawn { V13Analytics.lastCallDrawn(lastRung.rung) }
             let last: (Date, UNNotificationRequest)? = lastDrawn.flatMap { item in
-                let line = ElderLastCall.word(item.draw.line) ?? ElderScript.notice("last").map { word($0, theme: "last") }
+                let line = ElderLastCall.line(item.draw.line).map(word) ?? ElderScript.notice("last").map { word($0, theme: "last") }
                 return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0)) }
             }
             // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
@@ -550,7 +556,8 @@ enum ReminderPlanner {
                     UserDefaults.standard.set(notification.identifier, forKey: lastCallKey)
                     if let lastRung = lastRung {
                         ElderRecord.remember { memory in
-                            guard !(memory.lastCalls ?? []).contains(where: { $0.at == lastRung.rung.at }) else { return }
+                            guard memory.lots == true,
+                                  !(memory.lastCalls ?? []).contains(where: { $0.at == lastRung.rung.at }) else { return }
                             memory.lastCalls = (memory.lastCalls ?? []) + [lastRung.rung]
                         }
                     }

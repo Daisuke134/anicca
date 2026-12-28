@@ -6,7 +6,8 @@
   "es": "Los dientes, limpios. La mente, todavía no.",
   "fr": "Les dents, c’est fait. L’esprit, pas encore.",
   "de": "Zähne geputzt. Der Geist noch nicht.",
-  "pt-BR": "Dentes, escovados. A mente, ainda não."
+  "pt-BR": "Dentes, escovados. A mente, ainda não.",
+  "ko": "이는 닦았구나. 마음은 아직이야."
  },
  {
   "id": "call.bed",
@@ -15,7 +16,8 @@
   "es": "No te lleves a esa persona a la cama. Antes, una respiración.",
   "fr": "N’emmène pas cette personne au lit. D’abord, un souffle.",
   "de": "Nimm diesen Menschen nicht mit ins Bett. Erst ein Atemzug.",
-  "pt-BR": "Não leve essa pessoa para a cama. Antes, uma respiração."
+  "pt-BR": "Não leve essa pessoa para a cama. Antes, uma respiração.",
+  "ko": "그 사람은 이불에 들이지 마. 먼저 숨 한 번."
  },
  {
   "id": "call.heavy",
@@ -24,7 +26,8 @@
   "es": "Lo más pesado de hoy. Puedes dejarlo aquí.",
   "fr": "Le plus lourd de ta journée. Tu peux le laisser ici.",
   "de": "Das Schwerste von heute. Du kannst es hier lassen.",
-  "pt-BR": "O mais pesado de hoje. Pode deixar aqui."
+  "pt-BR": "O mais pesado de hoje. Pode deixar aqui.",
+  "ko": "오늘 가장 무거웠던 것. 여기 두고 가도 돼."
  },
  {
   "id": "call.sleepy",
@@ -33,7 +36,8 @@
   "es": "Yo también tengo sueño. Sentémonos solo un minuto.",
   "fr": "Moi aussi, j’ai sommeil. Asseyons-nous juste une minute.",
   "de": "Ich bin auch müde. Setzen wir uns nur eine Minute.",
-  "pt-BR": "Eu também estou com sono. Vamos sentar só um minuto."
+  "pt-BR": "Eu também estou com sono. Vamos sentar só um minuto.",
+  "ko": "나도 이제 졸리구나. 딱 1분만 함께 앉자."
  },
  {
   "id": "call.drop",
@@ -42,7 +46,8 @@
   "es": "Tu tinaja aún espera la gota de hoy.",
   "fr": "Ta jarre attend encore la goutte du jour.",
   "de": "Dein Krug wartet noch auf den Tropfen von heute.",
-  "pt-BR": "Seu jarro ainda espera a gota de hoje."
+  "pt-BR": "Seu jarro ainda espera a gota de hoje.",
+  "ko": "물항아리에 오늘의 한 방울이 아직이란다."
  },
  {
   "id": "call.good",
@@ -51,6 +56,7 @@
   "es": "¿Fue un buen día? No hace falta responder. Siéntate y mira.",
   "fr": "C’était une bonne journée ? Inutile de répondre. Assieds-toi, et regarde.",
   "de": "War es ein guter Tag? Du musst nicht antworten. Setz dich und schau.",
-  "pt-BR": "Foi um bom dia? Não precisa responder. Sente e veja."
+  "pt-BR": "Foi um bom dia? Não precisa responder. Sente e veja.",
+  "ko": "오늘 좋은 날이었니? 대답 안 해도 돼. 앉아 보면 알아."
  }
 ]

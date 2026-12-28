@@ -63,9 +63,10 @@ enum ElderScript {
 struct LastCallLine: Codable, Equatable, Identifiable {
     let id: String
     let ja, en, es, fr, de, ptBR: String
+    let ko: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, ja, en, es, fr, de
+        case id, ja, en, es, fr, de, ko
         case ptBR = "pt-BR"
     }
 
@@ -138,7 +139,13 @@ struct ElderMemory: Codable, Equatable {
     /// 予約した鐘。二時間たったら結果を一度だけ送って消す。
     var rung: [Rung]?
     /// 鐘のくじを聞いたうえで「まかせる」を押したか。押していない人の鐘は、くじで休ませない。
-    var lots: Bool?
+    var lots: Bool? {
+        didSet {
+            guard lots != true || oldValue != true else { return }
+            // 同意をはずした時と、入れ直した時に、前の記録が戻らないようにする。
+            lastCalls = nil
+        }
+    }
     /// 日ごとに引いたくじ。直近七日分。
     var draws: [String: Draw]?
     /// AIの長老が考えた一日。作った日と、その次の日に使う。
@@ -172,6 +179,10 @@ struct ElderMemory: Codable, Equatable {
         let line: String
         /// その文が選ばれる割合。はじめのくじで、まだ見せていない文が減るごとに上がる。
         let chance: Double
+        /// この日の選定より前に、その文を見せた日。つらい日へ切り替えた時に戻すため。
+        var previousShown: String? = nil
+        /// 同意のもとで `elder_last_call_drawn` を送ったか。
+        var lotRecorded: Bool? = nil
     }
 
     /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
@@ -210,12 +221,13 @@ struct ElderMemory: Codable, Equatable {
                                shuffle: ([String]) -> [String] = { $0.shuffled() }) -> (draw: LastDraw, new: Bool) {
         if let known = lastDraws?[day] {
             if !hard || known.line == "call.heavy" { return (known, false) }
-            // つらいと言った日は、先に引いた文があっても重い文だけにする。
-            let heavy = LastDraw(id: UUID().uuidString, line: "call.heavy", chance: 1)
+            // つらいと言った日は、先に引いた文があっても重い文だけにする。見せていない旧文の既出印は戻す。
+            var seen = lastShown ?? [:]
+            if seen[known.line] == day { seen[known.line] = known.previousShown }
+            let heavy = LastDraw(id: UUID().uuidString, line: "call.heavy", chance: 1, previousShown: seen["call.heavy"])
             var all = lastDraws ?? [:]
             all[day] = heavy
             lastDraws = all
-            var seen = lastShown ?? [:]
             seen["call.heavy"] = day
             lastShown = seen
             return (heavy, true)
@@ -225,7 +237,8 @@ struct ElderMemory: Codable, Equatable {
         let shown = lastShown ?? [:]
         let line = ElderPath.lastCallLine(hard: hard, order: order, shown: shown, ids: ids)
         let unseen = ids.filter { shown[$0] == nil }.count
-        let drawn = LastDraw(id: UUID().uuidString, line: line, chance: hard || unseen == 0 ? 1 : 1 / Double(unseen))
+        let drawn = LastDraw(id: UUID().uuidString, line: line, chance: hard || unseen == 0 ? 1 : 1 / Double(unseen),
+                             previousShown: shown[line])
         var all = lastDraws ?? [:]
         all[day] = drawn
         for old in all.keys.sorted().dropLast(7) { all[old] = nil }
@@ -275,10 +288,19 @@ struct ElderMemory: Codable, Equatable {
     }
 
     /// 二時間たった夜10時のひとことを取り出す。結果は一度だけ送って消す。
-    mutating func takeLastCalls(now: Date) -> [Rung] {
+    /// 期限内に始めた一座が終わるまでは、実践の有無を確定しない。判定の二時間は延ばさない。
+    mutating func takeLastCalls(now: Date, activeStarts: [Date] = []) -> [Rung] {
+        guard lots == true else {
+            lastCalls = nil
+            return []
+        }
+        func ready(_ call: Rung) -> Bool {
+            now.timeIntervalSince(call.at) >= 7200 &&
+                !activeStarts.contains(where: { (0..<7200).contains($0.timeIntervalSince(call.at)) })
+        }
         let past = (lastCalls ?? []).filter { $0.at <= now }
-        lastCalls = past.filter { now.timeIntervalSince($0.at) < 7200 }
-        return past.filter { now.timeIntervalSince($0.at) >= 7200 }
+        lastCalls = past.filter { !ready($0) }
+        return past.filter(ready)
     }
 
     /// ずらした先でも五回続けて返事のない鐘を、休みにする。修行の時刻を知らない人には、鐘を一つは残す。

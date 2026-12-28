@@ -535,11 +535,15 @@ var lateHeavy = ElderMemory()
 let beforeHeavy = lateHeavy.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 })
 let afterHeavy = lateHeavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 })
 check(beforeHeavy.draw.line == "call.teeth" && afterHeavy.draw.line == "call.heavy" && afterHeavy.draw.chance == 1 && afterHeavy.new, "a hard day declared later still shows only the heavy line")
+check(lateHeavy.lastShown?["call.teeth"] == nil, "the displaced normal line is rolled back from lastShown")
 check(lateHeavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw == afterHeavy.draw, "the heavy line stays for the day")
+let afterHardNext = lateHeavy.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
+check(afterHardNext.draw.line == "call.teeth" && abs(afterHardNext.draw.chance - 1.0 / 5.0) < 1e-9, "five unseen lines remain the day after a hard override")
 var otherPerson = ElderMemory()
 check(otherPerson.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0.reversed() }).draw.line == "call.good", "the first order is drawn per person")
 let callAt = at(29, 22)
 var kept = ElderMemory()
+kept.lots = true
 kept.lastCalls = [.init(at: callAt, kind: "last", text: "call.teeth", minute: 1320, why: "last", lot: .init(id: "lot", sent: true, chance: 1))]
 kept.practise(at: callAt.addingTimeInterval(3 * 3600), day: "2026-12-30", minute: 60, sat: true)
 check(kept.lastCalls?[0].practised == false, "practice after two hours does not count")
@@ -547,6 +551,21 @@ kept.practise(at: callAt.addingTimeInterval(600), day: "2026-12-29", minute: 133
 check(kept.lastCalls?[0].practised == true, "practice within two hours counts")
 let took = kept.takeLastCalls(now: callAt.addingTimeInterval(7200))
 check(took.map(\.text) == ["call.teeth"] && took[0].lot?.chance == 1 && took[0].practised, "the last call outcome keeps the line, chance and practice")
+var revokedCall = ElderMemory()
+revokedCall.lots = true
+revokedCall.lastCalls = [.init(at: callAt, kind: "last", text: "call.bed", minute: 1320, why: "last", lot: .init(id: "old", sent: true, chance: 0.2))]
+revokedCall.lots = false
+check(revokedCall.lastCalls == nil && revokedCall.takeLastCalls(now: callAt.addingTimeInterval(7200)).isEmpty, "revoking consent discards pending last calls")
+revokedCall.lots = true
+check(revokedCall.takeLastCalls(now: callAt.addingTimeInterval(7200)).isEmpty, "re-enabling consent does not restore old last calls")
+var activeCall = ElderMemory()
+activeCall.lots = true
+activeCall.lastCalls = [.init(at: callAt, kind: "last", text: "call.sleepy", minute: 1320, why: "last", lot: .init(id: "act", sent: true, chance: 0.25))]
+let activeStart = callAt.addingTimeInterval(7190)
+check([0.0, 60.0, 120.0, 180.0, 240.0, 300.0].allSatisfy { activeCall.takeLastCalls(now: callAt.addingTimeInterval(7200 + $0), activeStarts: [activeStart]).isEmpty }, "active sitting defers last-call outcome")
+activeCall.practise(at: activeStart, day: "2026-12-29", minute: 1439, sat: true)
+let finishedCall = activeCall.takeLastCalls(now: callAt.addingTimeInterval(7560), activeStarts: [])
+check(finishedCall.count == 1 && finishedCall[0].practised, "finishing the active sitting records practised=true")
 
 // Marks come from the days already recorded, so someone who walked before this version has them at once.
 // The seventh day is celebrated once, on the day the row becomes seven.
@@ -710,15 +729,19 @@ class ElderPathTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in lines],
                          ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"])
         for r in lines:
-            for lang in LANGS:
+            for lang in (*LANGS, "ko"):
                 self.assertTrue(r[lang].strip(), (r["id"], lang))
         path = (V13 / "Elder/ElderPath.swift").read_text()
         self.assertIn('static let callLines = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]', path)
         self.assertIn("mutating func lastCallDraw(", path)
-        self.assertIn("mutating func takeLastCalls(", path)
+        self.assertIn("mutating func takeLastCalls(now: Date, activeStarts: [Date] = [])", path)
+        self.assertIn("var previousShown: String? = nil", path)
+        self.assertIn("var lotRecorded: Bool? = nil", path)
+        self.assertIn("guard lots == true else {", path)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("memory.lastCallDraw(on: day, hard: memory.hardDay == day)", plan)
         self.assertIn("guard memory.lots == true else { return nil }", plan)
+        self.assertIn("guard memory.lots == true,", plan)
         self.assertIn("V13Analytics.lastCallDrawn(lastRung.rung)", plan)
         self.assertIn("V13Analytics.lastCall(call)", plan)
         self.assertIn("let lastResults = memory.takeLastCalls(now: now)", plan)

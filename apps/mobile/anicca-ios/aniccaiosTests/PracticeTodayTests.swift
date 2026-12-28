@@ -133,14 +133,28 @@ final class PracticeTodayTests: XCTestCase {
         XCTAssertEqual(replaced.draw.line, "call.heavy", "a hard day declared after the normal draw still shows only the heavy line")
         XCTAssertEqual(replaced.draw.chance, 1.0)
         XCTAssertTrue(replaced.new)
+        XCTAssertNil(lateHeavy.lastShown?["call.teeth"], "the unshown normal line is rolled back from lastShown")
         XCTAssertEqual(lateHeavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw, replaced.draw, "the heavy line stays for the day")
+        let dayAfterHard = lateHeavy.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
+        XCTAssertEqual(dayAfterHard.draw.line, "call.teeth", "the rolled-back line stays unseen for the next day")
+        XCTAssertEqual(dayAfterHard.draw.chance, 1.0 / 5.0, accuracy: 1e-9, "five unseen lines remain after a hard day")
+        // Previously shown line displaced by a later hard day keeps its earlier date.
+        var priorRestored = ElderMemory()
+        for day in 1...6 {
+            _ = priorRestored.lastCallDraw(on: String(format: "2027-01-%02d", day), hard: false, shuffle: { $0 })
+        }
+        XCTAssertEqual(priorRestored.lastCallDraw(on: "2027-01-07", hard: false, shuffle: { $0 }).draw.line, "call.teeth")
+        _ = priorRestored.lastCallDraw(on: "2027-01-07", hard: true, shuffle: { $0 })
+        XCTAssertEqual(priorRestored.lastShown?["call.teeth"], "2027-01-01", "the prior shown date is restored")
+        XCTAssertEqual(priorRestored.lastCallDraw(on: "2027-01-08", hard: false, shuffle: { $0 }).draw.line, "call.teeth")
         var other = ElderMemory()
         XCTAssertEqual(other.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0.reversed() }).draw.line, "call.good", "the first order is drawn per person")
     }
 
-    func testTheLastCallKeepsTheLineTheChanceAndPracticeWithinTwoHours() {
+    func testTheLastCallKeepsTheLineTheChanceAndPracticeWithinTwoHours() throws {
         let fire = Date(timeIntervalSince1970: 1_800_000_000)
         var memory = ElderMemory()
+        memory.lots = true
         memory.lastCalls = [ElderMemory.Rung(at: fire, kind: "last", text: "call.teeth", minute: 1320, why: "last",
                                              lot: .init(id: "lot", sent: true, chance: 1))]
         memory.practise(at: fire.addingTimeInterval(3 * 3600), day: "2026-12-30", minute: 60, sat: true)
@@ -153,5 +167,41 @@ final class PracticeTodayTests: XCTestCase {
         XCTAssertEqual(taken.first?.lot?.chance, 1)
         XCTAssertEqual(taken.first?.practised, true)
         XCTAssertTrue(memory.lastCalls?.isEmpty ?? false, "the outcome is taken once")
+
+        // Revoking consent discards pending outcomes and re-enabling never brings old ones back.
+        var revoked = ElderMemory()
+        revoked.lots = true
+        revoked.lastCalls = [ElderMemory.Rung(at: fire, kind: "last", text: "call.bed", minute: 1320, why: "last",
+                                              lot: .init(id: "old", sent: true, chance: 0.2))]
+        revoked.lots = false
+        XCTAssertNil(revoked.lastCalls, "revoking consent clears pending last-call outcomes")
+        XCTAssertTrue(revoked.takeLastCalls(now: fire.addingTimeInterval(7200)).isEmpty)
+        revoked.lots = true
+        XCTAssertTrue(revoked.takeLastCalls(now: fire.addingTimeInterval(7200)).isEmpty, "re-enabling consent does not restore old outcomes")
+        // Decoded legacy LastDraw (without previousShown/lotRecorded) and persisted unconsented lastCalls are handled safely.
+        let legacyDraw = try JSONDecoder().decode(ElderMemory.LastDraw.self,
+                                                  from: Data(#"{"id":"old","line":"call.teeth","chance":0.5}"#.utf8))
+        XCTAssertNil(legacyDraw.previousShown)
+        XCTAssertNil(legacyDraw.lotRecorded)
+        var unconsented = ElderMemory()
+        unconsented.lastCalls = [ElderMemory.Rung(at: fire, kind: "last", text: "call.bed", minute: 1320, why: "last",
+                                                  lot: .init(id: "legacy", sent: true, chance: 0.2))]
+        XCTAssertTrue(unconsented.takeLastCalls(now: fire.addingTimeInterval(7200)).isEmpty)
+        XCTAssertNil(unconsented.lastCalls)
+
+        // A sitting started inside the two-hour window defers finalization until it ends.
+        var active = ElderMemory()
+        active.lots = true
+        active.lastCalls = [ElderMemory.Rung(at: fire, kind: "last", text: "call.sleepy", minute: 1320, why: "last",
+                                             lot: .init(id: "active", sent: true, chance: 0.25))]
+        let sittingStart = fire.addingTimeInterval(7190)
+        for offset in [0.0, 60.0, 120.0, 180.0, 240.0, 300.0] {
+            XCTAssertTrue(active.takeLastCalls(now: fire.addingTimeInterval(7200 + offset), activeStarts: [sittingStart]).isEmpty,
+                          "active sitting started within two hours holds outcome at +\(Int(offset))s")
+        }
+        active.practise(at: sittingStart, day: "2026-12-29", minute: 1439, sat: true)
+        let afterSit = active.takeLastCalls(now: fire.addingTimeInterval(7560), activeStarts: [])
+        XCTAssertEqual(afterSit.count, 1)
+        XCTAssertEqual(afterSit.first?.practised, true, "finishing the in-progress sitting counts as practised")
     }
 }

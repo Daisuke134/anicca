@@ -40,13 +40,6 @@ struct DailyWord: Codable, Equatable, Identifiable {
     }()
 }
 
-extension ElderLastCall {
-    /// 夜10時のひとことの文を、通知の形にする。
-    static func word(_ id: String) -> DailyWord? {
-        line(id).map { DailyWord(id: $0.id, theme: "last", ref: "", ja: $0.ja, en: $0.en, es: $0.es, fr: $0.fr, de: $0.de, ptBR: $0.ptBR) }
-    }
-}
-
 enum DailyWordTheme: String, CaseIterable, Codable, Identifiable {
     case worry, anger, regret, clinging, lonely, any
 
