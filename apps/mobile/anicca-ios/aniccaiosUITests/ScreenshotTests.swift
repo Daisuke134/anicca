@@ -473,6 +473,11 @@ final class OfflineScreensTests: XCTestCase {
                 RunLoop.current.run(until: Date().addingTimeInterval(3))
                 tap("elder-work-tap")
                 tap("elder-work-stop")
+                if scene == "fit" {
+                    XCTAssertTrue(element("elder-drift-foggy").waitForExistence(timeout: 10), "The question about drifting did not come.")
+                    shot("86-drift")
+                    tap("elder-drift-foggy")
+                }
                 XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
                 shot(end)
             }

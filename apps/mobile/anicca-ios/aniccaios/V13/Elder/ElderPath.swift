@@ -128,6 +128,8 @@ struct ElderMemory: Codable, Equatable {
     var recent: [ElderPlan.Did]?
     /// 「あなたに合っていく鐘」の、次の鐘までの秒。前の回の続きから始める。
     var bellWait: Double?
+    /// 気づきのワークのあと、何を聞く組か。一度だけくじで決めて、変えない。
+    var driftGroup: String?
 
     /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
     struct Draw: Codable, Equatable {
@@ -338,6 +340,16 @@ struct ElderNotices: Equatable {
 
     /// 次の合図までの秒。15〜35秒のどこか。
     static func wait(roll: Double) -> Double { 15 + 20 * roll }
+
+    /// それていた時のことを、どう聞くか。感じを聞く組、考えを聞く組、聞かない組をくらべる。
+    static let groups = ["feel", "think", "none"]
+    static func choices(_ group: String) -> [String] {
+        switch group {
+        case "feel": return ["foggy", "restless", "heavy", "unsure"]
+        case "think": return ["ahead", "past", "someone", "unsure"]
+        default: return []
+        }
+    }
 
     /// 人に合わせる時の、初めの秒。
     static let firstWait = 20.0

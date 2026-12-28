@@ -5026,5 +5026,113 @@
   "de": "Zeit bis zur nächsten Glocke",
   "pt-BR": "Tempo até o próximo sino",
   "ko": "다음 종이 울리기까지"
+ },
+ {
+  "id": "ui.drift.feel",
+  "face": "",
+  "ref": "",
+  "ja": "離れていた時、どんな感じだった？",
+  "en": "When your mind was away, how did it feel?",
+  "es": "Cuando la mente estaba lejos, ¿cómo se sentía?",
+  "fr": "Quand l’esprit était parti, c’était comment ?",
+  "de": "Als der Geist weg war, wie hat es sich angefühlt?",
+  "pt-BR": "Quando a mente estava longe, como era?",
+  "ko": "마음이 다른 데로 갔을 때, 어떤 느낌이었니?"
+ },
+ {
+  "id": "ui.drift.think",
+  "face": "",
+  "ref": "",
+  "ja": "離れていた時、何を考えていた？",
+  "en": "When your mind was away, what were you thinking about?",
+  "es": "Cuando la mente estaba lejos, ¿en qué pensabas?",
+  "fr": "Quand l’esprit était parti, à quoi pensais-tu ?",
+  "de": "Als der Geist weg war, woran hast du gedacht?",
+  "pt-BR": "Quando a mente estava longe, em que você pensava?",
+  "ko": "마음이 다른 데로 갔을 때, 무슨 생각을 하고 있었니?"
+ },
+ {
+  "id": "ui.drift.foggy",
+  "face": "",
+  "ref": "",
+  "ja": "ぼんやり",
+  "en": "Foggy",
+  "es": "Con niebla",
+  "fr": "Dans le flou",
+  "de": "Benebelt",
+  "pt-BR": "Meio nublado",
+  "ko": "멍했어"
+ },
+ {
+  "id": "ui.drift.restless",
+  "face": "",
+  "ref": "",
+  "ja": "そわそわ",
+  "en": "Restless",
+  "es": "Con inquietud",
+  "fr": "Agité",
+  "de": "Unruhig",
+  "pt-BR": "Com inquietação",
+  "ko": "안절부절못했어"
+ },
+ {
+  "id": "ui.drift.heavy",
+  "face": "",
+  "ref": "",
+  "ja": "重い",
+  "en": "Heavy",
+  "es": "Con peso",
+  "fr": "Lourd",
+  "de": "Schwer",
+  "pt-BR": "Com peso",
+  "ko": "마음이 무거웠어"
+ },
+ {
+  "id": "ui.drift.ahead",
+  "face": "",
+  "ref": "",
+  "ja": "これからのこと",
+  "en": "What comes next",
+  "es": "Lo que viene",
+  "fr": "Ce qui vient",
+  "de": "Was noch kommt",
+  "pt-BR": "O que vem depois",
+  "ko": "앞으로 일어날 일"
+ },
+ {
+  "id": "ui.drift.past",
+  "face": "",
+  "ref": "",
+  "ja": "前にあったこと",
+  "en": "What already happened",
+  "es": "Lo que ya pasó",
+  "fr": "Ce qui est passé",
+  "de": "Was schon war",
+  "pt-BR": "O que já passou",
+  "ko": "이미 지나간 일"
+ },
+ {
+  "id": "ui.drift.someone",
+  "face": "",
+  "ref": "",
+  "ja": "だれかのこと",
+  "en": "Someone",
+  "es": "En alguien",
+  "fr": "Quelqu’un",
+  "de": "An jemanden",
+  "pt-BR": "Em alguém",
+  "ko": "누군가에 대한 생각"
+ },
+ {
+  "id": "ui.drift.unsure",
+  "face": "",
+  "ref": "",
+  "ja": "わからない",
+  "en": "I do not know",
+  "es": "No lo sé",
+  "fr": "Je ne sais pas",
+  "de": "Ich weiß es nicht",
+  "pt-BR": "Não sei",
+  "ko": "잘 모르겠어"
  }
 ]

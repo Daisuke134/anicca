@@ -25,7 +25,9 @@ languages of the shipping practices intact. Count a practice as localized only
 when every script key and visible instruction is covered, including newly
 added standing and work exercises. The adaptive bell, delayed gong and interval
 label use the same Korean wording in the menu, practice and lock screen.
-Keep the user's exercise selection and the existing bell timing intact.
+Keep the user's exercise selection and the existing bell timing intact. When a
+practice asks how a wandering mind felt or what it was thinking about, show
+the prompt and all choices in Korean. Preserve the option to skip the prompt.
 
 Resolve ko and ko-KR to ko, and bundle Korean system strings. Use the Korean
 elder script, practice and record screens, share sheet copy and Premium steps.
