@@ -318,7 +318,8 @@ struct ElderJarView: View {
                 }
                 ElderJarArt(fill: jar.fill, falling: dropping && !landed && lit == nil)
                     // 札が一枚ふえる日は、長老の言葉が隠れないよう、絵を小さくする。最初の一滴の日は、札の文が長い。
-                    .frame(maxWidth: progress.mend != nil || asksGoal || glad ? (firstDrop ? 100 : 140) : 200 + CGFloat(min(jar.size, 6)) * 14)
+                    // ほかの日も、「友だちに見せる」ボタンの分だけ場所が狭い。
+                    .frame(maxWidth: progress.mend != nil || asksGoal || glad ? (firstDrop ? 100 : 140) : 130 + CGFloat(min(jar.size, 6)) * 10)
             }
             VStack(spacing: AstryxTokens.space.s0) {
                 Text("\(shown)").font(ElderFont.huge).elderThick(1.3).modifier(ElderPop(value: landed))

@@ -416,6 +416,7 @@ struct ElderRoomView: View {
                     $0.worry = "blame"
                     $0.hardDay = nil
                     $0.relief = nil
+                    $0.timesDay = nil // the scene before this one asks about the times, and only one thing is asked a day
                 }
                 askIfDue(phase)
             #endif
