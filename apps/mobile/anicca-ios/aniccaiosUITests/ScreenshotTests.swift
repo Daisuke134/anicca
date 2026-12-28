@@ -285,6 +285,8 @@ final class OfflineScreensTests: XCTestCase {
     @MainActor
     func testScreens() throws {
         continueAfterFailure = false
+        // More than fifty screens, with the sermons at their own speed. Xcode stops a test after ten minutes otherwise.
+        executionTimeAllowance = 1200
         guard let lang = ProcessInfo.processInfo.environment["ANICCA_SCREENS_LOCALE"],
               let said = Self.walked[lang] else {
             throw XCTSkip("Screen capture requires a fresh simulator and an explicit locale.")
