@@ -47,10 +47,11 @@ class ElderRenewalDayTests(unittest.TestCase):
             subprocess.run(["swiftc", main, "-o", exe], check=True)
             subprocess.run([exe], check=True)
 
-
-if __name__ == "__main__":
-    unittest.main()
     def test_notice_and_first_page_read_the_same_plan(self):
         source = SOURCE.read_text()
         self.assertNotIn("active.values.first", source)
         self.assertEqual(source.count("info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew"), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
