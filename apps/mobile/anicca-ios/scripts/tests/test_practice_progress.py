@@ -138,10 +138,9 @@ enum V13Analytics {
 enum ElderRecord {
     static var date = ""
     static func dayKey() -> String { date }
-    static func showOutside(_ days: [String: PracticeLog.Day]) {}
 ''' + record[record.index("    private static func log()"):record.index("    var day:")] + record[
-            record.index("    static func practice("):record.index("    static func remember(")
-        ] + "\n}\n" + record[record.index("extension ElderMemory {"):] + r'''
+            record.index("    static func practice("):record.index("        showOutside(log.days)", record.index("    static func practice("))
+        ] + "    }\n}\n" + record[record.index("extension ElderMemory {"):] + r'''
 func save(_ day: Int) {
     ElderRecord.date = String(format: "2026-12-%02d", day)
     ElderRecord.practice {
