@@ -1,7 +1,7 @@
-"""Speak the elder in the app and in new videos: ``python3 app_voice.py ja|en|es|fr|de|pt-BR IN.json OUT``. IN.json is ``{"name": "text"}``.
+"""Reproduce the earlier voice: ``python3 app_voice.py ja|en|es|fr|de|pt-BR IN.json OUT``. IN.json is ``{"name": "text"}``.
 
-The founder decided on 2026-12-25: the app and every new video use the first old monk (this file). The small mascot
-(voice.py) is liked too and stays; videos already scheduled with it go out. Japanese is VOICEVOX speaker 53, credited in the app menu as "VOICEVOX:麒ヶ島宗麟"; run its engine
+This script reproduces the earlier monk for comparisons. Keep its output separate from the current
+app narration. The Japanese comparison uses VOICEVOX speaker 53 (VOICEVOX:麒ヶ島宗麟). Start the engine
 on port 50021 first. The other languages are the same monk: cloned with Qwen3-TTS (Apache-2.0) from voices/app-en.flac, a voice designed from a
 written description and not copied from a person. Needs ffmpeg. Existing files in OUT are kept, so a stopped run goes on.
 """
