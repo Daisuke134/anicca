@@ -73,7 +73,7 @@ test("the marketing destination SSOT fixes every retained route and every non-ta
 test("the primary English Anicca profiles keep distinct App Store campaign tokens", () => {
   const contract = loadMarketingDestinationContract(CONTRACT);
   const tokenByHandle = Object.fromEntries(
-    ["@anicca.en", "@aniccaaffirmation", "@anicca-ai"].map((handle) => {
+    ["@anicca.en", "@aniccaaffirmation", "@aniccakk"].map((handle) => {
       const target = contract.targets.find((row) => row.native_handle === handle);
       assert.ok(target, `${handle} must be a retained Anicca destination`);
       return [handle, target.app_store_campaign_token];
@@ -82,7 +82,7 @@ test("the primary English Anicca profiles keep distinct App Store campaign token
   assert.deepEqual(tokenByHandle, {
     "@anicca.en": "anicca-ios_ig_anicca-en_en",
     "@aniccaaffirmation": "anicca-ios_tt_aniccaaff_en",
-    "@anicca-ai": "anicca-ios_youtube_en",
+    "@aniccakk": "anicca-ios_youtube_en",
   });
 
   const duplicate = JSON.parse(fs.readFileSync(CONTRACT, "utf8"));
