@@ -179,9 +179,9 @@ struct V13MenuSheet: View {
                     .accessibilityIdentifier("v13-menu-proactive")
                     Button { showDailyWords = true } label: {
                         Label(L10n.t6(
-                            ja: "毎日のひとこと（テーマと時刻）", en: "Daily word (theme and time)",
-                            es: "Palabra del día (tema y hora)", fr: "Mot du jour (thème et heure)",
-                            de: "Wort des Tages (Thema und Uhrzeit)", ptBR: "Palavra do dia (tema e horário)"),
+                            ja: "毎日のひとこと", en: "Daily word",
+                            es: "Palabra del día", fr: "Mot du jour",
+                            de: "Wort des Tages", ptBR: "Palavra do dia"),
                               systemImage: "text.bubble")
                     }
                     .disabled(!proactive)
