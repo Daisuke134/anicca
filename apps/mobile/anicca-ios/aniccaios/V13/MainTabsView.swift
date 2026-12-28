@@ -116,6 +116,7 @@ struct GrowthView: View {
 
 struct PracticeLog {
     static let minuteTotals = [0, 15, 30, 60]
+    static let onePracticeSuffix = ".onePractice"
 
     struct Day: Codable, Equatable {
         var precepts: [Int: Bool] = [:]
@@ -147,6 +148,7 @@ struct PracticeLog {
         if let key = storageKey(for: owner) {
             defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: key + ".closed")
+            defaults.removeObject(forKey: key + onePracticeSuffix)
             ElderMemory.erase(for: owner, defaults: defaults)
         }
     }

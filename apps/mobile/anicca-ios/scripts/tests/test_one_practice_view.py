@@ -1,0 +1,25 @@
+"""Source checks for the local, opt-in SwiftUI entry. Day rules run in Swift tests."""
+from pathlib import Path
+import unittest
+
+
+class OnePracticeViewTests(unittest.TestCase):
+    def test_local_review(self):
+        path = Path(__file__).resolve().parents[2] / "aniccaios/V13/Elder/OnePracticeView.swift"
+        self.assertTrue(path.exists(), "missing local review screen")
+        view = path.read_text()
+        self.assertIn("@ObservedObject private var account = AppState.shared", view)
+        self.assertIn("switch store.state", view)
+        for forbidden in ("Analytics", "URLSession", "ReminderPlanner", "NavigationStack", "NavigationLink"):
+            self.assertNotIn(forbidden, view)
+        self.assertLess(view.index("Words.consent"), view.index("store.start("))
+        self.assertLess(view.index("questionDay(at:"), view.index("else if let day = practice.cueDay("))
+        self.assertLess(view.index("interval.start"), view.index("Words.question("))
+        self.assertLess(view.index("interval.end"), view.index("Words.question("))
+        self.assertRegex(view, r"(?s)Words\.cue\(.*?\.onAppear\s*\{.*?markShown\(")
+        self.assertIn("answer(answer, id: practice.id, day: day, now: Date())", view)
+        self.assertLess(view.index(".confirmationDialog("), view.index("store.erase()"))
+
+
+if __name__ == "__main__":
+    unittest.main()
