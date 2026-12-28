@@ -268,7 +268,7 @@ def audit_id_binding_join_rate(
     """Audit 1-to-1 (person_id, case_id) binding across decision -> delivery -> open -> action/benefit.
 
     Strictly separates `treatment_assigned=True` vs `no_send` control (`treatment_assigned=False`),
-    excludes `is_synthetic=True` and people with any `consent_revoked` event, and flags orphan outcome
+    excludes synthetic and non-consenting cases, honors person-wide revocation, and flags orphan outcome
     events that fail to join any recorded decision (e.g. broken push/social ID plumbing).
     """
     journal_path = Path(path)
@@ -308,10 +308,15 @@ def audit_id_binding_join_rate(
             decisions[key] = row
 
     revoked_excluded = 0
-    for key in list(decisions.keys()):
+    no_consent_keys = set()
+    for key, decision in list(decisions.items()):
+        consent = decision.get('consent')
         if key[0] in revoked_people:
-            decisions.pop(key, None)
+            del decisions[key]
             revoked_excluded += 1
+        elif not isinstance(consent, dict) or consent.get('research_data') is not True:
+            del decisions[key]
+            no_consent_keys.add(key)
 
     treated_keys = {k for k, d in decisions.items() if d.get('treatment_assigned') is True}
     no_send_keys = {k for k, d in decisions.items() if d.get('treatment_assigned') is False}
@@ -326,6 +331,8 @@ def audit_id_binding_join_rate(
     for key, ev in events:
         if key[0] in revoked_people:
             revoked_excluded += 1
+            continue
+        if key in no_consent_keys:
             continue
         decision = decisions.get(key)
         if decision is None:
@@ -376,4 +383,5 @@ def audit_id_binding_join_rate(
         'out_of_window_events': out_of_window_events,
         'synthetic_excluded': synthetic_excluded,
         'revoked_excluded': revoked_excluded,
+        'excluded_no_consent': len(no_consent_keys),
     }

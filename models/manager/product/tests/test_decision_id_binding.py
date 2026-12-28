@@ -136,6 +136,31 @@ class TestDecisionIdBinding(unittest.TestCase):
                 self.assertEqual(report['opened_count'], 0)
                 self.assertEqual(report['action_or_relief_count'], 0)
 
+    def test_declined_cases_and_their_events_stay_out_of_binding_and_orphan_rates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / 'journal.jsonl'
+            t = 1700000010.0
+            for rid, case, sent in (('a', 'declined', True), ('b', 'control', False)):
+                body = _decision_body(rid * 64, case, treatment_assigned=sent)
+                body['record']['consent']['research_data'] = False
+                ingest(journal, 'u1', body)
+            ingest(journal, 'u1', _event_body('c' * 64, 'declined', 'notification_delivered', t))
+            ingest(journal, 'u1', _event_body('d' * 64, 'declined', 'notification_opened', t))
+            ingest(journal, 'u1', _event_body('e' * 64, 'control', 'completed_step', t))
+            ingest(journal, 'u1', _decision_body('f' * 64, 'allowed'))
+            ingest(journal, 'u1', _event_body('1' * 64, 'allowed', 'notification_delivered', t))
+            ingest(journal, 'u1', _event_body('2' * 64, 'unknown', 'app_opened', t))
+
+            report = audit_id_binding_join_rate(journal)
+            self.assertEqual(report['treated_decisions'], 1)
+            self.assertEqual(report['delivered_count'], 1)
+            self.assertEqual(report['opened_count'], 0)
+            self.assertEqual(report['no_send_control_decisions'], 0)
+            self.assertEqual(report['no_send_action_or_relief_count'], 0)
+            self.assertEqual(report['orphan_events'], 1)
+            self.assertEqual(report['orphan_event_rate'], 0.5)
+            self.assertEqual(report['excluded_no_consent'], 2)
+
     def test_withdrawal_excludes_the_person_across_cases(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             journal = Path(tmp) / 'journal.jsonl'
