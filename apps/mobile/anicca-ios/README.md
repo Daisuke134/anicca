@@ -151,6 +151,14 @@ purchase/paid-entitlement restoration. Maestro requires Java 17 or newer.
 
 ## When a Mac is unavailable
 
+GitHub runs at most five Macs at a time for the whole account, on the free and the
+Pro plan alike. So one app change asks for two: the walk (one build, then Japanese
+and English) and the build with the unit tests. `test_mac_retry.py` fails if a change
+asks for more. Collect fixes and push once; every push starts both again.
+
+`.github/workflows/mac-ticket.yml` asks again when the walk has waited five minutes
+without a Mac while fewer than five of this repository's Macs are running.
+
 `.github/workflows/mac-retry.yml` can retry a failed walk, build, or Maestro
 run up to nine times. It reads the complete job list for that attempt.
 Every job other than a success or a skip must be a cancelled macOS job

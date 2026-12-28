@@ -1,0 +1,57 @@
+name: Ask again when a Mac request is left behind
+
+# A request for a macos-15 machine can sit while newer requests are served: 21 of the 96 long waits on 2026-12-26/28.
+# One that had waited 14 minutes got a Mac 3 seconds after it was asked for again. So ask again after five minutes,
+# but only when the account still has a free place, and never while a test is running.
+on:
+  workflow_run:
+    workflows: ['Anicca elder walk']
+    types: [requested]
+
+permissions:
+  actions: write
+
+jobs:
+  ask:
+    if: github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: repos/${{ github.repository }}/actions
+      ID: ${{ github.event.workflow_run.id }}
+      WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      EVENT: ${{ github.event.workflow_run.event }}
+    steps:
+      - run: |
+          state() { gh api "$REPO/runs/$ID" --jq .status; }
+          # A newer commit cancels this run on purpose. That one must stay cancelled.
+          newest() {
+            [ "$(gh api -X GET "$REPO/workflows/$WORKFLOW/runs" -f branch="$BRANCH" -f event="$EVENT" -f per_page=1 --jq '.workflow_runs[0].id')" = "$ID" ]
+          }
+          macs_running() {
+            for run in $(gh api "$REPO/runs?status=in_progress&per_page=100" --jq '.workflow_runs[].id'); do
+              gh api "$REPO/runs/$run/jobs?per_page=100" --jq '.jobs[] | select(.status == "in_progress" and any(.labels[]?; startswith("macos-"))) | .id'
+            done | wc -l
+          }
+          asked=0
+          for _ in $(seq 90); do
+            sleep 60
+            [ "$(state)" != completed ] || exit 0
+            # left: every Mac job still waits, the newest for over five minutes. got: at least one has started.
+            mac=$(gh api "$REPO/runs/$ID/jobs?per_page=100" --jq '
+              [.jobs[] | select(any(.labels[]?; startswith("macos-")))] |
+              if length == 0 then "none"
+              elif any(.[]; .status != "queued") then "got"
+              elif all(.[]; now - (.created_at | fromdate) > 300) then "left"
+              else "waiting" end')
+            [ "$mac" != got ] || exit 0
+            [ "$mac" = left ] && [ "$(macs_running)" -lt 5 ] && newest || continue
+            asked=$((asked + 1)); [ "$asked" -le 8 ] || exit 0
+            echo "No Mac after five minutes, and a place is free. Asking again ($asked)."
+            gh api -X POST "$REPO/runs/$ID/cancel" || continue
+            for _ in $(seq 24); do [ "$(state)" != completed ] || break; sleep 5; done
+            newest || exit 0
+            gh api -X POST "$REPO/runs/$ID/rerun-failed-jobs"
+          done
