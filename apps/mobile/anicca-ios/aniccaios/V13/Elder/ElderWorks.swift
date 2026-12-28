@@ -97,9 +97,11 @@ struct ElderWorkView: View {
                 ForEach(Array(marks.enumerated()), id: \.offset) { beat, mark in
                     if let speed = speeds[beat] {
                         Capsule().fill(mark == .late ? ElderInk.words : ElderInk.lamp)
+                            .frame(maxWidth: AstryxTokens.space.s5)
                             .frame(height: high * (0.08 + 0.92 * min(1, max(0, Double(speed)) / 1500)))
                     } else {
-                        Capsule().strokeBorder(ElderInk.soft, style: StrokeStyle(lineWidth: 1, dash: [3])).frame(height: high)
+                        Capsule().strokeBorder(ElderInk.soft, style: StrokeStyle(lineWidth: 1, dash: [3]))
+                            .frame(maxWidth: AstryxTokens.space.s5).frame(height: high)
                     }
                 }
             }

@@ -274,9 +274,9 @@ struct ElderBeats: Equatable {
     /// 音ごとの速さ（ミリ秒）。押せなかった音は nil、音より先に押した時は0より小さい。
     func speeds(_ count: Int) -> [Int?] { (0..<count).map { taps[$0].map { Int(($0 * 1000).rounded()) } } }
 
-    /// いつもより0.3秒おくれたら「おくれた」。ただし0.7秒までは、おくれにしない。
+    /// いつもより0.3秒おくれたら「おくれた」。ただし0.7秒までは、おくれにしない。1.3秒をすぎたら、いつも遅い人でもおくれ。
     func marks(_ count: Int) -> [Mark] {
-        let limit = max(0.7, usual + 0.3)
+        let limit = max(0.7, min(usual, 1) + 0.3)
         return (0..<count).map { beat in taps[beat].map { $0 > limit ? .late : .now } ?? .missed }
     }
 }
