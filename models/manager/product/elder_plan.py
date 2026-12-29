@@ -16,7 +16,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -226,6 +226,22 @@ def chat_model(base_url, model, api_key, timeout=25, *, elder=False):
     return ask
 
 
+class PlanRefused(ValueError):
+    """Only the fixed step may enter the server log."""
+
+    def __init__(self, step, reason):
+        super().__init__(reason)
+        self.step = step
+
+
+@contextmanager
+def _plan_step(step):
+    try:
+        yield
+    except (ValueError, KeyError, TypeError) as error:
+        raise PlanRefused(step, str(error)) from error
+
+
 class ElderDays:
     """One plan a person a day, and a limit for everybody together, so the cost is known before the day starts."""
 
@@ -250,12 +266,13 @@ class ElderDays:
             if require_active is not None:
                 require_active()
             weekly = isinstance(body, dict) and 'week' in body
-            if weekly:
-                question = week_prompt(body)
-            else:
-                known = clean_known(body)
-                if known['hard']:
-                    raise ValueError('a hard day is kept on the phone')
+            with _plan_step('request'):
+                if weekly:
+                    question = week_prompt(body)
+                else:
+                    known = clean_known(body)
+                    if known['hard']:
+                        raise ValueError('a hard day is kept on the phone')
             now = self.clock()
             offset = body.get('utc_offset', 0)
             day = int((now + offset * 60) // 86400)
@@ -266,15 +283,16 @@ class ElderDays:
             # A week holds the slot until both the original and current local calendars have advanced.
             week = db.execute("SELECT day, plan FROM plans WHERE owner = ? AND plan GLOB 'week:*' "
                               "ORDER BY day DESC LIMIT 1", (owner,)).fetchone()
-            if week:
-                first, stored = week
-                _, original_offset, locale, answer = stored.split(':', 3)
-                original_day = int((now + int(original_offset) * 60) // 86400)
-                if min(day, original_day) < first + 7:
-                    if (weekly and day == original_day == first and language == locale
-                            and not answer.startswith('pending:')):
-                        return week_reply(answer, start=start, language=language)
-                    raise OSError('week already reserved')
+            with _plan_step('stored'):
+                if week:
+                    first, stored = week
+                    _, original_offset, locale, answer = stored.split(':', 3)
+                    original_day = int((now + int(original_offset) * 60) // 86400)
+                    if min(day, original_day) < first + 7:
+                        if (weekly and day == original_day == first and language == locale
+                                and not answer.startswith('pending:')):
+                            return week_reply(answer, start=start, language=language)
+                        raise OSError('week already reserved')
             if weekly:
                 # Daily reservations lack an offset. Wait until their date ends even at UTC-14.
                 earliest_day = int((now - 840 * 60) // 86400)
@@ -284,12 +302,13 @@ class ElderDays:
             else:
                 row = db.execute('SELECT plan FROM plans WHERE owner = ? AND day = ?', (owner, day)).fetchone()
             if not weekly and row and row[0] and not row[0].startswith('pending:'):
-                plan = json.loads(row[0])
-                # Stored bells use minutes. Reapply the same checks as new proposals, without paying twice.
-                bells = [dict(time=clock(b['minute']), text=b['text']) for b in plan['bells']]
-                if check({**plan, 'bells': bells}, known):
-                    raise ValueError('stored plan no longer fits')
-                return plan
+                with _plan_step('stored'):
+                    plan = json.loads(row[0])
+                    # Stored bells use minutes. Reapply the same checks as new proposals, without paying twice.
+                    bells = [dict(time=clock(b['minute']), text=b['text']) for b in plan['bells']]
+                    if check({**plan, 'bells': bells}, known):
+                        raise ValueError('stored plan no longer fits')
+                    return plan
             usage = db.execute('SELECT used FROM daily_usage WHERE utc_day = ?', (utc_day,)).fetchone()
             if row or (usage[0] if usage else 0) >= self.daily_limit:
                 raise OSError('no more plans today')
@@ -299,24 +318,25 @@ class ElderDays:
             db.execute('INSERT INTO plans VALUES (?, ?, ?)', (owner, day, reservation))
             db.execute('INSERT INTO daily_usage VALUES (?, 1) ON CONFLICT(utc_day) DO UPDATE SET used = used + 1',
                        (utc_day,))
-        if weekly:
-            plan = week_reply(self.planner.ask(question), start=start, language=language)
-            stored = prefix + json.dumps({'sermons': plan['sermons']})
-        else:
-            plan = self.planner(body)
-            stored = json.dumps(plan, ensure_ascii=False)
+        with _plan_step('generation'):
+            if weekly:
+                plan = week_reply(self.planner.ask(question), start=start, language=language)
+                stored = prefix + json.dumps({'sermons': plan['sermons']})
+            else:
+                plan = self.planner(body)
+                stored = json.dumps(plan, ensure_ascii=False)
         with closing(self.connect()) as db, db:
             if weekly:
                 db.execute('BEGIN IMMEDIATE')
                 if require_active is not None:
                     require_active()
                 if int((self.clock() + offset * 60) // 86400) != day:
-                    raise ValueError('local day changed')
+                    raise PlanRefused('local_day', 'local day changed')
             # Erasure can be followed by a new reservation for the same person and day.
             saved = db.execute('UPDATE plans SET plan = ? WHERE owner = ? AND day = ? AND plan = ?',
                                (stored, owner, day, reservation))
             if saved.rowcount != 1:
-                raise ValueError('reservation no longer active')
+                raise PlanRefused('reservation', 'reservation no longer active')
             db.execute('DELETE FROM plans WHERE day < ?', (day - 30,))
         return plan
 

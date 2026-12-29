@@ -294,6 +294,31 @@ class ElderDaysTest(unittest.TestCase):
         app = create_app(self.path / 'store.sqlite', b'k' * 32, 'token', elder=elder)
         return TestClient(app, headers={'Authorization': 'Bearer token', 'X-Manager-Subject': 'someone'})
 
+    def test_422_records_only_the_kind_and_step_once_per_request(self):
+        days = self.days()
+        phone = self.local_phone(days)
+        route = '/manager/elder-plan'
+
+        def refused(kind, step, **kwargs):
+            with self.assertLogs('uvicorn.error', 'INFO') as seen:
+                result = phone.post(route, **kwargs)
+            self.assertEqual((result.status_code, result.json()), (422, {'detail': 'no plan'}))
+            self.assertEqual([r.getMessage() for r in seen.records],
+                             [f'manager_elder_plan status=422 kind={kind} stage={step}'])
+
+        refused('unknown', 'request', content=b'private input')
+        refused('weekly', 'request', json={'week': 'private input'})
+        refused('daily', 'request', json={**KNOWN, 'hard': True})
+        self.assertFalse(self.asked)
+        self.assertEqual(phone.post(route, json=KNOWN).status_code, 200)
+        refused('daily', 'stored', json={**KNOWN, 'told': ['tortoise']})
+        self.assertEqual(len(self.asked), 1)
+        self.now += 86400
+        with patch.object(days.planner, 'ask', side_effect=KeyError('private generation')):
+            refused('daily', 'generation', json=KNOWN)
+        with self.assertNoLogs('uvicorn.error', 'INFO'):
+            self.assertEqual(phone.post(route, json=KNOWN).status_code, 503)
+
     def test_account_deletion_also_clears_the_disabled_planner(self):
         days = ElderDays(self.path / 'store.sqlite.elder.sqlite',
                          ElderPlanner(answers(json.dumps(PLAN)), 'm'))
