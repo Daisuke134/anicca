@@ -19,8 +19,14 @@ suite=aniccaiosUITests/PaywallStoreKitScreenshotTests
 if [ "${PAYWALL_TEST:-}" = prices ]; then
   tests=("-only-testing:$suite/testPaywallStoreKitScreenshotJA"
          "-only-testing:$suite/testPaywallStoreKitScreenshotEN")
+elif [ -z "${PAYWALL_TEST:-}" ]; then
+  tests=("-only-testing:$suite" "-skip-testing:$suite/testTrialPurchaseShowsItsDays")
 else
-  tests=("-only-testing:$suite${PAYWALL_TEST:+/$PAYWALL_TEST}")
+  if [ "$PAYWALL_TEST" = testTrialPurchaseShowsItsDays ] && [ -z "${TEST_RUNNER_ANICCA_STOREKIT_TEST_USER_ID:-}" ]; then
+    echo "StoreKit trial needs the dedicated RevenueCat test identity." >&2
+    exit 2
+  fi
+  tests=("-only-testing:$suite/$PAYWALL_TEST")
 fi
 
 SIM="${SIMULATOR_NAME:-}"
