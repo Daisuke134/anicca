@@ -624,9 +624,11 @@ final class OfflineScreensTests: XCTestCase {
         tap("paywall-close-button")
         XCTAssertTrue(element("paywall-close-button").waitForNonExistence(timeout: 15), "The plans cannot be left without paying.")
 
-        // A plain start leads to the elder's room. The menu reaches its last rows and leads back.
+        // The elder's room. The menu reaches its last rows and leads back.
+        // testScreens runs first on the same simulator and leaves a person on their 30th day, who is met by a milestone and not by the room.
+        // "home" is no made scene: it only keeps milestones away.
         app.terminate()
-        app.launchArguments = base
+        app.launchArguments = base + ["-elderScene", "home"]
         app.launch()
         if element("elder-start-voice").waitForExistence(timeout: 10) { ElderFirstMinute.pass(app) }
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 60), "The elder's room did not open.")
