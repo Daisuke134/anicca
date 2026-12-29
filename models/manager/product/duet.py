@@ -171,26 +171,33 @@ def safe_crisis_contact(line):
     hotline = re.search(r'(?:こころ|心|精神)(?:の)?(?:健康)?相談(?:室|窓口|電話|ダイヤル|センター|所)|'
                         r'(?:危機|緊急|自殺|自傷|救急)(?:予防|防止|支援)?(?:相談|ダイヤル|窓口|センター|ホットライン)|'
                         r'(?<!通報)(?:ホットライン|ヘルプライン)', compact)
-    short = re.search(r'(?<!\d)(?:11[09]|112|911|988|[#♯]\d{3,5})(?!\d|ページ|人|日|円|分|時|年|個|件|回)', compact)
-    phone = re.search(r'(?:\d[-‐‑–—−ー()・./]*){9,}', compact)
+    phone = re.compile(r'(?:\d[-‐‑–—−ー()・./]*){9,}')
+    codes = phone.sub(' ', compact)
+    short = re.search(r'(?<!\d)(?:11[09]|112|911|988|[#♯]\d{3,5})(?!\d|ページ|人|日|円|分|時|年|個|件|回)', codes)
     schedule = r'(?:[\d一二三四五六七八九十]{1,4}(?:時|h|:\d\d)|夜間|終日|無休|朝から|平日|土日|曜日|祝日|受付中|いつでも)'
     service = re.search(r'救急|緊急|自殺|自傷|危機|相談窓口|通報', compact)
     call = re.search(r'電話|かけて|ダイヤル|連絡|発信|通話', compact)
-    directed = short and re.match(r'(?:番)?(?:へ|に通報|にかけ|を呼)', compact[short.end():])
-    if not (named or directed or (hotline and re.search(schedule, compact, re.I))
-            or ((short or phone) and (service or hotline or call))):
+    directed = short and re.match(r'(?:番)?(?:へ(?:[。！!]|$)|に通報|にかけ|を呼)', codes[short.end():])
+    recommend = re.search(r'電話(?:し|を|へ|に)|かけ|つなが|連絡|相談|頼っ|利用|今すぐ|無料', compact)
+    if not (directed or (short and (service or hotline or call))
+            or (named and recommend)
+            or ((named or hotline) and re.search(schedule, compact, re.I))
+            or (phone.search(compact) and (named or service or hotline))):
         return line
 
     guidance = ('身の危険があるときは、今すぐ今いる地域の緊急通報先に連絡してください。'
                 '自分で連絡できなければ、近くの人に頼んでください。')
     # Drop whole contact sentences, including hours and continuation lines.
     sentences = re.split(r'(?<=[。！？])|\n', line)
-    return guidance + ''.join(
+    result = guidance + ''.join(
         s.strip() for s in sentences
         if s.endswith(('。', '！', '？')) and s.count('「') == s.count('」')
         and not re.search(schedule + r'|[\d#♯]|電話|ダイヤル|ライン|連絡|相談|窓口|通報|受付|SOS|無料|時間|夜間|無休|そこへ|こちらへ|つなが|かけて|://',
                          re.sub(r'[\s\u200b\u2060\ufeff]+', '', unicodedata.normalize('NFKC', s)), re.I)
     )
+    if len(line) <= 360 < len(result):
+        return result[:max(result.rfind(mark, 0, 360) for mark in '。！？') + 1]
+    return result
 
 
 def delivery(raw, mode, typed, model, scene=None):
