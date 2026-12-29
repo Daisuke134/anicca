@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from pathlib import Path
 
 from .psych101_choice_bench import (
     CHOICE_RE, ChoiceCase, _norm, _paired_results, baseline_predictions, cases_from_rows,
@@ -127,20 +128,32 @@ def summarize(cases: list[ChoiceCase], preds: list[str]) -> dict:
     }
 
 
+def matches_archive(run: dict, archive: dict) -> bool:
+    """Use only measurements with unchanged semantics across protocol versions."""
+    return all(run[k] == archive[k] for k in (
+        "n_train", "score", "last_choice_repeat", "by_experiment", "misses",
+    ))
+
+
 def run() -> dict:
     import sklearn
 
-    rows, provenance = fetch_sample_rows()
+    from .psych101_blind_sequence import SOURCE
+
+    rows, provenance = fetch_sample_rows(url=SOURCE)
     verify_sample(provenance)
     held = cases_from_rows(rows, n=500, seed=0)
     train = split_rows(rows, held)
     model = fit(train)
     results = summarize(held, [predict(model, c.context) for c in held])
+    results["n_train"] = len(train)
+    archive = Path(__file__).parent / "results" / "psych101_history_2026-12-14.json"
     return {
+        "matches_archive": matches_archive(results, json.loads(archive.read_text())),
         "suite": "real_psych101_500", "is_synthetic": False,
         "arm": "history_extra_trees_v1", "sklearn": sklearn.__version__,
         "scope": "unsealed development rows; same studies possible; no LLM or intervention claim",
-        "n_train": len(train), "provenance": provenance, **results,
+        "provenance": provenance, **results,
     }
 
 
