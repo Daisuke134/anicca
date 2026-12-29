@@ -25,25 +25,45 @@ NEGATIVE_EVENTS = {'skipped', 'dismissed', 'thumbs_down'}
 DELIVERY_EVENTS = {'notification_delivered', 'shown'}
 
 
-def reaction_label(decision, now):
-    """Reaction label rule v0.1 (anicca-ops #1385). Returns (label, label_basis).
+def _eligible_observations(decision, now):
+    start = decision['decision_point_at']
+    cutoff = min(now, start + WINDOW_SEC)
+    observed = [o for o in decision['observations']
+                if o.get('in_window') is True and type(o.get('observed_at')) in (int, float)
+                and start <= o['observed_at'] <= cutoff]
+    if 'push_state' not in decision.get('context', {}):
+        return observed
+    if decision.get('send') is not True:
+        return []
+    observed = [o for o in observed if o['event'] != 'notification_delivered' or o.get('origin') == 'sender']
+    # APNs acceptance is a handoff, not proof of display. Callback order can differ.
+    receipt = min((o['observed_at'] for o in observed if o['event'] == 'notification_delivered'),
+                  default=None)
+    if receipt is None:
+        return []
+    return [o for o in observed if o['observed_at'] >= receipt]
 
-    None means the row is not used for learning (window still open, or delivery unconfirmed).
-    """
-    observations = decision['observations']
-    in_window = {o['event'] for o in observations if o['in_window']}
-    delivered = any(o['event'] == 'notification_delivered' for o in observations)
+
+def reaction_label(decision, now):
+    """Sender reactions require a verified handoff. App-only cases use the assignment window."""
+    return _reaction_label(_eligible_observations(decision, now), decision['decision_point_at'], now)
+
+
+def _reaction_label(observations, start, now):
+    if not observations:
+        return None, 'delivery_unconfirmed'
+    in_window = {o['event'] for o in observations}
     if 'responded' in in_window:
         return 1.0, 'responded_in_window'
     if in_window & ENGAGED:
         return 0.5, 'engaged_in_window'
-    if 'skipped' in in_window and delivered:
+    if 'notification_delivered' not in in_window:
+        return None, 'delivery_unconfirmed'
+    if 'skipped' in in_window:
         return 0.0, 'skipped_after_delivery'
-    if delivered:
-        if now >= decision['decision_point_at'] + WINDOW_SEC:
-            return 0.0, 'no_reaction_after_delivery'
-        return None, 'window_open'
-    return None, 'delivery_unconfirmed'
+    if now >= start + WINDOW_SEC:
+        return 0.0, 'no_reaction_after_delivery'
+    return None, 'window_open'
 
 
 def export_cases(path, now=None):
@@ -54,14 +74,18 @@ def export_cases(path, now=None):
             row = decision.get('managerbench_case')
             if row is None:
                 continue  # Legacy rows lack the new conditioning/provenance contract.
-            for observation in decision['observations']:
-                if observation['in_window']:
-                    event = observation['event']
-                    row['response'][event] = True
-                    stamp = datetime.fromtimestamp(observation['observed_at'], timezone.utc).isoformat(timespec='seconds')
-                    key = event + '_at'
-                    row['response'][key] = min(row['response'].get(key, stamp), stamp)
-            row['label'], row['label_basis'] = reaction_label(decision, now)
+            start = decision['decision_point_at']
+            if start > now:
+                continue
+            observations = _eligible_observations(decision, now)
+            row['response'] = {}
+            for observation in observations:
+                event = observation['event']
+                row['response'][event] = True
+                stamp = datetime.fromtimestamp(observation['observed_at'], timezone.utc).isoformat(timespec='seconds')
+                key = event + '_at'
+                row['response'][key] = min(row['response'].get(key, stamp), stamp)
+            row['label'], row['label_basis'] = _reaction_label(observations, start, now)
             yield row
 
 
@@ -84,18 +108,18 @@ def _v2_outcome(decision, events, now, window_sec):
 
     # Preserve the assignment-based endpoint for both arms, even if delivery
     # failed. If the latest score predates delivery, all earlier ones do too.
-    latest = max(
-        (e for e in in_window if e['event'] == 'benefit_check'
-         and type(e.get('benefit_score')) in (int, float) and 0 <= e['benefit_score'] <= 1),
-        key=lambda e: e['observed_at'], default=None,
-    )
-    score = float(latest['benefit_score']) if latest else None
-    exposed = delivered_at is not None and latest is not None and latest['observed_at'] >= delivered_at
+    ratings = [e for e in in_window if e['event'] == 'benefit_check'
+               and type(e.get('benefit_score')) in (int, float) and 0 <= e['benefit_score'] <= 1]
+    latest_at = max((e['observed_at'] for e in ratings), default=None)
+    scores = {float(e['benefit_score']) for e in ratings if e['observed_at'] == latest_at}
+    score = next(iter(scores)) if len(scores) == 1 else None
+    exposed = delivered_at is not None and latest_at is not None and latest_at >= delivered_at
     engagement, status = _v2_engagement(in_window, treated, delivered_at, now < end)
     return {
         'proximal_engagement': engagement,
         'outcome_status': status,
         'participant_benefit': score,
+        'benefit_conflict': len(scores) > 1,
         'delivery_confirmed': delivered_at is not None,
         'post_exposure_benefit': score if exposed else None,
     }
@@ -112,7 +136,9 @@ def _v2_engagement(in_window, treated, delivered_at, window_open):
             return 1.0, 'control_observed'
         if in_window_names & ENGAGED:
             return 0.5, 'control_observed'
-        return 0.0, 'control_observed'
+        if in_window_names & NEGATIVE_EVENTS:
+            return 0.0, 'control_observed'
+        return None, 'control_unobserved'
 
     reactions = {e['event'] for e in in_window if e['observed_at'] >= delivered_at}
     if reactions & POSITIVE_EVENTS:

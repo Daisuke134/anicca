@@ -9,21 +9,23 @@ D=BASE/'content/bench'
 e=html.escape
 css=(D/'board.css').read_text()
 extra=json.loads((D/'ampersand.json').read_text())
+CLINGING_ARCHIVE='https://github.com/Daisuke134/anicca/blob/324badcbb918019214cd5df5722d50c77ab99bc6/'
 def rank(rows):
     return [dict(name=n,v=v,rank=1+sum(x>v for _,x in rows)) for n,v in sorted(rows,key=lambda x:-x[1])]
 def getdata(lang):
     d=json.loads((D/(lang+'.json')).read_text())
     def add(key,kind,label,q,metric,sample,source,origin,info,pairs,unit):
         d[key]=dict(kind=kind,label=label,question=q,metric=metric,sample=sample,source=source,origin=origin,info=info,rows=rank(pairs),up=True,unit=unit)
+    published=CLINGING_ARCHIVE+f'apps/landing/marketing/pages/{lang}.html'
     add('clinging',t('Interventions','介入'), 'ClingingBench v2',
         t('When should Anicca stay quiet?','声をかけるか、そっとしておくか。'),
         t('Correct decisions','判断の正解数'),t('60 English scenarios · CPU','英語60場面・CPU'),
-        '#clinging','Anicca · ClingingBench v2',
+        published+'#L689-L704',t('Anicca · CPU scores and settings','Anicca・CPUの集計と実行条件'),
         t('Anicca wrote the cases and the reference answers. Sixteen cases overlap the earlier 18-case test. These scores measure agreement with those answers.','自社で作った問題と正解に対する一致数。16問は以前の18問と重複します。'),
         [('MIMESIS-9B',56),('Qwen3-4B',55),('Manager v2',54),('OSim-8B',53),('Halo v3',40),('UserLM-8B',35),('MIMESIS-4B',34)],'sixty')
     add('gpu',d['clinging']['kind'],'ClingingBench v2 · GPU',
         t('Did tuning improve the decision?','追加学習で判断は改善したか。'),d['clinging']['metric'],t('60 English scenarios · NVIDIA L4','英語60場面・NVIDIA L4'),
-        '#gpu','Anicca · ClingingBench v2',
+        published+'#L705-L715',t('Anicca · GPU scores by category','Anicca・GPUの分野別内訳'),
         t('A one-case difference on the same GPU setup. Do not pool this run with the CPU scores.','同じGPU設定での差は1問。CPU試験と合算しません。'),[('Qwen3-4B',55),('Manager v4',54)],'sixty')
     add('turn',t('Humor','笑い'),t('Live timing','発話のタイミング'),t('Can a cohost tell when it is their turn?','配信で自分の出番を見分けられるか。'),
         t('Pairs with both decisions correct','両方正解した組数'),t('24 pairs · 48 synthetic Japanese scenes','日本語の合成会話48件・24組'),
@@ -631,6 +633,7 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <h1>{title}</h1><p class="intro">{intro}</p>
 <div class="bench-tools">
 <a href="#overview">{t("Leaders by task","課題別の一覧へ")}</a>
+<a href="https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md#replay-frozen-results">{t("Replay a separate archive of 260 rows","別集計の過去260行を再計算する")}</a>
 <a href="https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md#evaluate-your-own-local-model-on-tactbench">{t("Test your model on TactBench","自分のモデルでTactBenchを試す")}</a>
 <a href="#compare">{t("Get a comparison quote","有償比較の見積もり")}</a>
 <a id="find-download" hidden download="managerbench-{lang}.json">{t("Download all results (JSON)","全結果を保存（JSON）")}</a>
@@ -671,6 +674,9 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <p>{t('On December 15 we ran the same 144 English WVS questions with five examples per prompt, without naming a country. We compared Manager v2 and its Qwen3-4B-Instruct-2507 base on an Apple M4 using Q4_K_M weights, greedy decoding and a 256-token limit. We ran both again with a grammar that supplies the keys and punctuation. The models still choose every percentage.','12月15日、国を指定せず、英語のWVS設問144件を各5例付きで出題しました。Apple M4でManager v2とベースのQwen3-4B-Instruct-2507を比較。重みはQ4_K_M、最大256トークン、各段階で最も確率の高い候補を選びました。再試行では両モデルとも選択肢の番号と記号を固定し、各比率をモデルが決めました。')}</p>
 <div class="wide" tabindex="0" role="region" aria-label="WVS"><table><thead><tr><th scope="col">{t('Model','モデル')}</th><th scope="col">{t('First pass','初回')}</th><th scope="col">{t('Constrained format','書式を固定')}</th></tr></thead><tbody><tr><th scope="row">Manager v2</th><td>0 / 144</td><td>102 / 144</td></tr><tr><th scope="row">Qwen3 4B</th><td>104 / 144</td><td>102 / 144</td></tr></tbody></table></div>
 <p>{t('Each count requires one complete dictionary, every option exactly once, percentages in range and a sum between 99% and 101%. We accepted both kinds of quotes. This checks the output format and the total. A country score requires survey responses for that country. Among seven published models, just 104 question texts and choices matched across all seven. That overlap is independent of our format check.','余分な文章がなく、すべての選択肢に0〜100%の値が一つずつあり、合計が99〜101%の回答を数えました。引用符は一重・二重の両方を許容しています。ここで測ったのは出力形式と合計の正しさです。国別の精度には各国の調査結果との照合が必要です。また、公開7モデルのすべてで問題文と選択肢が一致するのは104問で、書式の合格数とは別の集計です。')} <a href="https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32">{t('Question source','設問の出典')}</a> · <a href="https://huggingface.co/anicca-agent/manager-v2/tree/427dcce740385a82f7038d139268116b80b7820d">Manager v2</a></p>
+<h3>{t("Checking ClingingBench v2 scores","ClingingBench v2の集計を確かめる")}</h3>
+<p>{t("Follow the CPU chart link and compare the first count for each model (decisions). The second count checks the wording. For the GPU chart, add the six category counts in each column to get 55/60 for Qwen3 and 54/60 for Manager v4.","CPUの出典では各モデルの最初の数値が判断の一致数、次が文面の検査通過数です。GPUの出典では表の6分野を列ごとに合計すると、Qwen3は55/60、Manager v4は54/60になります。")}</p>
+<p><a href="{CLINGING_ARCHIVE}models/manager/eval/behavior_bench.py#L89-L269">{t("60 scenarios and scoring code","60問と採点コード")}</a> · {t("The linked summaries omit individual model replies, so they cannot be rescored from these totals.","リンク先の集計には各問へのモデルの回答が含まれず、合計値からの再採点はできません。")}</p>
 <h3 id="timing">{t('From the lab to a live exchange','研究を会話につなぐ')}</h3>
 <p>{t('A host says “Your turn”, then changes their mind. The cohost should wait. We paired requests and non-requests across 48 synthetic Japanese scenes about turns, quotes and withdrawals. A pair scores only when both decisions are correct. Before the time limit Qwen3 4B got 11 of 24 and Manager v2 got 2. After we expanded the instruction both models spoke every time, including all eight cancellations. Neither reached the minimum of 20 pairs and zero replies after withdrawal. We rejected the change.','「お願い」と言った相方が撤回したら、次の発話は控える。宛先・引用・取り消しを変えた日本語の合成会話48件を用意し、発話と待機の両方を当てた組だけを数えました。時間制限前でQwen3 4Bは24組中11組、Manager v2は2組。説明を増やすと両モデルとも撤回8件を含む全場面で発話しました。20組以上正解かつ撤回後の発話ゼロに届かず、変更は不採用です。')}</p>
 <p>{t('For notifications, we used past randomized offers in HeartSteps. Recording a step within 30 minutes is a proxy. Missing records can change the order. Our actual goal is less distress and clinging, measured with consent against a comparable no-intervention condition, including missed follow-ups and worsening. None of the charts establishes that effect.','通知の評価にはHeartStepsで無作為に割り付けた過去の提案を使いました。30分以内の歩数記録は代理指標で、欠測により順位が動きます。私たちが測りたいのは、同意のもとで介入しない条件と比べた苦しさや執着の変化です。悪化と未回答も数えます。以下の成績だけではその効果は分かりません。')}</p>

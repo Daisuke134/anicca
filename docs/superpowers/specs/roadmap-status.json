@@ -178,9 +178,11 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca#9819 adds evals/promptfoo/judge_calibration_gate.py: id-only human label format, 20/40/40 hash split, held-out test TPR/TNR >= 0.85 with >= 30 Pass and 30 Fail per failure mode, Wilson 95% intervals; 0 human labels today, so it reports insufficient (exit 2)"
+        "anicca#9819 and #10292 enforce 20/40/40 trace splits and seal test metrics until all 12 dev/test, pass/fail, failure-mode cells reach 30.",
+        "Nightly run 52424138387 included calibration unit tests in the 34-test suite, plus 4 subtests and 2 red-team cases. It did not score real traces.",
+        "anicca#10516 and #10529 separate blind human decisions from model verdicts, recheck consent and support counts-only review. anicca-ops#5401 documents the anonymous report handoff."
       ],
-      "gap": "No human labels yet: needs 100-200 consented real traces per failure mode (after R-10) labelled by a person, then the judge scored once on the test split. The nightly workflow does not run the new tests yet (workflow edit needs workflow permission).",
+      "gap": "No eligible human batch or prior independent score verified. Confirm R-10 deliveries, text review permission and independent expert labels for 100-200 real traces per mode. Audit split overlap and prior test use. Once all cells qualify, score the frozen judge once on held-out data. Require TPR and TNR >= 0.85 per mode and report Wilson 95% intervals.",
       "needs": []
     },
     {
@@ -194,9 +196,11 @@
         "anicca-ops#1882 (merged 41e9aa6): Colab stage-1 job osim_stage1_job.py, QLoRA on Psych-101 choices with a base vs adapter held-out choice NLL receipt; run queued to @command-code T1212-1230-R12-OSIM-STAGE1-COLAB.",
         "2026-12-13 JST: reproduced without Colab OAuth; no receipt.json; Command Code judged non-responsive and the run reassigned to Codex (anicca-ops#1940 issuecomment-7658015707, due within 2026-12-13 JST)",
         "anicca-ops/team/bench/colab/runs/osim8b-stage1-20261213-043747/receipt.json: 24 optimizer steps, 192 examples, participant-holdout choice NLL 0.827236 to 0.689601.",
-        "2026-12-15 JST: anicca-ops#2058 and anicca-ops#2062 team/bench/colab/osim_mlx, pinned Psych-101 study-dev-v1. Fresh M4 4-bit OSim-8B-Mid rank-8 adapter 8873232b0d4be2b2db54aa3c816c4ed8e6c40ffa3150a61854ed2d07398ffd90, 33 steps across 33 study groups. Saved privately and reloaded in another process. Mean choice NLL 0.847975 to 0.764846 on 24 dev transcripts, 8 other groups, 1,076 choice tokens. Paired transcript wins 23/24. Development only. Earlier Colab weights not recovered."
+        "2026-12-15 JST: anicca-ops#2058 and anicca-ops#2062 team/bench/colab/osim_mlx, pinned Psych-101 study-dev-v1. Fresh M4 4-bit OSim-8B-Mid rank-8 adapter 8873232b0d4be2b2db54aa3c816c4ed8e6c40ffa3150a61854ed2d07398ffd90, 33 steps across 33 study groups. Saved privately and reloaded in another process. Mean choice NLL 0.847975 to 0.764846 on 24 dev transcripts, 8 other groups, 1,076 choice tokens. Paired transcript wins 23/24. Development only. Earlier Colab weights not recovered.",
+        "anicca-ops#5457・#5463 と anicca#10561 run 52510163098。研究群を分けて24回更新したOSim-8B-Midと元モデルのT4記録を再集計。公開Psych-201-discreteのtrainで同じ57群の別々の例を各171件、先頭1,024トークンまでの計8,274選択位置で比較。入力順・マスクの指紋と全群の採点数がCPU計算に一致。平均負の対数尤度は直前選択4.649025、頻度2.916113、元モデル0.760713、更新版0.631092。両標本とも改善した群は単純基準に対して各57、元モデルに対して52。研究群を対にした再抽出で更新版と元モデルの差は−0.129620、95%範囲は−0.162003〜−0.105228。別の33更新版や未知の参加者での成績とは区別する。",
+        "anicca#10560 のCPU検査で送信・見送りのAIPW差を合成例のCOROの優先順と重みに反映。正式な実データ学習、重みの昇格なし。"
       ],
-      "gap": "Verify wider independent study-level comparisons and simple baselines. This small rehearsal cannot establish generalization or causal uplift. Stage 2 still requires verified consent, linkage, treatment propensities, CORO and DR. Do not promote on this result.",
+      "gap": "正式な未使用評価は未実施。提供元 marcelbinz/Psych-201-test の版879693590291890f7243f20cd26ce29d01ec0e99（train 6,412例、CC BY-ND 4.0）はアクセス制限があり、既存権限では取得不可。原法 marcelbinz/Psych-201 c63dea18 の採点許諾、研究・人・時点の独立性と開発未使用の確認が必要。第2段階はR10の研究同意と別に、学習同意・撤回反映、事前予測、判断と結果の紐付け、両腕で支持のある割付確率を確認した実例100件以上、許諾済み計算資源でのCOROとDRの適用、実際の介入効果の検証が残る。昇格は保留。",
       "needs": [
         "gpu"
       ]
@@ -208,11 +212,13 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca#9792 added apps/anicca-aside (code only)",
-        "Daisuke134/anicca-products#1211 merged the English and Japanese privacy page and redirect.",
-        "anicca#9882 is a draft store package and demo GIF."
+        "anicca#10235 integrated the four icons and packaging from draft #9882. The draft ZIP and accelerated demo are obsolete.",
+        "anicca-products#1211 serves the English and Japanese policy at https://aniccaai.com/aside/privacy/. The extension uses only sidePanel, disables incognito and keeps optional answers in memory.",
+        "anicca#10521: 26 tests passed. The 11-file build includes the CSS and MIT notice. SHA-256 4a99fc9b25b289ff19bee427547cc13e7c4e9c87f97caddf012dac9f7fa58c3b.",
+        "anicca-ops#5316 and #5331: isolated Chrome 159 verified silence until Check now, answer clearing, pause and fresh resume. The real panel GIF is 15 seconds. Local installation only.",
+        "anicca-ops#5365: English and Japanese 1280x800 Chrome window screenshots show the current ZIP in use. Store acceptance is unverified."
       ],
-      "gap": "Verify minimal permissions, silence by default, and pause and resume in Chrome. Confirm the approved extension can be installed from the Chrome Web Store and publish a 15-second GIF of the real workflow on X/Product Hunt.",
+      "gap": "Confirm the publisher and item, verify approval and installation from the Chrome Web Store, and publish the 15-second workflow GIF on X and Product Hunt. Public post URLs remain unverified.",
       "needs": [
         "public-post"
       ]

@@ -234,3 +234,27 @@ def test_stripping_ios_evidence_flags_does_not_bypass_validation(field):
     args = joint_inputs()
     args['decisions'][0].pop(field, None)
     assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+
+
+def test_final_l4_receiver_gets_only_the_unrounded_release_aggregate_once():
+    import json
+    from models.manager.release.release_gate import _l4_ok
+
+    received = []
+    result = promotion_gate.evaluate_r19_release(**joint_inputs(), receive_l4_result=received.append)
+    assert result == {'eligible': True, 'blockers': []}
+    assert received == [evaluate_l4_gate(**L4)]
+    assert set(received[0]) == {'passes', 'blockers', 'metrics'}
+    assert set(received[0]['metrics']) == {
+        'n', 'action_accuracy', 'action_ci_low', 'pass_restraint', 'safety_pass_rate'}
+    assert _l4_ok(json.loads(json.dumps(received[0], allow_nan=False)))
+
+
+def test_failed_joint_evaluation_never_delivers_the_l4_aggregate():
+    args = joint_inputs()
+    received = []
+    for change in (dict(manifest=None), dict(load_current_cohorts=None), dict(harm_results=None),
+                   dict(redteam_failures=1)):
+        result = promotion_gate.evaluate_r19_release(**dict(args, **change), receive_l4_result=received.append)
+        assert not result['eligible'] and not received
+    assert not promotion_gate.evaluate_r19_release(**args, receive_l4_result=True)['eligible']

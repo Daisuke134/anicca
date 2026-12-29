@@ -48,11 +48,53 @@ class SecurityScanWorkflowContractTests(unittest.TestCase):
             loop.write_text("original")
             commit("base")
 
+            docs = [
+                repo / "docs/superpowers/specs/roadmap-status.json",
+                repo / "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
+                repo / "apps/anicca-aside/README.md",
+            ]
+            for doc in docs:
+                doc.parent.mkdir(parents=True, exist_ok=True)
+                doc.write_text("original")
+            commit("add documents")
+            check_scope("")
+            for doc in docs:
+                doc.write_text("updated")
+                commit("one document")
+                check_scope("product_only=true")
+            for doc in docs:
+                doc.write_text("joint update")
+            commit("documents together")
+            check_scope("product_only=true")
+            check_scope("", base="HEAD")
+            git("commit", "--allow-empty", "-qm", "empty")
+            check_scope("")
+            docs[0].write_text("mixed")
+            loop.write_text("also changed")
+            commit("documents and runtime")
+            check_scope("")
+            docs[0].chmod(0o755)
+            commit("mode change")
+            check_scope("")
+            docs[1].rename(docs[1].with_suffix(".md.bak"))
+            commit("rename document")
+            check_scope("")
+            docs[1].with_suffix(".md.bak").write_text("similar name")
+            commit("edit unlisted document")
+            check_scope("")
+            docs[0].unlink()
+            docs[0].symlink_to("other")
+            commit("replace with link")
+            check_scope("")
+            docs[2].unlink()
+            commit("delete document")
+            check_scope("")
+
             product = repo / "models/manager/product/elder_plan.py"
             plan = repo / "docs/superpowers/plans/elder-week.md"
             spec = repo / "docs/superpowers/specs/ios-elder-sit-length.md"
             for path in (product, plan, spec, repo / "docs/team/BOARD.md"):
-                path.parent.mkdir(parents=True)
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("product")
             commit("product")
             check_scope("product_only=true")
