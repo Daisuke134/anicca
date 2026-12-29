@@ -562,6 +562,59 @@ final class OfflineScreensTests: XCTestCase {
         }
     }
 
+    /// The checks before a release that need the real plans. They used to wait for a GitHub Mac with Maestro (maestro/gate/02, 05, 07).
+    /// Runs after testScreens, by name. Nothing is bought.
+    @MainActor
+    func testStoreGate() throws {
+        continueAfterFailure = false
+        executionTimeAllowance = 600
+        guard let lang = ProcessInfo.processInfo.environment["ANICCA_SCREENS_LOCALE"], let said = Self.walked[lang] else {
+            throw XCTSkip("The gate requires a fresh simulator and an explicit locale.")
+        }
+        let base = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", said.locale]
+        app = XCUIApplication()
+        app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
+
+        // The path to the plans: yearly and monthly are sold, weekly and lifetime are not, and the page can be left without paying.
+        app.launchArguments = base + ["-elderScene", "plans"]
+        app.launch()
+        XCTAssertTrue(element("paywall-entry-continue").waitForExistence(timeout: 60), "The plans did not open.")
+        tap("paywall-entry-continue")
+        tap("paywall-compare-continue")
+        let limit = Date().addingTimeInterval(60)
+        while !element("paywall-plan-annual").exists, Date() < limit {
+            // The day-by-day page stands in between only when the store says the trial is still open.
+            // That page promises a notice, so it asks iOS for notifications. The gate never grants them.
+            let refuse = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Don’t Allow", "Don't Allow", "許可しない"] as NSArray)).firstMatch
+            if refuse.exists { refuse.tap() } else if element("paywall-reminder-continue").exists { tap("paywall-reminder-continue") }
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        }
+        XCTAssertTrue(element("paywall-plan-annual").exists, "The yearly plan did not load.")
+        XCTAssertTrue(element("paywall-plan-monthly").exists, "The monthly plan is missing.")
+        for gone in ["paywall-plan-weekly", "paywall-plan-lifetime"] {
+            XCTAssertFalse(element(gone).exists, "A plan that is not for sale is shown: \(gone)")
+        }
+        XCTAssertTrue(element("paywall-plan-cta").exists, "The plans have no button.")
+        XCTAssertTrue(element("paywall-billing-disclosure").exists, "The price is not explained.")
+        shot("gate-plans")
+        tap("paywall-close-button")
+        XCTAssertTrue(element("paywall-close-button").waitForNonExistence(timeout: 15), "The plans cannot be left without paying.")
+
+        // A plain start leads to the elder's room. The menu reaches its last rows and leads back.
+        app.terminate()
+        app.launchArguments = base
+        app.launch()
+        if element("elder-start-voice").waitForExistence(timeout: 10) { ElderFirstMinute.pass(app) }
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 60), "The elder's room did not open.")
+        tap("elder-menu")
+        reveal(element("v13-menu-reminders"))
+        reveal(element("v13-menu-voice"))
+        XCTAssertFalse(element("v13-research-consent").exists, "A retired choice is visible.")
+        tap("v13-menu-close")
+        XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The menu did not lead back to the room.")
+    }
+
     /// The black around the camera reaches a third of the way in only while something stands beside it.
     @MainActor private func islandIsWide() -> Bool {
         guard let image = XCUIScreen.main.screenshot().image.cgImage,
