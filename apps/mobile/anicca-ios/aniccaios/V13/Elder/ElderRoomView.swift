@@ -34,6 +34,8 @@ struct ElderRoomView: View {
     @ObservedObject private var account = AppState.shared
     @StateObject private var signal = ElderSignal()
     @State private var choosingLength = false
+    @State private var exposure: ElderPlan.Exposure?
+    @State private var lengthExposure: ElderPlan.Exposure?
     @State private var showMenu = false
     /// メニューから開いた時は、閉じたらメニューへもどる。
     @State private var learnedFromMenu = false
@@ -206,7 +208,7 @@ struct ElderRoomView: View {
                 mainButton
                 // 上は、長老が決めた長さ。長くいたい人は、やめるまで。音のワークは、次の画面で同じように選ぶ。
                 if opened == nil, !noticed, offer == .sit || offer == .night, !plan().isWork {
-                    Button(ui("until")) { sit(plan().untilStop) }
+                    Button(ui("until")) { respond(plan().untilStop, to: exposure) }
                         .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-sit-until")
                 }
                 if ElderPath.canChooseLength(hour: hour) { lengthButton }
@@ -228,6 +230,7 @@ struct ElderRoomView: View {
                 .buttonStyle(ElderButtonStyle(faint: true))
             }
         }
+        .onDisappear { exposure = nil; lengthExposure = nil }
         .task(id: homeLine + (opened ?? "")) {
             // 開いた瞬間に声が出て驚かせないよう、一呼吸おく。
             try? await Task.sleep(nanoseconds: 600_000_000)
@@ -237,11 +240,43 @@ struct ElderRoomView: View {
                 return
             }
             let wait = ElderVoice.shared.say(homeLine)
-            if !noticed, nightStep == 0 { V13Analytics.offered(offer.rawValue) }
             guard !noticed, homeLine == nightTalk.dropLast().first(where: { $0 == homeLine }) else { return }
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             if !Task.isCancelled, act == nil { nightStep += 1 }
         }
+        .task(id: [homeLine, opened, offeredPlanID]) {
+            exposure = nil
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            guard !Task.isCancelled, act == nil, opened == nil, !choosingLength else { return }
+            if !noticed, nightStep == 0 {
+                if eligibleOffer {
+                    let shown = ElderPlan.Exposure(record.memory, day: ElderRecord.dayKey(), lang: L10n.lang,
+                                                   generation: account.chatGeneration, manual: DailyWordPlan.current?.own != nil, shown: plan())
+                    if let shown, ElderRecord.permits(shown) { exposure = shown }
+                }
+                V13Analytics.offered(offer.rawValue, exposure: exposure)
+            }
+        }
+    }
+
+    // 同じことばのまま計画が届いても、声を繰り返さずに表示だけを更新する。
+    private var offeredPlanID: String? {
+        guard offer == .sit, opened == nil, !noticed, !bites, habit == nil else { return nil }
+        return record.memory.plan?.planID
+    }
+
+    private var eligibleOffer: Bool {
+        guard scenePhase == .active, !showMenu, !showPlans, !showBell, act == nil,
+              opened == nil, !noticed, !bites, offer == .sit, habit == nil else { return false }
+        return true
+    }
+
+    private func respond(_ selected: ElderPath.Sit, to shown: ElderPlan.Exposure?) {
+        var sit = selected
+        if let shown, shown == exposure, eligibleOffer, shown.choice(plan()) == "accepted", ElderRecord.permits(shown) {
+            sit.exposure = shown
+        }
+        act = .sit(sit)
     }
 
     private var lengthButton: some View {
@@ -250,7 +285,7 @@ struct ElderRoomView: View {
         let question = L10n.t6(ko: "오늘은 얼마나 앉을까? 짧아도 괜찮단다.", ja: "今日は、どれだけ座ろうか。短くてもいいんだよ。", en: "How long shall we sit today? Short is fine too.",
                                es: "¿Cuánto meditamos hoy? Un ratito está bien.", fr: "Combien de temps méditer aujourd’hui ? Même un instant suffit.",
                                de: "Wie lange sitzen wir heute? Kurz ist auch gut.", ptBR: "Quanto tempo vamos meditar hoje? Pode ser só um pouquinho.")
-        return Button(title) { choosingLength = true }
+        return Button(title) { lengthExposure = exposure; choosingLength = true }
             .buttonStyle(ElderButtonStyle(faint: true))
             .accessibilityIdentifier("elder-sit-length")
             .confirmationDialog(question, isPresented: $choosingLength, titleVisibility: .visible) {
@@ -259,7 +294,7 @@ struct ElderRoomView: View {
                     Button("\(minutes) \(ui("minutes"))" + (ElderPath.opens(minutes, deep: deep) ? "" : "  🔒")) {
                         hour = Calendar.current.component(.hour, from: Date())
                         guard ElderPath.canChooseLength(hour: hour) else { return }
-                        if ElderPath.opens(minutes, deep: deep) { act = .sit(plan(chosenMinutes: minutes)) } else { deepen() }
+                        if ElderPath.opens(minutes, deep: deep) { respond(plan(chosenMinutes: minutes), to: lengthExposure) } else { deepen() }
                     }
                 }
             }
@@ -282,7 +317,7 @@ struct ElderRoomView: View {
         ElderTracker(record: record) { id in
             switch id {
             case "aware": notice()
-            case "sit": if ElderPath.canChooseLength(hour: hour) { choosingLength = true } else { act = .sit(plan()) }
+            case "sit": lengthExposure = nil; if ElderPath.canChooseLength(hour: hour) { choosingLength = true } else { act = .sit(plan()) }
             case "deed": act = .deed
             default: act = .mirror
             }
@@ -304,7 +339,7 @@ struct ElderRoomView: View {
         } else {
             switch offer {
             case .sermon: main(ui("listen")) { act = sermon }
-            case .sit, .night: main(sitTitle(plan())) { act = .sit(plan()) }
+            case .sit, .night: main(sitTitle(plan())) { respond(plan(), to: exposure) }
             case .aware: main(ui("aware")) { notice() }
             case .deed: main(ui("show")) { act = .deed }
             case .mirror: main(ui("look")) { act = .mirror }
@@ -377,6 +412,8 @@ struct ElderRoomView: View {
     private func countScene() {
         guard let name = Self.scene(act), name != lastScene else { return }
         lastScene = name
+        // A linked scene is counted once when the player actually starts.
+        if case .sit(let plan) = act, plan.exposure != nil { return }
         V13Analytics.scene(name)
     }
 

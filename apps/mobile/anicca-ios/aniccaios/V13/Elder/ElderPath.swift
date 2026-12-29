@@ -174,6 +174,7 @@ struct ElderMemory: Codable, Equatable {
                 LastDraw(id: UUID().uuidString, line: draw.line, chance: 1, previousShown: draw.previousShown)
             }
             // 同じ日のくじを引き直さない。古い draws だけが戻っても前回の比較は復活させない。
+            plan?.plan_id = nil
             lotRevision = UUID()
             for day in (draws ?? [:]).keys { draws?[day]?.assignments = nil }
         }
@@ -840,7 +841,63 @@ struct ElderNotices: Equatable {
 /// AIの長老が、その人のために考えた一日。鐘の時刻と文、説法を一つ、座る長さ。
 struct ElderPlan: Codable, Equatable {
     struct Bell: Codable, Equatable { let minute: Int; let text: String }
-    struct Sit: Codable, Equatable { let kind: String; let minutes: Int }
+    struct Sit: Codable, Equatable {
+        let kind: String
+        let minutes: Int
+        var localKind: String? {
+            ["breath": "breath", "body": "body", "feel": "feel", "mind": "mind", "kind": "kind", "lie": "rest", "open": "just"][kind]
+        }
+    }
+
+    // An invalid optional server key must not invalidate the plan or the enclosing memory.
+    struct ServerID: Codable, Equatable {
+        let value: String?
+        init(from decoder: Decoder) throws {
+            let raw = try? decoder.singleValueContainer().decode(String.self)
+            value = raw.flatMap { text in
+                guard let id = UUID(uuidString: text), id.uuidString.lowercased() == text,
+                      id.uuid.6 >> 4 == 4, id.uuid.8 >> 6 == 2 else { return nil }
+                return text
+            }
+        }
+        func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(value)
+        }
+    }
+    var plan_id: ServerID?
+    var planID: String? { plan_id?.value }
+
+    /// One displayed home recommendation. Never persisted, never reconstructed from the clock.
+    struct Exposure: Equatable {
+        let id = UUID()
+        let planID: String
+        let generation: UUID
+        let revision: UUID?
+        let kind: String
+        let minutes: Int
+
+        init?(_ memory: ElderMemory, day: String, lang: String, generation: UUID, manual: Bool, shown: ElderPath.Sit) {
+            guard !manual, !shown.chosen, !shown.more,
+                  let plan = ElderPath.planned(memory, on: day, lang: lang), plan.isFit, plan.day == day,
+                  let planID = plan.planID, plan.sit.localKind == shown.kind, plan.sit.minutes == shown.minutes else { return nil }
+            self.planID = planID
+            self.generation = generation
+            revision = memory.lotRevision
+            kind = shown.kind
+            minutes = shown.minutes
+        }
+
+        func valid(_ memory: ElderMemory, day: String, lang: String, generation: UUID, manual: Bool) -> Bool {
+            guard !manual, self.generation == generation, revision == memory.lotRevision,
+                  let plan = ElderPath.planned(memory, on: day, lang: lang), plan.isFit, plan.day == day else { return false }
+            return plan.planID == planID && plan.sit.localKind == kind && plan.sit.minutes == minutes
+        }
+
+        func choice(_ sit: ElderPath.Sit) -> String {
+            kind == sit.kind && minutes == sit.minutes ? "accepted" : "changed"
+        }
+    }
     struct Did: Codable, Equatable { let minute: Int; let kind: String; let minutes: Int }
 
     let teaching, source: String
@@ -1180,9 +1237,8 @@ enum ElderPath {
     /// AIの長老が選んだ種類と長さ。夜ふけは、いつもの決まりのまま。無料の人は15分まで。
     static func sit(_ usual: Sit, planned: ElderPlan.Sit?, hour: Int, deep: Bool = false) -> Sit {
         guard let planned, hour >= 4 else { return usual }
-        let kinds = ["breath": "breath", "body": "body", "feel": "feel", "mind": "mind", "kind": "kind", "lie": "rest", "open": "just"]
         let minutes = max(1, min(planned.minutes, deep ? 60 : freeMinutes))
-        return Sit(kind: kinds[planned.kind] ?? usual.kind, minutes: minutes, full: max(minutes, usual.full))
+        return Sit(kind: planned.localKind ?? usual.kind, minutes: minutes, full: max(minutes, usual.full))
     }
 
     /// 日が変わっても同じ長さで、夜でも横にならずに座れる二十の一座。
@@ -1225,6 +1281,7 @@ enum ElderPath {
         var untilStop: Sit { Sit(kind: kind, minutes: 0, full: 0, guide: minutes) }
         /// メニューから本人が選んだ。くじを引かず、選んだとおりに動かす。
         var chosen = false
+        var exposure: ElderPlan.Exposure?
 
         func workLength(pick: Int?, wentOn: Bool) -> WorkLength {
             WorkLength(kind: kind, minutes: pick ?? minutes, wentOn: wentOn)

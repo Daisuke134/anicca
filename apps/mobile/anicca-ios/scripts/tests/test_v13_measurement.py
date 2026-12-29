@@ -23,7 +23,7 @@ class Measurement(unittest.TestCase):
     def test_work_and_scene_measurements_wait_for_the_store(self):
         launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("private func flushLaunchEvents")[0]
         cases = launch.split("switch event")[1].split("return true")[0]
-        for event in ("elderScene", "elderWork", "elderLastCall", "elderLastCallDrawn"):
+        for event in ("elderScene", "elderOffer", "elderPlan", "elderPractice", "elderWork", "elderLastCall", "elderLastCallDrawn"):
             self.assertRegex(cases, rf"\.{event}\b")
 
     def test_milestone_uses_saved_progress_and_only_the_milestone_name(self):
