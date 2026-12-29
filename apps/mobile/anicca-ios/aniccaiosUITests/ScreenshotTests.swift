@@ -689,11 +689,12 @@ final class OfflineScreensTests: XCTestCase {
         target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
-    /// The center is on the screen, clear of the status bar and the tab bar when `clear` is set.
+    /// The center is on the screen, clear of the sheet header and the tab bar when `clear` is set.
+    private static let sheetHeader: CGFloat = 140
     @MainActor private func isOnScreen(_ frame: CGRect, clear: Bool = false) -> Bool {
         let screen = app.frame
         return frame.midX > screen.minX && frame.midX < screen.maxX
-            && frame.midY > screen.minY + (clear ? 60 : 0) && frame.midY < screen.maxY - (clear ? 120 : 0)
+            && frame.midY > screen.minY + (clear ? Self.sheetHeader : 0) && frame.midY < screen.maxY - (clear ? 120 : 0)
     }
 
     /// Scrolls by about a third of the screen, toward the control when its position is known.
@@ -715,7 +716,7 @@ final class OfflineScreensTests: XCTestCase {
             from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
         }
         guard let frame = position(target) else { return XCTFail("Expected control is missing after scrolling.") }
-        guard isOnScreen(frame) else { return XCTFail("Expected control not reachable by bounded scroll.") }
+        guard isOnScreen(frame), frame.midY > app.frame.minY + Self.sheetHeader else { return XCTFail("Expected control not reachable by bounded scroll.") }
     }
 
     /// The number shown on a history row. The text that joins a row's name and number, and the
