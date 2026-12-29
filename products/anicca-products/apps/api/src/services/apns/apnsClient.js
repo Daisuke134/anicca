@@ -84,10 +84,11 @@ export default class ApnsClient {
   async sendAlert({ deviceToken, payload, apnsIdempotencyKey }) {
     const jwt = await this._getJwt();
     const authority = apnsHost(this.endpoint);
+    const body = JSON.stringify(payload);
     const client = http2.connect(authority);
+    let deadline;
 
     try {
-      const body = JSON.stringify(payload);
       const headers = {
         ':method': 'POST',
         ':path': `/3/device/${deviceToken}`,
@@ -98,21 +99,29 @@ export default class ApnsClient {
       };
       if (apnsIdempotencyKey) headers['apns-collapse-id'] = String(apnsIdempotencyKey).slice(0, 64);
 
-      const req = client.request(headers);
-
-      let data = '';
-      req.setEncoding('utf8');
-      req.on('data', (chunk) => { data += chunk; });
-
-      const result = await new Promise((resolve, reject) => {
-        req.on('response', (respHeaders) => {
-          req.on('end', () => resolve({ respHeaders, data }));
-        });
-        req.on('error', reject);
+      const result = await new Promise((resolve) => {
+        let respHeaders;
+        let data = '';
+        const interrupted = () => resolve({ respHeaders, data: null });
+        deadline = setTimeout(interrupted, 10_000);
+        client.on('error', interrupted);
+        client.on('close', interrupted);
+        const req = client.request(headers);
+        req.on('error', interrupted);
+        req.on('aborted', interrupted);
+        req.on('close', interrupted);
+        req.on('response', (headers) => { respHeaders = headers; });
+        req.setEncoding('utf8');
+        req.on('data', (chunk) => { data += chunk; });
+        req.on('end', () => resolve({ respHeaders, data }));
         req.end(body);
       });
 
-      const status = Number(result.respHeaders[':status'] || 0);
+      // A transport failure cannot prove rejection. Keep any final status already received.
+      const status = Number(result.respHeaders?.[':status']);
+      if (!Number.isInteger(status) || status < 200 || status > 599) {
+        throw Object.assign(new Error('APNs acceptance unknown'), { code: 'APNS_ACCEPTANCE_UNKNOWN' });
+      }
       const apnsId = result.respHeaders['apns-id'] ? String(result.respHeaders['apns-id']) : null;
 
       if (status >= 200 && status < 300) {
@@ -128,7 +137,8 @@ export default class ApnsClient {
       }
       throw new ApnsError({ status, reason, apnsId, body: result.data });
     } finally {
-      try { client.close(); } catch (e) { logger.debug('apns client close failed', e); }
+      clearTimeout(deadline);
+      try { client.destroy(); } catch (e) { logger.debug('apns client destroy failed', e); }
     }
   }
 }
