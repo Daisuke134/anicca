@@ -7,7 +7,7 @@ import UserNotifications
 
 /// ホームの「≡」から開くメニュー。並び、言葉、行き先は、Artifact の「メニュー」と同じ。
 struct V13MenuSheet: View {
-    private enum Page { case menu, channels, about, plan, widget, offline }
+    private enum Page { case menu, channels, about, plan, widget, offline, onePractice }
 
     private enum Paper: String, Identifiable {
         case privacy, terms
@@ -179,6 +179,8 @@ struct V13MenuSheet: View {
             }
             if let onLearned {
                 destination(ElderScript.ui("learned"), "learned", action: onLearned)
+                Button { page = .onePractice } label: { ElderMenuRow(title: OnePracticeWords.title) }
+                    .accessibilityIdentifier("v13-menu-one-practice")
             }
             Button { page = .widget } label: {
                 ElderMenuRow(title: L10n.t6(ko: "노스님을 홈 화면에 두기", ja: "長老をホーム画面に置く", en: "Keep the elder on Home", es: "Poner al anciano en Inicio",
@@ -437,6 +439,12 @@ struct V13MenuSheet: View {
             case .plan: plan
             case .widget: widget
             case .offline: offline
+            case .onePractice:
+                VStack {
+                    Text(OnePracticeWords.title).font(.headline).accessibilityAddTraits(.isHeader)
+                    OnePracticeScreen { page = .menu }
+                    backButton
+                }
             }
         }
         .task(id: scenePhase == .active && !askingForNotifications) {

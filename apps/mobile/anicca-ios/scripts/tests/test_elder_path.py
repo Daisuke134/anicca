@@ -360,10 +360,16 @@ for preset in [0, 2] {
     check(continued.previous == 120 && continued.seconds + Double(continued.previous) == long.seconds, "keep elapsed time once")
     check(!continued.canContinue(saved: 120) && continued.label == "until_stop", "no second continuation")
 }
-let soundWork = ElderPath.Sit(kind: "beat", minutes: 5, full: 5).workLength(pick: nil, wentOn: false)
-check(soundWork.seconds == 300 && !soundWork.canContinue(saved: 120) && soundWork.canContinue(saved: 300), "five finished minutes of sound can go on")
-let soundOn = ElderPath.Sit(kind: "gong", minutes: 5, full: 5).workLength(pick: 0, wentOn: true)
-check(soundOn.seconds == 10500 && soundOn.previous == 300 && !soundOn.canContinue(saved: 300), "sound goes on for up to three hours")
+for kind in ["beat", "gong"] {
+    let sound = ElderPath.Sit(kind: kind, minutes: 2, full: 2)
+    let fixed = sound.workLength(pick: 2, wentOn: false)
+    let long = sound.workLength(pick: 0, wentOn: false)
+    let continued = sound.workLength(pick: 0, wentOn: true)
+    check(fixed.seconds == 120 && fixed.label == "2min" && fixed.canContinue(saved: 120), "two finished minutes of sound can go on")
+    check(!fixed.canContinue(saved: 119) && !fixed.canContinue(saved: 300), "no continuation for early or mismatched saves")
+    check(long.seconds == 10800 && !long.canContinue(saved: 120), "sound starts open for up to three hours")
+    check(continued.previous == 120 && continued.seconds == 10680 && !continued.canContinue(saved: 120), "carry the two minutes once")
+}
 let longBeats = ElderBeats(spacing: .jitter, seed: 7)
 let manyBeats = longBeats.count(total: 10800)
 check(manyBeats > 1500 && manyBeats < 4096, "three hours of sounds")
@@ -378,7 +384,7 @@ check((11..<18).map { handed($0) } == ["beat", "breath", "breath", "breath", "st
 check(handed(18) == "breath" && handed(25) == "beat", "the sounding work comes every other Sunday")
 check((4..<32).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
 check((4..<32).allSatisfy { handed($0, sound: false) != "beat" }, "without sound no sounding work")
-check(ElderPath.variety(plain, days: 11, weekday: 1, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
+check(ElderPath.variety(plain, days: 11, weekday: 1, hour: 9, sound: true, hard: false).minutes == 2, "two minutes with the sound")
 check((1...7).filter { ElderPath.bites(weekday: $0) } == [3], "Tuesday is the first bite")
 // What one has kept at is shown more often: three times a week, never two days running.
 for (kept, shown) in [("notice", "notice"), ("stand", "stand"), ("walk", "stroll"), ("beat", "beat")] {
@@ -1483,7 +1489,7 @@ class ElderPathTests(unittest.TestCase):
         elder = V13 / "Elder"
         works = (elder / "ElderWorks.swift").read_text()
         record = (elder / "ElderRecord.swift").read_text()
-        start = works.split("private func begin(pick selected: Int? = nil) {", 1)[1].split("\n    }", 1)[0]
+        start = works.split("private func begin(pick selected: Int) {", 1)[1].split("\n    }", 1)[0]
         self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("pick = selected"))
         self.assertLess(start.index("pick = selected"), start.index("ElderRecord.beginSitting"))
         self.assertIn("guard let owner = ChatClient.currentOwner()", record.split("static func beginSitting(", 1)[1].split("\n    }", 1)[0])
@@ -1617,7 +1623,8 @@ class ElderPathTests(unittest.TestCase):
         self.assertNotIn('begin(spacing', intro)  # the person is never asked how the sounds are spaced
         self.assertIn('Button(ui("twoMinutes")) { begin(pick: 2) }', intro)
         self.assertIn('Button(ui("until")) { begin(pick: 0) }', intro)
-        self.assertIn('Button("\\(plan.minutes) \\(ui("minutes"))") { begin() }', intro)
+        self.assertNotIn('if listens {', intro)
+        self.assertNotIn('elder-work-begin', intro)
         self.assertIn('accessibilityIdentifier("elder-work-two")', intro)
         self.assertIn('accessibilityIdentifier("elder-work-until")', intro)
         self.assertNotIn("canChooseLength", intro)

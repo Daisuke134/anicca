@@ -51,11 +51,8 @@ struct ElderSitView: View {
                         Button(ui("next")) { onDone(early && !plan.more) }
                             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
                         if goesOn, let onMore {
-                            Button(ui("stay")) {
-                                V13Analytics.answered("sit_length", "stay_" + plan.kind)
-                                onMore()
-                            }
-                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-stay")
+                            Button(ui("stay"), action: onMore)
+                                .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-stay")
                         }
                         if !early, !goesOn, plan.full <= plan.minutes {
                             ElderShareButton(surface: .friend)
