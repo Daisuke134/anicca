@@ -260,14 +260,13 @@ struct ElderRoomView: View {
 
     /// 同じ場面が続く時は1回だけ数える。ホームは `act` が nil の時なので、現れる時も数える。
     private func countScene() {
-        let name = Self.scene(act)
-        guard name != lastScene else { return }
+        guard let name = Self.scene(act), name != lastScene else { return }
         lastScene = name
         V13Analytics.scene(name)
     }
 
     /// 計測に出す場面の名前。関連する値（話の文や計画）は出さない。
-    private static func scene(_ act: Act?) -> String {
+    private static func scene(_ act: Act?) -> String? {
         guard let act else { return "room.home" }
         switch act {
         case .first: return "room.first"
@@ -282,13 +281,13 @@ struct ElderRoomView: View {
         case .month: return "room.month"
         case .times: return "room.times"
         case .renew: return "room.renew"
-        case .relief: return "room.relief"
+        // 端末内の振り返りや、回答から進む支えの画面は通常の利用計測に出さない。
+        case .relief, .hard: return nil
         case .sermon, .told: return "room.sermon"
         case .sit(let plan), .tasteSit(let plan): return "room.sit." + plan.kind
         case .deed: return "room.deed"
         case .mirror: return "room.mirror"
         case .jar: return "room.jar"
-        case .hard: return "room.hard"
         case .learned: return "room.learned"
         case .taste: return "room.taste"
         case .tasteAfter: return "room.taste_after"

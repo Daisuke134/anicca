@@ -33,25 +33,30 @@ class ElderScenes(unittest.TestCase):
         self.assertEqual([appear.index(part) for part in order], sorted(appear.index(part) for part in order))
         self.assertIn(".onChange(of: moment) { V13Analytics.scene(Self.scene($0)) }", appear)
 
-    def test_room_names_every_stage_and_home_without_its_content(self):
-        block = ROOM.split("private static func scene(_ act: Act?) -> String {")[1].split("\n    }")[0]
+    def test_room_names_only_shareable_stages_and_home(self):
+        block = ROOM.split("private static func scene(_ act: Act?) -> String? {")[1].split("\n    }")[0]
         self.assertIn('guard let act else { return "room.home" }', block)
         self.assertEqual(set(re.findall(r'"([a-z_.]+)"', block)), {
             "room.home", "room.first", "room.back", "room.hundred", "room.vessels", "room.place", "room.ten",
             "room.stay", "room.joined", "room.path", "room.month", "room.times", "room.renew",
-            "room.relief", "room.sermon", "room.sit.", "room.deed", "room.mirror", "room.jar",
-            "room.hard", "room.learned", "room.taste", "room.taste_after",
+            "room.sermon", "room.sit.", "room.deed", "room.mirror", "room.jar",
+            "room.learned", "room.taste", "room.taste_after",
         })
         self.assertIn('case .sermon, .told: return "room.sermon"', block)
         self.assertIn('case .sit(let plan), .tasteSit(let plan): return "room.sit." + plan.kind', block)
         self.assertNotIn("default:", block)
         self.assertNotIn("name", block)
 
+    def test_private_reflection_and_support_are_not_scene_events(self):
+        self.assertIn("case .relief, .hard: return nil", ROOM)
+        self.assertNotIn('"room.relief"', ROOM)
+        self.assertNotIn('"room.hard"', ROOM)
+
     def test_room_counts_home_on_appear_and_only_once_per_scene(self):
         self.assertIn(".onAppear {\n            arrive(scenePhase)\n            countScene()\n        }", ROOM)
         self.assertIn(".onChange(of: act) { _ in countScene() }", ROOM)
         helper = ROOM.split("private func countScene() {")[1].split("\n    }")[0]
-        order = ["let name = Self.scene(act)", "guard name != lastScene else { return }", "lastScene = name", "V13Analytics.scene(name)"]
+        order = ["guard let name = Self.scene(act), name != lastScene else { return }", "lastScene = name", "V13Analytics.scene(name)"]
         self.assertEqual([helper.index(part) for part in order], sorted(helper.index(part) for part in order))
         self.assertIn("@State private var lastScene: String?", ROOM)
 
