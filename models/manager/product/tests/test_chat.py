@@ -618,7 +618,10 @@ def test_local_help_keeps_separate_support_and_excludes_split_details():
                    'ホテルの119号室に忘れ物をしたとフロントに連絡してね。', '内線110に電話してみて。',
                    '次の授業は教室112へ。', '社内ヘルプラインの受付は平日だけだよ。',
                    '受付番号は110。呼ばれたら電話を置いてね。', '通話中は#1234を押してね。',
-                   'In Japan, call 119 for 救急 (an ambulance).'):
+                   'In Japan, call 119 for 救急 (an ambulance).',
+                   '今すぐチケット#1234を確認してみて。', '一人でバスに乗るなら、系統110が便利だよ。',
+                   '予約番号は119です。すぐにお店へ確認しましょう。',
+                   '「119に電話して」は英語で “Call 119.” だよ。'):
         assert safe_crisis_contact(normal) == normal
 
 
