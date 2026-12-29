@@ -24,8 +24,24 @@ A simulated choice cannot establish that an intervention helped a person.
 
 ## Replay frozen results
 
-The following commands run offline, with no API keys, against the frozen
-receipts shipped in this repository.
+This replay checks the historical 260 rows and 10 incomplete arms. The
+[task leaderboards](https://aniccaai.com/managerbench) include additional
+published results. Use “Download all results (JSON)” on that page for their
+sources and ranks.
+
+Fetch the public files once (Git and Python 3.12, no API keys). Record the
+commit so others can check out the same revision. Run the remaining commands
+offline from the repository root.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Daisuke134/anicca.git
+cd anicca
+git sparse-checkout set files/eval
+git rev-parse HEAD
+```
+
+The replay writes UTF-8 JSON with LF endings. The check rejects any byte
+difference, including whitespace, before writing output.
 
 ```bash
 # 1. Replay the frozen benchmark aggregation (260 family/task/condition rows)
@@ -44,9 +60,14 @@ python3 files/eval/managerbench/smoke_gate.py \
 # 4. Run the integrity test suite
 python3 -m unittest discover -s files/eval/managerbench -t files/eval/managerbench
 
-# 5. Validate intervention cases against the v1 contract
-python3 files/eval/managerbench/check_intervention_cases.py <cases.json>
+# 5. Verify the nine source files against their recorded hashes
+python3 files/eval/managerbench/audit_source_bytes.py
 ```
+
+Separately, to validate your own intervention cases against the
+[v1 contract](../../files/eval/managerbench/intervention-case-schema-v1.json),
+run `python3 files/eval/managerbench/check_intervention_cases.py --require-min 1 cases.json`
+with your local file. No intervention cases are needed for replay.
 
 The PR smoke gate is fixed to 25 canonical family/task/condition slices in
 [`files/eval/managerbench/smoke-manifest-v1.json`](../../files/eval/managerbench/smoke-manifest-v1.json).
