@@ -381,7 +381,7 @@
   "scene": "アプリの外",
   "what": "修行した次の日、その30分前に「昨日の席が、あいているよ」と声をかける",
   "file": "V13/OnboardingState.swift",
-  "proof": "ElderScript.notice(\"seat\")",
+  "proof": "? \"seat.pm\" : \"seat\")",
   "picture": ""
  },
  {
