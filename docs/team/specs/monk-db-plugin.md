@@ -10,7 +10,7 @@ Owner: 参謀 · Status: both MCP endpoints live on aniccaai.com (Netlify); stor
 | AI Monk Index CLI + MCP v0.4.2 | `anicca-products/packages/ai-monk-index` | Already has a **live remote MCP**: `https://aniccaai.com/.netlify/functions/ai-monk-mcp` (tools `search_ai_monks`, `get_ai_monk`, `ai_monk_index_stats`; verified `tools/list` 200 on 2026-10-23). Not listed in any store. |
 | aniccaai.com/monk | `anicca-products/apps/landing/app/monk` | Sales page for *The Anicca Reset* ebook (49 chapters, $10.99). Paid content: **not** put in the free DB. |
 | `/dais` card | `life-manager` branch `dais-ai-monk-db-pin` (2 commits ahead, 412 behind main) | Marketing card only, no data. |
-| **Monk teachings DB (new)** | `life-manager/apps/monk-mcp` | This spec. Teachings by topic/teacher with sources. Seed: full Dhammapada (423 verses, CC0). |
+| **Monk teachings DB (new)** | `anicca/apps/monk-mcp`, live at `aniccaai.com/.netlify/functions/monk-teachings-mcp` | This spec. Teachings by topic/teacher with sources. Seed: full Dhammapada (423 verses, F. Max Müller 1881, public domain via Project Gutenberg #2017). Sujato translations are excluded at the translator’s request. |
 
 **Decision (成田さん, 2026-10-23): the product is the AI Monk accounts database.** The plugin centres on the 75 AI monk avatar accounts and how they win: followers, formats, hooks, scripts, monetization and sources. The Dhammapada teachings server is a minor extra.
 
@@ -28,7 +28,7 @@ Next DB enrichment: transcripts and scripts of the top sampled videos (fair-use 
   - `get_teaching {id}`
   - `daily_dhamma {date?}`: the same verse for everyone on a given day, which also feeds the monk avatar video.
 - Every record: `id, title, collection, chapter, teacher, translator, text, tags, source_url, license`.
-- Hosting (free): **Cloudflare Workers free plan** (100k req/day) at `anicca-monk-db.<acct>.workers.dev`, then custom domain `mcp.aniccaai.com`. Fallback: Netlify function on the existing aniccaai.com site (same pattern as `ai-monk-mcp`).
+- Hosting (free): live on the **Netlify function** at `https://aniccaai.com/.netlify/functions/monk-teachings-mcp` (same pattern as `ai-monk-mcp`). Cloudflare Workers is optional/unused as of 2026-12-29: no monk worker exists on the account.
 - Required public pages (all stores ask for them): privacy policy, terms, support contact, and a landing page at aniccaai.com/monk-db. Reuse the `/ai-monk-database/privacy` page pattern.
 
 Copying the winners: the top ChatGPT/Claude directory apps of this type (reference/knowledge apps) are a few narrow read-only tools with good descriptions, citations in every result and no login. We do the same: no OAuth, so there is nothing for review to break.
@@ -39,7 +39,7 @@ Target: every teaching, with full text, talks and transcripts where the license 
 
 | Source | License | Use |
 |---|---|---|
-| SuttaCentral bilara-data (Sujato, Brahmali: DN, MN, SN, AN, KN, Vinaya), plus multilingual translations incl. JA | **CC0** | Full ingest; the core corpus (~tens of thousands of segments). |
+| SuttaCentral bilara-data (Sujato, Brahmali: DN, MN, SN, AN, KN, Vinaya), plus multilingual translations incl. JA | **CC0** | Do **not** ingest Bhikkhu Sujato translations: the translator asked that AI products not use his English translations. Use only other translators whose license permits it. |
 | Access to Insight (Thanissaro, Bodhi excerpts, Nyanaponika, Wheel publications) | Mostly **CC BY-NC 4.0**; some items "free distribution" only | Ingest **only** items with an explicit CC BY-NC license; keep attribution. Keep NC items out of any paid tier. |
 | dhammatalks.org (Thanissaro talks and transcripts) | Free distribution, **no** blanket license | Metadata plus links only, unless written permission is obtained. |
 | Ajahn Chah / Forest Sangha free books | Mostly free distribution, CC BY-NC-ND on some | Metadata, link, short quote. Full text only where CC. |
