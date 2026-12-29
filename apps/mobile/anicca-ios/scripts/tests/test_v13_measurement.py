@@ -23,8 +23,15 @@ class Measurement(unittest.TestCase):
     def test_work_and_scene_measurements_wait_for_the_store(self):
         launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("private func flushLaunchEvents")[0]
         cases = launch.split("switch event")[1].split("return true")[0]
-        for event in ("elderScene", "elderOffer", "elderPlan", "elderPractice", "elderWork", "elderLastCall", "elderLastCallDrawn"):
+        for event in ("elderScene", "elderOffer", "elderPlan", "elderPractice", "elderAnswer", "elderWork", "elderLastCall", "elderLastCallDrawn"):
             self.assertRegex(cases, rf"\.{event}\b")
+
+    def test_answer_requires_a_known_store_and_keeps_only_the_existing_choice(self):
+        required = MANAGER.split("private static func needsStore(")[1].split("\n    }")[0]
+        self.assertIn("event == .elderAnswer", required)
+        answer = V13.split("static func answered(")[1].split("\n    }")[0]
+        self.assertIn("track(.elderAnswer,", answer)
+        self.assertEqual(set(re.findall(r'"(\w+)":', answer)), {"flow", "question", "answer"})
 
     def test_milestone_uses_saved_progress_and_only_the_milestone_name(self):
         self.assertIn('case elderMilestone = "elder_milestone"', MANAGER)
