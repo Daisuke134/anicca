@@ -1447,7 +1447,7 @@ class ElderPathTests(unittest.TestCase):
             "종", "알아차림 +1", "3회", "친구에게 보내기",
             "알아차림 +1", "하루 1분, 종을 한 번만 쳐 보세요.", "https://aniccaai.com/go/anicca?ct=app_bell", "1분 앉기",
         ])
-        self.assertIn('destination(OneTapBellView.title, "hand.tap", "bell")', menu)
+        self.assertIn('destination(OneTapBellView.title, "bell")', menu)
         self.assertIn("Text(Self.title)", bell)
 
     def test_every_practice_but_a_noticing_tap_sets_the_bell(self):

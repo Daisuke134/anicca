@@ -21,28 +21,41 @@ struct ElderSharePicture: View {
                        de: one ? "Tag den Geist beobachtet" : "Tage den Geist beobachtet", ptBR: one ? "dia observando a mente" : "dias observando a mente")
     }
 
-    private var friendSubtitle: String {
-        L10n.t6(ko: "하루 1분, 노스님과 마음 들여다보기", ja: "1日1分、長老と心を見る", en: "One minute a day with the elder",
-                es: "Un minuto al día con el anciano", fr: "Une minute par jour avec l’ancien",
-                de: "Eine Minute am Tag mit dem Ältesten", ptBR: "Um minuto por dia com o ancião")
+    var body: some View {
+        Group {
+            if surface == .friend { card } else { painting }
+        }
+        .environment(\.colorScheme, .dark)
+        .environment(\.dynamicTypeSize, .large)
     }
 
-    var body: some View {
-        VStack(spacing: AstryxTokens.space.s2) {
-            if surface == .friend {
-                // 動く長老（Rive）は絵に写らないので、止まった絵を使う。
-                Image("v13-happy").resizable().scaledToFit().frame(width: 220, height: 220)
-                Text(ElderShareButton.friendHeadline).font(ElderFont.title).elderThick().multilineTextAlignment(.center)
-                Text(friendSubtitle).font(ElderFont.label).elderThick().multilineTextAlignment(.center)
-            } else {
-                HStack(alignment: .bottom, spacing: AstryxTokens.space.s0) {
-                    // 動く長老（Rive）は絵に写らないので、止まった絵を使う。
-                    Image("v13-excited").resizable().scaledToFit().frame(width: 200, height: 200)
-                    ElderJarArt(fill: fill).frame(width: 120)
-                }
-                Text("\(days)").font(ElderFont.huge).elderThick(1.3)
-                Text(label).font(ElderFont.title).elderThick().multilineTextAlignment(.center)
+    /// 友だちへ送る小さなカード。左にアプリの絵、右に言葉と行き先。
+    private var card: some View {
+        HStack(spacing: AstryxTokens.space.s3) {
+            // 動く長老（Rive）は絵に写らないので、止まった絵を使う。
+            Image("v13-happy").resizable().scaledToFit().frame(width: 56, height: 56)
+                .background(Theme.green).clipShape(RoundedRectangle(cornerRadius: AstryxTokens.radius.element))
+            VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                Text(ElderShareButton.friendHeadline).font(ElderFont.label).elderThick()
+                Text(verbatim: "aniccaai.com").font(ElderFont.small)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .foregroundStyle(ElderInk.onLamp)
+        .padding(AstryxTokens.space.s3)
+        .frame(width: Self.size.width)
+        .background(ElderInk.words)
+    }
+
+    private var painting: some View {
+        VStack(spacing: AstryxTokens.space.s2) {
+            HStack(alignment: .bottom, spacing: AstryxTokens.space.s0) {
+                // 動く長老（Rive）は絵に写らないので、止まった絵を使う。
+                Image("v13-excited").resizable().scaledToFit().frame(width: 200, height: 200)
+                ElderJarArt(fill: fill).frame(width: 120)
+            }
+            Text("\(days)").font(ElderFont.huge).elderThick(1.3)
+            Text(label).font(ElderFont.title).elderThick().multilineTextAlignment(.center)
             Text(L10n.t6(ko: "아니짜", ja: "アニッチャ", en: "Anicca", es: "Anicca", fr: "Anicca", de: "Anicca", ptBR: "Anicca"))
                 .font(ElderFont.label).elderThick().foregroundStyle(ElderInk.soft)
         }
@@ -59,8 +72,6 @@ struct ElderSharePicture: View {
             }
         }
         .clipped()
-        .environment(\.colorScheme, .dark)
-        .environment(\.dynamicTypeSize, .large)
     }
 
     @MainActor func render() -> Image? {
@@ -90,8 +101,8 @@ struct ElderShareButton: View {
     @State private var picture: UIImage?
 
     static var friendHeadline: String {
-        L10n.t6(ko: "같이 앉자", ja: "いっしょに座ろう", en: "Sit with me", es: "Siéntate conmigo",
-                fr: "Assieds-toi avec moi", de: "Sitz mit mir", ptBR: "Sente-se comigo")
+        L10n.t6(ko: "같이, 1분 앉자", ja: "いっしょに、1分座ろう", en: "Sit one minute together", es: "Un minuto sentados juntos",
+                fr: "Une minute assis ensemble", de: "Eine Minute zusammen sitzen", ptBR: "Um minuto sentados juntos")
     }
 
     static var friendButtonTitle: String {
@@ -100,25 +111,17 @@ struct ElderShareButton: View {
     }
 
     static var friendRowSubtitle: String {
-        L10n.t6(ko: "친구에게 링크 보내기", ja: "友だちにリンクを送る", en: "Send a link to a friend", es: "Envía un enlace a un amigo",
-                fr: "Envoyer un lien à un proche", de: "Einen Link an Freunde senden", ptBR: "Enviar um link para um amigo")
+        L10n.t6(ko: "링크 보내기", ja: "リンクを送る", en: "Send a link", es: "Enviar enlace",
+                fr: "Envoyer un lien", de: "Link senden", ptBR: "Enviar link")
     }
 
     static var friendPrompt: String {
-        L10n.t6(ko: "같이 앉자. 하루 1분, 노스님과 함께 마음을 들여다보는 거야.", ja: "いっしょに座ろう。1日1分、長老と心を見るだけ。",
-                en: "Let’s sit together. Just one minute a day with the elder.",
-                es: "Sentémonos juntos. Solo un minuto al día con el anciano.",
-                fr: "Asseyons-nous ensemble. Juste une minute par jour avec l’ancien.",
-                de: "Lass uns zusammen sitzen. Nur eine Minute am Tag mit dem Ältesten.",
-                ptBR: "Vamos sentar juntos. Só um minuto por dia com o ancião.")
+        L10n.t6(ko: "같이 1분만 앉아 볼래?", ja: "いっしょに、1分だけ座らない？", en: "Want to sit with me for just one minute?", es: "¿Te sientas conmigo solo un minuto?",
+                fr: "Tu veux t’asseoir avec moi, juste une minute ?", de: "Magst du nur eine Minute mit mir sitzen?", ptBR: "Quer sentar comigo só por um minuto?")
     }
 
     static func message(for surface: Surface) -> String {
-        let prompt = surface == .friend
-            ? friendPrompt
-            : L10n.t6(ko: "같이 1분만 앉아 볼래?", ja: "いっしょに、1分だけ座らない？", en: "Want to sit with me for just one minute?", es: "¿Te sientas conmigo solo un minuto?",
-                      fr: "Tu veux t’asseoir avec moi, juste une minute ?", de: "Magst du nur eine Minute mit mir sitzen?", ptBR: "Quer sentar comigo só por um minuto?")
-        return prompt + "\n" + surface.link
+        friendPrompt + "\n" + surface.link
     }
 
     private var buttonTitle: String {
@@ -151,23 +154,11 @@ struct ElderFriendInviteRow: View {
     private let surface: ElderShareButton.Surface = .friend
     @State private var picture: UIImage?
 
-    private var rowLabel: some View {
-        Label {
-            VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-                Text(ElderShareButton.friendButtonTitle)
-                Text(ElderShareButton.friendRowSubtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } icon: {
-            Image(systemName: "person.2")
-        }
-    }
+    static var label: ElderMenuRow { ElderMenuRow(title: ElderShareButton.friendButtonTitle, value: ElderShareButton.friendRowSubtitle) }
 
     var body: some View {
         ElderShareAction(surface: surface, picture: picture) {
-            rowLabel
+            Self.label
         }
         .accessibilityIdentifier("v13-menu-friend")
         .onAppear {

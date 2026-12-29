@@ -112,7 +112,7 @@ enum RenewalNotice {
     static func fires(end: Date, trial: Bool) -> Date? {
         let calendar = Calendar.current
         return calendar.date(byAdding: .day, value: trial ? -PaywallIntro.noticeDays : -7, to: end)
-            .flatMap { calendar.date(bySettingHour: 10, minute: 0, second: 0, of: $0) }
+            .flatMap { calendar.date(bySettingHour: 7, minute: 10, second: 0, of: $0) }
     }
 }
 
@@ -378,7 +378,9 @@ struct PaywallBegunStepView: View {
                     de: "Ab hier kostet es. Kündige mindestens 24 Stunden vorher und du zahlst nichts", ptBR: "A partir daqui é pago. Cancele pelo menos 24 horas antes e não paga nada"))
             }
         } extra: { EmptyView() }
+        .overlay { ElderJoy() }
         .task {
+            ElderVoice.shared.bell()
             told = await RenewalNotice.registered(for: trial.end)
         }
     }

@@ -48,6 +48,15 @@ enum ElderLook: CaseIterable {
         }
     }
 
+    /// 後ろに置く部屋の絵。修行した後も、部屋は時刻のまま。
+    static func room(hour: Int) -> String {
+        switch ElderLook(hour: hour, done: false) {
+        case .morning: return "elder-room-morning"
+        case .day: return "elder-room-outdoors"
+        default: return "elder-room-night"
+        }
+    }
+
     /// 次の一日で、顔か日付が変わる時刻。
     static func turns(after now: Date, calendar: Calendar) -> [Date] {
         [0, 4, 10, 18].compactMap {

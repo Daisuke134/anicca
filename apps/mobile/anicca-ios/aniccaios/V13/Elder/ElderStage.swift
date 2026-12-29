@@ -247,6 +247,8 @@ struct ElderCard: View {
 struct ElderPanel<Content: View, Footer: View>: View {
     let title: String
     var text = ""
+    /// 題の上に立つ長老。いない場面では nil。
+    var face: String?
     @ViewBuilder var content: Content
     @ViewBuilder var footer: Footer
 
@@ -254,6 +256,7 @@ struct ElderPanel<Content: View, Footer: View>: View {
         VStack(spacing: AstryxTokens.space.s4) {
             ScrollView {
                 VStack(spacing: AstryxTokens.space.s3) {
+                    if let face { ElderFace(face: face).frame(height: 150).accessibilityHidden(true) }
                     Text(ElderPath.phrased(title, lang: L10n.lang))
                         .font(ElderFont.title)
                         .multilineTextAlignment(.center)

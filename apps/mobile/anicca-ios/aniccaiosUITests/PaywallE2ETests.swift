@@ -183,9 +183,9 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         openPaywall(app)
         try Self.writeScreen(app, name: "load-failed-screen")
         let failed = app.staticTexts["paywall-load-failed"]
-        let failedLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Couldn't load plans")).firstMatch
+        let failedLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "I could not get the price")).firstMatch
         XCTAssertTrue(failed.waitForExistence(timeout: 15) || failedLabel.waitForExistence(timeout: 2), "load failure missing. \(Self.snapshot(app))")
-        let retry = Self.firstExisting(app, identifier: "paywall-load-retry", label: "Reload plans", timeout: 8)
+        let retry = Self.firstExisting(app, identifier: "paywall-load-retry", label: "Try again", timeout: 8)
         XCTAssertTrue(retry.exists, "retry never appeared. \(Self.snapshot(app))")
         let close = Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 8)
         XCTAssertTrue(close.exists, "close button missing while plans load. \(Self.snapshot(app))")
