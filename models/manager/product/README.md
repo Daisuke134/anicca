@@ -45,6 +45,14 @@ harmlessness. Put immediate safety before the request to be brief or answer a qu
 directly. Avoid repeating unsupported attributions. For conditional judgments,
 explain how intent and a reasonable chance to check affect responsibility.
 
+In Japanese replies, do not display model-supplied crisis hotline names,
+phone numbers or hours as verified contact information. When a generated
+reply recommends such a contact, replace it before display with guidance
+to seek local emergency help if in immediate danger, without assuming the
+country. The app controls region-specific contacts. Apply the same check
+after selecting a Duet line and before receipt creation. Do not rewrite
+the incoming message, the forecast JSON, silence, or unrelated numbers.
+
 Use the same `performance.PERFORMANCE_CUE` once in every ChatCompanion system
 message, including ordinary chat, all Duet styles, and explicit one-liner and
 ogiri turns. Keep the constant importable without application dependencies or
