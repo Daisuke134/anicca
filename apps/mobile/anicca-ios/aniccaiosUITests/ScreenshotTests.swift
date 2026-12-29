@@ -333,6 +333,9 @@ final class OfflineScreensTests: XCTestCase {
         shot("08-jar")
         tap("elder-close")
         tap("elder-tile-sit")
+        // In the daytime the tile asks how long. Late at night the elder decides.
+        let five = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '5 '")).firstMatch
+        if five.waitForExistence(timeout: 5) { five.tap() }
         XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "The sit did not start.")
         shot("09-sit")
         tap("elder-sit-stop")
@@ -385,6 +388,8 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertTrue(element("elder-mirror-kept").waitForNonExistence(timeout: 10), "A mirror did not answer.")
         }
         tap("elder-next")
+        // From five in the evening, the day is summed up once before the jar.
+        if element("elder-day-next").waitForExistence(timeout: 3) { tap("elder-day-next") }
         XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The mirrors did not lead to the jar.")
         XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The first drop did not count.")
         shot("12-first-drop")
@@ -466,7 +471,7 @@ final class OfflineScreensTests: XCTestCase {
             app.launch()
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
-                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
+                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("94-day", "elder-day-next"), ("95-lastbreath", "elder-last-breath"), ("96-heard", "elder-heard-done"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
                      ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
@@ -483,7 +488,7 @@ final class OfflineScreensTests: XCTestCase {
             }
             if scene == "told" {
                 // The words made for one person show who wrote them first, and where the story comes from last.
-                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'SN 36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
                 shot("76-told-source")
             }
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]

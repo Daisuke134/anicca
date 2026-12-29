@@ -697,7 +697,7 @@ struct ElderBeats: Equatable {
     /// おくれた音か、押せなかった音があれば、心が出かけていたかもしれないと言う。
     func endLine(_ count: Int) -> String? {
         let results = marks(count)
-        guard !results.isEmpty else { return nil }
+        guard !results.isEmpty, !taps.isEmpty else { return nil }
         return results.allSatisfy { $0 == .now } ? "work.here" : "work.late"
     }
 }

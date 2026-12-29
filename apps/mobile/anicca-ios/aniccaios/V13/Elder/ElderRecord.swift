@@ -263,10 +263,10 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 気づいた時刻と、自分でか鐘でか。一日の線に丸で見せる。
-    static func rememberMoment(own: Bool, at date: Date = Date()) {
+    static func rememberMoment(own: Bool) {
         guard ElderMemory.read(for: ChatClient.currentOwner()) != nil else { return }
-        let time = Calendar.current.dateComponents([.hour, .minute], from: date)
-        remember { $0.moment(on: dayKey(date), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), own: own) }
+        let time = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        remember { $0.moment(on: dayKey(), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), own: own) }
     }
 
     /// 日誌を更新し、長老の履歴に加算する分を返す。

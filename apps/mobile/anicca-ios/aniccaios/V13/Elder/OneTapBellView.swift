@@ -8,6 +8,7 @@ struct OneTapBellView: View {
     @ObservedObject var record: ElderRecord
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var elderCame = false
     @State private var showingFirst = false
     @State private var sittingPlan: ElderPath.Sit?
     @State private var pulse = false
@@ -58,7 +59,7 @@ struct OneTapBellView: View {
                     showingFirst = false
                 }
                 .id(plan.more)
-            } else if showingFirst {
+            } else if elderCame {
                 firstCard
             } else {
                 bellScreen
@@ -66,6 +67,11 @@ struct OneTapBellView: View {
         }
         .environmentObject(record)
         .background(AstryxTokens.color.backgroundBody.ignoresSafeArea())
+        .task(id: showingFirst) {
+            // 鐘の余韻を聞いてから、長老が出てくる。
+            if showingFirst { try? await Task.sleep(nanoseconds: 1_200_000_000) }
+            if !Task.isCancelled { elderCame = showingFirst }
+        }
     }
 
     private var bellScreen: some View {
@@ -137,12 +143,7 @@ struct OneTapBellView: View {
             V13Analytics.practiced(.aware, by: "self")
             if record.memory.manualBellDay != today {
                 record.rememberBell { $0.manualBellDay = today }
-                let first = record.memory.manualBellDay == today
-                // 鐘の余韻を聞いてから、長老が出てくる。
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 1_200_000_000)
-                    showingFirst = first
-                }
+                showingFirst = record.memory.manualBellDay == today
             }
         }
         ElderVoice.shared.tapBell()
