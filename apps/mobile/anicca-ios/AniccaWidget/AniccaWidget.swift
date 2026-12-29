@@ -72,9 +72,9 @@ struct ElderCountsView: View {
         Image(look.face).resizable().scaledToFit().frame(maxWidth: side, maxHeight: side).accessibilityHidden(true)
     }
 
-    private var amount: some View {
+    private func amount(_ font: Font) -> some View {
         Label("\(number)", systemImage: "drop.fill")
-            .font(AstryxTokens.font.display.bold().monospacedDigit())
+            .font(font.bold().monospacedDigit())
             .lineLimit(1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(number) \(unit)")
@@ -94,7 +94,7 @@ struct ElderCountsView: View {
         case .systemMedium:
             HStack(spacing: AstryxTokens.space.s3) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-                    amount
+                    amount(AstryxTokens.font.display)
                     Text(WidgetWords.line(look)).font(AstryxTokens.font.label.bold())
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -105,9 +105,9 @@ struct ElderCountsView: View {
         default:
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: AstryxTokens.space.s1) {
-                    amount
+                    amount(AstryxTokens.font.heading1)
                     Spacer(minLength: 0)
-                    face(68)
+                    face(60)
                 }
                 Spacer(minLength: 0)
                 Text(WidgetWords.line(look)).font(AstryxTokens.font.label.bold())
