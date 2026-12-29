@@ -14,7 +14,7 @@ struct OneTapBellView: View {
     @State private var pulse = false
 
     private var word: String {
-        L10n.lang == "ko" ? "알아차림 +1" : L10n.t6(ja: "気づいた +1", en: "noticed +1", es: "notado +1",
+        L10n.lang == "ko" ? "알아차림 +1" : L10n.t6(ko: "알아차림 +1", ja: "気づいた +1", en: "noticed +1", es: "notado +1",
                 fr: "remarqué +1", de: "bemerkt +1", ptBR: "notado +1")
     }
 
@@ -24,21 +24,21 @@ struct OneTapBellView: View {
     private var oneMinute: ElderPath.Sit { ElderPath.Sit(kind: "breath", minutes: 1, full: 1) }
 
     static var title: String {
-        L10n.lang == "ko" ? "종" : L10n.t6(ja: "鐘", en: "Bell", es: "Campana", fr: "Cloche", de: "Glocke", ptBR: "Sino")
+        L10n.lang == "ko" ? "종" : L10n.t6(ko: "종", ja: "鐘", en: "Bell", es: "Campana", fr: "Cloche", de: "Glocke", ptBR: "Sino")
     }
 
     private var countText: String {
-        L10n.lang == "ko" ? "\(count)회" : L10n.t6(ja: "\(count)回", en: "\(count) times", es: "\(count) veces",
+        L10n.lang == "ko" ? "\(count)회" : L10n.t6(ko: "\(count)번", ja: "\(count)回", en: "\(count) times", es: "\(count) veces",
                 fr: "\(count) fois", de: "\(count) Mal", ptBR: "\(count) vezes")
     }
 
     private var shareTitle: String {
-        L10n.lang == "ko" ? "친구에게 보내기" : L10n.t6(ja: "友だちに送る", en: "Send to a friend", es: "Enviar a un amigo",
+        L10n.lang == "ko" ? "친구에게 보내기" : L10n.t6(ko: "친구에게 보내기", ja: "友だちに送る", en: "Send to a friend", es: "Enviar a un amigo",
                 fr: "Envoyer à un proche", de: "An Freunde senden", ptBR: "Enviar para um amigo")
     }
 
     private var shareMessage: String {
-        let prompt = L10n.lang == "ko" ? "하루 1분, 종을 한 번만 쳐 보세요." : L10n.t6(
+        let prompt = L10n.lang == "ko" ? "하루 1분, 종을 한 번만 쳐 보세요." : L10n.t6(ko: "하루 1분, 종을 한 번 울리는 것뿐.",
                              ja: "1日1分、鐘をひとつたたくだけ。", en: "One minute a day, one tap of the bell.",
                              es: "Un minuto al día, un toque de campana.", fr: "Une minute par jour, un coup de cloche.",
                              de: "Eine Minute am Tag, ein Glockenschlag.", ptBR: "Um minuto por dia, uma batida no sino.")
@@ -46,7 +46,7 @@ struct OneTapBellView: View {
     }
 
     private var sitTitle: String {
-        L10n.lang == "ko" ? "1분 앉기" : L10n.t6(ja: "1分、坐る", en: "Sit for one minute", es: "Sentarme un minuto",
+        L10n.lang == "ko" ? "1분 앉기" : L10n.t6(ko: "1분 앉기", ja: "1分、坐る", en: "Sit for one minute", es: "Sentarme un minuto",
                 fr: "M’asseoir une minute", de: "Eine Minute sitzen", ptBR: "Sentar por um minuto")
     }
 

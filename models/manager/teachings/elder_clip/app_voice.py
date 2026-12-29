@@ -56,12 +56,15 @@ def japanese(lines, out):
         print(name, query['kana'], flush=True)  # read this: a wrong reading shows here
 
 
-LANGUAGES = {'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt-BR': 'Portuguese'}
-NAME = {'en': 'Ahneecha', 'es': 'Anicha', 'fr': 'Anitcha', 'de': 'Anitscha', 'pt-BR': 'Anitcha'}  # how Anicca is said
+LANGUAGES = {'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt-BR': 'Portuguese', 'ko': 'Korean'}
+NAME = {'en': 'Ahneecha', 'es': 'Anicha', 'fr': 'Anitcha', 'de': 'Anitscha', 'pt-BR': 'Anitcha', 'ko': '아니짜'}  # how Anicca is said
 
 
 def spoken(text, lang):
-    return voice.spoken(text, 'en') if lang == 'en' else text.replace('Anicca', NAME[lang])
+    if lang == 'en':
+        return voice.spoken(text, 'en')
+    out = text.replace('Anicca', NAME[lang])
+    return out.replace('AI', '에이아이') if lang == 'ko' else out
 
 
 def number(cpuinfo):
@@ -92,7 +95,7 @@ def cloned(lines, out, lang):
             torch.manual_seed(5 + attempt)
             sounds, rate = model.generate_voice_clone(text=texts, language=[LANGUAGES[lang]] * len(batch),
                                                       voice_clone_prompt=prompts[attempt % 2],
-                                                      max_new_tokens=max(int(12.5 * (4 + len(t) * .12)) for t in texts))
+                                                      max_new_tokens=max(int(12.5 * (4 + len(t) * (.12 if t.isascii() else .35))) for t in texts))
             for name, sound in zip(batch, sounds):
                 soundfile.write(f'{out}/{name}.try.wav', sound, rate)
                 result = hear(f'{out}/{name}.try.wav', lines[name], spoken(lines[name], lang))

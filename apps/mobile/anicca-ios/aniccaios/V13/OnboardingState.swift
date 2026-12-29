@@ -312,7 +312,7 @@ enum ReminderPlanner {
         components.timeZone = calendar.timeZone
         let morning = (components.hour ?? 0) < 12
         let content = UNMutableNotificationContent()
-        content.title = L10n.lang == "ko" ? "아니짜" : L10n.t("アニッチャ", "Anicca")
+        content.title = L10n.lang == "ko" ? "아니짜" : L10n.t("アニッチャ", "Anicca", ko: "아니짜")
         content.body = word.text
         content.sound = bellSound
         content.categoryIdentifier = category(for: word)
