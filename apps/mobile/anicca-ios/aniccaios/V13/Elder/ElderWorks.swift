@@ -86,13 +86,8 @@ struct ElderWorkView: View {
                        note: listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     // 音の間がばらばらか、五秒ごとかは、人に選ばせない。裏のくじで決めて、くらべる。
-                    if listens {
-                        Button("\(plan.minutes) \(ui("minutes"))") { begin() }
-                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
-                    } else {
-                        Button(ui("twoMinutes")) { begin(pick: 2) }
-                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-two")
-                    }
+                    Button(ui("twoMinutes")) { begin(pick: 2) }
+                        .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-two")
                     Button(ui("until")) { begin(pick: 0) }
                         .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-until")
                     Button(ui("notnow")) { onDone(practised) }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-later")
@@ -240,7 +235,7 @@ struct ElderWorkView: View {
 
     private func seconds(_ value: Double) -> String { String(format: "%.2f ", value) + ui("seconds") }
 
-    private func begin(pick selected: Int? = nil) {
+    private func begin(pick selected: Int) {
         guard phase == .intro, sittingID == nil else { return }
         pick = selected
         ElderVoice.shared.hush()

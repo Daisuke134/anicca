@@ -472,7 +472,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-two"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-two"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -492,7 +492,7 @@ final class OfflineScreensTests: XCTestCase {
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
-                tap(["notice", "fit"].contains(scene) ? "elder-work-two" : "elder-work-begin")
+                tap(ready)
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
                 RunLoop.current.run(until: Date().addingTimeInterval(3))
                 tap("elder-work-tap")
