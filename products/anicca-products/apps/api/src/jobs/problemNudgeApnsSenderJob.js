@@ -27,19 +27,33 @@ function pushDecisionId(profileId, day, slot) {
   return `${hex.slice(0,8)}-${hex.slice(8,12)}-4${hex.slice(13,16)}-a${hex.slice(17,20)}-${hex.slice(20,32)}`;
 }
 
-async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang }) {
+// Other ticks in this process may overlap. Keep only IDs, and only for this minute.
+let decisionMinute;
+const attemptedDecisions = new Set();
+
+async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang, deadline }) {
   const url = process.env.MANAGER_PRODUCT_URL;
   const token = process.env.MANAGER_SENDER_TOKEN;
   if (!url || !token) throw new Error('Manager sender unavailable');
   const profile = await prisma.profile.findUnique({ where: { id: profileId }, select: { metadata: true } });
+  if (!profile || !consentAllows(profile.metadata)) return null;
   const reactions = await prisma.nudgeOutcome.findMany({
     where: { event: { userId: profileId } }, orderBy: { createdAt: 'desc' }, take: 20,
     select: { signals: true, reward: true, createdAt: true },
   });
   const hour = Number(scheduledTime.slice(0, 2));
   const delivery_id = pushDecisionId(profileId, deliveryDayLocal, scheduledTime);
+  const started = Date.now();
+  if (started >= deadline) return null;
+  if (decisionMinute !== deadline) {
+    decisionMinute = deadline;
+    attemptedDecisions.clear();
+  }
+  if (attemptedDecisions.has(delivery_id)) return null;
+  attemptedDecisions.add(delivery_id);
+  const timeout = Math.min(15000, deadline - started);
   const response = await fetch(`${url.replace(/\/$/, '')}/manager/push-decisions`, {
-    method: 'POST', signal: AbortSignal.timeout(15000),
+    method: 'POST', signal: AbortSignal.timeout(timeout),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ decisions: [{ subject: profileId, delivery_id,
       context: { source: 'notification', language: lang, desired_state: 'unknown',
@@ -50,6 +64,7 @@ async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime,
   });
   if (!response.ok) throw new Error('Manager decision unavailable');
   const decision = (await response.json()).decisions?.[0];
+  if (Date.now() >= started + timeout) return null;
   if (decision?.delivery_id !== delivery_id || decision.backend !== 'manager-v1' ||
       decision.policy_version !== 'manager-generated-v1' || typeof decision.send !== 'boolean' ||
       !Number.isFinite(decision.assigned_probability) || decision.assigned_probability <= 0 ||
@@ -63,7 +78,7 @@ async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime,
 // Record "APNs accepted the push" as notification_delivered in the Manager case, so
 // uplift learning gets a delivery row without an app change. Best effort: never
 // blocks or fails the send. (APNs acceptance is not proof the device displayed it.)
-async function reportPushDelivered({ profileId, deliveryId }) {
+async function reportPushDelivered({ profileId, deliveryId, observedAt }) {
   const url = process.env.MANAGER_PRODUCT_URL;
   const token = process.env.MANAGER_SENDER_TOKEN;
   if (!url || !token) return;
@@ -72,7 +87,7 @@ async function reportPushDelivered({ profileId, deliveryId }) {
       method: 'POST', signal: AbortSignal.timeout(8000),
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ subject: profileId, delivery_id: deliveryId,
-        event: 'notification_delivered', observed_at: Date.now() / 1000 }),
+        event: 'notification_delivered', observed_at: observedAt }),
     });
     if (!r.ok) logger.warn(`push observation not recorded: ${r.status}`);
   } catch (e) {
@@ -300,18 +315,22 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
     tokensByProfileId.get(t.profileId).push(t);
   }
 
+  const reports = [];
+  const deadline = nowUtc.getTime() - (nowUtc.getTime() % 60000) + 60000;
   mainLoop: for (const [profileId, profileTokens] of tokensByProfileId.entries()) {
-    const settings = await prisma.userSetting.findUnique({
+    if (Date.now() >= deadline) break;
+    const readSettings = () => prisma.userSetting.findUnique({
       where: { userId: profileId },
       select: { notificationsEnabled: true, timezone: true, language: true },
     });
+    const settings = await readSettings();
     if (settings && settings.notificationsEnabled === false) continue;
 
     // #1406/#1411: empty consent_scope means no recording and no sending.
     const consentProfile = await prisma.profile.findUnique({
       where: { id: profileId }, select: { metadata: true },
     });
-    if (!consentAllows(consentProfile?.metadata)) continue;
+    if (!consentProfile || !consentAllows(consentProfile.metadata)) continue;
     const consentScope = consentScopeOf(consentProfile?.metadata);
 
     // Subscription policy is enforced server-side:
@@ -334,7 +353,28 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
     // of selected struggles. Slots are fixed (free=3/day, pro=4/day).
     const affirmationSlots = plan === 'free' ? AFFIRMATION_FREE_SLOTS : AFFIRMATION_PRO_SLOTS;
 
+    // Only one slot can match this profile in the scheduled minute. Share even a
+    // rejected promise. A second token must not trigger a second model request.
+    let request;
+    let ownedDeliveryId;
+    let reported = false;
     for (const t of profileTokens) {
+      const registration = { id: t.id, profileId, deviceId: t.deviceId, token: t.token, env, disabledAt: null };
+      const stillEligible = async () => {
+        if (Date.now() >= deadline) return false;
+        const [current, profile, token] = await Promise.all([
+          readSettings(),
+          prisma.profile.findUnique({ where: { id: profileId }, select: { metadata: true } }),
+          prisma.pushToken.findFirst({
+            where: registration,
+            select: { id: true },
+          }),
+        ]);
+        return Date.now() < deadline && token && profile && consentAllows(profile.metadata) &&
+          consentScope.every(scope => consentScopeOf(profile.metadata).includes(scope)) &&
+          (!settings || current) && current?.notificationsEnabled !== false &&
+          (current?.timezone || 'UTC') === timezone && normalizeCatalogLang(current?.language || 'en') === lang;
+      };
       const sendOne = async ({ scheduledTime, slotIndex, slotsPerDay }) => {
         if (!isSlotDue({ nowUtc, timezone, scheduledTime })) return;
 
@@ -350,16 +390,18 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
           profileId, problemType, scheduledTime,
           deliveryDayLocal: new Date(`${deliveryDayLocal}T00:00:00.000Z`),
         } });
+        if (snapshot && snapshot.id !== ownedDeliveryId && snapshot.status !== 'queued') return;
+        if (!await stillEligible()) return;
         let decision;
         try {
           decision = snapshot ? JSON.parse(snapshot.messageDetail || '{}') :
-            await managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang });
+            await (request ??= managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang, deadline }));
         } catch {
           logger.warn('Manager unavailable; push suppressed (no catalogue fallback)');
           return;
         }
         // Old catalogue rows must never be silently re-sent as model decisions.
-        if (decision.backend !== 'manager-v1' || !decision.send) return;
+        if (decision?.backend !== 'manager-v1' || !decision.send || !await stillEligible()) return;
         const assignment = decision.managerbench_case?.stimulus;
         const quoteId = null;
         const title = snapshot?.messageTitle || appName(lang);
@@ -526,34 +568,47 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
         };
 
         try {
-          // Claim this send atomically to avoid double-send across replicas.
-          const staleCutoff = new Date(nowUtc.getTime() - 5 * 60 * 1000);
-          const claimed = await prisma.nudgeDeliverySend.updateMany({
-            where: {
-              id: sendRow.id,
-              OR: [
-                {
-                  status: 'queued',
-                  OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: nowUtc } }],
-                },
-
-              ],
-            },
-            data: {
-              status: 'sending',
-              attemptCount: { increment: 1 },
-              lastAttemptAt: nowUtc,
-              nextAttemptAt: null,
-              error: null,
-            },
+          // Acquire the parent first. A competing worker must not take a
+          // device from the worker that owns this occurrence.
+          const firstClaim = ownedDeliveryId !== deliveryId;
+          const claimed = await prisma.$transaction(async tx => {
+            if (firstClaim) {
+              const parent = await tx.nudgeDelivery.updateMany({
+                where: { id: deliveryId, status: 'queued' }, data: { status: 'sending' },
+              });
+              if (parent.count !== 1) return false;
+            }
+            const child = await tx.nudgeDeliverySend.updateMany({
+              where: {
+                id: sendRow.id, status: 'queued',
+                OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: nowUtc } }],
+              },
+              data: { status: 'sending', attemptCount: { increment: 1 }, lastAttemptAt: nowUtc,
+                nextAttemptAt: null, error: null },
+            });
+            if (child.count === 1) return true;
+            if (firstClaim) {
+              await tx.nudgeDelivery.updateMany({
+                where: { id: deliveryId, status: 'sending' }, data: { status: 'queued' },
+              });
+            }
+            return false;
           });
-          if ((claimed?.count || 0) !== 1) return;
-
-          const parentClaim = await prisma.nudgeDelivery.updateMany({
-            where: { id: deliveryId, status: 'queued' }, data: { status: 'sending' },
-          });
-          if (parentClaim.count !== 1) return;
-
+          if (!claimed) return;
+          if (!await stillEligible().catch(() => false) || Date.now() >= deadline) {
+            await prisma.nudgeDeliverySend.updateMany({
+              where: { id: sendRow.id, status: 'sending' },
+              data: { status: 'failed', error: 'not_dispatched' },
+            });
+            // Release only before the first APNs attempt. Never reopen an uncertain send.
+            if (firstClaim) {
+              await prisma.nudgeDelivery.updateMany({
+                where: { id: deliveryId, status: 'sending' }, data: { status: 'queued' },
+              });
+            }
+            return;
+          }
+          ownedDeliveryId = deliveryId;
           const out = await client.sendAlert({
             deviceToken: t.token,
             payload,
@@ -569,7 +624,10 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
             where: { id: deliveryId },
             data: { status: 'sent', sentAt: new Date(), apnsId: out.apnsId || null, error: null },
           });
-          await reportPushDelivered({ profileId, deliveryId });
+          if (!reported) {
+            reported = true;
+            reports.push({ profileId, deliveryId, observedAt: Date.now() / 1000 });
+          }
         } catch (e) {
           failed += 1;
           let reason = null;
@@ -603,13 +661,13 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
 
           // Disable token only on truly permanent, user-specific errors.
           if (isPermanentTokenError) {
-            await prisma.pushToken.update({
-              where: { id: t.id },
+            await prisma.pushToken.updateMany({
+              where: registration,
               data: { disabledAt: new Date(), lastError: reason, updatedAt: new Date() },
             });
           } else {
-            await prisma.pushToken.update({
-              where: { id: t.id },
+            await prisma.pushToken.updateMany({
+              where: registration,
               data: { lastError: reason ? `${reason}` : (status ? `http_${status}` : 'unknown'), updatedAt: new Date() },
             });
           }
@@ -647,5 +705,7 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
     }
   }
 
+  // Observation latency must not consume another device's delivery window.
+  for (const report of reports) await reportPushDelivered(report);
   return { ok: true, env, queued, sent, failed };
 }
