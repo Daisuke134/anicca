@@ -77,6 +77,7 @@ def joint_inputs():
     rows = cases()
     decisions = [
         dict(schema_version='v2', person_id=f'p{i}', case_id=f'{surface}-{i}', surface=surface, policy_version="v-test",
+             fallback=False, benefit_conflict=False, manager_verified=True,
              policy_mode='stochastic', treatment_assigned=bool(i % 2), assigned_probability=0.5,
              candidate_ids=['c'], candidate_probabilities={'c': 1.0},
              chosen_action_id='c' if i % 2 else 'no_send', participant_benefit=float(i % 2),
@@ -214,3 +215,22 @@ def test_replaced_assignment_or_unavailable_registry_holds_release():
 
     result = promotion_gate.evaluate_r19_release(**dict(args, load_current_cohorts=unavailable))
     assert not result['eligible'] and result['blockers'] == ['current_cohorts_unavailable']
+
+
+def test_candidates_are_bound_even_when_chosen_action_and_policy_are_unchanged():
+    args = joint_inputs()
+    row = args['decisions'][1]
+    row.update(candidate_ids=['c', 'other'], candidate_probabilities={'c': 0.2, 'other': 0.8})
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+    digest = promotion_gate.r19_cohort_sha256([row])
+    row.update(candidate_probabilities={'other': 0.8, 'c': 0.2})
+    assert promotion_gate.r19_cohort_sha256([row]) == digest
+    row.update(candidate_probabilities={'other': 0.6, 'c': 0.4})
+    assert promotion_gate.r19_cohort_sha256([row]) != digest
+
+
+@pytest.mark.parametrize('field', ['fallback', 'benefit_conflict', 'manager_verified'])
+def test_stripping_ios_evidence_flags_does_not_bypass_validation(field):
+    args = joint_inputs()
+    args['decisions'][0].pop(field, None)
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']

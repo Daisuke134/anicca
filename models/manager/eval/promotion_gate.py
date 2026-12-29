@@ -81,8 +81,8 @@ def evaluate_m4_promotion_gate(
 def r19_cohort_sha256(rows) -> str:
     """Private, order-independent fingerprint of assignments, excluding outcomes."""
     fields = ('surface', 'policy_version', 'person_id', 'case_id', 'treatment_assigned',
-              'chosen_action_id', 'assigned_probability')
-    assignments = sorted(json.dumps([row[key] for key in fields], allow_nan=False,
+              'chosen_action_id', 'assigned_probability', 'candidate_ids', 'candidate_probabilities')
+    assignments = sorted(json.dumps([row[key] for key in fields], allow_nan=False, sort_keys=True,
                                     separators=(',', ':')) for row in rows)
     return hashlib.sha256('\n'.join(assignments).encode()).hexdigest()
 
@@ -130,6 +130,8 @@ def evaluate_r19_release(
                 or not isinstance(row.get('person_id'), str) or not isinstance(row.get('case_id'), str)):
             return {'eligible': False, 'blockers': ['invalid_decision_evidence']}
         surface = _R19_GROUP.get(row['surface'])
+        if surface == 'ios' and not {'fallback', 'manager_verified', 'benefit_conflict'} <= row.keys():
+            return {'eligible': False, 'blockers': ['invalid_decision_evidence']}
         statuses = ('responded_in_window', 'engaged_in_window', 'skipped_after_delivery',
                     'no_reaction_after_delivery') if row.get('treatment_assigned') else (
                         'control_observed', 'control_unobserved')
