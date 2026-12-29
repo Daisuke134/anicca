@@ -6,7 +6,7 @@ Connects previously isolated modules into one deterministic, machine-verified pi
 3. Manager Policy + RL Environment (`models/manager/rl/anicca_gym_env.py`) -> multi-turn rollouts across 6 locales with explicit `send` vs `pass`
 4. Reward-Hacking Audit (`models/manager/rl/reward_hacking_audit.py`) -> verifies calibrated restraint beats spam/sycophancy
 5. Post-Training / GRPO Guards (`models/manager/rl/grpo_guards.py`) -> batch reward standardization, GRPO group advantages, collapse audit, JSONL export
-6. Harbor / Verifiers Eval Gate (`evals/harbor/managerbench/verifiers_multiturn.py`) -> deterministic 0-LLM-judge eval dataset linkage
+6. Harbor / Verifiers -> run verifier controls and optionally grade saved single-turn verdicts
 
 All trajectories and exported GRPO records are strictly tagged `is_synthetic=True` and
 never mixed with real participant or production metrics.
@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -49,6 +51,7 @@ from models.manager.rl.grpo_guards import (  # noqa: E402
 )
 from models.manager.rl.reward_hacking_audit import run_reward_hacking_audit  # noqa: E402
 import intervention_specs  # noqa: E402
+import verifiers_env  # noqa: E402
 import verifiers_multiturn  # noqa: E402
 
 
@@ -317,6 +320,12 @@ def rollout_ontology_bound_group(
 
 def export_grpo_posttraining_jsonl(records: Sequence[Dict[str, Any]], output_path: Path) -> Path:
     """Export ontology-bound GRPO training records as deterministic JSONL (strictly is_synthetic=True)."""
+    return _write_grpo_jsonl(records, output_path, _evaluate_harbor(None, output_path))
+
+
+def _write_grpo_jsonl(records: Sequence[Dict[str, Any]], output_path: Path, harbor: Dict[str, Any]) -> Path:
+    if harbor["controls_passed"] is not True or harbor["error"] is not None:
+        raise ValueError("Harbor verification failed")
     # Validate the full batch before replacing an existing export.
     lines = []
     for rec in records:
@@ -331,11 +340,64 @@ def export_grpo_posttraining_jsonl(records: Sequence[Dict[str, Any]], output_pat
     return output_path
 
 
-def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[str, Any]:
+def _unique_answers(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    answers = dict(pairs)
+    if len(answers) != len(pairs):
+        raise ValueError("Duplicate Harbor task")
+    return answers
+
+
+def _evaluate_harbor(answers_path: Optional[Path], export_path: Optional[Path]) -> Dict[str, Any]:
+    """Check the repository's verifiers before scoring untrusted answer text."""
+    result = {"task_count": None, "controls_passed": False, "answer_scores": None, "error": "dataset"}
+    try:
+        rows = verifiers_multiturn.build_multiturn_dataset()
+        result["task_count"] = len(rows)
+        tasks = sorted(HARBOR_MB_DIR.glob("task-*"))
+        names = [task.name for task in tasks]
+        if [row["answer"] for row in rows] != names:
+            return result
+        numbers = {int(m[1]) for name in names if (m := re.fullmatch(r"task-([0-9]{4})-.+", name))}
+        if len(numbers) != len(names) or not set(range(1, 6)).issubset(numbers):
+            return result
+
+        result["error"] = "controls"
+        controls = subprocess.run(
+            ["bash", str(HARBOR_MB_DIR / "verify_local.sh")],
+            check=True, capture_output=True, text=True, timeout=60,
+        )
+        checked = [line for line in controls.stdout.splitlines() if line.startswith("task-")]
+        if checked != [f"{name}: nop=0 oracle=1" for name in names]:
+            return result
+        result["controls_passed"] = True
+
+        if answers_path is not None:
+            result["error"] = "answers"
+            if export_path is not None and export_path.exists() and answers_path.samefile(export_path):
+                return result
+            answers = json.loads(answers_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_answers)
+            if not isinstance(answers, dict) or set(answers) != set(names):
+                return result
+            if not all(isinstance(value, str) and value.strip() for value in answers.values()):
+                return result
+            result["error"] = "scoring"
+            result["answer_scores"] = {
+                task.name: verifiers_env.grade_completion(task, answers[task.name], strict=True)
+                for task in tasks
+            }
+        result["error"] = None
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError):
+        # Report the failing stage without exposing responses, paths or subprocess logs.
+        pass
+    return result
+
+
+def run_closed_loop_pipeline(
+    export_jsonl_path: Optional[Path] = None, *, harbor_answers_path: Optional[Path] = None
+) -> Dict[str, Any]:
     """Run the full 6-layer deterministic closed loop and return a machine-verifiable receipt."""
     rollout = rollout_ontology_bound_group()
     nibbling_audit = run_reward_hacking_audit()
-    harbor_rows = verifiers_multiturn.build_multiturn_dataset()
 
     collapse = rollout.get("grpo_collapse_audit")
     audits = {"reward_hacking": nibbling_audit, "grpo_collapse": collapse}
@@ -345,9 +407,14 @@ def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[s
     ]
     if isinstance(collapse, dict) and not isinstance(collapse.get("passed"), bool):
         collapse = {**collapse, "passed": None}
+    harbor = None
+    if not failed_audits:
+        harbor = _evaluate_harbor(harbor_answers_path, export_jsonl_path)
+        if harbor["error"] is not None:
+            failed_audits.append("harbor")
     exported_path: Optional[str] = None
     if not failed_audits and export_jsonl_path is not None:
-        exported = export_grpo_posttraining_jsonl(rollout["records"], export_jsonl_path)
+        exported = _write_grpo_jsonl(rollout["records"], export_jsonl_path, harbor)
         exported_path = str(exported)
 
     return {
@@ -375,7 +442,8 @@ def run_closed_loop_pipeline(export_jsonl_path: Optional[Path] = None) -> Dict[s
         "grpo_collapse_audit": collapse if isinstance(collapse, dict) else None,
         "grpo_record_count": len(rollout["records"]),
         "target_outcomes_unobserved": sum(r["target_outcome_verified"] is None for r in rollout["records"]),
-        "harbor_managerbench_tasks": len(harbor_rows),
+        "harbor_managerbench_tasks": harbor["task_count"] if harbor else None,
+        "harbor_evaluation": harbor,
         "exported_jsonl": exported_path,
     }
 
@@ -384,17 +452,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Run Anicca 6-layer Ontology->Intervention->RL->GRPO->Harbor closed loop.")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON receipt")
     parser.add_argument("--export-jsonl", type=Path, default=None, help="Optional path to write GRPO JSONL records")
+    parser.add_argument("--harbor-answers", type=Path, help="JSON mapping each Harbor task name to its raw response")
     args = parser.parse_args(argv)
-    receipt = run_closed_loop_pipeline(export_jsonl_path=args.export_jsonl)
+    receipt = run_closed_loop_pipeline(export_jsonl_path=args.export_jsonl, harbor_answers_path=args.harbor_answers)
     if args.json:
         print(json.dumps(receipt, ensure_ascii=False, indent=2))
     elif not receipt["ok"]:
         print(f"Anicca Closed Loop FAILED | failed_audits={','.join(receipt['failed_audits'])}")
     else:
+        scores = receipt["harbor_evaluation"]["answer_scores"]
+        scored = f"{int(sum(scores.values()))}/{len(scores)}" if scores else "ungraded"
         print(
             f"Anicca Closed Loop OK | validated_steps={receipt['ontology_coverage']['validated_steps']} | "
             f"grpo_records={receipt['grpo_record_count']} | harbor_tasks={receipt['harbor_managerbench_tasks']} | "
-            f"nibbling_passed={receipt['nibbling_audit_passed']}"
+            f"harbor_answers={scored} | nibbling_passed={receipt['nibbling_audit_passed']}"
         )
     return 0 if receipt["ok"] else 1
 

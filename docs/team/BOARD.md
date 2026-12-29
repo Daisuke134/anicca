@@ -10,6 +10,7 @@
 - 成田さんへの報告は日本語。承認は不要（全部承認済み）。
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
+- [x] [Codex / E1] RLの合成データ出力前にHarborの採点器を検査し、提出回答の採点と未採点を区別する。
 - [x] [Codex / of-app-1228] 鐘の初回割付を保ち、再計画・許可の取り消し・救済時の比較を検証。
 - [Codex] 公開入口の会社、iPhoneアプリ、研究、Life Managerの説明を日英でそろえる。
 - 12/15 Codex R-02 本番中継503時の自動再送と手動復旧を検証（ChatClient、ChatDeadlineTests）。
@@ -418,3 +419,4 @@
 - 2026-12-21 13:49 JST [Codex] R18-SELL-README 日英とManagerBenchの3入口を担当。公開後に各リンクの着地を確認。
 - 2026-12-25 10:35 JST / Claude / ASTRYX-DESIGN-SYSTEM-1: 全画面の設計を Astryx（Meta が公開しているデザインシステム）に統一。手順は DESIGN.md、値は design/astryx/theme、検査は design/astryx/gate.py（#10364）。anicca-ops#3935 と anicca-products#1284 にも同じ規則と検査。
 - 2026-12-27 09:59 JST / Codex / 公開入口3文書でiPhoneアプリと研究の説明を統一。次は公開ページでリンクを確認。
+- 2026-12-29 15:25 JST / Codex / E1 [RLとHarbor](../../evals/harbor/managerbench/README.md)の接続。課題0件でも36件を出力した不具合を修正。既存の5問と空回答・模範解答を検査し、提出分の点は別に記録。直接出力と課題番号の重複を含む17試験が通過。実利用者の結果は未観測。

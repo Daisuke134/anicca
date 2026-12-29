@@ -14,6 +14,18 @@ import verifiers_env as ve
 
 
 class TestVerifiersEnvAdapter(unittest.TestCase):
+    def test_broken_verifier_is_not_a_wrong_answer_in_strict_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            task = Path(tmp)
+            (task / "tests").mkdir()
+            script = task / "tests/test.sh"
+            for command in ("exit 2", "exit 0", 'echo nan > "$REWARD_FILE"'):
+                with self.subTest(command=command):
+                    script.write_text(command, encoding="utf-8")
+                    self.assertEqual(ve.grade_completion(task, "{}"), 0.0)
+                    with self.assertRaises(RuntimeError):
+                        ve.grade_completion(task, "{}", strict=True)
+
     def test_discover_and_build_dataset(self) -> None:
         tasks = ve.discover_tasks()
         self.assertGreaterEqual(len(tasks), 3)

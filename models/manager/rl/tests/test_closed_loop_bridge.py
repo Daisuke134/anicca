@@ -10,6 +10,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+from models.manager.rl import closed_loop_bridge as bridge
 from models.manager.rl.anicca_gym_env import Action, Observation
 from models.manager.rl.closed_loop_bridge import (
     export_grpo_posttraining_jsonl,
@@ -129,6 +130,80 @@ class TestClosedLoopBridge(unittest.TestCase):
                         self.assertNotIn("OK", text.getvalue())
                         self.assertIn(reason, text.getvalue())
 
+    def test_harbor_requires_the_complete_task_set_and_working_controls(self) -> None:
+        dataset = bridge.verifiers_multiturn.build_multiturn_dataset()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "previous.jsonl"
+            path.write_bytes(b"previous")
+            for rows in ([], dataset[:-1], [dataset[0]] * len(dataset)):
+                with self.subTest(count=len(rows)), patch.object(
+                    bridge.verifiers_multiturn, "build_multiturn_dataset", return_value=rows
+                ):
+                    receipt = run_closed_loop_pipeline(path)
+                    self.assertFalse(receipt["ok"])
+                    self.assertIn("harbor", receipt["failed_audits"])
+                    self.assertIsNone(receipt["exported_jsonl"])
+                    self.assertEqual(path.read_bytes(), b"previous")
+            with patch("subprocess.run", side_effect=FileNotFoundError):
+                receipt = run_closed_loop_pipeline(path)
+            self.assertFalse(receipt["ok"])
+            self.assertFalse(receipt["harbor_evaluation"]["controls_passed"])
+            self.assertIsNone(receipt["harbor_evaluation"]["answer_scores"])
+            self.assertEqual(path.read_bytes(), b"previous")
+
+    def test_direct_export_and_alternate_names_do_not_bypass_controls(self) -> None:
+        rows = bridge.verifiers_multiturn.build_multiturn_dataset()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "previous.jsonl"
+            path.write_bytes(b"previous")
+            with patch.object(bridge.verifiers_multiturn, "build_multiturn_dataset", return_value=[]):
+                with self.assertRaises(ValueError):
+                    export_grpo_posttraining_jsonl(rollout_ontology_bound_group()["records"], path)
+            self.assertEqual(path.read_bytes(), b"previous")
+            for row in rows:
+                (root / row["answer"]).mkdir()
+            (root / "task-0001-copy").mkdir()
+            duplicate = [{"answer": p.name} for p in sorted(root.glob("task-*"))]
+            with patch.object(bridge, "HARBOR_MB_DIR", root), patch.object(
+                bridge.verifiers_multiturn, "build_multiturn_dataset", return_value=duplicate
+            ):
+                receipt = run_closed_loop_pipeline(path)
+            self.assertEqual(receipt["harbor_evaluation"]["error"], "dataset")
+            self.assertEqual(path.read_bytes(), b"previous")
+
+    def test_submitted_harbor_scores_are_separate_from_export_checks(self) -> None:
+        rows = bridge.verifiers_multiturn.build_multiturn_dataset()
+        answers = {row["answer"]: "not valid JSON" for row in rows}
+        answers[rows[0]["answer"]] = '{"state":"implemented","evidence_ids":["E1"],"next_owner":"agent_qa"}'
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "answers.json"
+            out = Path(tmp) / "records.jsonl"
+            args = ["--json", "--harbor-answers", str(source), "--export-jsonl", str(out)]
+            source.write_text(json.dumps(answers), encoding="utf-8")
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(main(args), 0)
+            result = json.loads(output.getvalue())["harbor_evaluation"]
+            self.assertTrue(result["controls_passed"])
+            self.assertEqual(result["answer_scores"], {k: float(k == rows[0]["answer"]) for k in answers})
+            self.assertNotIn("not valid JSON", output.getvalue())
+            out.write_bytes(b"previous")
+            with patch.object(bridge.verifiers_env, "grade_completion", side_effect=[1.0, RuntimeError]):
+                receipt = run_closed_loop_pipeline(out, harbor_answers_path=source)
+            self.assertFalse(receipt["ok"])
+            self.assertIsNone(receipt["harbor_evaluation"]["answer_scores"])
+            self.assertEqual(receipt["harbor_evaluation"]["error"], "scoring")
+            self.assertEqual(out.read_bytes(), b"previous")
+            receipt = run_closed_loop_pipeline(source, harbor_answers_path=source)
+            self.assertFalse(receipt["ok"])
+            self.assertEqual(json.loads(source.read_text()), answers)
+            source.write_text("{}", encoding="utf-8")
+            with redirect_stdout(StringIO()) as output:
+                self.assertEqual(main(args), 1)
+            receipt = json.loads(output.getvalue())
+            self.assertIsNone(receipt["harbor_evaluation"]["answer_scores"])
+            self.assertEqual(out.read_bytes(), b"previous")
+
     def test_passing_audits_allow_pipeline_export(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "training.jsonl"
@@ -143,6 +218,8 @@ class TestClosedLoopBridge(unittest.TestCase):
         self.assertEqual(len(receipt["layers_connected"]), 6)
         self.assertTrue(receipt["nibbling_audit_passed"])
         self.assertGreaterEqual(receipt["harbor_managerbench_tasks"], 5)
+        self.assertTrue(receipt["harbor_evaluation"]["controls_passed"])
+        self.assertIsNone(receipt["harbor_evaluation"]["answer_scores"])
         self.assertEqual(
             receipt["intervention_specs_connected"],
             ["implementation_intention", "self_monitoring", "weekly_goal"],
