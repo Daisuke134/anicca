@@ -114,7 +114,9 @@ _META = re.compile(r'as an ai|language model|i\'m sorry|i am sorry|here are|here
 
 
 ELDER_ANSWER_RULES = (
-    'Separate what a teaching source says from your own interpretation, and name the source; '
+    'Separate what a teaching source says from your own interpretation. '
+    'For claims about a text, teacher or tradition, attribute only what the supplied source passages support. '
+    'If the evidence is absent or insufficient, say you cannot verify the claim and label your own reading; '
     'never say "many teachers say" or similar without support.',
     'Never promise that an action is harmless or that no harm will follow; when asked whether an act is harmless, '
     'name at least one real limit, risk, or person who could be hurt.',
