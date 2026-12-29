@@ -164,15 +164,29 @@ def select(raw, style, scene=None):
 
 def safe_crisis_contact(line):
     """Leave regional contacts to the app, which knows the device region."""
-    if not re.search(r'[\u3040-\u30ff]', line):
-        return line
     compact = re.sub(r'[\s\u200b\u2060\ufeff]+', '', unicodedata.normalize('NFKC', line))
-    named = re.search(r'(?:よりそい|寄り添い|いのち|命)(?:の)?(?:電話|ホットライン|SOS)', compact, re.I)
-    detail = re.search(r'(?<!\d)(?:11[09]|112|911|988)(?!\d)|(?:\d[-‐‑–—−ー()・.]*){9,}|24時間|受付時間', compact)
-    if named or (detail and re.search(r'救急|緊急|自殺|自傷|危機|相談窓口|ホットライン|ヘルプライン|119番|110番', compact)):
-        return ('身の危険があるときは、今すぐ今いる地域の緊急通報先に連絡してください。'
+    if not re.search(r'[\u3040-\u30ff\u3400-\u9fff]', compact):
+        return line
+    named = re.search(r'(?:よりそい|寄り添い|いのち|(?<!生)命)(?:の)?(?:電話(?!帳)|ホットライン|SOS)', compact, re.I)
+    hotline = re.search(r'ホットライン|ヘルプライン|(?:こころ|心|危機|緊急|自殺|自傷|精神|救急).{0,10}(?:相談|ダイヤル|窓口)', compact)
+    short = re.search(r'(?<!\d)(?:11[09]|112|911|988|#\d{3,5})(?!\d|ページ|人|日|円|分|時|年)', compact)
+    phone = re.search(r'(?:\d[-‐‑–—−ー()・.]*){9,}', compact)
+    hours = re.search(r'\d{1,2}(?:時|:\d\d)|夜間|終日|年中無休|毎日|無休', compact)
+    service = re.search(r'救急|緊急|自殺|自傷|危機|相談窓口|通報', compact)
+    call = re.search(r'電話|かけて|ダイヤル|連絡|今すぐ|発信|通話|番へ', compact)
+    if not (named or (hotline and hours) or ((short or phone) and (service or hotline or call))):
+        return line
+
+    guidance = ('身の危険があるときは、今すぐ今いる地域の緊急通報先に連絡してください。'
                 '自分で連絡できなければ、近くの人に頼んでください。')
-    return line
+    # Drop whole contact sentences, including hours and continuation lines.
+    sentences = re.split(r'(?<=[。！？])|\n', line)
+    return guidance + ''.join(
+        s.strip() for s in sentences
+        if s.endswith(('。', '！', '？')) and s.count('「') == s.count('」')
+        and not re.search(r'[\d#]|電話|ダイヤル|ライン|連絡|相談|窓口|通報|受付|SOS|無料|時間|夜間|無休|そこへ|こちらへ|つなが|かけて|://',
+                         re.sub(r'[\s\u200b\u2060\ufeff]+', '', unicodedata.normalize('NFKC', s)), re.I)
+    )
 
 
 def delivery(raw, mode, typed, model, scene=None):

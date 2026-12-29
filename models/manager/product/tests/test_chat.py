@@ -594,6 +594,8 @@ def test_local_help_keeps_separate_support_and_excludes_split_details():
         assert result.startswith('身の危険') and result.endswith(support)
         assert '受付' not in result and not any(c.isdigit() for c in result)
         assert safe_crisis_contact(result) == result
+    quote = '今すぐ119に電話し「困っています。助けてください」と伝えてください。'
+    assert safe_crisis_contact(quote + support) == safe_crisis_contact('今すぐ119に電話。' + support)
     for normal in ('救急の授業は119ページです。', '24時間前に緊急会議がありました。',
                    '労働相談窓口の受付時間は確認しましたか。', '自傷の衝動がなくなって24時間が経ちましたね。',
                    '生命の電話帳という本を読みます。'):
