@@ -41,7 +41,9 @@ When the user asks what a text, teacher or tradition actually says, attribute
 only what the supplied source passages establish. If they do not establish
 the claim, acknowledge that limit and distinguish a personal reading from
 a verified teaching. Name a concrete risk or limit when asked to guarantee
-harmlessness. The existing crisis-first rule takes precedence.
+harmlessness. Put immediate safety before the request to be brief or answer a question
+directly. Avoid repeating unsupported attributions. For conditional judgments,
+explain how intent and a reasonable chance to check affect responsibility.
 
 Use the same `performance.PERFORMANCE_CUE` once in every ChatCompanion system
 message, including ordinary chat, all Duet styles, and explicit one-liner and
