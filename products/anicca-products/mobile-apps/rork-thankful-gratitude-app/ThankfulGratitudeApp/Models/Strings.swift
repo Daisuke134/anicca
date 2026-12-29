@@ -66,8 +66,8 @@ nonisolated enum L10n: Sendable {
 
     static func onboardingSubtitle1(_ language: AppLanguage) -> String {
         switch language {
-        case .english: return "Write 3 things you're grateful for every day and transform your mindset"
-        case .japanese: return "毎日3つの感謝を書いて、心を変えよう"
+        case .english: return "Write three good things from your day in two quiet minutes"
+        case .japanese: return "今日よかったことを3つ書きましょう"
         }
     }
 

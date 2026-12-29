@@ -49,20 +49,6 @@ struct PaywallView: View {
                 }
                 .padding(.horizontal, Theme.Spacing.xl)
 
-                // Social proof
-                VStack(spacing: Theme.Spacing.xxs) {
-                    HStack(spacing: 2) {
-                        ForEach(0..<5, id: \.self) { _ in
-                            Image(systemName: "star.fill")
-                                .foregroundStyle(Theme.Colors.warning)
-                                .font(.caption)
-                        }
-                    }
-                    Text("Join 1,000+ cold plungers")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Colors.secondaryLabel)
-                }
-
                 // Pricing grid (3 plans)
                 if viewModel.packages.isEmpty && !viewModel.isLoading {
                     staticPricingGrid()
