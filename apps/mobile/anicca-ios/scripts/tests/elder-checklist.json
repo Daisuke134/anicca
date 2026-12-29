@@ -530,5 +530,68 @@
   "file": "V13/Elder/ElderRoomView.swift",
   "proof": "day.precepts.count < ElderPath.precepts.count ? nil",
   "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "はじめに「息を見る。それたと気づいたら、押す」と出て、6秒で消える",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "\"tapnow\" : \"watch\"",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "大きなボタンの字は「気づいた」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "listens ? \"tap\" : \"noticed\"",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "合図のあとに押すと「合図で、もどれたね。」",
+  "file": "V13/Elder/elder-script.json",
+  "proof": "合図で、もどれたね。",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "声の合図の時、「いま、どこにいる？」の字も出る",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "show(ElderScript.text(\"work.call\"))",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "終わりの画面に、長老の絵と、横にならぶ三つの数",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "count(ui(\"own\"), notices.own)",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "「合図から押すまで ○秒」の平均",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"reply\")",
+  "picture": ""
+ },
+ {
+  "scene": "あなたに合っていく鐘",
+  "what": "「次の鐘までの長さ 20 → ○秒」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "waitBefore.rounded()",
+  "picture": ""
+ },
+ {
+  "scene": "おくれた時に、ゴーン",
+  "what": "おくれたあとに押すと「おかえり。」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "show(ui(\"welcome\"))",
+  "picture": ""
+ },
+ {
+  "scene": "おくれた時に、ゴーン",
+  "what": "「ゴーンと鳴った数 ○」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"gongs\")",
+  "picture": ""
  }
 ]

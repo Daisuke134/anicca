@@ -29,6 +29,8 @@ struct ElderWorkView: View {
     /// 鐘の間を、その人に合わせるか。選ばれていなければ、くじで決めて比べる。
     @State private var fits = false
     @State private var wait = ElderNotices.firstWait
+    /// 始める時の、次の鐘までの秒。
+    @State private var waitBefore = ElderNotices.firstWait
     /// おくれて鳴った鐘の数。
     @State private var gongs: ElderGongs?
     /// 音で呼ぶか、震えだけか。
@@ -68,11 +70,11 @@ struct ElderWorkView: View {
             }
             .task { ElderVoice.shared.say("work." + plan.kind) }
         case .running:
-            ElderStage(face: "happy", text: said.isEmpty ? ui("t." + plan.kind) : said, note: remaining,
+            ElderStage(face: "happy", text: said.isEmpty ? hint : said, note: remaining,
                        ring: open ? nil : elapsed / total, speaker: false) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     Button(action: { tap() }) {
-                        Text(ui(listens ? "tap" : "aware")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
+                        Text(ui(listens ? "tap" : "noticed")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
                     }
                     .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-tap")
                     Button(ui(open ? "enough" : "stop")) { finish() }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-stop")
@@ -96,12 +98,18 @@ struct ElderWorkView: View {
             }
         case .done:
             ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: endLine.map { ElderScript.text($0) } ?? "") {
+                Image("v13-happy").resizable().scaledToFit().frame(height: AstryxTokens.size.touch * 2).accessibilityHidden(true)
                 if listens { path } else {
-                    ElderCard(title: ui("own"), detail: "\(notices.own)")
-                    ElderCard(title: ui(sign == "touch" ? "bytouch" : "bybell"), detail: "\(notices.called - notices.byVoice)")
-                    if notices.byVoice > 0 { ElderCard(title: ui("byvoice"), detail: "\(notices.byVoice)") }
-                    if fits { ElderCard(title: ui("nextbell"), detail: "\(Int(wait.rounded())) \(ui("seconds"))") }
+                    HStack(alignment: .top, spacing: AstryxTokens.space.s2) {
+                        count(ui("own"), notices.own)
+                        count(ui(sign == "touch" ? "bytouch" : "bybell"), notices.called - notices.byVoice)
+                        if notices.byVoice > 0 { count(ui("byvoice"), notices.byVoice) }
+                    }
                     if !notices.returns.isEmpty { wander }
+                    if !notices.replies.isEmpty {
+                        ElderCard(title: ui("reply"), detail: String(format: "%.1f ", notices.replies.reduce(0, +) / Double(notices.replies.count)) + ui("seconds"))
+                    }
+                    if fits { ElderCard(title: ui("nextbell"), detail: "\(Int(waitBefore.rounded())) → \(Int(wait.rounded())) \(ui("seconds"))") }
                 }
             } footer: {
                 VStack(spacing: AstryxTokens.space.s3) {
@@ -117,6 +125,22 @@ struct ElderWorkView: View {
                 if !Task.isCancelled { ElderVoice.shared.say(endLine) }
             }
         }
+    }
+
+    /// 始まりの数秒だけ、することを言う。
+    private var hint: String {
+        ui(elapsed < (listens ? 9 : 6) ? (listens ? "tapnow" : "watch") : "t." + plan.kind)
+    }
+
+    private func count(_ title: String, _ number: Int) -> some View {
+        VStack(spacing: AstryxTokens.space.s1) {
+            Text("\(number)").font(ElderFont.title.monospacedDigit()).elderThick()
+            Text(title).font(ElderFont.small).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(AstryxTokens.space.s2)
+        .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
+        .accessibilityElement(children: .combine)
     }
 
     private var remaining: String {
@@ -148,6 +172,7 @@ struct ElderWorkView: View {
                 ElderCard(title: ui("sway"), detail: seconds(beats.sway))
             }
             Text("\(ui("late")) \(marks.filter { $0 == .late }.count)   \(ui("missed")) \(marks.filter { $0 == .missed }.count)").font(ElderFont.small)
+            if let gongs { Text("\(ui("gongs")) \(gongs.rung.count)").font(ElderFont.small) }
         }
     }
 
@@ -189,6 +214,7 @@ struct ElderWorkView: View {
         ElderVoice.shared.hush()
         fits = plan.kind == "fit" || (plan.kind == "notice" && open && !plan.chosen && Bool.random())
         wait = record.memory.bellWait ?? ElderNotices.firstWait
+        waitBefore = wait
         if plan.kind == "gong" { gongs = ElderGongs(later: false) } else if plan.kind == "beat", !plan.chosen { gongs = ElderGongs(later: Bool.random()) }
         if !listens {
             group = record.memory.driftGroup ?? ElderNotices.groups.randomElement()!
@@ -265,7 +291,10 @@ struct ElderWorkView: View {
                 notices.call(at: issued, voice: speaks)
                 rang = issued
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                if speaks { ElderVoice.shared.say("work.call") } else { ElderVoice.shared.bell() }
+                if speaks {
+                    ElderVoice.shared.say("work.call")
+                    show(ElderScript.text("work.call"))
+                } else { ElderVoice.shared.bell() }
                 guard await reach(min(issued + ElderNotices.responseWindow, total), unless: moved) else { return }
                 if fitting { wait = notices.adjusted(wait, since: count) }
             }
@@ -289,14 +318,16 @@ struct ElderWorkView: View {
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         guard listens else {
             show(ui(notices.tap(at: now) ? "said.own" : "said.back"))
-            if fromEar {
-                ear += 1
-                ElderVoice.shared.drop()
-            }
+            if fromEar { ear += 1 }
+            ElderVoice.shared.drop()
             return
         }
         // イヤホンでは音がおくれて届くので、その分を引く。
+        let before = beats.taps.count
         beats.tap(at: now - AVAudioSession.sharedInstance().outputLatency)
+        guard beats.taps.count > before, rung > 0 else { return }
+        let marks = beats.marks(rung)
+        if marks[rung - 1] == .late || (rung > 1 && marks[rung - 2] == .missed && marks[rung - 1] != .missed) { show(ui("welcome")) }
     }
 
     private func show(_ text: String) {

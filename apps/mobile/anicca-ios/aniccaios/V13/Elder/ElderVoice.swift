@@ -12,6 +12,8 @@ final class ElderVoice: ObservableObject {
 
     private var player: AVAudioPlayer?
     private var chime: AVAudioPlayer?
+    /// しずくの音。鳴っている鐘を切らないように、別に持つ。
+    private var droplet: AVAudioPlayer?
     private var lineID: String?
     /// 画面を消しても、次の声や鐘まで眠らないための、音のない音。
     private var silence: AVAudioPlayer?
@@ -154,7 +156,7 @@ final class ElderVoice: ObservableObject {
     private func play(_ name: String) {
         guard Self.isEnabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
               let sound = try? AVAudioPlayer(contentsOf: url) else { return }
-        chime = sound
+        droplet = sound
         start(sound)
     }
 }

@@ -553,6 +553,8 @@ struct ElderNotices: Equatable {
     /// 声の合図には v を付ける（33+2100v）。気づかれずに過ぎた合図は 80- か 80-v。
     private(set) var log: [String] = []
     private(set) var returns: [Return] = []
+    /// 合図から押すまでの秒。
+    private(set) var replies: [Double] = []
     private var last = 0.0
     private var call: Double?
     private var voice = false
@@ -589,6 +591,7 @@ struct ElderNotices: Equatable {
         } else {
             called += 1
             if voice { byVoice += 1 }
+            replies.append(second - (call ?? second))
         }
         log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))\(voice ? "v" : "")")
         returns.append(Return(own: mine, after: second - last))
