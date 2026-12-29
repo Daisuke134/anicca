@@ -34,3 +34,26 @@ is short, return `insufficient` (CLI exit 2). For every mode, report only
 `n_pass` and `n_fail` under `test` and omit the mode's `passes` verdict.
 Keep dev diagnostics and per-mode sample sufficiency available. Once all
 cells qualify, report the existing test metrics and verdicts unchanged.
+
+## Independent collection and final scoring
+
+Keep the human and model files separate inside the authorized environment.
+Run `python -m evals.promptfoo.judge_calibration_gate HUMAN --journal JOURNAL --counts-only`
+while collecting. HUMAN uses the existing human fields without `judge_pass`.
+Recheck consent, reject any model verdict, and report only counts by mode
+and split. Even when all 12 cells reach 30, this command must never run
+the scorer. Exit 2 means insufficient and 0 means ready for a separate
+evaluation, never a passed model. A missing input is not an empty batch.
+
+For the single final evaluation, replace `--counts-only` with
+`--judge-labels MODEL`. Each MODEL row contains exactly `trace_id`,
+`failure_mode`, boolean `judge_pass` and a nonempty `judge_profile_id`
+identifying the frozen model, prompt and rubric. Require one profile per
+mode and exactly one verdict per human trace and mode, independent of
+file order. Reject extra, missing or repeated verdicts without exposing
+identifiers. Never persist a joined label file. The existing joined-file
+command remains valid. Keep all input files read-only.
+
+Operators still verify independent human authorship, pre-registration of
+the profile and one-time use of the held-out split. The command validates
+the shape and consistency of the files and cannot establish those facts.
