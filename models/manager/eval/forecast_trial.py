@@ -22,6 +22,7 @@ class SignedTrial:
     predict: Callable
     signing_key: Callable
     candidates: tuple[str, ...]
+    consent_version: str
 
 
 def _mac(trial, row):
@@ -32,7 +33,7 @@ def _mac(trial, row):
     return hmac.new(key, b"manager-research-v2\0" + data, "sha256").hexdigest()
 
 
-def _enrolled(context, target):
+def _enrolled(context, target, trial):
     if not isinstance(context, dict):
         return False
     consent = context.get("consent")
@@ -40,10 +41,12 @@ def _enrolled(context, target):
             and context.get("random_assignment") is True and context.get("prediction_target") == target
             and isinstance(consent, dict) and set(consent) == {"simulation", "research_data", "consent_version"}
             and consent.get("simulation") is True
-            and consent.get("research_data") is True and rsi._identifier(consent.get("consent_version")))
+            and consent.get("research_data") is True and rsi._identifier(trial.consent_version)
+            and trial.consent_version != "research-v1-2026-12-11"
+            and consent["consent_version"] == trial.consent_version)
 
 
-def verified(trial, target, decision):
+def verified(trial, target, decision, *, committing=False):
     row = dict(decision)
     mac = row.pop("forecast_mac", None)
     if (not isinstance(mac, str) or not mac.isascii() or not hmac.compare_digest(mac, _mac(trial, row))
@@ -58,7 +61,8 @@ def verified(trial, target, decision):
     if not hmac.compare_digest(row["prediction_mac"], _mac(trial, before)):
         return False
     context = trial.enrollment(row["person_id"], row["case_id"])
-    return _enrolled(context, target) and context["consent"] == row["consent"]
+    return (_enrolled(context, target, trial) and context["consent"] == row["consent"]
+            and (not committing or all(context.get(k) == v for k, v in row["personal_history"].items())))
 
 
 def issue_decision(path, person, case, surface, policy_version):
@@ -81,7 +85,7 @@ def issue_decision(path, person, case, surface, policy_version):
                 _require_fresh(json.loads(line, object_pairs_hook=_unique_fields), person, case)
     _check_account_deletions(path, {person})
     context = trial.enrollment(person, case)
-    if not _enrolled(context, target):
+    if not _enrolled(context, target, trial):
         raise ValueError("ineligible decision")
     history = {k: context[k] for k in ("history_hash", "prior_turns_count")}
     if not re.fullmatch("[0-9a-f]{64}", history["history_hash"]):
@@ -104,5 +108,5 @@ def issue_decision(path, person, case, surface, policy_version):
                intervention_type="other" if sent else "no_send", **assignment)
     row["forecast_mac"] = _mac(trial, row)
     ingest(path, person, dict(record_id=token_hex(32), record=row),
-           before_assignment=lambda: verified(trial, target, row))
+           before_assignment=lambda: verified(trial, target, row, committing=True))
     return dict(case_id=case, delivery_id=row["delivery_id"], **assignment)

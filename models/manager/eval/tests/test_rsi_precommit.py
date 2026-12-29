@@ -10,20 +10,20 @@ from models.manager.product.tests.test_micro_intervention_loop import T0, _v2_ev
 
 @pytest.fixture
 def study(tmp_path, monkeypatch):
-    state = SimpleNamespace(path=tmp_path / "fixture.jsonl", active=True, draw=.01,
+    state = SimpleNamespace(version="fixture-study", prior=3, path=tmp_path / "fixture.jsonl", active=True, draw=.01,
                             predictions={"cand_a": .7, "no_send": .4})
     secret = secrets.token_bytes(32)
     def lookup(person, case):
         if state.active and person == "fixture":
-            return dict(consent=dict(consent_version="fixture-study", simulation=True,
+            return dict(consent=dict(consent_version=state.version, simulation=True,
                                      research_data=True), history_hash="a"*64,
                         available=True, is_synthetic=False, random_assignment=True,
                         prediction_target="proximal_engagement",
-                        prior_turns_count=3)
+                        prior_turns_count=state.prior)
     def predict(history):
         assert history["prior_turns_count"] == 3
         return state.predictions
-    signed = trial.SignedTrial(lookup, predict, lambda: secret, ("cand_a",))
+    signed = trial.SignedTrial(lookup, predict, lambda: secret, ("cand_a",), "fixture-study")
     key = ("chat", "fixture-policy", "fixture-manager")
     definition = rsi.ForecastDefinition("proximal_engagement", "engagement_0_half_1",
                                         "decision", 1800, trial=signed)
@@ -53,6 +53,11 @@ def test_both_arms_durable_and_verified(study, draw, sent):
     report = study.check()
     assert report["real_cases"] == 1
     assert report["real_mae"] == pytest.approx(.3 if sent else .6)
+    study.prior += 1
+    assert study.check()["real_cases"] == 1
+    study.version = "other-study"
+    assert study.check()["real_cases"] == 0
+    study.version = "fixture-study"
     study.active = False
     assert study.check()["real_cases"] == 0
     study.active = True
@@ -130,3 +135,20 @@ def test_prediction_is_signed_before_random_draw(study, monkeypatch):
     monkeypatch.setattr(trial, "SystemRandom", lambda: SimpleNamespace(random=draw))
     study.issue()
     assert calls[:2] == ["prediction", "assignment"]
+
+
+@pytest.mark.parametrize("version", ["research-v1-2026-12-11", "other-study"])
+def test_reject_unregistered_consent_version(study, version):
+    study.version = version
+    with pytest.raises(ValueError):
+        study.issue()
+
+
+def test_history_cannot_change_during_draw(study, monkeypatch):
+    def draw():
+        study.prior += 1
+        return .99
+    monkeypatch.setattr(trial, "SystemRandom", lambda: SimpleNamespace(random=draw))
+    with pytest.raises(ValueError):
+        study.issue()
+    assert not study.path.read_bytes()
