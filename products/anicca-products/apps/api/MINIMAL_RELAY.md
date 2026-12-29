@@ -81,3 +81,9 @@ member reference remains unset during offline validation.
 POST /api/manager/elder-plan and /manager/elder-plan use the same verification as chat
 (guests, and members with ANICCA_CHAT_MEMBER_JWT_SECRET). The body carries codes and numbers only;
 the private service refuses anything else.
+
+For both aliases, forward a decision record (including withdrawal) at most
+once per inbound request. On transport failure, return the existing 503
+without replaying the write. A dropped response can follow a successful
+commit. Only an upstream acknowledgement with the matching record ID
+confirms acceptance to the device.
