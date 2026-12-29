@@ -289,7 +289,8 @@ struct V13MenuSheet: View {
                         .accessibilityIdentifier("v13-menu-activities")
                     }
                 }
-                // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
+                // 研究参加の受付は終了。本人が選んだ撤回だけを受け付ける。
+                LegacyResearchWithdrawal()
                 #if !DEBUG
                 if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
                     Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
