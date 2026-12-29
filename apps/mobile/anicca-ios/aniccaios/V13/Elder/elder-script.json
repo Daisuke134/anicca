@@ -4812,6 +4812,54 @@
   "ko": "시작하기"
  },
  {
+  "id": "ui.twoMinutes",
+  "face": "",
+  "ref": "",
+  "ja": "2分",
+  "en": "2 minutes",
+  "es": "2 minutos",
+  "fr": "2 minutes",
+  "de": "2 Minuten",
+  "pt-BR": "2 minutos",
+  "ko": "2분"
+ },
+ {
+  "id": "ui.workLimit",
+  "face": "",
+  "ref": "",
+  "ja": "最長12時間",
+  "en": "Up to 12 hours",
+  "es": "Hasta 12 horas",
+  "fr": "12 heures maximum",
+  "de": "Bis zu 12 Stunden",
+  "pt-BR": "Até 12 horas",
+  "ko": "최대 12시간"
+ },
+ {
+  "id": "ui.until",
+  "face": "",
+  "ref": "",
+  "ja": "やめるまで、ずっと",
+  "en": "Until I stop",
+  "es": "Hasta que pare",
+  "fr": "Jusqu’à ce que j’arrête",
+  "de": "Bis ich aufhöre",
+  "pt-BR": "Até eu parar",
+  "ko": "멈출 때까지, 계속"
+ },
+ {
+  "id": "ui.stay",
+  "face": "",
+  "ref": "",
+  "ja": "このまま、ずっと",
+  "en": "Keep going",
+  "es": "Seguir así",
+  "fr": "Continuer ainsi",
+  "de": "So weitermachen",
+  "pt-BR": "Continuar assim",
+  "ko": "이대로 계속"
+ },
+ {
   "id": "ui.tap",
   "face": "",
   "ref": "",

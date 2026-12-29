@@ -75,6 +75,11 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderMilestone, properties: ["flow": flow, "milestone": milestone.rawValue])
     }
 
+    /// 長老の場面が1つ出た。どの場面のあとに人がいなくなるかを見る。場面の名前だけで、文も答えも送らない。
+    static func scene(_ name: String) {
+        AnalyticsManager.shared.track(.elderScene, properties: ["flow": flow, "scene": name])
+    }
+
     /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
     /// `by` は「気づいた」だけに付ける。自分で開いて押したか、鐘に気づかされて押したか。
@@ -131,6 +136,20 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderBellDrawn, properties: [
             "flow": flow, "kind": rung.kind, "text": rung.text, "minute": rung.minute, "why": rung.why
         ].merging(lot(rung.lot)) { mine, _ in mine })
+    }
+
+    /// 夜10時のひとことのくじを引いた。文の番号とくじの割合を、結果より先に送る。
+    static func lastCallDrawn(_ call: ElderMemory.Rung) {
+        AnalyticsManager.shared.track(.elderLastCallDrawn, properties: [
+            "flow": flow, "kind": call.kind, "text": call.text, "minute": call.minute, "why": call.why
+        ].merging(lot(call.lot)) { mine, _ in mine })
+    }
+
+    /// 夜10時のひとことのあと二時間のうちに、修行したか。文の番号とくじの割合も添える。
+    static func lastCall(_ call: ElderMemory.Rung) {
+        AnalyticsManager.shared.track(.elderLastCall, properties: [
+            "flow": flow, "kind": call.kind, "text": call.text, "minute": call.minute, "why": call.why, "practised": call.practised
+        ].merging(lot(call.lot)) { mine, _ in mine })
     }
 
     /// AIの長老の計画が届いた。話の札、鐘の数、座る種類と長さ、AIの名前だけ。書かれた文は送らない。

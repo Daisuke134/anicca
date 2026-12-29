@@ -11,6 +11,7 @@ struct ElderFirstMinuteView: View {
     @State private var moment = Moment.start
     @State private var noticed = false
     @State private var asking = false
+    @State private var counted = false
 
     static let worries = ["words", "work", "future", "blame", "sleep", "none"]
     static let sources = ["tiktok", "instagram", "youtube", "x", "appstore", "friend", "ai", "other"]
@@ -101,6 +102,26 @@ struct ElderFirstMinuteView: View {
         .environmentObject(record)
         .transition(.opacity)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: moment)
+        .onAppear {
+            guard !counted else { return }   // 場面が入れかわるたびに呼ばれることがある
+            counted = true
+            V13Analytics.scene(Self.scene(moment))
+        }
+        .onChange(of: moment) { V13Analytics.scene(Self.scene($0)) }
+    }
+
+    private static func scene(_ moment: Moment) -> String {
+        switch moment {
+        case .start: return "first.start"
+        case .hello: return "first.hello"
+        case .breathing(let count): return "first.breath\(count)"
+        case .drop: return "first.drop"
+        case .worry: return "first.worry"
+        case .level: return "first.level"
+        case .answer(_, let after): return after == 0 ? "first.worry_answer" : "first.level_answer"
+        case .heard: return "first.heard"
+        case .promise: return "first.promise"
+        }
     }
 }
 

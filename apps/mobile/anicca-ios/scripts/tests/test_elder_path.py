@@ -340,16 +340,37 @@ for kind in ["breath", "body", "feel", "mind", "kind", "rest", "just", "stand", 
 }
 check(ElderPath.cues(kind: "stand", minutes: 2, lines: lines, length: speak).count >= 3, "standing is guided too")
 
-// Most days are plain sitting. The elder hands over something else now and then, never at night, on a hard day or without sound.
+// Most days are plain sitting. One new thing a week, never at night, on a hard day or without sound.
+// The same two buttons work for a menu item or a two-minute suggestion.
+for preset in [0, 2] {
+    let notice = ElderPath.Sit(kind: "notice", minutes: preset, full: preset)
+    let short = notice.workLength(pick: 2, wentOn: false)
+    let long = notice.workLength(pick: 0, wentOn: false)
+    let continued = notice.workLength(pick: 0, wentOn: true)
+    check(short.seconds == 120 && short.label == "2min", "choose two minutes regardless of plan")
+    check(!short.canContinue(saved: 0) && !short.canContinue(saved: 119) && short.canContinue(saved: 120), "only a saved, finished two minutes")
+    check(long.seconds == 43200 && long.label == "until_stop" && !long.canContinue(saved: 120), "no two-minute or one-hour stop")
+    check(continued.previous == 120 && continued.seconds + Double(continued.previous) == long.seconds, "keep elapsed time once")
+    check(!continued.canContinue(saved: 120) && continued.label == "until_stop", "no second continuation")
+}
+let soundWork = ElderPath.Sit(kind: "beat", minutes: 5, full: 5).workLength(pick: nil, wentOn: false)
+check(soundWork.seconds == 300 && !soundWork.canContinue(saved: 120), "leave the sound exercise alone")
 let plain = ElderPath.Sit(kind: "breath", minutes: 3, full: 3)
-func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false) -> String {
-    ElderPath.variety(plain, days: days, hour: hour, sound: sound, hard: hard).kind
+func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false, recent: [ElderPlan.Did] = []) -> String {
+    ElderPath.variety(plain, days: days, hour: hour, sound: sound, hard: hard, recent: recent).kind
 }
 check((0..<4).allSatisfy { handed($0) == "breath" }, "the first days are plain sitting")
-check((4..<11).map { handed($0) } == ["stand", "breath", "notice", "breath", "beat", "breath", "breath"], "one week")
-check((4..<11).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
-check((4..<11).allSatisfy { handed($0, sound: false) != "beat" } && handed(6, sound: false) == "notice", "without sound only the call that can be felt")
-check(ElderPath.variety(plain, days: 8, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
+check(handed(5) == "stand" && handed(12) == "notice" && handed(19) == "beat" && handed(26) == "walk", "one new thing each week")
+check((4..<32).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
+check((4..<32).allSatisfy { handed($0, sound: false) != "beat" }, "without sound no sounding work")
+check(handed(19, sound: false) == "walk", "without sound the week's new thing moves on")
+check(ElderPath.variety(plain, days: 19, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
+// What one has kept at is shown more often: three times a week, never two days running.
+let keptNotice = (0..<8).map { _ in ElderPlan.Did(minute: 600, kind: "notice", minutes: 2) }
+let liked = (11..<18).map { handed($0, recent: keptNotice) }
+check(liked.filter { $0 == "notice" }.count == 3, "three times a week at most")
+check(zip(liked, liked.dropFirst()).allSatisfy { !($0.0 == "notice" && $0.1 == "notice") }, "never two days running")
+check(handed(14, recent: keptNotice) == "notice" && handed(14) == "breath", "weighted by time kept")
 
 // Tap with the sound: how late, against one's own usual speed. A tap just before the sound belongs to it.
 var beats = ElderBeats()
@@ -368,6 +389,17 @@ var even = ElderBeats(), uneven = ElderBeats()
 for (n, late) in [0.3, 0.3, 0.3, 0.3].enumerated() { even.tap(at: Double(n) * 5 + late) }
 for (n, late) in [0.2, 0.4, 0.2, 0.4].enumerated() { uneven.tap(at: Double(n) * 5 + late) }
 check(even.sway < 0.001 && abs(uneven.sway - 0.1) < 0.001 && ElderBeats().sway == 0, "how much the speed varies")
+// Two groups by lot: the five-second ruler and two to ten seconds at random.
+var jitter = ElderBeats(spacing: .jitter, seed: 7)
+check(ElderBeats().spacing == .fixed && jitter.spacing == .jitter, "two groups")
+check(jitter.onset(0) == 0, "the first sound is at zero")
+let beatGaps = (0..<40).map { jitter.onset($0 + 1) - jitter.onset($0) }
+check(beatGaps.allSatisfy { $0 >= 2 && $0 <= 10 } && beatGaps.min()! < beatGaps.max()!, "each sound 2 to 10 seconds, not the same gap")
+var expectedBeats = 0
+while expectedBeats < 100 && jitter.onset(expectedBeats) < 60 { expectedBeats += 1 }
+check(jitter.count(total: 60) == expectedBeats && expectedBeats > 5, "beats fit the length")
+check(jitter.tap(at: jitter.onset(1) + 0.2) == 1, "a tap lands on its random sound")
+check(ElderBeats().onset(3) == 15, "the ruler stays five seconds")
 
 // At the scheduled time, a delayed bell is independent of a tap on its destination beat.
 func bells(_ gongs: ElderGongs, lapses: Set<Int>, count: Int = 60) -> [Int] {
@@ -462,6 +494,7 @@ check(notices.passed == 2, "the next call closes the last one")
 check(notices.log == ["14", "33+3000", "36", "50-", "60", "80-"], "the record of each return")
 check(notices.returns.map(\.own) == [true, false, true, true] && notices.returns.map(\.after) == [14, 19, 3, 24], "time until each return")
 check(ElderNotices.wait(roll: 0) == 15 && ElderNotices.wait(roll: 1) == 35, "random wait")
+check(ElderNotices.wait(roll: 0, night: true) == 30 && ElderNotices.wait(roll: 1, night: true) == 70, "longer wait at night")
 check(abs(ElderNotices.fitted(20, own: true) - 22) < 0.001 && ElderNotices.fitted(20, own: false) == 16, "further when noticed alone, closer when called")
 check(ElderNotices.fitted(10, own: false) == 10 && ElderNotices.fitted(600, own: true) == 600, "never too often, never too late")
 var spokenTo = ElderNotices()
@@ -1113,6 +1146,58 @@ check(lastCall(at(28, 21, 40), row: 4, done: false, quiet: [at(28, 21)]) == at(2
 check(lastCall(at(28, 9), row: 4, done: false, bells: [480, 1320]) == nil, "an old bell at ten is not doubled")
 check(lastCall(at(28, 9), row: 4, done: false, bells: [1290]) == at(28, 22), "half past nine is still an evening bell")
 
+// Ten o'clock's six lines: the longest since it was shown, a draw per person, and only the heavy line on a hard day.
+let lastLines = ElderLastCall.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments.last!)))
+let callIDs = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]
+check(lastLines.map(\.id) == callIDs && lastLines.allSatisfy { !$0.text.isEmpty }, "six last-call lines")
+var lastMem = ElderMemory()
+let l1 = lastMem.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 })
+let l2 = lastMem.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
+check(l1.new && l1.draw.line == "call.teeth" && l1.draw.chance == 1.0 / 6.0, "first line from the person's draw")
+check(l2.new && l2.draw.line == "call.bed" && l2.draw.line != l1.draw.line, "the next day shows a different line")
+check(lastMem.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 }).draw == l2.draw, "the same day keeps the line")
+var cycle: [String] = []
+var cycling = ElderMemory()
+for day in 1...7 { cycle.append(cycling.lastCallDraw(on: String(format: "2027-01-%02d", day), hard: false, shuffle: { $0 }).draw.line) }
+check(Set(cycle.prefix(6)).count == 6 && cycle[6] == cycle[0], "all six, then the longest unseen comes back")
+var hardDay = ElderMemory()
+check(hardDay.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw.line == "call.heavy", "a hard day shows only the heavy line")
+var lateHeavy = ElderMemory()
+let beforeHeavy = lateHeavy.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0 })
+let afterHeavy = lateHeavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 })
+check(beforeHeavy.draw.line == "call.teeth" && afterHeavy.draw.line == "call.heavy" && afterHeavy.draw.chance == 1 && afterHeavy.new, "a hard day declared later still shows only the heavy line")
+check(lateHeavy.lastShown?["call.teeth"] == nil, "the displaced normal line is rolled back from lastShown")
+check(lateHeavy.lastCallDraw(on: "2026-12-29", hard: true, shuffle: { $0 }).draw == afterHeavy.draw, "the heavy line stays for the day")
+let afterHardNext = lateHeavy.lastCallDraw(on: "2026-12-30", hard: false, shuffle: { $0 })
+check(afterHardNext.draw.line == "call.teeth" && abs(afterHardNext.draw.chance - 1.0 / 5.0) < 1e-9, "five unseen lines remain the day after a hard override")
+var otherPerson = ElderMemory()
+check(otherPerson.lastCallDraw(on: "2026-12-29", hard: false, shuffle: { $0.reversed() }).draw.line == "call.good", "the first order is drawn per person")
+let callAt = at(29, 22)
+var kept = ElderMemory()
+kept.lots = true
+kept.lastCalls = [.init(at: callAt, kind: "last", text: "call.teeth", minute: 1320, why: "last", lot: .init(id: "lot", sent: true, chance: 1))]
+kept.practise(at: callAt.addingTimeInterval(3 * 3600), day: "2026-12-30", minute: 60, sat: true)
+check(kept.lastCalls?[0].practised == false, "practice after two hours does not count")
+kept.practise(at: callAt.addingTimeInterval(600), day: "2026-12-29", minute: 1330, sat: true)
+check(kept.lastCalls?[0].practised == true, "practice within two hours counts")
+let took = kept.takeLastCalls(now: callAt.addingTimeInterval(7200))
+check(took.map(\.text) == ["call.teeth"] && took[0].lot?.chance == 1 && took[0].practised, "the last call outcome keeps the line, chance and practice")
+var revokedCall = ElderMemory()
+revokedCall.lots = true
+revokedCall.lastCalls = [.init(at: callAt, kind: "last", text: "call.bed", minute: 1320, why: "last", lot: .init(id: "old", sent: true, chance: 0.2))]
+revokedCall.lots = false
+check(revokedCall.lastCalls == nil && revokedCall.takeLastCalls(now: callAt.addingTimeInterval(7200)).isEmpty, "revoking consent discards pending last calls")
+revokedCall.lots = true
+check(revokedCall.takeLastCalls(now: callAt.addingTimeInterval(7200)).isEmpty, "re-enabling consent does not restore old last calls")
+var activeCall = ElderMemory()
+activeCall.lots = true
+activeCall.lastCalls = [.init(at: callAt, kind: "last", text: "call.sleepy", minute: 1320, why: "last", lot: .init(id: "act", sent: true, chance: 0.25))]
+let activeStart = callAt.addingTimeInterval(7190)
+check([0.0, 60.0, 120.0, 180.0, 240.0, 300.0].allSatisfy { activeCall.takeLastCalls(now: callAt.addingTimeInterval(7200 + $0), activeStarts: [activeStart]).isEmpty }, "active sitting defers last-call outcome")
+activeCall.practise(at: activeStart, day: "2026-12-29", minute: 1439, sat: true)
+let finishedCall = activeCall.takeLastCalls(now: callAt.addingTimeInterval(7560), activeStarts: [])
+check(finishedCall.count == 1 && finishedCall[0].practised, "finishing the active sitting records practised=true")
+
 // Marks come from the days already recorded, so someone who walked before this version has them at once.
 // The seventh day is celebrated once, on the day the row becomes seven.
 var glad = ElderMemory()
@@ -1177,7 +1262,7 @@ check(ElderPath.allMarks.filter { $0.kind == .row }.map(\.count) == [3, 7, 14, 3
 check(ElderPath.nextMark(after: marks(20, 14, 9)) == .init(kind: .aware, count: 10), "one next mark")
 
 let rows = try! JSONDecoder().decode([[String: String]].self, from: data)
-for lang in CommandLine.arguments.dropFirst(3) {
+for lang in CommandLine.arguments.dropFirst(3).dropLast() {
     L10n.lang = lang
     for row in rows {
         let id = row["id"]!
@@ -1286,6 +1371,28 @@ class ElderPathTests(unittest.TestCase):
         have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
         self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
 
+    def test_the_last_call_rotates_six_lines_and_records_them(self):
+        lines = json.loads((V13 / "Elder/last-call.json").read_text())
+        self.assertEqual([r["id"] for r in lines],
+                         ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"])
+        for r in lines:
+            for lang in TEXT_LANGS:
+                self.assertTrue(r[lang].strip(), (r["id"], lang))
+        path = (V13 / "Elder/ElderPath.swift").read_text()
+        self.assertIn('static let callLines = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]', path)
+        self.assertIn("mutating func lastCallDraw(", path)
+        self.assertIn("mutating func takeLastCalls(now: Date, activeStarts: [Date] = [])", path)
+        self.assertIn("var previousShown: String? = nil", path)
+        self.assertIn("var lotRecorded: Bool? = nil", path)
+        self.assertIn("guard lots == true else {", path)
+        plan = (V13 / "OnboardingState.swift").read_text()
+        self.assertIn("memory.lastCallDraw(on: day, hard: memory.hardDay == day)", plan)
+        self.assertIn("guard memory.lots == true else { return nil }", plan)
+        self.assertIn("guard memory.lots == true,", plan)
+        self.assertIn("V13Analytics.lastCallDrawn(lastRung.rung)", plan)
+        self.assertIn("V13Analytics.lastCall(call)", plan)
+        self.assertIn("let lastResults = memory.takeLastCalls(now: now, activeStarts: ElderRecord.activeStarts)", plan)
+
     def test_practice_always_takes_the_last_call_away(self):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         practice = record.split("static func practice(", 1)[1].split("\n    }", 1)[0]
@@ -1330,8 +1437,9 @@ class ElderPathTests(unittest.TestCase):
         elder = V13 / "Elder"
         works = (elder / "ElderWorks.swift").read_text()
         record = (elder / "ElderRecord.swift").read_text()
-        start = works.split("private func begin() {", 1)[1].split("\n    }", 1)[0]
-        self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("ElderRecord.beginSitting"))
+        start = works.split("private func begin(pick selected: Int? = nil) {", 1)[1].split("\n    }", 1)[0]
+        self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("pick = selected"))
+        self.assertLess(start.index("pick = selected"), start.index("ElderRecord.beginSitting"))
         self.assertIn("guard let owner = ChatClient.currentOwner()", record.split("static func beginSitting(", 1)[1].split("\n    }", 1)[0])
         self.assertIn("session.generation == AppState.shared.chatGeneration", record)
         for path in ("ElderWorks.swift", "ElderPractices.swift"):
@@ -1363,8 +1471,9 @@ class ElderPathTests(unittest.TestCase):
         works = (V13 / "Elder/ElderWorks.swift").read_text()
         self.assertIn('hold(title: ui("t." + plan.kind))', works)
         # Only the work that calls now and then goes on in a pocket: by sound, never by a buzz iOS would not play.
-        self.assertIn('if $0 == .background, listens || sign == "touch" { finish() }', works)
-        finish = works.split("private func finish()", 1)[1]
+        self.assertIn('if $0 == .background, listens || sign == "touch" || !ElderVoice.shared.isHolding { finish() }', works)
+        self.assertIn("silence?.isPlaying == true", (V13 / "Elder/ElderVoice.swift").read_text())
+        finish = works.split("private func finish(reachedEnd: Bool = false)", 1)[1]
         self.assertIn("ElderVoice.shared.letGo()", finish)
         voice = (V13 / "Elder/ElderVoice.swift").read_text()
         let_go = voice.split("func letGo()", 1)[1].split("\n    }", 1)[0]
@@ -1432,6 +1541,67 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("ElderPath.precept(for: name, teaching: made?.teaching,", room)
         self.assertIn("$0.heard(name, made, on: key)", room)
 
+    def test_open_practice_home_and_work(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        works = (V13 / "Elder/ElderWorks.swift").read_text()
+        path = (V13 / "Elder/ElderPath.swift").read_text()
+        voice = (V13 / "Elder/ElderVoice.swift").read_text()
+        home = room.split("HStack(spacing: AstryxTokens.space.s2) {", 1)[1].split("}\n                .buttonStyle", 1)[0]
+        self.assertNotIn("elder-notice", home)
+        self.assertIn('accessibilityIdentifier("elder-jar")', home)
+        self.assertIn('accessibilityIdentifier("elder-hard")', home)
+        self.assertIn("recent: record.memory.recent ?? []", room)
+        intro = works.split("case .intro:", 1)[1].split("case .running:", 1)[0]
+        self.assertIn('if plan.kind == "notice"', intro)
+        self.assertIn('Button(ui("twoMinutes")) { begin(pick: 2) }', intro)
+        self.assertIn('Button(ui("until")) { begin(pick: 0) }', intro)
+        self.assertIn('accessibilityIdentifier("elder-work-two")', intro)
+        self.assertIn('accessibilityIdentifier("elder-work-until")', intro)
+        self.assertNotIn("canChooseLength", intro)
+        self.assertNotIn("deep", intro)
+        done = works.split("case .done:", 1)[1].split(".task {", 1)[0]
+        self.assertIn("if canGoOn", done)
+        self.assertIn("guard phase == .done, canGoOn", works)
+        self.assertIn("length.canContinue(saved: savedSeconds)", works)
+        self.assertIn("savedGeneration == AppState.shared.chatGeneration", works)
+        self.assertIn("savedOwner == ChatClient.currentOwner()", works)
+        self.assertIn("record.day.minutes == before + 2", works)
+        self.assertIn("if reachedEnd", works)
+        self.assertIn("finish(reachedEnd: true)", works)
+        self.assertLess(works.index("guard let start = ElderRecord.endSitting("), works.index("savedSeconds = seconds"))
+        self.assertIn("ear = 0", works.split("private func goOn() {", 1)[1])
+        self.assertIn("length.previous + Int(elapsed)", works)
+        self.assertEqual(works.count('"length": length.label'), 2)
+        self.assertIn('Button(ui("stay")) { goOn() }', done)
+        self.assertIn('accessibilityIdentifier("elder-work-stay")', done)
+        go_on = works.split("private func goOn() {", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("begin(pick: 0)", go_on)
+        self.assertIn("wentOn = true", go_on)
+        self.assertIn("night = hour >= 21 || hour < 4", works)
+        self.assertIn("ElderVoice.shared.bell(soft: night)", works)
+        self.assertIn("if !night { ElderVoice.shared.bell() }", works)
+        self.assertIn("ElderNotices.wait(roll: .random(in: 0...1), night: night)", works)
+        self.assertIn("let pace = night ? 2.0 : 1.0", works)
+        self.assertIn("plan.workLength(pick: pick, wentOn: wentOn)", works)
+        for key in ('"length":', '"went_on":', '"spacing": beats.spacing.rawValue'):
+            self.assertIn(key, works)
+        self.assertIn("func bell(soft: Bool = false)", voice)
+        self.assertIn("volume: soft ? 0.35 : 1", voice)
+        variety = path.split("static func variety(", 1)[1].split("private static func varied", 1)[0]
+        self.assertIn("recent: [ElderPlan.Did] = []", variety)
+        self.assertIn("stayed[item.kind]", variety)
+        self.assertIn("[0, 2, 4].contains(day)", variety)
+        self.assertIn("freshPool", variety)
+        self.assertIn("enum Spacing: String, Equatable { case fixed, jitter }", path)
+        self.assertIn("static let gap = 5.0", path)
+        self.assertIn("static let jitterMin = 2.0", path)
+        self.assertIn("static let jitterMax = 10.0", path)
+        self.assertIn("beatIndex(at: second + Self.lead)", path)
+        rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
+        self.assertEqual((rows["ui.twoMinutes"]["ja"], rows["ui.twoMinutes"]["en"]), ("2分", "2 minutes"))
+        self.assertEqual((rows["ui.until"]["ja"], rows["ui.until"]["en"]), ("やめるまで、ずっと", "Until I stop"))
+        self.assertEqual((rows["ui.stay"]["ja"], rows["ui.stay"]["en"]), ("このまま、ずっと", "Keep going"))
+
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1460,7 +1630,7 @@ class ElderPathTests(unittest.TestCase):
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             words = ",".join(w["id"] for w in json.loads((V13 / "daily-words.json").read_text()))
-            run = subprocess.run([str(exe), str(SCRIPT), words, *TEXT_LANGS], capture_output=True, text=True)
+            run = subprocess.run([str(exe), str(SCRIPT), words, *TEXT_LANGS, str(V13 / "Elder/last-call.json")], capture_output=True, text=True)
             self.assertEqual(run.stdout.strip(), "ok", run.stderr[-500:])
 
 
