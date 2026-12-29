@@ -21,7 +21,8 @@ FACTORS = {
 PROFILE_KIND = 'twin_profile'
 EPISODIC_DIFF_KIND = 'episodic_diff'
 BELIEF_STATE_KIND = 'belief_state'
-_STRUCTURED_KINDS = frozenset({PROFILE_KIND, EPISODIC_DIFF_KIND, BELIEF_STATE_KIND})
+HABIT_ONTOLOGY_KIND = 'habit_ontology'
+_STRUCTURED_KINDS = frozenset({PROFILE_KIND, EPISODIC_DIFF_KIND, BELIEF_STATE_KIND, HABIT_ONTOLOGY_KIND})
 
 # App option ids -> plain meaning, so the profile text is readable by the model.
 SEMANTIC = {
@@ -133,6 +134,24 @@ class TwinMemory:
             if (it.get('metadata') or {}).get('kind') == PROFILE_KIND:
                 return json.loads(it['memory'].split('Twin profile: ', 1)[1])
         return None
+
+    def habits(self, subject):
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') == HABIT_ONTOLOGY_KIND:
+                try:
+                    data = json.loads(it['memory'])
+                except (TypeError, ValueError):
+                    return []
+                return data if isinstance(data, list) else []
+        return []
+
+    def save_habits(self, subject, habits):
+        for it in self._all(subject):
+            if (it.get('metadata') or {}).get('kind') == HABIT_ONTOLOGY_KIND:
+                self.m.delete(it['id'])
+        self.m.add(json.dumps(habits, sort_keys=True, ensure_ascii=False),
+                   user_id=subject, infer=False, metadata={'kind': HABIT_ONTOLOGY_KIND})
+        return habits
 
     def recall(self, subject, query, limit=5):
         res = self._items(self.m.search(query, filters={'user_id': subject}, limit=limit))
@@ -362,11 +381,39 @@ class LocalTwinMemory:
             return None
         return json.loads(row[0].split('Twin profile: ', 1)[1])
 
+    def habits(self, subject):
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT memory FROM twin_items WHERE subject = ? AND kind = ? ORDER BY id DESC LIMIT 1",
+                (subject, HABIT_ONTOLOGY_KIND),
+            ).fetchone()
+        if not row:
+            return []
+        try:
+            data = json.loads(row[0])
+        except (TypeError, ValueError):
+            return []
+        return data if isinstance(data, list) else []
+
+    def save_habits(self, subject, habits):
+        import time
+        with self._lock:
+            self._conn.execute(
+                "DELETE FROM twin_items WHERE subject = ? AND kind = ?",
+                (subject, HABIT_ONTOLOGY_KIND),
+            )
+            self._conn.execute(
+                "INSERT INTO twin_items(subject, kind, memory, created_at) VALUES (?, ?, ?, ?)",
+                (subject, HABIT_ONTOLOGY_KIND, json.dumps(habits, sort_keys=True, ensure_ascii=False), time.time()),
+            )
+            self._conn.commit()
+        return habits
+
     def recall(self, subject, query, limit=5):
         with self._lock:
             rows = self._conn.execute(
-                "SELECT memory FROM twin_items WHERE subject = ? AND kind NOT IN (?, ?, ?) ORDER BY id DESC LIMIT 200",
-                (subject, PROFILE_KIND, EPISODIC_DIFF_KIND, BELIEF_STATE_KIND),
+                "SELECT memory FROM twin_items WHERE subject = ? AND kind NOT IN (?, ?, ?, ?) ORDER BY id DESC LIMIT 200",
+                (subject, PROFILE_KIND, EPISODIC_DIFF_KIND, BELIEF_STATE_KIND, HABIT_ONTOLOGY_KIND),
             ).fetchall()
         memories = [r[0] for r in rows]
         if not query or not memories:

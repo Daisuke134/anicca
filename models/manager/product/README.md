@@ -196,3 +196,29 @@ day or one per week for a weekly request, subject to `MANAGER_ELDER_DAILY_LIMIT`
 anicca-ops `team/growth/elder-agent/`.
 
     python3 -m pytest models/manager/product/tests/test_elder_plan.py
+
+## Sender decision time and handoff evidence
+
+The APNs sender waits 15 seconds for one decision. Give each item at most
+13 seconds from dispatch into the worker pool. Keep the last second for
+local selection, storage and the response. Lock acquisition, generation
+(including a repair) and optional Jev selection share the remaining time.
+Use the existing fast JSON settings only on supported OpenRouter DeepSeek
+aliases for this route. Leave app decisions, home and chat unchanged.
+
+If generation or the lock cannot finish in time, return 503 and send
+nothing. A selector timeout may use only the existing weighted draw over
+validated candidates. Keep the daily cap, deletion checks and exact replay
+under the same transaction. A late worker must not start another model
+request. After the full deadline preserve any known selector charge, but
+store no assignment. A retry of a charged push ID must not call the
+selector again. A stored decision alone provides no evidence of delivery.
+Never log the notification body or identifiers in the decision summary.
+
+Only authenticated `/push-observations` marks `notification_delivered` with
+`origin=sender`. An app observation cannot supply that provenance. The
+receipt records APNs acceptance and cannot prove device display. Keep
+legacy observations unchanged. Verify with a synthetic slow response,
+a replay and observations from both routes. Compare natural 200, 499 and
+503 counts with the same endpoints after release. A change in status
+alone does not establish an improvement in delivery or user benefit.
