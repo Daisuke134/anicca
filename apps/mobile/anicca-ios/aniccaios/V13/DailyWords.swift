@@ -24,7 +24,9 @@ struct DailyWord: Codable, Equatable, Identifiable {
     }
 
     /// 「法句経 5」のような、教えの場所の読み方。
-    var source: String {
+    var source: String { Self.source(of: ref) }
+
+    static func source(of ref: String) -> String {
         let parts = ref.split(separator: " ", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return ref }
         let japanese = ["Dhp": "法句経", "MN": "中部", "SN": "相応部", "AN": "増支部",
@@ -236,13 +238,11 @@ struct ElderBellList: View {
             HStack(spacing: AstryxTokens.space.s2) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                     Text(title(bell))
-                    if bell.why != .new {
-                        Text(reason(bell)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(reason(bell)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: AstryxTokens.space.s2)
-                Text(bell.why == .rest ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
-                    .accessibilityHidden(bell.why == .rest)
+                Text(bell.why.silent ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
+                    .accessibilityHidden(bell.why.silent)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("v13-daily-bell-\(bell.slot)")
@@ -252,7 +252,7 @@ struct ElderBellList: View {
     private func title(_ bell: ElderPath.Bell) -> String {
         switch bell.why {
         case .practice: return ElderScript.ui("k.seat")
-        case .rest:
+        case .rest, .own:
             return [L10n.t6(ko: "아침 종은 쉬어 가요", ja: "朝の鐘は、休み", en: "No morning bell", es: "Sin campana por la mañana", fr: "Pas de cloche le matin", de: "Keine Morgenglocke", ptBR: "Sem sino de manhã"),
                     L10n.t6(ko: "한낮의 종은 쉬어 가요", ja: "昼の鐘は、休み", en: "No midday bell", es: "Sin campana a mediodía", fr: "Pas de cloche à midi", de: "Keine Mittagsglocke", ptBR: "Sem sino ao meio-dia"),
                     L10n.t6(ko: "저녁 종은 쉬어 가요", ja: "夜の鐘は、休み", en: "No evening bell", es: "Sin campana por la noche", fr: "Pas de cloche le soir", de: "Keine Abendglocke", ptBR: "Sem sino à noite")][bell.slot]
@@ -269,6 +269,15 @@ struct ElderBellList: View {
             return L10n.t6(ko: "AI가 내 기록을 바탕으로 정한 시간", ja: "あなたの記録から、AIで考えた時刻", en: "Chosen by AI from your record", es: "Elegida por la IA según tu registro",
                            fr: "Choisie par l’IA d’après ton suivi", de: "Von der KI nach deinen Daten gewählt", ptBR: "Escolhido pela IA a partir do seu registro")
         case .practice: return memory.practised.map { practiceReason($0, bell: bell.minute) } ?? ""
+        case .own:
+            return L10n.t6(ko: "스스로 알아차리고 있으니 종을 줄였어요", ja: "自分で気づけているから、鐘をへらした", en: "You notice on your own, so I ring less", es: "Ya te das cuenta por tu cuenta, así que toco menos",
+                           fr: "Tu remarques par toi-même, alors je sonne moins", de: "Du merkst es von selbst, darum läute ich weniger", ptBR: "Você percebe por conta própria, então toco menos")
+        case .often where bell.minute < 660:
+            return L10n.t6(ko: "아침에 답이 많아서요", ja: "朝の返事が多いから", en: "You often answer in the morning", es: "Sueles responder por la mañana",
+                           fr: "Tu réponds souvent le matin", de: "Du antwortest oft am Morgen", ptBR: "Você costuma responder de manhã")
+        case .often where bell.minute >= 1020:
+            return L10n.t6(ko: "저녁에 답이 많아서요", ja: "夕方の返事が多いから", en: "You often answer in the evening", es: "Sueles responder por la tarde",
+                           fr: "Tu réponds souvent le soir", de: "Du antwortest oft am Abend", ptBR: "Você costuma responder à noite")
         case .often:
             return L10n.t6(ko: "이 시간에 자주 알아차렸거든요", ja: "この時刻に、よく気づいているから", en: "You often notice at this hour", es: "A esta hora te das cuenta a menudo",
                            fr: "À cette heure, tu remarques souvent", de: "Um diese Zeit merkst du es oft", ptBR: "Neste horário você percebe com frequência")
@@ -308,15 +317,18 @@ struct ElderBellList: View {
     }
 }
 
-/// 「いつ声をかけるかは、わたしが決めるよ」。はじめての次の日から、最初の修行のあとに一度だけ。
+/// 「明日、声をかける時刻」と、その理由。はじめての次の日から、最初の修行のあとに一度だけ。
 struct ElderTimesView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
 
     var body: some View {
-        ElderPanel(title: L10n.t6(ko: "언제 말을 건넬지는 내가 정해 보마", ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
-                                  fr: "C’est moi qui choisirai quand t’appeler", de: "Ich wähle, wann ich dich rufe", ptBR: "Eu escolho quando chamar você")) {
+        ElderPanel(title: L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you tomorrow", es: "Cuándo te llamaré mañana",
+                                  fr: "Quand je t’appellerai demain", de: "Wann ich dich morgen rufe", ptBR: "Quando vou chamar você amanhã")) {
             ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
+            VStack(spacing: AstryxTokens.space.s3) { ElderBellList(memory: record.memory) }
+                .padding(AstryxTokens.space.s3)
+                .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
             Text(ElderBellList.note).font(ElderFont.small).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         } footer: {
             Button(L10n.t6(ko: "맡길게요", ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {

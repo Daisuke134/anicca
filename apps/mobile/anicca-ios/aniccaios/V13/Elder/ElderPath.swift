@@ -43,6 +43,11 @@ enum ElderScript {
     static func ui(_ id: String) -> String { text("ui." + id) }
     /// 通知で出す文。声で話す文が長い時は、枠におさまる短い文を使う。
     static func notice(_ id: String) -> ElderLine? { lines["ui.push." + id] ?? lines[id] }
+    /// 届いた通知の文から、台本の番号へもどる。
+    static func pushed(_ text: String) -> String? {
+        lines.values.first { $0.id.hasPrefix("ui.push.") && $0.text == text }.map { String($0.id.dropFirst(8)) }
+            ?? lines.values.first { !$0.id.hasPrefix("ui.") && $0.text == text }?.id
+    }
 
     // 休んだ理由は決めつけない。以前に自分を責めると答えた人の時だけ、その悩みに触れる。
     static func returnLines(worry: String?, streak: Int) -> [String] {
@@ -86,6 +91,7 @@ enum ElderLastCall {
     }
 
     static func line(_ id: String) -> LastCallLine? { lines.first { $0.id == id } }
+    static func has(_ text: String) -> Bool { lines.contains { [$0.ja, $0.en, $0.es, $0.fr, $0.de, $0.ptBR, $0.ko].contains(text) } }
 }
 
 /// 本人の反応から覚えたこと。この端末に、本人ごとに置く。押した答えは V13Analytics.answered でも送る。
@@ -492,6 +498,9 @@ struct ElderMemory: Codable, Equatable {
         resting = rested
         cameDays = nil
     }
+
+    /// 一分に足りなくても、座ったことは見せる。
+    func satBriefly(on day: String) -> Bool { spareDay == day && spareSeconds > 0 }
 
     mutating func addSit(seconds: Int, on day: String) -> (journal: Int, history: Int) {
         guard seconds > 0 else { return (0, 0) }

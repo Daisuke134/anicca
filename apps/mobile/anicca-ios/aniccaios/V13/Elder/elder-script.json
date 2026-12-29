@@ -5794,5 +5794,41 @@
   "de": "Wie lange sitzen wir heute? Kurz ist auch gut.",
   "pt-BR": "Quanto tempo vamos sentar hoje? Pouco também serve.",
   "ko": "오늘은 얼마나 앉을까? 짧아도 괜찮단다."
+ },
+ {
+  "id": "ui.reply.night",
+  "face": "",
+  "ref": "",
+  "ja": "そのまま、おやすみ。また明日。",
+  "en": "Rest just as you are. Until tomorrow.",
+  "es": "Descansa así, tal cual. Hasta mañana.",
+  "fr": "Repose-toi ainsi. À demain.",
+  "de": "Ruh dich so aus. Bis morgen.",
+  "pt-BR": "Descanse assim mesmo. Até amanhã.",
+  "ko": "이대로 쉬렴. 내일 보자."
+ },
+ {
+  "id": "ui.heardtales",
+  "face": "",
+  "ref": "",
+  "ja": "聞いた話",
+  "en": "Talks you heard",
+  "es": "Charlas que oíste",
+  "fr": "Enseignements entendus",
+  "de": "Gehörte Geschichten",
+  "pt-BR": "Histórias que ouviu",
+  "ko": "들은 이야기"
+ },
+ {
+  "id": "ui.heardnone",
+  "face": "",
+  "ref": "",
+  "ja": "まだ、話を聞いていないね。朝の話から、ここにならぶよ。",
+  "en": "You have not heard a talk yet. The morning talks will line up here.",
+  "es": "Aún no has oído ninguna charla. Las de la mañana aparecerán aquí.",
+  "fr": "Tu n’as pas encore entendu d’enseignement. Ceux du matin viendront ici.",
+  "de": "Du hast noch keine Geschichte gehört. Die vom Morgen stehen dann hier.",
+  "pt-BR": "Você ainda não ouviu nenhuma história. As da manhã ficarão aqui.",
+  "ko": "아직 들은 이야기가 없구나. 아침 이야기부터 여기에 모인단다."
  }
 ]

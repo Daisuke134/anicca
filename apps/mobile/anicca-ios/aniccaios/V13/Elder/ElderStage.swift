@@ -21,6 +21,8 @@ struct ElderStage<Center: View, Footer: View>: View {
     var joy: ElderJoy?
     /// 開いてすぐの時と、鐘から来た時は、長老がその場でひと跳ねして出てくる。
     var hopsIn = false
+    /// 音に合わせて、長老が少しだけ大きくなる。
+    var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drift = false
     @State private var arrived = false
@@ -58,6 +60,8 @@ struct ElderStage<Center: View, Footer: View>: View {
                             }
                             .frame(width: space.size.width * (glass > 0 ? 0.42 : 0.46))
                             .scaleEffect(x: lands ? 1.04 : 1, y: lands ? 0.88 : 1, anchor: .bottom)
+                            .scaleEffect(pulse && !reduceMotion ? 1.06 : 1, anchor: .bottom)
+                            .animation(.easeOut(duration: AstryxTokens.duration.medium), value: pulse)
                             .animation(.spring(response: 0.5, dampingFraction: 0.35), value: arrived)
                             .onAppear { arrived = true }
                             if glass > 0 {
@@ -95,8 +99,8 @@ struct ElderCount: View {
 
 extension ElderStage where Center == ElderCount {
     init(scene: ElderScene = .now, face: String, text: String, note: String? = nil, tag: String? = nil, steps: Int? = nil, deep: Bool = false,
-         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, @ViewBuilder footer: () -> Footer) {
-        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn,
+         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, pulse: Bool = false, @ViewBuilder footer: () -> Footer) {
+        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn, pulse: pulse,
                   center: { ElderCount() }, footer: footer)
     }
 }
@@ -293,6 +297,9 @@ struct ElderTalk: View {
     let onDone: () -> Void
     var declineButton: String?
     var onDecline: () -> Void = {}
+    /// 話の終わりに、そのまま次のことへ進むボタン。いちばん上に出す。
+    var leadButton: String?
+    var onLead: () -> Void = {}
     /// 話し終わると、押さなくても次へ進む。画面を押せば、待たずに進む。
     var flows = false
     var joy: ElderJoy?
@@ -318,13 +325,16 @@ struct ElderTalk: View {
     }
 
     var body: some View {
-        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: text,
+        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? (index % 2 == 0 ? "happy" : "blink"), text: text,
                    note: note, steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)
             } else if isLast {
-                Button(button, action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+                if let leadButton {
+                    Button(leadButton, action: onLead).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-lead")
+                }
+                Button(button, action: onDone).buttonStyle(ElderButtonStyle(quiet: leadButton != nil)).accessibilityIdentifier("elder-next")
                 if let declineButton {
                     Button(declineButton, action: onDecline).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-notnow")
                 }

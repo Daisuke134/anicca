@@ -23,12 +23,19 @@ struct ElderSitView: View {
     }
 
     private var scene: ElderScene { plan.kind == "walk" ? .outdoors : .now }
+    /// 声が始まる前は、することを一つだけ言う。止めている間は、急がせない。
+    private var words: String {
+        if sitting.paused { return ui("paused") }
+        if let line = sitting.lineID { return ElderScript.text(line) }
+        return ["breath", "stand"].contains(plan.kind) ? ui("hint." + plan.kind) : ui("t." + plan.kind)
+    }
     private var goesOn: Bool { !early && !open && onMore != nil }
     /// 長さを決めずに、やめるまで続ける。
     private var open: Bool { plan.minutes == 0 }
     private var endLine: String {
         if plan.kind == "walk" { return "walk.end" }
         if early { return "sit.early" }
+        if plan.kind == "stand" || plan.kind == "kind" { return "ui.end." + plan.kind }
         return "sit.end"
     }
 
@@ -61,8 +68,8 @@ struct ElderSitView: View {
                     if !Task.isCancelled { ElderVoice.shared.say(endLine) }
                 }
             } else {
-                ElderStage(scene: scene, face: "blink", text: sitting.lineID.map(ElderScript.text) ?? ui("t." + plan.kind),
-                           note: sitting.lineID == nil ? (open ? ui("until") : "\(plan.minutes) \(ui("minutes"))") : nil,
+                ElderStage(scene: scene, face: plan.kind == "walk" ? "happy" : "blink", text: words,
+                           note: ui("t." + plan.kind) + "  " + (open ? ui("until") : "\(plan.minutes) \(ui("minutes"))"),
                            deep: true, ring: open ? nil : sitting.elapsed / sitting.total, speaker: false,
                            joy: sitting.phase == .running ? ElderJoy(drops: false) : nil) {
                     VStack(spacing: AstryxTokens.space.s2) {
@@ -413,7 +420,7 @@ struct ElderHardView: View {
                 }
                 .task { ElderVoice.shared.say("hard.ask") }
             case true?:
-                ElderStage(face: "blink", text: ElderScript.text("hard.safe"), deep: true, joy: ElderJoy(tile: 0)) {
+                ElderStage(face: "happy", text: ElderScript.text("hard.safe"), joy: ElderJoy(tile: 0)) {
                     VStack(spacing: AstryxTokens.space.s3) {
                         Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
                         Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")

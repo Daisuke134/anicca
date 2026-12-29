@@ -137,7 +137,12 @@ struct OneTapBellView: View {
             V13Analytics.practiced(.aware, by: "self")
             if record.memory.manualBellDay != today {
                 record.rememberBell { $0.manualBellDay = today }
-                showingFirst = record.memory.manualBellDay == today
+                let first = record.memory.manualBellDay == today
+                // 鐘の余韻を聞いてから、長老が出てくる。
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 1_200_000_000)
+                    showingFirst = first
+                }
             }
         }
         ElderVoice.shared.tapBell()
