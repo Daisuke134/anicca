@@ -1,4 +1,6 @@
 """TDD tests for R-07 (benchmark_builder), R-15 (agent_fleet_coordinator), R-16 (sim_to_real_rsi)."""
+import math
+
 from models.manager.eval.benchmark_builder import build_managerbench_v2, summarize_suite
 from models.manager.eval.sim_to_real_rsi import SimRealPair, audit_sim_to_real_and_rsi
 from models.manager.simulation.agent_fleet_coordinator import FleetTaskEvent, evaluate_fleet_coordination
@@ -48,3 +50,45 @@ def test_sim_to_real_rsi_blocks_medium_slow_until_50_real_cases_and_drift_ok():
     ready = audit_sim_to_real_and_rsi(real_50, kl_drift=0.04)
     assert ready["real_cases"] == 50
     assert ready["medium_slow_rsi_allowed"] is True
+    assert ready["blocker"] is None
+
+
+def test_sim_to_real_rsi_reports_mae_blocker_when_real_sample_size_met():
+    real_50_high_mae = [SimRealPair(f"r{i}", 0.95, 0.65, is_synthetic=False) for i in range(50)]
+    res = audit_sim_to_real_and_rsi(real_50_high_mae, kl_drift=0.03, max_mae=0.15)
+    assert res["real_cases"] == 50
+    assert res["medium_slow_rsi_allowed"] is False
+    assert res["blocker"] == "mae_exceeded"
+
+
+def test_sim_to_real_rsi_fails_closed_on_kl_drift_and_non_finite_values():
+    real_50 = [SimRealPair(f"r{i}", 0.72, 0.70, is_synthetic=False) for i in range(50)]
+
+    drift_over = audit_sim_to_real_and_rsi(real_50, kl_drift=0.12, max_kl_drift=0.08)
+    assert drift_over["drift_budget_ok"] is False
+    assert drift_over["fast_rsi_allowed"] is False
+    assert drift_over["medium_slow_rsi_allowed"] is False
+    assert drift_over["blocker"] == "drift_exceeded"
+
+    try:
+        audit_sim_to_real_and_rsi(real_50, kl_drift=math.nan)
+        raise AssertionError("Expected ValueError on NaN kl_drift")
+    except ValueError:
+        pass
+
+    nan_pair = audit_sim_to_real_and_rsi(
+        real_50[:-1] + [SimRealPair("r_nan", math.nan, 0.70, is_synthetic=False)],
+        kl_drift=0.03,
+    )
+    assert nan_pair["real_cases"] == 49
+    assert nan_pair["medium_slow_rsi_allowed"] is False
+    assert nan_pair["blocker"] == "need_at_least_50_real_cases_have_49"
+
+
+def test_sim_to_real_rsi_rejects_duplicate_real_case_ids_to_prevent_sample_gaming():
+    duplicated = [SimRealPair("dup_case", 0.72, 0.70, is_synthetic=False) for _ in range(50)]
+    res = audit_sim_to_real_and_rsi(duplicated, kl_drift=0.03)
+    assert res["real_cases"] == 0
+    assert res["excluded_total"] == 50
+    assert res["medium_slow_rsi_allowed"] is False
+    assert res["blocker"] == "need_at_least_50_real_cases_have_0"
