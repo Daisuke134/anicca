@@ -282,8 +282,8 @@ final class ElderSitting: ObservableObject {
                 guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                       let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 Task { @MainActor in
-                    // 電話が来たら止まり、終わったら同じ所から続ける。
-                    if type == .began { self?.pause() } else { self?.resume() }
+                    // 電話が来たら止まる。終わっても、「続ける」を押すまで待つ。
+                    if type == .began { self?.pause() }
                 }
             }
             .store(in: &signals)
@@ -360,7 +360,7 @@ final class ElderSitting: ObservableObject {
         guard kind == "walk", ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let state = activityState
         activity = try? Activity.request(
-            attributes: ElderPracticeAttributes(title: ElderScript.ui("t.walk"), line: ElderScript.text("walk.2")),
+            attributes: ElderPracticeAttributes(title: ElderScript.ui("t.walk"), line: ElderScript.ui("walk.island"), stop: ElderScript.ui("walk.stop")),
             content: .init(state: state, staleDate: state.endsAt.addingTimeInterval(60)))
     }
 

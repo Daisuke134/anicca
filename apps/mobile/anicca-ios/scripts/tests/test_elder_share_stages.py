@@ -26,7 +26,7 @@ class ElderShareStages(unittest.TestCase):
             self.assertEqual(SHARE.count(f'V13Analytics.share{stage}('), 1)
         wrapper = (APP / "Views/Feed/QuoteCardView.swift").read_text()
         self.assertIn('guard !didRecordPresentation else { return }', wrapper)
-        self.assertIn('if completed && error == nil', wrapper)
+        self.assertIn('guard completed, error == nil', wrapper)
 
     def test_events_only_add_flow_and_surface(self):
         manager = (APP / "Services/AnalyticsManager.swift").read_text()

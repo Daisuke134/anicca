@@ -1,56 +1,51 @@
+import RevenueCat
+import SafariServices
+import StoreKit
 import SwiftUI
 import UIKit
 import UserNotifications
 
-/// ホームの「≡」から開くメニュー。リマインド設定、Pro、規約を実際に動かす。
+/// ホームの「≡」から開くメニュー。並び、言葉、行き先は、Artifact の「メニュー」と同じ。
 struct V13MenuSheet: View {
-    @ObservedObject private var copy = UICopyStore.shared
-    #if !DEBUG
+    private enum Page { case menu, channels, about, plan, widget, offline }
+
+    private enum Paper: String, Identifiable {
+        case privacy, terms
+        var id: String { rawValue }
+        var url: URL { self == .privacy ? AppConfig.privacyURL : AppConfig.termsURL }
+    }
+
     @ObservedObject private var account = AppState.shared
-    #endif
+    @StateObject private var signal = ElderSignal()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     let onOpenPro: () -> Void
     var onLearned: (() -> Void)?
     /// 気づきのワークを、いつでも始める。
     var onWork: ((String) -> Void)?
+    @State private var page = Page.menu
+    @State private var paper: Paper?
     @State private var showFeedbackSheet = false
     @State private var showDailyWords = false
 
     @State private var proactive = false
     @State private var lastCall = false
-    @State private var row = 0
     @State private var passes = 0
-    @State private var marks: [ElderPath.Mark] = []
     @State private var askingForNotifications = false
     @State private var authorization: UNAuthorizationStatus?
+    @State private var renewalPrice: String?
+
+    static var back: String {
+        L10n.t6(ko: "돌아가기", ja: "もどる", en: "Back", es: "Volver", fr: "Retour", de: "Zurück", ptBR: "Voltar")
+    }
 
     private func permissionText(_ status: UNAuthorizationStatus) -> String {
         switch status {
-        case .authorized:
-            return L10n.t6(ko: "iOS에서 허용됨", ja: "iOSで許可済み", en: "Allowed in iOS",
-                           es: "Permitidas en iOS", fr: "Autorisées dans iOS",
-                           de: "In iOS erlaubt", ptBR: "Permitidas no iOS")
-        case .notDetermined:
-            return L10n.t6(ko: "iOS 허용을 아직 선택하지 않음", ja: "iOSの許可は未選択", en: "iOS permission not requested yet",
-                           es: "Permiso de iOS aún sin solicitar", fr: "Autorisation iOS pas encore demandée",
-                           de: "iOS-Erlaubnis noch nicht angefragt", ptBR: "Permissão do iOS ainda não solicitada")
-        case .denied:
-            return L10n.t6(ko: "iOS 설정에서 꺼짐", ja: "iOSの設定でオフ", en: "Off in iOS Settings",
-                           es: "Desactivadas en Ajustes de iOS", fr: "Désactivées dans les réglages iOS",
-                           de: "In den iOS-Einstellungen deaktiviert", ptBR: "Desativadas nos Ajustes do iOS")
-        case .provisional:
-            return L10n.t6(ko: "iOS에서 임시 허용", ja: "iOSで仮許可", en: "Provisional permission in iOS",
-                           es: "Permiso provisional en iOS", fr: "Autorisation provisoire dans iOS",
-                           de: "In iOS vorläufig erlaubt", ptBR: "Permissão provisória no iOS")
-        case .ephemeral:
-            return L10n.t6(ko: "iOS에서 기간 한정 허용", ja: "iOSで期間限定の許可", en: "Time-limited permission in iOS",
-                           es: "Permiso temporal en iOS", fr: "Autorisation temporaire dans iOS",
-                           de: "In iOS zeitlich begrenzt erlaubt", ptBR: "Permissão temporária no iOS")
-        @unknown default:
-            return L10n.t6(ko: "iOS 허용 상태를 알 수 없음", ja: "iOSの許可状態は不明", en: "iOS permission unknown",
-                           es: "Permiso de iOS desconocido", fr: "Autorisation iOS inconnue",
-                           de: "iOS-Berechtigung unbekannt", ptBR: "Permissão do iOS desconhecida")
+        case .authorized, .provisional, .ephemeral:
+            return L10n.t6(ko: "켬", ja: "オン", en: "On", es: "Activadas", fr: "Activées", de: "Ein", ptBR: "Ativadas")
+        default:
+            return L10n.t6(ko: "끔", ja: "オフ", en: "Off", es: "Desactivadas", fr: "Désactivées", de: "Aus", ptBR: "Desativadas")
         }
     }
 
@@ -73,21 +68,23 @@ struct V13MenuSheet: View {
         }
     }
 
-    private var widgetSteps: String {
+    private var widgetSteps: [String] {
+        let hold = L10n.t6(ko: "홈 화면의 빈 곳을 길게 누르기", ja: "ホーム画面の、何もない所を長く押す", en: "Touch and hold an empty part of the Home Screen",
+                           es: "Mantén pulsado un hueco de la pantalla de inicio", fr: "Touche longuement une zone vide de l’écran d’accueil",
+                           de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt", ptBR: "Toque e segure uma área vazia da Tela de Início")
+        let add: String
         if #available(iOS 18.0, *) {
-            return L10n.t6(ko: "홈 화면의 빈 곳을 길게 누르고, 왼쪽 위 ‘편집’에서 ‘위젯 추가’를 누른 뒤 Anicca를 고르세요.", ja: "ホーム画面の何もない所を長く押し、左上の「編集」から「ウィジェットを追加」。「Anicca」を選びます。",
-                           en: "Touch and hold an empty part of the Home Screen. Tap Edit, then Add Widget, and choose Anicca.",
-                           es: "Mantén pulsado un hueco de la pantalla de inicio. Toca Editar, Añadir widget y elige Anicca.",
-                           fr: "Touche longuement une zone vide de l’écran d’accueil. Touche Modifier, Ajouter un widget, puis choisis Anicca.",
-                           de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt. Tippe auf „Bearbeiten“, „Widget hinzufügen“ und wähle Anicca.",
-                           ptBR: "Toque e segure uma área vazia da Tela de Início. Toque em Editar, Adicionar Widget e escolha Anicca.")
+            add = L10n.t6(ko: "왼쪽 위 ‘편집’에서 ‘위젯 추가’", ja: "左上の「編集」から「ウィジェットを追加」", en: "Tap Edit, then Add Widget",
+                          es: "Toca Editar y luego Añadir widget", fr: "Touche Modifier, puis Ajouter un widget",
+                          de: "Tippe auf „Bearbeiten“, dann „Widget hinzufügen“", ptBR: "Toque em Editar e depois em Adicionar Widget")
+        } else {
+            add = L10n.t6(ko: "왼쪽 위 ‘+’ 누르기", ja: "左上の「＋」を押す", en: "Tap + at the top left",
+                          es: "Toca + arriba a la izquierda", fr: "Touche + en haut à gauche",
+                          de: "Tippe oben links auf +", ptBR: "Toque em + no canto superior esquerdo")
         }
-        return L10n.t6(ko: "홈 화면의 빈 곳을 길게 누르고, 왼쪽 위 ‘+’를 누른 뒤 Anicca를 고르세요.", ja: "ホーム画面の何もない所を長く押し、左上の「＋」を押して「Anicca」を選びます。",
-                       en: "Touch and hold an empty part of the Home Screen. Tap + at the top left and choose Anicca.",
-                       es: "Mantén pulsado un hueco de la pantalla de inicio. Toca + arriba a la izquierda y elige Anicca.",
-                       fr: "Touche longuement une zone vide de l’écran d’accueil. Touche + en haut à gauche, puis choisis Anicca.",
-                       de: "Halte eine freie Stelle auf dem Home-Bildschirm gedrückt. Tippe oben links auf + und wähle Anicca.",
-                       ptBR: "Toque e segure uma área vazia da Tela de Início. Toque em + no canto superior esquerdo e escolha Anicca.")
+        // iPhoneのウィジェットの一覧には、どの言葉でも「Anicca」と出る。
+        return [hold, add, L10n.t6(ko: "‘Anicca’를 골라 두기", ja: "「Anicca」を選んで置く", en: "Choose Anicca and add it", es: "Elige Anicca y añádelo",
+                                   fr: "Choisis Anicca et ajoute-le", de: "Wähle Anicca und füge es hinzu", ptBR: "Escolha Anicca e adicione")]
     }
 
     private var version: String {
@@ -96,278 +93,416 @@ struct V13MenuSheet: View {
         return "\(v) (\(b))"
     }
 
-    private func name(_ mark: ElderPath.Mark) -> String {
-        let n = mark.count
-        switch mark.kind {
-        case .drop: return L10n.t6(ko: "첫 한 방울", ja: "最初の一滴", en: "First drop", es: "Primera gota", fr: "Première goutte", de: "Erster Tropfen", ptBR: "Primeira gota")
-        case .row: return L10n.t6(ko: "\(n)일 연속", ja: "\(n)日つづいた", en: "\(n) days in a row", es: "\(n) días seguidos", fr: "\(n) jours de suite", de: "\(n) Tage in Folge", ptBR: "\(n) dias seguidos")
-        case .aware: return L10n.t6(ko: "알아차림 \(n)번", ja: "気づき \(n)回", en: "Noticed \(n) times", es: "Notado \(n) veces", fr: "Remarqué \(n) fois", de: "\(n)-mal bemerkt", ptBR: "Notou \(n) vezes")
+    private func destination(_ title: String, _ id: String, action: @escaping () -> Void) -> some View {
+        Button {
+            dismiss()
+            action()
+        } label: { ElderMenuRow(title: title) }
+        .accessibilityIdentifier("v13-menu-\(id)")
+    }
+
+    private var backButton: some View {
+        Button(Self.back) { page = .menu }
+            .buttonStyle(ElderButtonStyle(quiet: true))
+            .accessibilityIdentifier("v13-menu-back")
+    }
+
+    // MARK: 行
+
+    private var calls: some View {
+        ElderMenuGroup {
+            Toggle(isOn: Binding(get: { proactive }, set: { enabled in
+                ReminderPlanner.setPaused(!enabled)
+                proactive = !ReminderPlanner.isPaused
+            })) {
+                Text(L10n.t6(
+                    ko: "아니짜가 말 걸기", ja: "アニッチャからの声かけ", en: "Calls from Anicca",
+                    es: "Avisos de Anicca", fr: "Messages d’Anicca",
+                    de: "Anicca meldet sich", ptBR: "Avisos de Anicca")).elderThick()
+            }
+            .elderRow()
+            .accessibilityIdentifier("v13-menu-proactive")
+            Button { showDailyWords = true } label: {
+                ElderMenuRow(title: L10n.t6(
+                    ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily words",
+                    es: "Palabras del día", fr: "Mots du jour",
+                    de: "Worte des Tages", ptBR: "Palavras do dia"))
+            }
+            .disabled(!proactive)
+            .accessibilityIdentifier("v13-menu-daily")
+            Toggle(isOn: Binding(get: { lastCall && proactive }, set: { on in
+                ReminderPlanner.setLastCall(on)
+                lastCall = ReminderPlanner.callsLast
+            })) {
+                Text(L10n.t6(
+                    ko: "밤 10시, 아직인 날만", ja: "夜10時、まだの日だけ", en: "10 pm, only if not yet",
+                    es: "A las 22:00, solo si falta", fr: "À 22 h, seulement si pas encore",
+                    de: "22 Uhr, nur wenn noch offen", ptBR: "Às 22h, só se ainda faltar")).elderThick()
+            }
+            .elderRow()
+            .disabled(!proactive)
+            .accessibilityIdentifier("v13-menu-last-call")
+            Button {
+                Task { await notificationSettings() }
+            } label: {
+                ElderMenuRow(title: L10n.t6(
+                    ko: "알림 설정", ja: "通知の設定", en: "Notification settings",
+                    es: "Ajustes de notificaciones", fr: "Réglages des notifications",
+                    de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações"),
+                             value: authorization.map(permissionText) ?? "")
+            }
+            .disabled(!proactive || askingForNotifications)
+            .accessibilityIdentifier("v13-menu-reminders")
         }
     }
 
     private var walked: some View {
-        Section(L10n.t6(ko: "이어 갈 날과 징표", ja: "つづける日としるし", en: "Days and marks", es: "Días y señales", fr: "Jours et marques", de: "Tage und Zeichen", ptBR: "Dias e marcas")) {
-            if row > 0 {
-                VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-                    Label(L10n.t6(ko: "쉼표 \(passes)장 남음", ja: "休みの札　あと\(passes)枚", en: "Rest passes left: \(passes)", es: "Pases de descanso: \(passes)",
-                                  fr: "Pauses restantes : \(passes)", de: "Ruhekarten übrig: \(passes)", ptBR: "Passes de descanso: \(passes)"), systemImage: "leaf")
-                    Text(L10n.t6(
-                        ko: "쉼표 한 장이 쉬는 날 하루를 지켜 줍니다. 7일을 이어 갈 때마다 한 장이 돌아옵니다. 두 장까지.", ja: "休んだ日を、一枚が守る。七日つづくごとに、一枚もどる。二枚まで。", en: "One pass covers a day off. Every seven days in a row brings one back, up to two.",
-                        es: "Un pase cubre un día de descanso. Cada siete días seguidos vuelve uno, hasta dos.", fr: "Une pause couvre un jour de repos. Tous les sept jours de suite, une revient, jusqu’à deux.",
-                        de: "Eine Ruhekarte trägt einen freien Tag. Alle sieben Tage in Folge kommt eine zurück, bis zu zwei.", ptBR: "Um passe cobre um dia de descanso. A cada sete dias seguidos volta um, até dois."))
-                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        ElderMenuGroup {
+            if let onWork {
+                destination(Self.walkedName, "stones") { onWork("stones") }
+                Button {
+                    dismiss()
+                    onWork("passes")
+                } label: {
+                    ElderMenuRow(title: L10n.t6(ko: "쉼표", ja: "休みの札", en: "Rest passes", es: "Pases de descanso",
+                                                fr: "Pauses", de: "Ruhekarten", ptBR: "Passes de descanso"),
+                                 value: L10n.t6(ko: "\(passes)장 남음", ja: "あと\(passes)枚", en: "\(passes) left", es: "Quedan \(passes)",
+                                                fr: "Reste \(passes)", de: "Noch \(passes)", ptBR: "Restam \(passes)"))
                 }
-                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("v13-menu-passes")
             }
-            if let onWork {
-                if row > 0 { destination(ElderPassesView.look, "leaf", "rest") { onWork("passes") } }
-                destination(ElderStonesView.title, "circle.grid.2x1", "stones") { onWork("stones") }
+            if signal.offline {
+                Button { page = .offline } label: { ElderFriendInviteRow.label }
+                    .accessibilityIdentifier("v13-menu-friend")
+            } else {
+                ElderFriendInviteRow()
             }
-            ForEach(marks.filter { $0.kind != .row }, id: \.self) { mark in
-                Label(name(mark), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.green)
+            if let onLearned {
+                destination(ElderScript.ui("learned"), "learned", action: onLearned)
             }
-        }
-        .onAppear {
-            let practice = ElderRecord.current.practice
-            (row, passes) = (practice.current, practice.passes)
-            marks = ElderRecord.marks
+            Button { page = .widget } label: {
+                ElderMenuRow(title: L10n.t6(ko: "노스님을 홈 화면에 두기", ja: "長老をホーム画面に置く", en: "Keep the elder on Home", es: "Poner al anciano en Inicio",
+                                            fr: "Garder l’ancien sur l’accueil", de: "Den Alten auf den Home-Bildschirm", ptBR: "Deixar o ancião na Tela de Início"))
+            }
+            .accessibilityIdentifier("v13-menu-widget")
         }
     }
 
-    private func destination(_ title: String, _ icon: String, _ id: String, action: @escaping () -> Void) -> some View {
-        Button {
-            dismiss()
-            action()
-        } label: { Label(title, systemImage: icon) }
-        .accessibilityIdentifier("v13-menu-\(id)")
+    private var pro: some View {
+        ElderMenuGroup {
+            Button {
+                if account.subscriptionInfo.isEntitled { page = .plan } else { dismiss(); onOpenPro() }
+            } label: {
+                ElderMenuRow(title: account.subscriptionInfo.isEntitled
+                    ? L10n.t6(ko: "아니짜 Pro (이용 중)", ja: "アニッチャ Pro（契約中）", en: "Anicca Pro (active)", es: "Anicca Pro (activo)",
+                              fr: "Anicca Pro (actif)", de: "Anicca Pro (aktiv)", ptBR: "Anicca Pro (ativo)")
+                    : Self.proName)
+            }
+            .accessibilityIdentifier("v13-menu-pro")
+        }
+    }
+
+    private static var proName: String {
+        L10n.t6(ko: "아니짜 Pro", ja: "アニッチャ Pro", en: "Anicca Pro", es: "Anicca Pro", fr: "Anicca Pro", de: "Anicca Pro", ptBR: "Anicca Pro")
+    }
+
+    private static var walkedName: String {
+        L10n.t6(ko: "이어 갈 날과 징표", ja: "つづける日としるし", en: "Days and marks", es: "Días y señales", fr: "Jours et marques", de: "Tage und Zeichen", ptBR: "Dias e marcas")
+    }
+
+    private static var watch: String {
+        L10n.t6(ko: "아니짜 영상 보기", ja: "アニッチャの配信を見る", en: "Watch Anicca", es: "Ver a Anicca", fr: "Regarder Anicca",
+                de: "Anicca ansehen", ptBR: "Assistir a Anicca")
+    }
+
+    private var others: some View {
+        ElderMenuGroup {
+            Button { showFeedbackSheet = true } label: {
+                ElderMenuRow(title: L10n.t6(
+                    ko: "의견 보내기", ja: "感想を送る", en: "Send feedback",
+                    es: "Enviar comentarios", fr: "Donner mon avis",
+                    de: "Feedback senden", ptBR: "Enviar feedback"))
+            }
+            .accessibilityIdentifier("v13-menu-feedback")
+            // App Storeを開くだけ。お礼も、良い評価だけのお願いも書かない（審査の決まり）。
+            if let writeReview = URL(string: "https://apps.apple.com/app/id6755129214?action=write-review") {
+                Link(destination: writeReview) {
+                    ElderMenuRow(title: L10n.t6(
+                        ko: "App Store에 리뷰 쓰기",
+                        ja: "App Storeで感想を書く", en: "Write a review on the App Store",
+                        es: "Escribe una reseña en el App Store", fr: "Écrire un avis sur l’App Store",
+                        de: "Eine Bewertung im App Store schreiben", ptBR: "Escreva uma avaliação na App Store"))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityIdentifier("v13-menu-write-review")
+            }
+            Button { page = .channels } label: { ElderMenuRow(title: Self.watch) }
+                .accessibilityIdentifier("v13-menu-channels")
+            Button { page = .about } label: {
+                ElderMenuRow(title: L10n.t6(
+                    ko: "앱 정보", ja: "アプリについて", en: "About",
+                    es: "Acerca de", fr: "À propos",
+                    de: "Über die App", ptBR: "Sobre o app"))
+            }
+            .accessibilityIdentifier("v13-menu-about")
+            Button { paper = .privacy } label: {
+                ElderMenuRow(title: L10n.t6(
+                    ko: "개인정보 처리방침", ja: "プライバシーポリシー", en: "Privacy Policy",
+                    es: "Política de privacidad", fr: "Confidentialité",
+                    de: "Datenschutz", ptBR: "Política de privacidade"))
+            }
+            .accessibilityIdentifier("v13-menu-privacy")
+            Button { paper = .terms } label: {
+                ElderMenuRow(title: L10n.t6(
+                    ko: "이용약관", ja: "利用規約", en: "Terms of Use",
+                    es: "Condiciones de uso", fr: "Conditions d’utilisation",
+                    de: "Nutzungsbedingungen", ptBR: "Termos de uso"))
+            }
+            .accessibilityIdentifier("v13-menu-terms")
+        }
+    }
+
+    private func works(_ onWork: @escaping (String) -> Void) -> some View {
+        ElderMenuGroup {
+            destination(ElderScript.ui("t.notice"), "notice") { onWork("notice") }
+            destination(ElderScript.ui("t.fit"), "fit") { onWork("fit") }
+            // 音に合わせて押すので、音を切っている人には出さない。
+            if ElderVoice.isEnabled {
+                destination(ElderScript.ui("t.beat"), "beat") { onWork("beat") }
+                destination(ElderScript.ui("t.gong"), "gong") { onWork("gong") }
+            }
+            destination(OneTapBellView.title, "bell") { onWork("bell") }
+            destination(ElderScript.ui("t.walk"), "walk") { onWork("walk") }
+            destination(ElderScript.ui("t.stroll"), "stroll") { onWork("stroll") }
+            destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
+            destination(ElderScript.ui("eveningkind"), "kind") { onWork("kind") }
+            destination(ElderScript.ui("sevendays"), "week") { onWork("week") }
+            destination(ElderScript.ui("heardtales"), "heard") { onWork("heard") }
+        }
+    }
+
+    // MARK: 画面
+
+    private var menu: some View {
+        ElderPanel(title: L10n.t6(ko: "메뉴", ja: "メニュー", en: "Menu", es: "Menú", fr: "Menu", de: "Menü", ptBR: "Menu"), face: "happy") {
+            calls
+            walked
+            pro
+            others
+            if let onWork { works(onWork) }
+            // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
+            #if !DEBUG
+            if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
+                ElderMenuGroup { VoiceConsentWithdrawal(owner: .member(id)).id(id).elderRow() }
+            }
+            #endif
+        } footer: {
+            Button(ui("close")) { dismiss() }
+                .buttonStyle(ElderButtonStyle(quiet: true))
+                .accessibilityIdentifier("v13-menu-close")
+        }
+    }
+
+    private var channels: some View {
+        ElderPanel(title: Self.watch) {
+            ElderMenuGroup {
+                if let youtube = URL(string: "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams") {
+                    Link(destination: youtube) { ElderMenuRow(title: "YouTube") }.accessibilityIdentifier("v13-menu-youtube")
+                }
+                if let twitch = URL(string: "https://www.twitch.tv/anicca_ai_live") {
+                    Link(destination: twitch) { ElderMenuRow(title: "Twitch") }.accessibilityIdentifier("v13-menu-twitch")
+                }
+                if let tiktok = URL(string: L10n.t("https://www.tiktok.com/@anicca.jp", "https://www.tiktok.com/@aniccaen2")) {
+                    Link(destination: tiktok) { ElderMenuRow(title: "TikTok") }.accessibilityIdentifier("v13-menu-tiktok")
+                }
+                if let instagram = URL(string: L10n.t("https://www.instagram.com/anicca.jp.videos/", "https://www.instagram.com/anicca.en/")) {
+                    Link(destination: instagram) { ElderMenuRow(title: "Instagram") }.accessibilityIdentifier("v13-menu-instagram")
+                }
+            }
+        } footer: { backButton }
+    }
+
+    private var about: some View {
+        ElderPanel(title: L10n.t6(
+            ko: "아니짜는 부처님의 가르침으로 이야기하는 AI 노스님입니다.", ja: "アニッチャは、仏の教えで話すAIの長老です。", en: "Anicca is an AI elder who speaks from the Buddha’s teachings.",
+            es: "Anicca es un anciano de IA que habla desde las enseñanzas de Buda.", fr: "Anicca est un ancien, une IA qui parle à partir des enseignements du Bouddha.",
+            de: "Anicca ist ein KI-Ältester, der aus den Lehren Buddhas spricht.", ptBR: "Anicca é um ancião de IA que fala a partir dos ensinamentos de Buda."), face: "happy") {
+            ElderCard(title: L10n.t6(ko: "목소리", ja: "声", en: "Voice", es: "Voz", fr: "Voix", de: "Stimme", ptBR: "Voz"),
+                      detail: L10n.t6(ko: "노스님의 목소리도 AI(Qwen3-TTS)입니다.", ja: "長老の声もAI（Qwen3-TTS）です。", en: "The voice is AI too (Qwen3-TTS).",
+                                      es: "La voz también es de IA (Qwen3-TTS).", fr: "La voix aussi est créée par une IA (Qwen3-TTS).",
+                                      de: "Auch die Stimme ist KI (Qwen3-TTS).", ptBR: "A voz também é de IA (Qwen3-TTS)."))
+                .accessibilityIdentifier("v13-menu-voice")
+            ElderCard(title: L10n.t6(ko: "버전", ja: "版", en: "Version", es: "Versión", fr: "Version", de: "Version", ptBR: "Versão"), detail: version)
+        } footer: { backButton }
+    }
+
+    private var contract: String {
+        let info = account.subscriptionInfo
+        switch account.cachedOffering?.availablePackages.first(where: { $0.storeProduct.productIdentifier == info.productIdentifier })?.packageType {
+        case .annual: return L10n.t6(ko: "1년 이용권", ja: "1年の契約", en: "Yearly plan", es: "Plan anual", fr: "Abonnement annuel", de: "Jahresabo", ptBR: "Plano anual")
+        case .monthly: return L10n.t6(ko: "1개월 이용권", ja: "1か月の契約", en: "Monthly plan", es: "Plan mensual", fr: "Abonnement mensuel", de: "Monatsabo", ptBR: "Plano mensal")
+        case .weekly: return L10n.t6(ko: "1주 이용권", ja: "1週間の契約", en: "Weekly plan", es: "Plan semanal", fr: "Abonnement hebdomadaire", de: "Wochenabo", ptBR: "Plano semanal")
+        case .lifetime: return L10n.t6(ko: "평생 이용권", ja: "ずっと使える契約", en: "Lifetime", es: "Para siempre", fr: "À vie", de: "Dauerhaft", ptBR: "Vitalício")
+        default: return info.displayPlanName
+        }
+    }
+
+    private var nextBill: String {
+        let info = account.subscriptionInfo
+        guard let end = info.currentPeriodEnd else {
+            return L10n.t6(ko: "계속 쓸 수 있습니다", ja: "ずっと使えます", en: "Yours to keep", es: "Tuyo para siempre", fr: "À toi pour toujours", de: "Bleibt für immer deins", ptBR: "Seu para sempre")
+        }
+        let day = end.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: Locale(identifier: L10n.lang)))
+        guard info.willRenew == true else {
+            return L10n.t6(ko: "\(day)까지 쓸 수 있습니다", ja: "\(day)まで使えます", en: "Yours until \(day)", es: "Disponible hasta el \(day)", fr: "Disponible jusqu’au \(day)",
+                           de: "Verfügbar bis \(day)", ptBR: "Disponível até \(day)")
+        }
+        let price = renewalPrice ?? info.priceDescription ?? ""
+        return L10n.t6(ko: "다음 갱신: \(day)  \(price)", ja: "次の更新：\(day)　\(price)", en: "Renews \(day)" + (price.isEmpty ? "" : " for \(price)"), es: "Se renueva el \(day)  \(price)",
+                       fr: "Renouvellement le \(day)  \(price)", de: "Verlängert sich am \(day)  \(price)", ptBR: "Renova em \(day)  \(price)")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    /// 次に払う値段を、App Storeに聞く。前の値段のまま続けている人には、いま売っている値段とちがうことがある。
+    private func readRenewalPrice() async {
+        guard let id = account.subscriptionInfo.productIdentifier,
+              let product = try? await Product.products(for: [id]).first,
+              let status = try? await product.subscription?.status.first(where: { $0.state == .subscribed || $0.state == .inGracePeriod }),
+              case .verified(let renewal) = status.renewalInfo, let price = renewal.renewalPrice else { return }
+        renewalPrice = price.formatted(product.priceFormatStyle)
+    }
+
+    private var plan: some View {
+        ElderPanel(title: Self.proName, face: "laughing") {
+            ElderCard(title: contract, detail: nextBill)
+            ElderCard(title: L10n.t6(ko: "지금 할 수 있는 것", ja: "いま、できること", en: "What you have", es: "Lo que tienes", fr: "Ce que tu as", de: "Was du hast", ptBR: "O que você tem"),
+                      detail: L10n.t6(ko: "앉기, 걷기. 1시간까지 원하는 길이로.", ja: "座る、歩く。1時間まで、好きな長さで。", en: "Sit or walk, any length up to 1 hour.",
+                                      es: "Sentarte o caminar, hasta 1 hora, lo que quieras.", fr: "T’asseoir ou marcher, jusqu’à 1 heure, à ton choix.",
+                                      de: "Sitzen oder gehen, bis zu 1 Stunde, so lange du magst.", ptBR: "Sentar ou caminhar, até 1 hora, o tempo que quiser."))
+        } footer: {
+            Button(L10n.t6(ko: "변경하거나 해지하기", ja: "変える、止める", en: "Change or cancel", es: "Cambiar o cancelar", fr: "Changer ou arrêter",
+                           de: "Ändern oder kündigen", ptBR: "Mudar ou cancelar")) {
+                if let url = account.subscriptionInfo.managementURL ?? URL(string: "https://apps.apple.com/account/subscriptions") { openURL(url) }
+            }
+            .buttonStyle(ElderButtonStyle(faint: true))
+            .accessibilityIdentifier("v13-menu-plan-manage")
+            backButton
+        }
+        .task { await readRenewalPrice() }
+    }
+
+    private var widget: some View {
+        ElderPanel(title: L10n.t6(ko: "나를 홈 화면에 두겠느냐", ja: "わたしを、ホームに置くかい", en: "Will you keep me on your Home Screen?", es: "¿Me pones en tu pantalla de inicio?",
+                                  fr: "Tu me gardes sur ton écran d’accueil ?", de: "Behältst du mich auf deinem Home-Bildschirm?", ptBR: "Você me deixa na sua Tela de Início?"),
+                   text: L10n.t6(ko: "열지 않아도 얼굴이 보인다. 그것만으로 떠올릴 수 있단다.", ja: "開かなくても、顔が見える。それだけで、思い出せる。",
+                                 en: "You can see my face without opening the app. That is enough to remember.",
+                                 es: "Ves mi cara sin abrir la app. Con eso basta para recordar.", fr: "Tu vois mon visage sans ouvrir l’app. Cela suffit pour se souvenir.",
+                                 de: "Du siehst mein Gesicht, ohne die App zu öffnen. Das genügt, um dich zu erinnern.", ptBR: "Você vê meu rosto sem abrir o app. Isso basta para lembrar."),
+                   face: "happy") {
+            ForEach(Array(widgetSteps.enumerated()), id: \.offset) { n, step in ElderCard(title: "\(n + 1)", detail: step) }
+        } footer: {
+            Button(ui("next")) { dismiss() }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("v13-menu-widget-next")
+            Button(L10n.t6(ko: "나중에", ja: "あとで", en: "Later", es: "Más tarde", fr: "Plus tard", de: "Später", ptBR: "Depois")) { page = .menu }
+                .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("v13-menu-back")
+        }
+    }
+
+    private var offline: some View {
+        // さそいを送れるのは本人だけ。iPhoneは、つながった時に代わりには送れない。
+        ElderPanel(title: L10n.t6(ko: "지금은 인터넷이 없구나", ja: "いまは、電波がないね", en: "No connection now", es: "Ahora no hay conexión", fr: "Pas de réseau pour l’instant",
+                                  de: "Gerade keine Verbindung", ptBR: "Sem conexão agora"),
+                   text: L10n.t6(ko: "연결되면 그때 초대를 보내자. 먼저 혼자 앉아 볼까.", ja: "つながったら、さそいを送ろう。先に、ひとりで座ろうか。",
+                                 en: "Send the invitation when you are back online. Shall we sit alone first?",
+                                 es: "Envía la invitación cuando vuelva la conexión. ¿Nos sentamos a solas primero?", fr: "Envoie l’invitation quand le réseau revient. On s’assoit d’abord seuls ?",
+                                 de: "Schick die Einladung, wenn du wieder online bist. Sitzen wir erst allein?", ptBR: "Envie o convite quando a conexão voltar. Vamos sentar a sós primeiro?"),
+                   face: "blink") {
+        } footer: {
+            if let onWork {
+                Button(L10n.t6(ko: "혼자 앉기", ja: "ひとりで座る", en: "Sit alone", es: "Sentarme a solas", fr: "M’asseoir seul", de: "Allein sitzen", ptBR: "Sentar a sós")) {
+                    dismiss()
+                    onWork("breath")
+                }
+                .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("v13-menu-sit-alone")
+            }
+            backButton
+        }
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if let onWork {
-                    Section {
-                        destination(ElderScript.ui("t.notice"), "bell", "notice") { onWork("notice") }
-                        destination(ElderScript.ui("t.fit"), "bell.and.waves.left.and.right", "fit") { onWork("fit") }
-                        // 音に合わせて押すので、音を切っている人には出さない。
-                        if ElderVoice.isEnabled {
-                            destination(ElderScript.ui("t.beat"), "waveform", "beat") { onWork("beat") }
-                            destination(ElderScript.ui("t.gong"), "waveform.badge.exclamationmark", "gong") { onWork("gong") }
-                        }
-                        destination(OneTapBellView.title, "hand.tap", "bell") { onWork("bell") }
-                        destination(ElderScript.ui("t.walk"), "figure.walk", "walk") { onWork("walk") }
-                        destination(ElderScript.ui("t.stroll"), "shoeprints.fill", "stroll") { onWork("stroll") }
-                        destination(ElderScript.ui("bedtime"), "moon.zzz", "bedtime") { onWork("bedtime") }
-                        destination(ElderScript.ui("sevendays"), "calendar", "week") { onWork("week") }
-                    }
-                }
-                if let onLearned {
-                    Section { destination(ElderScript.ui("learned"), "book.closed", "learned", action: onLearned) }
-                }
-                Section {
-                    Toggle(isOn: Binding(get: { proactive }, set: { enabled in
-                        ReminderPlanner.setPaused(!enabled)
-                        proactive = !ReminderPlanner.isPaused
-                    })) {
-                        Text(L10n.t6(
-                            ko: "아니짜가 말 걸기", ja: "アニッチャからの声かけ", en: "Let Anicca check in",
-                            es: "Dejar que Anicca me escriba", fr: "Autoriser Anicca à m’écrire",
-                            de: "Anicca darf mich ansprechen", ptBR: "Permitir que Anicca me chame"))
-                    }
-                    .onAppear { proactive = !ReminderPlanner.isPaused }
-                    .accessibilityIdentifier("v13-menu-proactive")
-                    Button { showDailyWords = true } label: {
-                        Label(L10n.t6(
-                            ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily word",
-                            es: "Palabra del día", fr: "Mot du jour",
-                            de: "Wort des Tages", ptBR: "Palavra do dia"),
-                              systemImage: "text.bubble")
-                    }
-                    .disabled(!proactive)
-                    .accessibilityIdentifier("v13-menu-daily")
-                    Toggle(isOn: Binding(get: { lastCall }, set: { on in
-                        ReminderPlanner.setLastCall(on)
-                        lastCall = ReminderPlanner.callsLast
-                    })) {
-                        Text(L10n.t6(
-                            ko: "밤 10시, 아직인 날에만 한마디", ja: "夜10時、まだの日だけひとこと", en: "A word at 10 pm if today is still open",
-                            es: "Unas palabras a las 22:00 si hoy aún no practiqué", fr: "Un mot à 22 h si je n’ai pas encore pratiqué",
-                            de: "Ein Wort um 22 Uhr, wenn ich heute noch nicht geübt habe", ptBR: "Uma palavra às 22h se eu ainda não pratiquei hoje"))
-                    }
-                    .onAppear { lastCall = ReminderPlanner.callsLast }
-                    .disabled(!proactive)
-                    .accessibilityIdentifier("v13-menu-last-call")
-                    Label {
-                        VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-                            Text(L10n.t6(ko: "노스님을 홈 화면에 두기", ja: "長老をホーム画面に置く", en: "Keep the elder on your Home Screen", es: "Pon al anciano en la pantalla de inicio",
-                                         fr: "Garder l’ancien sur l’écran d’accueil", de: "Den Alten auf den Home-Bildschirm legen", ptBR: "Deixar o ancião na Tela de Início"))
-                            Text(widgetSteps).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                        }
-                    } icon: { Image(systemName: "square.grid.2x2") }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("v13-menu-widget")
-                    Button {
-                        Task { await notificationSettings() }
-                    } label: {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(copy.text(UICopyIntent.menuReminders, fallback: L10n.t6(
-                                    ko: "알림 설정", ja: "通知設定", en: "Notification settings",
-                                    es: "Ajustes de notificaciones", fr: "Réglages des notifications",
-                                    de: "Mitteilungseinstellungen", ptBR: "Ajustes de notificações")))
-                                if let authorization {
-                                    Text(permissionText(authorization))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                        } icon: {
-                            Image(systemName: "bell")
-                        }
-                    }
-                    .disabled(!proactive || askingForNotifications)
-                    .accessibilityIdentifier("v13-menu-reminders")
-                    Button {
-                        dismiss(); onOpenPro()
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Label(L10n.t6(
-                                ko: "Pro 플랜 보기", ja: "Proプランを見る", en: "View Pro plans",
-                                es: "Ver planes Pro", fr: "Voir les offres Pro",
-                                de: "Pro-Abos ansehen", ptBR: "Ver planos Pro"), systemImage: "sparkles")
-                            Text(L10n.t6(
-                                ko: "다음 화면에서 가격을 확인할 수 있습니다", ja: "次の画面で料金を確認できます", en: "Check prices on the next screen",
-                                es: "Consulta los precios en la siguiente pantalla", fr: "Consultez les tarifs sur l’écran suivant",
-                                de: "Preise auf der nächsten Seite ansehen", ptBR: "Confira os preços na próxima tela"))
-                                .font(.caption)
-                                .foregroundStyle(Theme.grey)
-                        }
-                    }
-                    .accessibilityIdentifier("v13-menu-pro")
-                }
-                if onLearned != nil { walked }
-                Section {
-                    ElderFriendInviteRow()
-                }
-                Section {
-                    Button {
-                        showFeedbackSheet = true
-                    } label: {
-                        Label(copy.text(UICopyIntent.menuFeedback, fallback: L10n.t6(
-                            ko: "의견 보내기", ja: "感想を送る", en: "Send feedback",
-                            es: "Enviar comentarios", fr: "Donner mon avis",
-                            de: "Feedback senden", ptBR: "Enviar feedback")), systemImage: "bubble.left.and.text.bubble.right")
-                    }
-                    .accessibilityIdentifier("v13-menu-feedback")
-                }
-                Section(L10n.t6(
-                    ko: "아니짜 영상 보기", ja: "アニッチャの配信を見る", en: "Watch Anicca",
-                    es: "Ver a Anicca", fr: "Regarder Anicca",
-                    de: "Anicca ansehen", ptBR: "Assistir à Anicca")) {
-                    if let twitch = URL(string: "https://www.twitch.tv/anicca_ai_live") {
-                        Link(destination: twitch) {
-                            Label("Twitch", systemImage: "arrow.up.right.square")
-                        }
-                        .accessibilityIdentifier("v13-menu-twitch")
-                    }
-                    if let youtube = URL(string: "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams") {
-                        Link(destination: youtube) {
-                            Label("YouTube", systemImage: "arrow.up.right.square")
-                        }
-                        .accessibilityIdentifier("v13-menu-youtube")
-                    }
-                    if let activities = URL(string: L10n.t("https://aniccaai.com/ja#surfaces", "https://aniccaai.com/en#surfaces")) {
-                        Link(destination: activities) {
-                            Label(L10n.t6(
-                                ko: "콩트와 TikTok 게시물 보기", ja: "コントとTikTokの投稿を見る", en: "Watch a sketch and see a TikTok post",
-                                es: "Ver un sketch y una publicación de TikTok", fr: "Voir un sketch et un post TikTok",
-                                de: "Sketch und TikTok-Beitrag ansehen", ptBR: "Ver um esquete e um post no TikTok"),
-                                systemImage: "arrow.up.right.square")
-                        }
-                        .accessibilityIdentifier("v13-menu-activities")
-                    }
-                }
-                // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
-                #if !DEBUG
-                if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
-                    Section(copy.text(UICopyIntent.menuData, fallback: L10n.t6(
-                        ko: "데이터 이용", ja: "データの利用", en: "Data use",
-                        es: "Uso de datos", fr: "Utilisation des données",
-                        de: "Datennutzung", ptBR: "Uso de dados"))) {
-                        VoiceConsentWithdrawal(owner: .member(id)).id(id)
-                    }
-                }
-                #endif
-                Section(copy.text(UICopyIntent.menuAbout, fallback: L10n.t6(
-                    ko: "앱 정보", ja: "アプリについて", en: "About",
-                    es: "Acerca de", fr: "À propos",
-                    de: "Über die App", ptBR: "Sobre o app"))) {
-                    Text(L10n.t6(
-                        ko: "아니짜는 부처님의 가르침으로 이야기하는 AI 노스님입니다.", ja: "アニッチャは、仏の教えで話すAIの長老です。", en: "Anicca is an AI elder who speaks from the Buddha’s teachings.",
-                        es: "Anicca es un anciano de IA que habla desde las enseñanzas de Buda.", fr: "Anicca est un ancien, une IA qui parle à partir des enseignements du Bouddha.",
-                        de: "Anicca ist ein KI-Ältester, der aus den Lehren Buddhas spricht.", ptBR: "Anicca é um ancião de IA que fala a partir dos ensinamentos de Buda."))
-                        .font(.footnote).foregroundStyle(Theme.grey)
-                        .accessibilityIdentifier("v13-menu-sources")
-                    Text(L10n.t6(ko: "노스님의 목소리는 AI(Qwen3-TTS)로 만들었습니다.", ja: "長老の声はAI（Qwen3-TTS）で作りました。", en: "The elder’s voice was generated with AI (Qwen3-TTS).",
-                                 es: "La voz del anciano se generó con IA (Qwen3-TTS).", fr: "La voix de l’ancien a été créée par une IA (Qwen3-TTS).",
-                                 de: "Die Stimme des Ältesten wurde mit KI erzeugt (Qwen3-TTS).", ptBR: "A voz do ancião foi gerada com IA (Qwen3-TTS)."))
-                        .font(.footnote).foregroundStyle(Theme.grey)
-                        .accessibilityIdentifier("v13-menu-voice")
-                }
-                Section {
-                    // App Storeを開くだけ。お礼も、良い評価だけのお願いも書かない（審査の決まり）。
-                    if let writeReview = URL(string: "https://apps.apple.com/app/id6755129214?action=write-review") {
-                        Link(destination: writeReview) {
-                            Text(L10n.t6(
-                                ko: "App Store에 리뷰 쓰기",
-                                ja: "App Storeで感想を書く", en: "Write a review on the App Store",
-                                es: "Escribe una reseña en el App Store", fr: "Écrire un avis sur l’App Store",
-                                de: "Eine Bewertung im App Store schreiben", ptBR: "Escreva uma avaliação na App Store"))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .accessibilityIdentifier("v13-menu-write-review")
-                    }
-                    Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(
-                        ko: "개인정보 처리방침", ja: "プライバシーポリシー", en: "Privacy policy",
-                        es: "Política de privacidad", fr: "Confidentialité",
-                        de: "Datenschutz", ptBR: "Política de privacidade")), destination: AppConfig.privacyURL)
-                    Link(copy.text(UICopyIntent.menuTerms, fallback: L10n.t6(
-                        ko: "이용약관", ja: "利用規約", en: "Terms",
-                        es: "Condiciones de uso", fr: "Conditions d’utilisation",
-                        de: "Nutzungsbedingungen", ptBR: "Termos de uso")), destination: AppConfig.termsURL)
-                    HStack {
-                        Text(copy.text(UICopyIntent.menuVersion, fallback: L10n.t6(
-                            ko: "버전", ja: "バージョン", en: "Version",
-                            es: "Versión", fr: "Version",
-                            de: "Version", ptBR: "Versão")))
-                        Spacer()
-                        Text(version).foregroundStyle(Theme.grey)
-                    }
-                }
-            }
-            .task(id: scenePhase == .active && !askingForNotifications) {
-                guard scenePhase == .active, !askingForNotifications else { return }
-                let settings = await UNUserNotificationCenter.current().notificationSettings()
-                guard !Task.isCancelled else { return }
-                authorization = settings.authorizationStatus
-            }
-            .navigationTitle(copy.text(UICopyIntent.menuTitle, fallback: L10n.t6(
-                ko: "메뉴", ja: "メニュー", en: "Menu",
-                es: "Menú", fr: "Menu",
-                de: "Menü", ptBR: "Menu")))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(copy.text(UICopyIntent.menuClose, fallback: L10n.t6(ko: "닫기", ja: "閉じる", en: "Done", es: "Listo", fr: "Terminé", de: "Fertig", ptBR: "Concluído"))) { dismiss() }.accessibilityIdentifier("v13-menu-close") } }
-            .onAppear {
-                V13Analytics.menuOpened()
-                Task { await copy.refresh() }
-            }
-            .sheet(isPresented: $showDailyWords) { DailyWordsView() }
-            .sheet(isPresented: $showFeedbackSheet) {
-                V13FeedbackSheet(surface: "menu")
+        ZStack {
+            switch page {
+            case .menu: menu
+            case .channels: channels
+            case .about: about
+            case .plan: plan
+            case .widget: widget
+            case .offline: offline
             }
         }
-        .accessibilityIdentifier("v13-menu")
+        .task(id: scenePhase == .active && !askingForNotifications) {
+            guard scenePhase == .active, !askingForNotifications else { return }
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            guard !Task.isCancelled else { return }
+            authorization = settings.authorizationStatus
+        }
+        .onAppear {
+            V13Analytics.menuOpened()
+            proactive = !ReminderPlanner.isPaused
+            lastCall = ReminderPlanner.callsLast
+            passes = ElderRecord.current.practice.passes
+        }
+        .sheet(isPresented: $showDailyWords) { DailyWordsView() }
+        .sheet(isPresented: $showFeedbackSheet) { V13FeedbackSheet(surface: "menu") }
+        .fullScreenCover(item: $paper) { InAppPage(url: $0.url).ignoresSafeArea() }
+        // 直に付けると、中の行の id が隠れる。背景の透明な所に付ける。
+        .background(Color.clear.accessibilityIdentifier("v13-menu"))
     }
+}
+
+/// 緑の画面の、行のまとまり。
+struct ElderMenuGroup<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: AstryxTokens.size.borderWidth) { content }
+            .buttonStyle(.plain)
+            .tint(Theme.green)
+            .clipShape(RoundedRectangle(cornerRadius: AstryxTokens.radius.container))
+    }
+}
+
+/// メニューの一行。左に名前、右にいまの値。
+struct ElderMenuRow: View {
+    let title: String
+    var value = ""
+
+    var body: some View {
+        HStack(spacing: AstryxTokens.space.s3) {
+            Text(title).elderThick().frame(maxWidth: .infinity, alignment: .leading)
+            if !value.isEmpty { Text(value).font(ElderFont.small).elderThick() }
+            Image(systemName: "chevron.right").font(ElderFont.small).foregroundStyle(ElderInk.soft).accessibilityHidden(true)
+        }
+        .elderRow()
+    }
+}
+
+extension View {
+    func elderRow() -> some View {
+        font(ElderFont.label)
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(ElderInk.words)
+            .padding(.horizontal, AstryxTokens.space.s4)
+            .padding(.vertical, AstryxTokens.space.s2)
+            .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
+            .background(ElderInk.veil)
+            .contentShape(Rectangle())
+    }
+}
+
+/// アプリの中で開くページ。「完了」でメニューへもどる。
+private struct InAppPage: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
+    func updateUIViewController(_ page: SFSafariViewController, context: Context) {}
 }

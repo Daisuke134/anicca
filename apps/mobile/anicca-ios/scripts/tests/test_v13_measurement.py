@@ -129,15 +129,11 @@ class Measurement(unittest.TestCase):
         for url in ("https://www.twitch.tv/anicca_ai_live",
                     "https://www.youtube.com/channel/UCFGkrtiSTni-AZ9DUY6Q5EA/streams"):
             self.assertEqual(menu.count(f'URL(string: "{url}")'), 1, url)
-
-    def test_public_activities_after_streams(self):
-        menu = (APP / 'V13/MenuSheet.swift').read_text()
-        section = menu.split('"v13-menu-youtube"', 1)[1].split('Section(', 1)[0]
-        self.assertIn('L10n.t("https://aniccaai.com/ja#surfaces", "https://aniccaai.com/en#surfaces")', section)
-        self.assertIn('Link(destination: activities)', section)
-        self.assertIn('Label(L10n.t6(', section)
-        for language in ('ja', 'en', 'es', 'fr', 'de', 'ptBR'):
-            self.assertRegex(section, rf'{language}: "[^"]+"')
+        page = menu.split("private var channels: some View {", 1)[1].split("\n    }", 1)[0]
+        self.assertEqual(re.findall(r'ElderMenuRow\(title: "(\w+)"\)', page), ["YouTube", "Twitch", "TikTok", "Instagram"])
+        for url in ('L10n.t("https://www.tiktok.com/@anicca.jp", "https://www.tiktok.com/@aniccaen2")',
+                    'L10n.t("https://www.instagram.com/anicca.jp.videos/", "https://www.instagram.com/anicca.en/")'):
+            self.assertIn(url, page)
 
     def test_attempts(self):
         body = CHAT.split("private func deliver(")[1].split("private func retryCard")[0]

@@ -23,7 +23,7 @@ class WordShareWiringTests(unittest.TestCase):
     def test_sheet_records_real_presentation_and_success_only(self):
         source = (ROOT / "Views/Feed/QuoteCardView.swift").read_text()
         self.assertIn("override func viewDidAppear", source)
-        self.assertIn("completed && error == nil", source)
+        self.assertIn("guard completed, error == nil", source)
         self.assertIn(".screenshotShareOpened", source)
         self.assertIn(".screenshotShareCompleted", source)
 
