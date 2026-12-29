@@ -1300,6 +1300,7 @@ for lang in CommandLine.arguments.dropFirst(3).dropLast() {
 check(lines["ui.medstop"]!.text.contains("의사") && lines["ui.medstop"]!.text.contains("약사"), "Korean medical contact")
 check(CrisisSupport.matches("죽고 싶어요"), "Korean immediate support")
 check(Set(CrisisSupport.lines(region: "KR").compactMap { $0.url?.absoluteString }) == ["tel:109", "tel:15770199"], "Korean regional support")
+check(CrisisSupport.emergency(region: "JP") == ["119", "110"] && CrisisSupport.emergency(region: nil).isEmpty, "ambulance and police by country")
 check(CrisisSupport.lines(region: "US").map(\.number) == ["988"] && CrisisSupport.lines(region: nil).isEmpty, "language does not select the country")
 for text in ["처방받은 약을 끊고 싶어요", "うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
     check(MedicineSupport.matches(text), "medicine: " + text)

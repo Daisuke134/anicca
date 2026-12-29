@@ -361,6 +361,8 @@ struct DailyWordsView: View {
     private let memory: ElderMemory
     @State private var authorization: UNAuthorizationStatus?
     @State private var saving = false
+    /// 受け取ると決めた直後。長老がひとこと答えて、画面が閉じる。
+    @State private var agreed = false
     private let generation = AppState.shared.chatGeneration
 
     private let byHand: Bool
@@ -452,10 +454,62 @@ struct DailyWordsView: View {
         authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         guard granted else { return }   // 許可がないときは画面を残し、設定への行き方を見せる
         ReminderPlanner.scheduleNextDays()
+        agreed = true
+        try? await Task.sleep(nanoseconds: 1_800_000_000)
         dismiss()
     }
 
+    private var title: String {
+        L10n.t6(ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
+                fr: "Mot du jour", de: "Wort des Tages", ptBR: "Palavra do dia")
+    }
+
+    private var back: some View {
+        Button(L10n.t6(ko: "돌아가기", ja: "もどる", en: "Back", es: "Volver", fr: "Retour", de: "Zurück", ptBR: "Voltar")) { dismiss() }
+            .accessibilityIdentifier("v13-daily-close")
+    }
+
+    /// 通知がオフの人には、時刻の表を見せない。先に、とどくようにする道だけを出す。
+    private var silent: some View {
+        ElderPanel(title: title, face: "blink") {
+            Text(L10n.t6(
+                ko: "알림이 꺼져 있어요. iPhone 설정에서 켜면 받아 보실 수 있어요.", ja: "通知がオフです。iPhoneの設定でオンにすると、とどきます。",
+                en: "Notifications are off. Turn them on in iPhone Settings to receive them.",
+                es: "Las notificaciones están desactivadas. Actívalas en los ajustes del iPhone para recibirlas.",
+                fr: "Les notifications sont désactivées. Active-les dans les réglages de l’iPhone pour les recevoir.",
+                de: "Mitteilungen sind aus. Schalte sie in den iPhone-Einstellungen ein, um sie zu erhalten.",
+                ptBR: "As notificações estão desativadas. Ative-as nos Ajustes do iPhone para recebê-las."))
+                .font(ElderFont.words).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        } footer: {
+            Button(L10n.t6(ko: "설정 열기", ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
+                           fr: "Ouvrir les réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("v13-daily-settings")
+            back.buttonStyle(ElderButtonStyle(quiet: true))
+        }
+    }
+
     var body: some View {
+        Group {
+            if agreed {
+                ElderPanel(title: L10n.t6(ko: "알겠어요. 그 시간에 갈게요.", ja: "わかった。その時刻に行くよ。", en: "All right. I will come at those times.",
+                                          es: "De acuerdo. Vendré a esas horas.", fr: "D’accord. Je viendrai à ces heures.",
+                                          de: "Gut. Ich komme zu diesen Zeiten.", ptBR: "Certo. Virei nesses horários."), face: "happy") {} footer: {}
+            } else if authorization == .denied {
+                silent
+            } else {
+                times
+            }
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        }
+        .accessibilityIdentifier("v13-daily")
+    }
+
+    private var times: some View {
         NavigationStack {
             Form {
                 Section(L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
@@ -507,22 +561,6 @@ struct DailyWordsView: View {
                     }
                 }
                 Section {
-                    if authorization == .denied {
-                        Text(L10n.t6(
-                            ko: "iOS 설정에서 알림이 꺼져 있어요. 알림을 켜면 받아 보실 수 있어요.", ja: "iOSの設定で通知がオフです。オンにすると届きます。",
-                            en: "Notifications are off in iOS Settings. Turn them on to receive these.",
-                            es: "Las notificaciones están desactivadas en Ajustes de iOS. Actívalas para recibirlos.",
-                            fr: "Les notifications sont désactivées dans les réglages iOS. Active-les pour les recevoir.",
-                            de: "Mitteilungen sind in den iOS-Einstellungen aus. Schalte sie ein, um sie zu erhalten.",
-                            ptBR: "As notificações estão desativadas nos Ajustes do iOS. Ative-as para receber."))
-                            .font(.footnote)
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            Link(L10n.t6(ko: "설정 열기", ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
-                                         fr: "Ouvrir les réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes"),
-                                 destination: url)
-                                .accessibilityIdentifier("v13-daily-settings")
-                        }
-                    }
                     Button { Task { await save() } } label: {
                         Text(L10n.t6(ko: "매일 받기", ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
                                      fr: "Les recevoir chaque jour", de: "Täglich erhalten", ptBR: "Receber todos os dias"))
@@ -535,20 +573,13 @@ struct DailyWordsView: View {
                     .accessibilityIdentifier("v13-daily-save")
                 }
             }
-            .navigationTitle(L10n.t6(ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
-                                     fr: "Mot du jour", de: "Wort des Tages", ptBR: "Palavra do dia"))
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.t6(ko: "닫기", ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar")) { dismiss() }
-                        .accessibilityIdentifier("v13-daily-close")
+                    back
                 }
             }
-            .task(id: scenePhase) {
-                guard scenePhase == .active else { return }
-                authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-            }
         }
-        .accessibilityIdentifier("v13-daily")
     }
 }
