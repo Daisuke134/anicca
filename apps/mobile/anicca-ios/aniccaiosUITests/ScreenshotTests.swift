@@ -555,6 +555,11 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")
                 shot("56-thirty-days")
             }
+            if scene == "plans" {
+                let free = element("paywall-compare-free")
+                XCTAssertTrue(free.waitForExistence(timeout: 10) && free.isHittable, "The comparison must allow staying free.")
+                shot("57-compare")
+            }
         }
 
         // Outside the app, the row stands beside the camera while today has no drop.
@@ -602,7 +607,6 @@ final class OfflineScreensTests: XCTestCase {
         app.launchArguments = base + ["-elderScene", "plans"]
         app.launch()
         XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 60), "The plans did not open.")
-        XCTAssertTrue(element("paywall-compare-free").isHittable, "The comparison must allow staying free.")
         tap("paywall-compare-continue")
         let limit = Date().addingTimeInterval(60)
         while !element("paywall-plan-annual").exists, !element("paywall-load-retry").exists, Date() < limit {
