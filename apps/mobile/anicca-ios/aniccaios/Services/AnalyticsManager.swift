@@ -60,7 +60,7 @@ final class AnalyticsManager {
     }
 
     private static func needsStore(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
-        event == .elderPlan || event == .elderOffer || event == .elderPractice || p["plan_id"] != nil
+        event == .elderPlan || event == .elderOffer || event == .elderPractice || event == .elderAnswer || p["plan_id"] != nil
     }
 
     static let elderBuildResolved = Notification.Name("anicca.elder.buildResolved")
@@ -276,7 +276,7 @@ final class AnalyticsManager {
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
              .elderShareTapped, .elderSharePresented, .elderShareCompleted,
-             .elderPlan, .elderOffer, .elderPractice, .elderScene, .elderWork, .elderLastCall, .elderLastCallDrawn,
+             .elderPlan, .elderOffer, .elderPractice, .elderAnswer, .elderScene, .elderWork, .elderLastCall, .elderLastCallDrawn,
              .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
              .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
             return true
