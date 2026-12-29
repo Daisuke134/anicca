@@ -57,7 +57,7 @@ def main(place, script=None):
                 bad.append(f'{name}: {why}')
         if script:
             rows = [r for r in json.loads(Path(script).read_text()) if not r['id'].startswith(('ui.', 'w.', 'l.'))]
-            want = {f"elder_{k}_{r['id'].replace('.', '_')}" for r in rows for k in ('ja', 'en', 'es', 'fr', 'de', 'pt-BR') if r.get(k)}
+            want = {f"elder_{k}_{r['id'].replace('.', '_')}" for r in rows for k in ('ja', 'en', 'es', 'fr', 'de', 'pt-BR', 'ko') if r.get(k)}
             bad += [f'{n}: missing' for n in sorted(want - set(files))] + [f'{n}: not in the script' for n in sorted(set(files) - want)]
     print(*bad, f'{len(files)} files, {len(bad)} wrong', sep='\n')
     return 1 if bad or not files else 0
