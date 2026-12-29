@@ -182,6 +182,8 @@ struct ElderMemory: Codable, Equatable {
     var bellWait: Double?
     /// 気づきのワークのあと、何を聞く組か。一度だけくじで決めて、変えない。
     var driftGroup: String?
+    /// 日常で気づいた時。自分でか、鐘でか。端末の中だけに置く。
+    var moments: [Moment]?
     /// 夜10時のひとことを、最後に見せた日。文の id → 日付。いちばん古い文から出す。
     var lastShown: [String: String]?
     /// 夜10時のひとことを、はじめに見せる順。人ごとに一度だけくじで決める。
@@ -190,6 +192,16 @@ struct ElderMemory: Codable, Equatable {
     var lastDraws: [String: LastDraw]?
     /// 予約した夜10時のひとこと。二時間たったら、練習したかを一度だけ送って消す。
     var lastCalls: [Rung]?
+
+    struct Moment: Codable, Equatable {
+        let day: String
+        let minute: Int
+        let own: Bool
+    }
+
+    mutating func moment(on day: String, minute: Int, own: Bool) {
+        moments = Array(((moments ?? []) + [Moment(day: day, minute: minute, own: own)]).suffix(700))
+    }
 
     /// 夜10時のひとことのくじ。一日に一度だけ引き、予約を作り直しても同じ文にする。
     struct LastDraw: Codable, Equatable {
@@ -673,12 +685,11 @@ struct ElderBeats: Equatable {
         return (0..<count).map { beat in taps[beat].map { $0 > limit ? .late : .now } ?? .missed }
     }
 
-    /// 無反応や中断だけでは、遅れたとも、ずっと集中できたとも言わない。
+    /// おくれた音か、押せなかった音があれば、心が出かけていたかもしれないと言う。
     func endLine(_ count: Int) -> String? {
         let results = marks(count)
-        if results.contains(.late) { return "work.late" }
-        guard !results.isEmpty, !results.contains(.missed) else { return nil }
-        return "work.here"
+        guard !results.isEmpty else { return nil }
+        return results.allSatisfy { $0 == .now } ? "work.here" : "work.late"
     }
 }
 
@@ -797,6 +808,11 @@ struct ElderNotices: Equatable {
         let first = returns[index]
         guard first.after >= 5 else { return wait }
         return Self.fitted(wait, own: first.own)
+    }
+
+    /// 合図から七秒たっても押されなければ、鐘でもどった時と同じだけ、次を近くする。
+    func adjusted(_ wait: Double, since index: Int, unanswered: Bool) -> Double {
+        unanswered && returns.count == index ? Self.fitted(wait, own: false) : adjusted(wait, since: index)
     }
 
     /// 合図は、四回に三回が鐘、一回が声。一回ごとのくじなので、どちらでもどりやすいかも比べられる。
@@ -955,7 +971,13 @@ enum ElderPath {
             let rangToday = day != today && memory.sermonDay != today && memory.firstDay != today
             return heard || rangToday ? nil : "sermon.\(name).1"
         }
-        if minute == last, minute >= 17 * 60 { return heard ? "recall." + name : nil }
+        if minute == last, minute >= 17 * 60 {
+            guard !heard else { return "recall." + name }
+            // 話をまだ聞いていない夜は、忘れていたことに気づく問いと、今週まだない善いことを、一日おきに。
+            let done = Set(week(ending: day).flatMap { memory.deeds[$0] ?? [] })
+            guard let missing = deedKinds.first(where: { !done.contains($0) }), (Int(day.suffix(2)) ?? 0) % 2 == 1 else { return "bell.forgot" }
+            return "nudge." + missing
+        }
         return menus[name]?.noon
     }
 
@@ -1049,40 +1071,41 @@ enum ElderPath {
     static let freeMinutes = 15
     static let sitLengths = [5, 10, 15, 20, 30, 45, 60]
 
-    /// 日替わり。続けた時間で重みを決める。よく続く物は週三回まで、同じ物は二日続けない。新しい物は週に一つ。
-    /// 音に合わせて押すワークは、音のない人には出さない。夜と、つらい日は、いつものまま。
-    static func variety(_ usual: Sit, days: Int, hour: Int, sound: Bool, hard: Bool,
+    /// 曜日ごとのワーク。木は歩く、金は立つ、土は気づいたら押す、日は一週おきに音に合わせて押す。ほかの日はすわる。
+    /// よく続く物は週に三回。同じ物は二日続けない。音に合わせて押すワークは、音のない人には出さない。夜と、つらい日は、いつものまま。
+    /// `weekday` は日曜が1。
+    static func variety(_ usual: Sit, days: Int, weekday: Int, hour: Int, sound: Bool, hard: Bool,
                         recent: [ElderPlan.Did] = []) -> Sit {
         guard days >= 4, (4..<21).contains(hour), !hard else { return usual }
         let kinds = ["stand", "notice", "walk"] + (sound ? ["beat"] : [])
         var stayed: [String: Int] = [:]
-        for item in recent where kinds.contains(item.kind) {
-            stayed[item.kind] = (stayed[item.kind] ?? 0) + max(0, item.minutes)
+        for item in recent where kinds.contains(item.kind) { stayed[item.kind, default: 0] += max(0, item.minutes) }
+        let favorite = kinds.filter { (stayed[$0] ?? 0) > 0 }.reduce(nil as String?) { best, kind in
+            best.map { (stayed[kind] ?? 0) > (stayed[$0] ?? 0) ? kind : $0 } ?? kind
         }
-        var favorite: String?
-        var best = 0
-        for kind in kinds {
-            let minutes = stayed[kind] ?? 0
-            if minutes > best {
-                best = minutes
-                favorite = kind
-            }
-        }
-        let week = max(0, days - 4) / 7
-        let freshPool = ["stand", "notice"] + (sound ? ["beat", "walk"] : ["walk"])
-        var fresh: String?
-        if week < freshPool.count {
-            let chosen = freshPool[week]
-            fresh = chosen == favorite ? freshPool.first { $0 != favorite && $0 != usual.kind } : chosen
-        }
-        let day = days % 7
-        if day == 5, let fresh, fresh != favorite, fresh != usual.kind {
-            return varied(fresh, usual: usual)
-        }
-        if [0, 2, 4].contains(day), let favorite {
-            return varied(favorite, usual: usual)
-        }
-        return usual
+        if let favorite, favoriteDays[favorite]?.contains(weekday) == true { return varied(favorite, usual: usual) }
+        let usualDays = [5: "walk", 6: "stand", 7: "notice"]
+        let kind = weekday == 1 && sound && days / 7 % 2 == 1 ? "beat" : usualDays[weekday]
+        return kind.map { varied($0, usual: usual) } ?? usual
+    }
+
+    /// よく続く物が来る三日。どれも、となりの日とは重ならない。
+    private static let favoriteDays = ["notice": [2, 4, 7], "stand": [2, 4, 6], "walk": [1, 3, 5], "beat": [1, 3, 5]]
+
+    /// 食べる気づきの日。火曜の昼は「今日は、ひと口目だけ。」
+    static func bites(weekday: Int) -> Bool { weekday == 3 }
+
+    /// 同じ時間帯に二度つづけて長く座った人には、それを次からのいつもの一座にする。朝は長さを、夜は慈しみを覚える。
+    static func habit(recent: [ElderPlan.Did], usual: Sit, hour: Int, deep: Bool) -> Sit? {
+        let morning = (4..<11).contains(hour)
+        guard morning || hour >= 17 else { return nil }
+        let sits = ["breath", "body", "feel", "mind", "kind", "open", "lie"]
+        let last = recent.filter { sits.contains($0.kind) && (morning ? (240..<660).contains($0.minute) : $0.minute >= 1020) }.suffix(2)
+        guard last.count == 2, let shortest = last.map(\.minutes).min(), shortest >= 10,
+              morning || last.allSatisfy({ $0.kind == "kind" }) else { return nil }
+        let minutes = min(shortest / 5 * 5, deep ? 60 : freeMinutes)
+        guard !morning || minutes > usual.minutes else { return nil }
+        return Sit(kind: morning ? usual.kind : "kind", minutes: minutes, full: max(minutes, usual.full))
     }
 
     /// よく続いたワークと、いちばん長く続けた分。二分より長く続けた物がなければ nil。
@@ -1116,9 +1139,10 @@ enum ElderPath {
         return end > now && passed >= 0 && passed < 600
     }
 
-    static func canChooseLength(hour: Int, deep: Bool) -> Bool {
-        deep && (4..<21).contains(hour)
-    }
+    /// 昼の間は、だれでも長さを選べる。無料の人は15分まで。
+    static func canChooseLength(hour: Int) -> Bool { (4..<21).contains(hour) }
+
+    static func opens(_ minutes: Int, deep: Bool) -> Bool { deep || minutes <= freeMinutes }
 
     static let tasteMinutes = 20
     static let tasteDays = 3
@@ -1222,7 +1246,7 @@ enum ElderPath {
         var kind = order[n % order.count]
         // 人の言葉に傷ついている人、自分を責める人には、慈しみを多めに。
         if ["words", "blame"].contains(worry ?? ""), n >= 3, n % 3 == 0 { kind = "kind" }
-        if let chosenMinutes, canChooseLength(hour: hour, deep: deep), sitLengths.contains(chosenMinutes) {
+        if let chosenMinutes, canChooseLength(hour: hour), opens(chosenMinutes, deep: deep), sitLengths.contains(chosenMinutes) {
             return Sit(kind: kind, minutes: chosenMinutes, full: chosenMinutes)
         }
         return Sit(kind: kind, minutes: minutes, full: full)
@@ -1381,7 +1405,7 @@ enum ElderPath {
 
     /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
     /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
-    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit")]
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit"), (121, "home.aware"), (151, "home.sit")]
     static let bellDays = 2
 
     static func missed(from last: String?, to today: String) -> Int {
@@ -1437,7 +1461,12 @@ enum ElderPath {
     }
 
     /// その鐘を、その時刻にした理由。画面の文と計測の両方に使う。
-    enum Why: String { case practice, often, moved, watching, new, rest, plan }
+    enum Why: String {
+        case practice, often, moved, watching, new, rest, plan
+        /// 自分で気づけるようになったので、休ませた鐘。
+        case own
+        var silent: Bool { self == .rest || self == .own }
+    }
 
     struct Bell: Equatable {
         /// 朝0、昼1、夜2。
@@ -1458,6 +1487,8 @@ enum ElderPath {
         let nearest = practice.flatMap { bell in usual.indices.min { abs(usual[$0] - bell) < abs(usual[$1] - bell) } }
         return usual.indices.map { slot in
             if slot == nearest, let practice { return Bell(slot: slot, minute: practice, why: .practice) }
+            // 朝と夜の鐘は残し、昼の一つだけを減らす。
+            if slot == 1, usual.count == 3, noticesAlone(memory) { return Bell(slot: slot, minute: usual[slot], why: .own) }
             if memory.resting?.contains(usual[slot]) == true { return Bell(slot: slot, minute: usual[slot], why: .rest) }
             let answers = memory.bells[moved[slot]] ?? []
             let why: Why = answers.filter { $0 }.count >= 3 ? .often : moved[slot] != usual[slot] ? .moved : answers.isEmpty ? .new : .watching
@@ -1467,7 +1498,15 @@ enum ElderPath {
 
     /// 実際に鳴る時刻。本人が選んだ時刻は動かさない。
     static func minutes(chosen: [Int]?, usual: [Int], memory: ElderMemory) -> [Int] {
-        chosen ?? bells(memory, usual: usual).filter { $0.why != .rest }.map(\.minute)
+        chosen ?? bells(memory, usual: usual).filter { !$0.why.silent }.map(\.minute)
+    }
+
+    /// この七日、ほとんど自分で気づけている。
+    static func noticesAlone(_ memory: ElderMemory) -> Bool {
+        guard let day = memory.lastDay else { return false }
+        let days = Set(week(ending: day)), recent = (memory.moments ?? []).filter { days.contains($0.day) }
+        let own = recent.filter(\.own).count
+        return own >= 14 && own >= (recent.count - own) * 4
     }
 
     /// 前の日に修行したか。「昨日の席」の文は、その次の日だけに使う。
