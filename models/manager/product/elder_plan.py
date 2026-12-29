@@ -120,12 +120,12 @@ Rules
 {rules}
 - The app names the source from your card ID. Do not add a citation to the message or sermon.
 - Write only in {language}. No emoji.
-- bells: 0 to 3 notifications, between 5:00 and 21:30, 60 minutes or more apart. Fewer is better. Never within 20 minutes of {', '.join(map(clock, silent(known))) or 'a time that got no answer'}. Close to the time they already practise is best.
+- bells: 0 to 3 notifications, between 5:00 and 21:30, 60 minutes or more apart. Fewer is better. Never within 20 minutes of {', '.join(map(clock, silent(known))) or 'a time that got no answer'}. Prefer times close to actual practice or answered bells. If none fits, choose no bells.
 - Each bell is one short line of at most {length} characters. Do not say what you know about them. They must not feel watched or labelled.
-- teaching: choose the one card that helps this person most now. sermon: tell that card in 4 to 6 short sentences, as a picture they can see. Use the meaning of the card. Paraphrase it in your own words. Never invent or quote dialogue. End with one small thing they can do today.
-- sit: kind is one of {', '.join(sorted(SITS))}. minutes: what they can really do, a little at a time.
+- teaching: choose the one card that helps this person most now. sermon: tell that card in 4 to 6 distinct short sentences, as a picture they can see. Never add a threat or personal experience to their record. Use the meaning of the card. Paraphrase it in your own words. Never invent or quote dialogue. End with one small thing they can do today.
+- sit: kind is one of {', '.join(sorted(SITS))}. choose the kind and minutes from their experience and practice history. Use an integer from 1 to 45 minutes.
 - No medical words, no diagnosis, no scolding, no "must" or "should", no blame for days away.
-Return JSON only: {{"teaching":"card","bells":[{{"time":"7:10","text":"..."}}],"sermon":["..."],"sit":{{"kind":"breath","minutes":3}}}}
+Return JSON only. Use these fields: teaching (card ID), bells (array of objects with time in H:MM and text), sermon (array of sentences), sit (object with kind and minutes).
 
 CARDS
 {json.dumps(cards, ensure_ascii=False)}
@@ -154,6 +154,8 @@ def check(plan, known):
             wrong.append('teaching must be one of the cards')
         if not 4 <= len(plan['sermon']) <= 6 or any(not 4 <= len(line.strip()) <= 240 for line in plan['sermon']):
             wrong.append('sermon: 4 to 6 short sentences')
+        elif len({line.strip() for line in plan['sermon']}) != len(plan['sermon']):
+            wrong.append('sermon: do not repeat a sentence')
         if plan['sit']['kind'] not in SITS or type(plan['sit']['minutes']) is not int or not 1 <= plan['sit']['minutes'] <= 45:
             wrong.append('sit: a listed kind, 1 to 45 minutes')
         lines = [b['text'] for b in plan['bells']] + plan['sermon']

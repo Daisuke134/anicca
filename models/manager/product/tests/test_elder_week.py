@@ -17,7 +17,10 @@ BODY = dict(language='ja', worry='work', hard=False, utc_offset=540, week=WEEK)
 FIRST = ['glass', 'arrows', 'kurabe', 'lute', 'kotoba', 'guest', 'kuyami']
 LAST = ['rock', 'isogi', 'raft', 'chou', 'leaves', 'yoru', 'mother']
 REPLY = json.dumps(dict(sermons=FIRST))
-DAILY_REPLY = json.dumps(dict(teaching='salt', bells=[], sermon=['気づいてね。'] * 4, sit=dict(kind='body', minutes=5)))
+DAILY_REPLY = json.dumps(dict(teaching='salt', bells=[], sermon=[
+    'ひとつまみの塩を思い浮かべよう。', '小さな杯に入れると、しょっぱいね。',
+    '大きな川に入れると、どうだろう。', 'いま、ひと息だけ体の広がりを感じてごらん。',
+], sit=dict(kind='body', minutes=5)))
 START = '2026-12-29'
 
 
