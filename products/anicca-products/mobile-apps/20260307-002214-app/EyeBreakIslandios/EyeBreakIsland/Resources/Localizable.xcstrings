@@ -22,13 +22,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "65%% of screen workers experience digital eye strain. The 20-20-20 rule is proven to help."
+            "value" : "Every 20 minutes, look about 20 feet away for 20 seconds. We will remind you."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画面作業者の65%%がデジタル眼精疲労を経験しています。20-20-20ルールは効果が実証されています。"
+            "value" : "20分ごとに、6メートルほど先を20秒ながめましょう。時間になったら、お知らせします。"
           }
         }
       }
