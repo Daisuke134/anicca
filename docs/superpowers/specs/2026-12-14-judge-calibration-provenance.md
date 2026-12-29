@@ -82,7 +82,10 @@ a live terminal and a separate confirmation for each binary decision.
 Skipping or quitting is not a failure label. Keep confirmed rows only, in
 a private resumable HUMAN file. No aggregate or verdict during collection.
 Reject unconfirmed deliveries, revoked or expired permissions, duplicate
-assignments and changed content. Recheck before display and save.
+assignments and changed content. Context and response must agree across
+modes for each trace. Recheck before display, on resume and before save.
+Set the cards file mode to 0600. Close the private terminal after each
+session and do not retain its scrollback. Session exit 0 is never a pass.
 Use --review-cards CARDS again with --counts-only and --judge-labels MODEL
 to verify current approvals and the binding of confirmed decisions to cards.
 Exclude withdrawn rows in the trusted environment before resuming. Never
