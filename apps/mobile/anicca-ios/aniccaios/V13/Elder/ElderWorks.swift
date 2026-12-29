@@ -21,6 +21,8 @@ struct ElderWorkView: View {
     @State private var sittingID: UUID?
     @State private var elapsed = 0.0
     @State private var said = ""
+    /// 音が鳴ったところ。長老が、いっしょに少し大きくなる。
+    @State private var pulse = false
     @State private var notices = ElderNotices()
     @State private var beats = ElderBeats()
     /// 鳴らし終えた音の数。
@@ -159,7 +161,7 @@ struct ElderWorkView: View {
 
     private var awake: some View {
         ElderStage(scene: walks ? .outdoors : .now, face: "happy", text: said.isEmpty ? hint : said, note: remaining,
-                   ring: open ? nil : elapsed / total, speaker: false) {
+                   ring: open ? nil : elapsed / total, speaker: false, pulse: pulse) {
             VStack(spacing: AstryxTokens.space.s3) {
                 Button(action: { tap() }) {
                     Text(ui(listens ? "tap" : "noticed")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
@@ -200,7 +202,7 @@ struct ElderWorkView: View {
             HStack(alignment: .bottom, spacing: AstryxTokens.space.s0_5) {
                 ForEach(Array(marks.enumerated().dropFirst(hidden)), id: \.offset) { beat, mark in
                     if let speed = speeds[beat] {
-                        Capsule().fill(mark == .late ? ElderInk.words : ElderInk.lamp)
+                        Capsule().fill(mark == .late ? AstryxTokens.color.error : ElderInk.lamp)
                             .frame(maxWidth: AstryxTokens.space.s5)
                             .frame(height: high * (0.08 + 0.92 * min(1, max(0, Double(speed)) / 1500)))
                     } else {
@@ -292,6 +294,7 @@ struct ElderWorkView: View {
                 guard now < total else { break }
                 guard beats.shouldPlay(beat, at: now) else { continue }
                 ElderVoice.shared.drop()
+                beatOnce()
                 rung = beat + 1
                 guard gongs != nil else { continue }
                 let latency = AVAudioSession.sharedInstance().outputLatency
@@ -334,7 +337,7 @@ struct ElderWorkView: View {
                     show(ElderScript.text("work.call"))
                 } else { ElderVoice.shared.bell(soft: night) }
                 guard await reach(min(issued + ElderNotices.responseWindow, total), unless: moved) else { return }
-                if fitting { wait = notices.adjusted(wait, since: count) }
+                if fitting { wait = notices.adjusted(wait, since: count, unanswered: issued + ElderNotices.responseWindow <= total && !moved()) }
             }
         }
         finish(reachedEnd: true)
@@ -378,6 +381,14 @@ struct ElderWorkView: View {
         guard beats.taps.count > before, rung > 0 else { return }
         let marks = beats.marks(rung)
         if marks[rung - 1] == .late || (rung > 1 && marks[rung - 2] == .missed && marks[rung - 1] != .missed) { show(ui("welcome")) }
+    }
+
+    private func beatOnce() {
+        pulse = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 260_000_000)
+            pulse = false
+        }
     }
 
     private func show(_ text: String) {

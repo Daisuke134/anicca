@@ -96,12 +96,8 @@ struct PaywallFlowContainer: View {
     let onDismiss: () -> Void
     let flowID: String
     @State private var step: PaywallStep = .planSelection
-    /// Plans first (2026-12-19 P0): the paywall opens on the real RevenueCat plan
-    /// cards so products load and are selectable on arrival. The former intro
-    /// steps (Premium/Free entry, compare, 3-day trial reminder) sat in front of
-    /// the plans; production users left there and no product load was recorded.
-    /// The first run and the elder's own invitation open on the path instead
-    /// (2026-12-25, owner: follow Duolingo). `paywallStage` counts where people leave.
+    /// First run and elder invitations start with the comparison and a free exit.
+    /// Direct plan requests skip the comparison and optional trial reminder.
     @State private var stage: V13Analytics.PaywallStage
     @State private var didDismiss = false
     @State private var trialDays: Int?
@@ -114,7 +110,7 @@ struct PaywallFlowContainer: View {
         self.onPurchaseSuccess = onPurchaseSuccess
         self.onDismiss = onDismiss
         self.flowID = flowID
-        _stage = State(initialValue: plansFirst ? .plans : .entry)
+        _stage = State(initialValue: plansFirst ? .plans : .compare)
         #if DEBUG || ELDER_SCENES
         // 通しテストの写真用。買わずに、お試しが始まった直後の1枚を見せる。
         if UserDefaults.standard.string(forKey: "elderScene") == "begun" {

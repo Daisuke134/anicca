@@ -137,7 +137,18 @@ final class NotificationScheduler {
             options: [.customDismissAction]
         )
 
-        center.setNotificationCategories([nudgeCategory, problemNudgeCategory, bell])
+        func action(_ action: ReminderPlanner.BellAction, _ title: String) -> UNNotificationAction {
+            UNNotificationAction(identifier: action.rawValue, title: ElderScript.ui(title), options: action.opens ? [.foreground] : [])
+        }
+        func category(_ id: String, _ actions: [UNNotificationAction]) -> UNNotificationCategory {
+            UNNotificationCategory(identifier: id, actions: actions, intentIdentifiers: [], options: [.customDismissAction])
+        }
+        let back = action(.back, "home.back")
+
+        center.setNotificationCategories([nudgeCategory, problemNudgeCategory, bell,
+                                          category(ReminderPlanner.deedCategory, [action(.show, "trydeed"), action(.later, "later")]),
+                                          category(ReminderPlanner.awayCategory, [back, action(.fewer, "fewer")]),
+                                          category(ReminderPlanner.lateAwayCategory, [back])])
     }
 
     // v1.8.7: local daily-affirmation scheduling removed. Affirmations are delivered

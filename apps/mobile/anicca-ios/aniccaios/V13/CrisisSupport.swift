@@ -31,10 +31,15 @@ enum CrisisSupport {
 
     static func matches(_ text: String) -> Bool {
         let plain = text.lowercased().replacingOccurrences(of: "’", with: "'")
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
         // 否定された語句だけを除き、同じ文の別のSOSは見落とさない。
         let signal = plain.replacingOccurrences(of: #"(죽고|사라지고)\s*싶지\s*않"#,
                                                 with: " ", options: .regularExpression)
-        return phrases.contains { signal.contains($0) }
+        // 単独の否定と diet などの部分一致を除く。別の危機表現があれば残す。
+        let checked = signal.replacingOccurrences(
+            of: #"^(?:i )?(?:don't|do not|never) (?:want to|wanna) die[.!?]*$|(?:want to|wanna) die(?=t(?:s|ing|ed|ary)?\b)"#,
+            with: " ", options: .regularExpression)
+        return phrases.contains { checked.contains($0) }
     }
 
     /// 番号は国ごと。言語では決めない（日本語の人が米国にいることもある）。
@@ -53,6 +58,21 @@ enum CrisisSupport {
         case "BR": return [Line(name: "CVV", number: "188")]
         case "AU": return [Line(name: "Lifeline", number: "13 11 14")]
         case "NZ": return [Line(name: "1737", number: "1737")]
+        default: return []
+        }
+    }
+
+    /// 命の危ない時の番号（救急、警察）。知らない国では、番号を出さない。
+    static func emergency(region: String?) -> [String] {
+        switch region {
+        case "JP": return ["119", "110"]
+        case "KR": return ["119", "112"]
+        case "US", "CA": return ["911"]
+        case "GB": return ["999"]
+        case "IE", "FR", "ES", "DE", "AT", "CH": return ["112"]
+        case "BR": return ["192", "190"]
+        case "AU": return ["000"]
+        case "NZ": return ["111"]
         default: return []
         }
     }
@@ -101,6 +121,7 @@ struct MedicineSupportCard: View {
 
 struct CrisisSupportCard: View {
     private let lines = CrisisSupport.lines(region: Locale.current.region?.identifier)
+    private let emergency = CrisisSupport.emergency(region: Locale.current.region?.identifier)
 
     var body: some View {
         VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
@@ -144,6 +165,16 @@ struct CrisisSupportCard: View {
                 ptBR: "Se você está em perigo agora, ligue para a emergência ou avise alguém por perto."))
                 .font(.footnote).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: AstryxTokens.space.s4) {
+                ForEach(emergency, id: \.self) { number in
+                    if let url = URL(string: "tel:" + number) {
+                        Link(destination: url) {
+                            Label(number, systemImage: "phone.fill").font(.body.weight(.semibold)).frame(minHeight: 44).contentShape(Rectangle())
+                        }
+                        .accessibilityIdentifier("v13-crisis-emergency")
+                    }
+                }
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)

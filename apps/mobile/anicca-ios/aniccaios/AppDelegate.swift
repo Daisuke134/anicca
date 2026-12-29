@@ -129,7 +129,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 outcome: isDismiss ? "skipped" : "opened"
             )
             if !isDismiss {
-                DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
                 // Ported from anicca-products #1013: full notification_opened
                 // payload with the notification_sent key set (join on delivery_id).
                 NotificationEngagementTracker.captureOpened(
@@ -141,15 +140,21 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 )
                 let id = response.notification.request.identifier
                 if ReminderPlanner.owns(id) {
-                    await ReminderPlanner.answerBell(ReminderPlanner.BellAction(rawValue: response.actionIdentifier), id: id,
+                    let action = ReminderPlanner.BellAction(rawValue: response.actionIdentifier)
+                    let inUse = UIApplication.shared.applicationState == .active
+                    await ReminderPlanner.answerBell(action, id: id,
                                                      text: alertBody, deliveredAt: response.notification.date)
-                    if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+                    if response.actionIdentifier == UNNotificationDefaultActionIdentifier || action?.opens == true,
                        ReminderPlanner.consumeChatReturn(id) {
+                        ReminderPlanner.openedAway = content.categoryIdentifier.hasPrefix(ReminderPlanner.awayCategory)
+                        ReminderPlanner.openedInUse = inUse
                         ReminderPlanner.openedID = id
+                        DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
                         ReminderPlanner.openedWord = alertBody
                         NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
                     }
                 } else {
+                    DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
                     QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
                 }
             }

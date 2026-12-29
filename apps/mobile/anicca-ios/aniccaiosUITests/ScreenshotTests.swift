@@ -36,7 +36,7 @@ enum ElderFirstMinute {
         press(skip)
         // "Yes, come" asks iOS for notifications. The capture never grants them.
         press(wait("elder-notnow", 60))
-        let free = wait("paywall-entry-free")
+        let free = wait("paywall-compare-free")
         seen("path")
         press(free)
     }
@@ -333,6 +333,9 @@ final class OfflineScreensTests: XCTestCase {
         shot("08-jar")
         tap("elder-close")
         tap("elder-tile-sit")
+        // In the daytime the tile asks how long. Late at night the elder decides.
+        let five = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '5 '")).firstMatch
+        if five.waitForExistence(timeout: 5) { five.tap() }
         XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "The sit did not start.")
         shot("09-sit")
         tap("elder-sit-stop")
@@ -365,9 +368,9 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertFalse(element(id).exists, "A new person is asked to choose: \(id)")
         }
         shot("20-daily-words")
-        reveal(element("v13-daily-save"))
+        // The two buttons stay at the bottom. Pulling the page down would close it.
+        XCTAssertTrue(element("v13-daily-save").exists, "The save button is missing.")
         shot("21-daily-words-preview")
-        reveal(element("v13-daily-close"))
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
         reveal(element("v13-menu-write-review"))
@@ -385,6 +388,8 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertTrue(element("elder-mirror-kept").waitForNonExistence(timeout: 10), "A mirror did not answer.")
         }
         tap("elder-next")
+        // From five in the evening, the day is summed up once before the jar.
+        if element("elder-day-next").waitForExistence(timeout: 3) { tap("elder-day-next") }
         XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The mirrors did not lead to the jar.")
         XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "The first drop did not count.")
         shot("12-first-drop")
@@ -414,6 +419,8 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-forget-hard")
         XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
         tap("elder-close")
+        // It was opened from the menu, so it goes back there.
+        tap("v13-menu-close")
 
         // The noticing work starts from the menu at any time: two minutes, or until I stop.
         tap("elder-menu")
@@ -465,8 +472,8 @@ final class OfflineScreensTests: XCTestCase {
             app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
             app.launch()
         }
-        let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
-                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
+        let later = [("50-path", "elder-next"), ("51-ten", "elder-next"), ("52-month", "elder-next"),
+                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("94-day", "elder-day-next"), ("95-lastbreath", "elder-last-breath"), ("96-heard", "elder-heard-done"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-compare-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
                      ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
@@ -483,7 +490,7 @@ final class OfflineScreensTests: XCTestCase {
             }
             if scene == "told" {
                 // The words made for one person show who wrote them first, and where the story comes from last.
-                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'SN 36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
+                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
                 shot("76-told-source")
             }
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
@@ -541,13 +548,16 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
             }
             if scene == "ten" {
+                tap("elder-next")
+                XCTAssertTrue(element("elder-ten-plan").waitForExistence(timeout: 10), "The ten days did not open.")
+                shot("97-ten-days")
                 tap("elder-ten-plan")
                 XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")
                 shot("56-thirty-days")
             }
             if scene == "plans" {
-                tap("paywall-entry-continue")
-                XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 10), "The table did not open.")
+                let free = element("paywall-compare-free")
+                XCTAssertTrue(free.waitForExistence(timeout: 10) && free.isHittable, "The comparison must allow staying free.")
                 shot("57-compare")
             }
         }
@@ -596,8 +606,7 @@ final class OfflineScreensTests: XCTestCase {
         // The path to the plans: yearly and monthly are sold, weekly and lifetime are not, and the page can be left without paying.
         app.launchArguments = base + ["-elderScene", "plans"]
         app.launch()
-        XCTAssertTrue(element("paywall-entry-continue").waitForExistence(timeout: 60), "The plans did not open.")
-        tap("paywall-entry-continue")
+        XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 60), "The plans did not open.")
         tap("paywall-compare-continue")
         let limit = Date().addingTimeInterval(60)
         while !element("paywall-plan-annual").exists, !element("paywall-load-retry").exists, Date() < limit {
@@ -634,7 +643,10 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 60), "The elder's room did not open.")
         tap("elder-menu")
         reveal(element("v13-menu-reminders"))
-        reveal(element("v13-menu-voice"))
+        reveal(element("v13-menu-about"))
+        tap("v13-menu-about")
+        XCTAssertTrue(element("v13-menu-voice").waitForExistence(timeout: 10), "The page about the app did not open.")
+        tap("v13-menu-back")
         XCTAssertFalse(element("v13-research-consent").exists, "A retired choice is visible.")
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")

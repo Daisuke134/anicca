@@ -4,6 +4,8 @@
 
 ## 毎日のひとこと
 
+- 長老に時刻を任せていて、今日すでに説法を聞いた場合、最後の鐘と昨日の席が重なれば、今日の教えを振り返る問いを優先する。通知用の短文（`ui.push.recall.*`）と通常の文（`recall.*`）を同じ問いとして扱う。本人指定の時刻、個別計画の優先、鐘の数、受信許諾は変えない。
+
 - 本人が気がかりを1つ選ぶ: 不安・考えすぎ、怒り・いらいら、後悔・自分を責める、手放せない気持ち、さみしさ・人との関係、いろいろ聞きたい。回数は1〜3回、時刻は自由。選ばない人は「いろいろ」を朝8時に1回。
 - 毎日届ける。アプリを開くたびに14日先まで予約し直す。14日間開かなければ自然に止まる。最大42件で、iOS の予約上限64件に収まる。
 - 話した直後、または長老から話しかけた直後の1時間の枠は出さない。時差があっても、現地の1日に選んだ回数を超えない。
@@ -21,6 +23,7 @@
 ## つらい時の相談先
 
 - 死にたい気持ちや自傷をうかがわせる言葉を端末の中だけで見分け、発言のすぐ下に相談先を出す。AI の返事、通信、無料回数に左右されない。該当する発言は無料回数に数えない。判定は保存も送信もしない。
+- 判定時に限り、語間の改行・タブ・全角空白など連続する空白を半角空白1つにまとめる。単語は連結しない。原文、既存の危機表現と国ごとの相談先を維持する。英語の diet など食事を指す単語への部分一致や、単独の明示的な否定は除外し、同じ発言中の別のSOSを残す。
 - 言い回しの一覧による判定なので、遠回しな表現は拾えない。長老の返答側の規則（危険な話題では専門の窓口を案内する）と両方で支える。
 - 番号は端末の国で決める。日本は [厚生労働省「まもろうよ こころ」](https://www.mhlw.go.jp/mamorouyokokoro/soudan/tel/index.html) のよりそいホットラインと #いのちSOS（どちらも24時間、無料）。ほかの国の番号は 2026-12-24 に公的機関または運営団体のページで照合した: [米国 988](https://www.samhsa.gov/mental-health/988/key-messages)、[カナダ 988](https://988.ca/about)、[英国・アイルランド 116 123](https://www.samaritans.org/how-we-can-help/contact-samaritan/)、[フランス 3114](https://sante.gouv.fr/le-numero-national-de-prevention-du-suicide)、[スペイン 024](https://www.sanidad.gob.es/linea024/home.htm)、[ドイツ 0800 111 0 111](https://familienportal.de/familienportal/lebenslagen/krise-und-konflikt/krisetelefone-anlaufstellen)、[オーストリア 142](https://www.gesundheit.gv.at/leben/suizidpraevention/anlaufstellen/notrufnummern.html)、[スイス 143](https://www.zh.ch/de/wirtschaft-arbeit/arbeitsbedingungen/arbeitsssicherheit-gesundheitsschutz/psychosoziale-risiken-arbeitsplatz/anlaufstellen-fuer-arbeitnehmende-zum-betrieblichen-gesundheitsschutz/angebote/dargebotene-hand-tel-143.html)、[ブラジル 188](https://www.conass.org.br/prevencao-ao-suicidio-conta-com-ligacao-gratuita-em-todo-pais/)、[オーストラリア 13 11 14](https://www.healthdirect.gov.au/lifeline)、[ニュージーランド 1737](https://mentalhealth.org.nz/helplines)。一覧にない国は findahelpline.com を案内する。
 

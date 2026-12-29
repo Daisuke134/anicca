@@ -160,29 +160,17 @@ struct PaywallVariantBView: View {
 
     private var paywallContent: some View {
         VStack(spacing: 12) {
-            Text(title)
+            if loadFailed { ElderFace(face: "blink").frame(width: 170, height: 200).accessibilityHidden(true) }
+            Text(loadFailed ? String(localized: "paywall_b_load_failed") : title)
                 .font(ElderFont.title)
                 .foregroundStyle(ElderInk.words)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("paywall-title")
+                .accessibilityIdentifier(loadFailed ? "paywall-load-failed" : "paywall-title")
             if packages.isEmpty {
                 loadingContent
             } else if let package = selectedPackage ?? featuredPackages.first ?? packages.first {
-                // What stays free, above the plans: a one-star review said the app
-                // looked paid-only. Same facts as the store listing, no price claim.
-                Text(L10n.t6(ko: "계속 무료: 15분까지의 명상, 법문, 종, 선행, 오계, 기록", ja: "無料のまま：15分までの瞑想、説法、鐘、善いこと、五戒、記録",
-                             en: "Free forever: meditation up to 15 minutes, talks, the bell, good deeds, the five precepts, your records",
-                             es: "Gratis para siempre: meditación de hasta 15 minutos, charlas, la campana, buenas acciones, los cinco preceptos, tus registros",
-                             fr: "Gratuit pour toujours : méditation jusqu’à 15 minutes, enseignements, la cloche, bonnes actions, les cinq préceptes, tes notes",
-                             de: "Dauerhaft gratis: Meditation bis 15 Minuten, Lehrreden, die Glocke, gute Taten, die fünf Vorsätze, deine Einträge",
-                             ptBR: "Grátis para sempre: meditação de até 15 minutos, falas, o sino, boas ações, os cinco preceitos, seus registros"))
-                    .font(ElderFont.small)
-                    .foregroundStyle(ElderInk.words.opacity(0.85))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("paywall-free-scope")
                 planCards
                 Text(disclosure(for: package))
                     .font(ElderFont.small)
@@ -215,33 +203,39 @@ struct PaywallVariantBView: View {
                        fr: "Commencer \(d) jours gratuits", de: "\(d) Tage kostenlos starten", ptBR: "Começar \(d) dias grátis")
     }
 
+    private var loadFailed: Bool {
+        PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: packages.isEmpty, elapsed: showReloadAfterTimeout ? PaywallLoadRecovery.retryDelay : 0)
+    }
+
     private var loadingContent: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-            if PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: packages.isEmpty, elapsed: showReloadAfterTimeout ? PaywallLoadRecovery.retryDelay : 0) {
-                Text(String(localized: "paywall_b_load_failed"))
-                    .accessibilityIdentifier("paywall-load-failed")
-                    .font(.subheadline)
-                    .foregroundStyle(ElderInk.soft)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: AstryxTokens.space.s4) {
+            if loadFailed {
+                ElderCard(title: L10n.t6(ko: "인터넷 연결을 확인하고 다시 한 번", ja: "電波を確かめて、もう一度", en: "Check your connection", es: "Revisa tu conexión",
+                                         fr: "Vérifie ta connexion", de: "Prüfe deine Verbindung", ptBR: "Verifique sua conexão"),
+                          detail: L10n.t6(ko: "평소의 수행은 이대로 할 수 있습니다.", ja: "いつもの修行は、このままできます。", en: "Your daily practice still works.", es: "Tu práctica diaria sigue funcionando.",
+                                          fr: "Ta pratique de chaque jour marche toujours.", de: "Deine tägliche Übung geht weiter.", ptBR: "Sua prática diária continua funcionando."))
                 Button {
+                    showReloadAfterTimeout = false
                     Task {
                         let loaded = await refreshStorefrontEligibility()
                         trackOfferingLoadResult(loaded)
+                        showReloadAfterTimeout = true
                     }
                 } label: {
                     Text(String(localized: "paywall_b_retry"))
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                        .accessibilityIdentifier("paywall-load-retry")
                 }
-                .buttonStyle(PressScaleButtonStyle())
-                .font(.headline)
+                .buttonStyle(PaywallButtonStyle())
                 .accessibilityIdentifier("paywall-load-retry")
+            } else {
+                Text(L10n.t6(ko: "가격을 물어보고 올게.", ja: "値段を、聞いてくるね。", en: "Let me ask for the price.", es: "Voy a preguntar el precio.",
+                             fr: "Je vais demander le prix.", de: "Ich frage nach dem Preis.", ptBR: "Vou perguntar o preço."))
+                    .font(ElderFont.label)
+                    .foregroundStyle(ElderInk.words)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("paywall-loading")
             }
         }
-        .padding(.vertical, 24)
+        .padding(.vertical, AstryxTokens.space.s4)
         .onAppear { scheduleReloadTimeout() }
     }
 
@@ -289,18 +283,21 @@ struct PaywallVariantBView: View {
                     .foregroundStyle(PaywallLook.glow)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button { purchase() } label: {
-                Group {
-                    if isPurchasing {
-                        ProgressView().tint(ElderInk.onLamp)
-                    } else {
-                        Text(ctaTitle).fixedSize(horizontal: false, vertical: true)
+            if !loadFailed {
+                Button { purchase() } label: {
+                    Group {
+                        if isPurchasing {
+                            ProgressView().tint(ElderInk.onLamp)
+                        } else {
+                            Text(ctaTitle).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
+                .buttonStyle(PaywallButtonStyle())
+                .disabled(selectedPackage == nil || isPurchasing)
+                .opacity(selectedPackage == nil ? 0.45 : 1)
+                .accessibilityIdentifier("paywall-plan-cta")
             }
-            .buttonStyle(PaywallButtonStyle())
-            .disabled(selectedPackage == nil || isPurchasing)
-            .accessibilityIdentifier("paywall-plan-cta")
             Button(ui("d.free"), action: onDismiss)
                 .buttonStyle(PaywallButtonStyle(free: true))
                 .disabled(isPurchasing)
@@ -355,6 +352,7 @@ struct PaywallVariantBView: View {
             UISelectionFeedbackGenerator().selectionChanged()
             selectedPackage = package
             AnalyticsManager.shared.track(.productSelected, properties: [
+                "flow_id": flowID,
                 "product_id": package.storeProduct.productIdentifier,
                 "offering_id": offering?.identifier ?? "unknown",
                 "source": "paywall",
@@ -461,11 +459,15 @@ struct PaywallVariantBView: View {
             return String(format: NSLocalizedString("paywall_lifetime_disclosure", comment: ""), package.localizedPriceString)
         }
         let days = package.identifier == selectedPackage?.identifier ? trialDays : nil
+        // 無料の日がないと分かった人にだけ「今日から」と言う。まだ確かめている間は言わない。
+        let today = days == nil && trialPresentation(for: package) == .none
         if L10n.lang == "ja" {
-            return (days.map { "\($0 + 1)日目から、" } ?? "") + "\(planLength(for: package))ごとに\(package.localizedPriceString)。自動で更新。いつでも止められます。"
+            return (days.map { "\($0 + 1)日目から、" } ?? (today ? "今日から、" : "")) + "\(planLength(for: package))ごとに\(package.localizedPriceString)。自動で更新。いつでも止められます。"
         }
         let renewal = String(format: NSLocalizedString("paywall_subscription_disclosure", comment: ""), billedAmount(for: package))
-        guard let day = days.map({ $0 + 1 }) else { return renewal }
+        guard let day = days.map({ $0 + 1 }) else {
+            return (today ? L10n.t6(ko: "오늘부터 ", ja: "", en: "From today: ", es: "Desde hoy: ", fr: "À partir d’aujourd’hui : ", de: "Ab heute: ", ptBR: "A partir de hoje: ") : "") + renewal
+        }
         return L10n.t6(ko: "\(day)일째부터 ", ja: "", en: "From day \(day): ", es: "Desde el día \(day): ", fr: "À partir du jour \(day) : ",
                        de: "Ab Tag \(day): ", ptBR: "A partir do dia \(day): ") + renewal
     }
@@ -639,12 +641,14 @@ struct PaywallVariantBView: View {
                 } else {
                     AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
                     isPurchasing = false
+                    errorMessage = notCharged
                 }
             } catch {
                 isPurchasing = false
                 if let rcError = error as? RevenueCat.ErrorCode,
                    rcError == .purchaseCancelledError {
                     AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
+                    errorMessage = notCharged
                 } else {
                     AnalyticsManager.shared.trackPurchaseResult(
                         "failed",
@@ -656,6 +660,11 @@ struct PaywallVariantBView: View {
                 }
             }
         }
+    }
+
+    private var notCharged: String {
+        L10n.t6(ko: "결제되지 않았습니다.", ja: "支払いは、していません。", en: "You have not been charged.", es: "No se te ha cobrado nada.",
+                fr: "Tu n’as pas été débité.", de: "Es wurde nichts berechnet.", ptBR: "Nada foi cobrado.")
     }
 
     private func restorePurchases() {

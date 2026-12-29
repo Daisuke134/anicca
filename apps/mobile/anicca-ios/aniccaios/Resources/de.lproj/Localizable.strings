@@ -1302,10 +1302,10 @@
 "paywall_trial_timeline_charge" = "Testphase endet — %@, sofern du nicht vorher kündigst";
 "paywall_trial_timeline_promise" = "Wir informieren dich immer, bevor etwas abgebucht wird.";
 "paywall_b_trial_badge" = "3 TAGE KOSTENLOS";
-"paywall_b_retry" = "Pläne neu laden";
-"paywall_b_load_failed" = "Pläne konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.";
+"paywall_b_retry" = "Erneut versuchen";
+"paywall_b_load_failed" = "Ich konnte den Preis nicht lesen";
 "paywall_b_purchase_failed" = "Der Kauf konnte nicht abgeschlossen werden. Falls dir etwas berechnet wurde, tippe auf „Käufe wiederherstellen“.";
-"paywall_b_restore_empty" = "Es wurde kein aktiver Kauf zum Wiederherstellen gefunden.";
+"paywall_b_restore_empty" = "Keine Käufe auf diesem Apple Account. Wenn du mit einem anderen gekauft hast, melde dich damit an.";
 "paywall_b_restore_failed" = "Käufe konnten nicht wiederhergestellt werden. Prüfe deine Verbindung und versuche es erneut.";
 "paywall_b_lifetime_badge" = "EINMALIG";
 "paywall_b_per_lifetime" = " · einmalig";
@@ -1327,7 +1327,7 @@
 "paywall_b_feature_personalized" = "Anicca lernt dich aus kurzen Fragen kennen";
 "paywall_b_feature_nudges" = "Kleine Tagesziele";
 "paywall_b_subtitle" = "Kurze Fragen und kleine Tagesziele";
-"paywall_b_title" = "Mit dem Ältesten weitermachen";
+"paywall_b_title" = "Tiefer sitzen";
 "paywall_plan_cta_trial" = "Kostenlos starten";
 "paywall_plan_cta_no_trial" = "Reise beginnen";
 "paywall_plan_trust_trial" = "3 Tage kostenlos, dann %@. Jederzeit kündbar.";

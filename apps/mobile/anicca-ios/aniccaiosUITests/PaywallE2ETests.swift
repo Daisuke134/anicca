@@ -140,14 +140,23 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
     /// must show the day the purchase really ends.
     @MainActor
     func testTrialPurchaseShowsItsDays() throws {
+        #if DEBUG && targetEnvironment(simulator)
+        // The project's sandbox allowlist remains authoritative.
+        guard let testUserID = ProcessInfo.processInfo.environment["ANICCA_STOREKIT_TEST_USER_ID"],
+              testUserID.hasPrefix("anicca-storekit-"),
+              UUID(uuidString: String(testUserID.dropFirst("anicca-storekit-".count))) != nil else {
+            XCTFail("Missing or invalid RevenueCat StoreKit test identity. No purchase attempted.")
+            return
+        }
         let app = XCUIApplication()
-        app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchEnvironment["ANICCA_STOREKIT_TEST_USER_ID"] = testUserID
+        app.launchArguments = ["-resetOnLaunch", "--storekit-trial-test", "--screenshot-paywall", "-screenshot-paywall", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         openPaywall(app)
         let buy = app.buttons["paywall-plan-cta"]
-        XCTAssertTrue(buy.waitForExistence(timeout: 90), "no purchase button. \(Self.snapshot(app))")
+        XCTAssertTrue(buy.waitForExistence(timeout: 90), "no purchase button.")
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: buy)
-        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 90), .completed, "plans did not load. \(Self.snapshot(app))")
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 90), .completed, "plans did not load.")
         try Self.writeScreen(app, name: "trial-1-before")
         Self.tap(buy, in: app)
         // Xcode's own sheet ("For testing purposes only. You will not be charged"). Another process draws it.
@@ -161,17 +170,24 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         // "You're all set." The purchase returns to the app only after OK.
         let done = springboard.buttons["OK"]
         if done.waitForExistence(timeout: 60) { done.tap() }
-        try Self.writeScreen(app, name: "trial-1b-done")
         let go = app.buttons["paywall-begun-continue"]
-        let shown = go.waitForExistence(timeout: 90)
+        // A rejected receipt may display the test identity. Do not upload that screen.
+        guard go.waitForExistence(timeout: 90) else {
+            XCTFail("StoreKit returned without opening the trial page. Check RevenueCat sandbox access.")
+            return
+        }
         try Self.writeScreen(app, name: "trial-2-after")
-        let bought = try XCTUnwrap(session?.allTransactions().first, "nothing was bought. \(Self.snapshot(app))")
-        XCTAssertTrue(shown, "the trial page did not open. \(Self.snapshot(app))")
+        let bought = try XCTUnwrap(session?.allTransactions().first, "nothing was bought")
+        XCTAssertEqual(bought.productIdentifier, "ai.anicca.app.ios.yearly.b")
+        XCTAssertTrue(app.staticTexts["Your 7 days have begun"].exists)
         let end = try XCTUnwrap(bought.expirationDate).formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "en")))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", end)).firstMatch.exists,
-                      "the page does not show \(end). \(Self.snapshot(app))")
+                      "the page does not show \(end).")
         Self.tap(go, in: app)
         XCTAssertTrue(go.waitForNonExistence(timeout: 20), "the trial page did not close")
+        #else
+        XCTFail("Trial proof requires a Debug simulator.")
+        #endif
     }
 
     /// Offerings never arrive, so the paywall must show retry and still close.
@@ -183,9 +199,9 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         openPaywall(app)
         try Self.writeScreen(app, name: "load-failed-screen")
         let failed = app.staticTexts["paywall-load-failed"]
-        let failedLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Couldn't load plans")).firstMatch
+        let failedLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "I could not get the price")).firstMatch
         XCTAssertTrue(failed.waitForExistence(timeout: 15) || failedLabel.waitForExistence(timeout: 2), "load failure missing. \(Self.snapshot(app))")
-        let retry = Self.firstExisting(app, identifier: "paywall-load-retry", label: "Reload plans", timeout: 8)
+        let retry = Self.firstExisting(app, identifier: "paywall-load-retry", label: "Try again", timeout: 8)
         XCTAssertTrue(retry.exists, "retry never appeared. \(Self.snapshot(app))")
         let close = Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 8)
         XCTAssertTrue(close.exists, "close button missing while plans load. \(Self.snapshot(app))")

@@ -27,11 +27,15 @@ class KeyboardTabsAndConsentTest(unittest.TestCase):
         src = CONSENT_VIEW.read_text(encoding="utf-8")
         self.assertNotIn("ResearchConsentToggle", src)
         self.assertNotIn("AIConsentView", src)
-        # Disabling research consent in menu must continue working and queue withdrawals
+        self.assertIn("guard item.id == account.chatGeneration else { return }", src)
+        self.assertIn("recorder.withdrawResearch(for: item.owner)", src)
+        self.assertIn("recorder.withdrawGuestResearch(for: item.owner)", src)
+        # Stored choices permit withdrawal only after upgrading.
         rec = RECORDER.read_text(encoding="utf-8")
-        self.assertIn("var hasConsent: Bool { current?.consent == true }", rec)
-        self.assertIn("guard let key = scope, state(key)?.consent == true", rec)
-        self.assertIn("withdrawal", rec)
+        self.assertIn("var hasConsent: Bool { !withdrawalsOnly && current?.consent == true }", rec)
+        self.assertIn("guard !withdrawalsOnly, let key = scope, state(key)?.consent == true", rec)
+        self.assertIn("static let shared = DecisionRecorder(withdrawalsOnly: true)", rec)
+        self.assertIn('record.event == "consent_revoked", record.surface == nil', rec)
 
     def test_maestro_gate_07_finds_only_the_elders_room(self):
         flow = GATE_07.read_text(encoding="utf-8")
