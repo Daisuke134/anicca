@@ -194,9 +194,11 @@
         "anicca-ops#1882 (merged 41e9aa6): Colab stage-1 job osim_stage1_job.py, QLoRA on Psych-101 choices with a base vs adapter held-out choice NLL receipt; run queued to @command-code T1212-1230-R12-OSIM-STAGE1-COLAB.",
         "2026-12-13 JST: reproduced without Colab OAuth; no receipt.json; Command Code judged non-responsive and the run reassigned to Codex (anicca-ops#1940 issuecomment-7658015707, due within 2026-12-13 JST)",
         "anicca-ops/team/bench/colab/runs/osim8b-stage1-20261213-043747/receipt.json: 24 optimizer steps, 192 examples, participant-holdout choice NLL 0.827236 to 0.689601.",
-        "2026-12-15 JST: anicca-ops#2058 and anicca-ops#2062 team/bench/colab/osim_mlx, pinned Psych-101 study-dev-v1. Fresh M4 4-bit OSim-8B-Mid rank-8 adapter 8873232b0d4be2b2db54aa3c816c4ed8e6c40ffa3150a61854ed2d07398ffd90, 33 steps across 33 study groups. Saved privately and reloaded in another process. Mean choice NLL 0.847975 to 0.764846 on 24 dev transcripts, 8 other groups, 1,076 choice tokens. Paired transcript wins 23/24. Development only. Earlier Colab weights not recovered."
+        "2026-12-15 JST: anicca-ops#2058 and anicca-ops#2062 team/bench/colab/osim_mlx, pinned Psych-101 study-dev-v1. Fresh M4 4-bit OSim-8B-Mid rank-8 adapter 8873232b0d4be2b2db54aa3c816c4ed8e6c40ffa3150a61854ed2d07398ffd90, 33 steps across 33 study groups. Saved privately and reloaded in another process. Mean choice NLL 0.847975 to 0.764846 on 24 dev transcripts, 8 other groups, 1,076 choice tokens. Paired transcript wins 23/24. Development only. Earlier Colab weights not recovered.",
+        "anicca-ops#5457・#5463 と anicca#10561 run 52510163098。研究群を分けて24回更新したOSim-8B-Midと元モデルのT4記録を再集計。公開Psych-201-discreteのtrainで同じ57群の別々の例を各171件、先頭1,024トークンまでの計8,274選択位置で比較。入力順・マスクの指紋と全群の採点数がCPU計算に一致。平均負の対数尤度は直前選択4.649025、頻度2.916113、元モデル0.760713、更新版0.631092。両標本とも改善した群は単純基準に対して各57、元モデルに対して52。研究群を対にした再抽出で更新版と元モデルの差は−0.129620、95%範囲は−0.162003〜−0.105228。別の33更新版や未知の参加者での成績とは区別する。",
+        "anicca#10560 のCPU検査で送信・見送りのAIPW差を合成例のCOROの優先順と重みに反映。正式な実データ学習、重みの昇格なし。"
       ],
-      "gap": "Verify wider independent study-level comparisons and simple baselines. This small rehearsal cannot establish generalization or causal uplift. Stage 2 still requires verified consent, linkage, treatment propensities, CORO and DR. Do not promote on this result.",
+      "gap": "正式な未使用評価は未実施。提供元 marcelbinz/Psych-201-test の版879693590291890f7243f20cd26ce29d01ec0e99（train 6,412例、CC BY-ND 4.0）はアクセス制限があり、既存権限では取得不可。原法 marcelbinz/Psych-201 c63dea18 の採点許諾、研究・人・時点の独立性と開発未使用の確認が必要。第2段階はR10の研究同意と別に、学習同意・撤回反映、事前予測、判断と結果の紐付け、両腕で支持のある割付確率を確認した実例100件以上、許諾済み計算資源でのCOROとDRの適用、実際の介入効果の検証が残る。昇格は保留。",
       "needs": [
         "gpu"
       ]
