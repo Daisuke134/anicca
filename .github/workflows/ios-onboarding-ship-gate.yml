@@ -1,6 +1,11 @@
 name: iOS onboarding ship gate
 on:
   workflow_dispatch:
+    inputs:
+      use_intel:
+        description: Use standard Intel if the previous Arm job never received a runner
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -15,7 +20,7 @@ jobs:
   onboarding-normal-taps:
     # GitHub-hosted macOS runner (owner directive 2026-11-19: no local Mac).
     # workflow_dispatch / push to main only: never pull_request code.
-    runs-on: macos-15
+    runs-on: ${{ inputs.use_intel && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 60
     env:
       ONBOARDING_SIM_RUNTIME: ${{ vars.ONBOARDING_SIM_RUNTIME }}
@@ -57,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           receipt() { printf '%s\n' "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
-          receipt "### Onboarding tests: $GATE_OUTCOME ($GITHUB_SHA, run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT)"
+          receipt "### Onboarding tests: $GATE_OUTCOME ($GITHUB_SHA, $RUNNER_ARCH, run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT)"
           shopt -s nullglob
           runs=(build/onboarding-gate/*/)
           test "${#runs[@]}" -eq 1
