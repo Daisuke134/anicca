@@ -335,6 +335,7 @@ enum L10n {
         "瞑想": "명상",
         "https://www.tiktok.com/@anicca.jp": "https://www.tiktok.com/@aniccaen2",
         "https://www.instagram.com/anicca.jp.videos/": "https://www.instagram.com/anicca.en/",
+        "9時間以上": "9시간 이상",
     ]
 
     static func t(_ ja: String, _ en: String, ko: String? = nil) -> String {
