@@ -1140,7 +1140,7 @@ enum ElderPath {
         switch kind {
         case "notice": return Sit(kind: "notice", minutes: 2, full: 2)
         case "stand": return Sit(kind: "stand", minutes: 2, full: 2)
-        case "beat": return Sit(kind: "beat", minutes: 2, full: 2)
+        case "beat": return Sit(kind: "beat", minutes: 5, full: 5)
         case "walk": return Sit(kind: "stroll", minutes: 2, full: 2)
         default: return usual
         }
@@ -1199,7 +1199,7 @@ enum ElderPath {
 
         private var listens: Bool { kind == "beat" || kind == "gong" }
         /// 上のボタンの、決まった長さ。
-        private var usual: Int { 2 }
+        private var usual: Int { listens ? 5 : 2 }
         var previous: Int { wentOn ? usual * 60 : 0 }
         var seconds: Double {
             if minutes > 0 { return Double(minutes * 60) }
