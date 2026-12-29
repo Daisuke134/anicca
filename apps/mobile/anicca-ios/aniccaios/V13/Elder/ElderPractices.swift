@@ -127,7 +127,7 @@ struct ElderSitView: View {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
-        let minutes = record.sat(seconds: seconds, finished: !early || plan.more)
+        let minutes = record.sat(seconds: seconds, finished: !interrupted)
         if seconds >= 30 {
             var result: V13Analytics.SitResult?
             if let shown = plan.exposure, let practiceID, ElderRecord.permits(shown) {

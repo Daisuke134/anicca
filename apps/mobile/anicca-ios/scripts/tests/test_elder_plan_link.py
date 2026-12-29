@@ -102,6 +102,36 @@ for selection in [home.plan(), home.plan().untilStop, ElderPath.Sit(kind: "mind"
         self.assertIn("result: result", end)
         self.assertNotIn("sittingID", EVENTS)
 
+    def test_leaving_mid_sit_keeps_time_without_advancing_the_next_offer(self):
+        path = (APP / "V13/Elder/ElderPath.swift").read_text()
+        method = path[path.index("    mutating func addSit("):].split("\n    }", 1)[0] + "\n    }"
+        record = SIT.split("let minutes = record.sat(seconds: seconds, finished: ", 1)[1].split(")\n", 1)[0]
+        code = """
+struct Memory {
+    var spareDay: String?, historySpareSeconds: Int?, lastSitDay: String?
+    var spareSeconds = 0, sitDays = 0
+""" + method + """
+}
+var memory = Memory()
+func recordSit(early: Bool, interrupted: Bool) {
+    let plan = (more: false, minutes: 5)
+    let logged = memory.addSit(seconds: 60, on: "today", finished: """ + record + """)
+    precondition(logged == (1, 1))
+}
+recordSit(early: false, interrupted: true)
+print(memory.sitDays)
+recordSit(early: true, interrupted: true)
+print(memory.sitDays)
+recordSit(early: false, interrupted: false)
+print(memory.sitDays)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "main.swift"
+            source.write_text(code)
+            run = subprocess.run(["swift", source], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr[:1200])
+            self.assertEqual(run.stdout.splitlines(), ["0", "0", "1"])
+
     def test_event_ids_and_results_offline(self):
         manager = (APP / "Services/AnalyticsManager.swift").read_text()
         ids = manager[manager.index("        let link = event == .elderOffer"):manager.index('        merged["event_timestamp"]')]
