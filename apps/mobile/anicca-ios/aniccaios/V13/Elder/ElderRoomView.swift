@@ -523,6 +523,7 @@ struct ElderRoomView: View {
 
     private func arrive(_ phase: ScenePhase) {
         hour = Calendar.current.component(.hour, from: Date())
+        ElderRecord.trimSermonPractice()
         record.reload()
         ReminderPlanner.scheduleNextDays()
         DecisionRecorder.shared.flushSoon() // 前の版で出した撤回を、サーバーへ届ける

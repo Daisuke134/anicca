@@ -65,12 +65,16 @@ struct ElderSermonContext: Equatable {
         }
     }
 
+    /// 新しい法話や日誌の記入がない日も、前景に戻ったときに保存期間を守る。
+    static func trimSermonPractice(at: Date = Date()) {
+        editSermonPractice(on: dayKey(at), at: at)
+    }
+
     private static func editSermonPractice(on day: String, at: Date,
-                                           _ edit: (inout ElderWeekPractice, Int, Bool) -> Void) {
+                                           _ edit: ((inout ElderWeekPractice, Int, Bool) -> Void)? = nil) {
         guard let owner = ChatClient.currentOwner() else { return }
         var memory = ElderMemory.load(for: owner)
-        guard memory.lots == true, memory.weekConsent != nil,
-              let log = PracticeLog(owner: owner, generation: AppState.shared.chatGeneration) else { return }
+        guard memory.lots == true, memory.weekConsent != nil else { return }
         var table = ElderWeekPractice()
         if let data = memory.weekPractice {
             guard let value = try? JSONDecoder().decode(ElderWeekPractice.self, from: data) else { return }
@@ -78,8 +82,11 @@ struct ElderSermonContext: Equatable {
         }
         let previous = table
         table.trim(at: at)
-        let item = log.days[day]
-        edit(&table, item?.deeds ?? 0, ElderPath.keptIfComplete(item?.precepts ?? [:]) != nil)
+        if let edit {
+            guard let log = PracticeLog(owner: owner, generation: AppState.shared.chatGeneration) else { return }
+            let item = log.days[day]
+            edit(&table, item?.deeds ?? 0, ElderPath.keptIfComplete(item?.precepts ?? [:]) != nil)
+        }
         guard table != previous, let data = try? JSONEncoder().encode(table) else { return }
         memory.weekPractice = data
         memory.save(for: owner)

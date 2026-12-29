@@ -472,6 +472,9 @@ extension ElderMemory {
             if defaults.object(forKey: key) == nil {
                 defaults.removeObject(forKey: key + ".withdrawn")
                 stops.set(key, false)
+            } else {
+                // 消去に失敗した本人の古い許可で再送しない。保存できなければ停止印を残す。
+                setDelegation(false, for: owner, defaults: defaults)
             }
         }
         if let key = sevenKey(for: owner) { defaults.removeObject(forKey: key) }

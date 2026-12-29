@@ -97,6 +97,23 @@ for failure in [Set([key]), Set([key, stopped]), Set<String>()] {
     precondition(!stale.save(for: a))
     precondition(load(a).lotRevision == new.lotRevision)
 }
+// Simulate a partial erase after the practice log was already removed.
+for rejected in [Set([key]), Set([key, stopped])] {
+    precondition(ElderMemory.setDelegation(true, for: a, weekly: true, day: day))
+    var live = load(a)
+    live.weekPractice = Data([7])
+    precondition(live.save(for: a))
+    db.reject = rejected
+    ElderMemory.erase(for: a)
+    checkStopped(live.lotRevision)
+    precondition(load(a).weekConsent == nil && load(a).weekPractice == nil)
+    if rejected == [key] { precondition(db.values[stopped] != nil) }
+    db.reject = []
+    precondition(!live.save(for: a))
+    ElderMemory.erase(for: a)
+    precondition(db.values[key] == nil && db.values[stopped] == nil)
+}
+precondition(choose(true, a))
 let allowed = load(a)
 let raw = db.values[key]!, saved = allowed.lotRevision
 db.values[key] = Data([0xff])

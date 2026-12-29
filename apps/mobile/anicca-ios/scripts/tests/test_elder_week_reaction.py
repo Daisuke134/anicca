@@ -142,6 +142,24 @@ func stamp(_ day: String) -> Date { format().date(from: day)!.addingTimeInterval
         ElderRecord.showedSermon(choice(true)!, at: later + 3)
         counts = try report()
         precondition(counts[.weekly] == nil && counts[.mixed]?.shown == 1)
+        // Only the first displayed day leaves the window on the 29th local date.
+        let savedTable = load().weekPractice
+        ElderRecord.trimSermonPractice(at: stamp("2027-01-25"))
+        precondition(load().weekPractice == savedTable)
+        ChatClient.person = "second"
+        ElderRecord.trimSermonPractice(at: stamp("2027-01-27"))
+        ChatClient.person = actor
+        precondition(load().weekPractice == savedTable)
+        TestDefaults.standard.reject.insert(actor + ".elder")
+        ElderRecord.trimSermonPractice(at: stamp("2027-01-26"))
+        precondition(load().weekPractice == savedTable)
+        TestDefaults.standard.reject.removeAll()
+        ElderRecord.trimSermonPractice(at: stamp("2027-01-26"))
+        counts = try report()
+        precondition(counts.count == 1 && counts[.mixed]?.shown == 1)
+        ElderRecord.trimSermonPractice(at: stamp("2027-01-27"))
+        counts = try report()
+        precondition(counts.isEmpty)
         let stale = load()
         precondition(ElderMemory.setDelegation(true, for: actor, weekly: false, day: next))
         precondition(load().lots == true && load().weekPractice == nil && load().weekReply == nil)
@@ -163,6 +181,11 @@ func stamp(_ day: String) -> Date { format().date(from: day)!.addingTimeInterval
 
 
 class SermonReaction(unittest.TestCase):
+    def test_returning_to_the_room_prunes_even_when_the_menu_is_open(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        arrive = room.split("private func arrive(_ phase: ScenePhase) {", 1)[1]
+        self.assertIn("ElderRecord.trimSermonPractice()", arrive.split("record.reload()", 1)[0])
+
     def test_only_committed_activity_enters_the_comparison(self):
         source = (V13 / "Elder/ElderRecord.swift").read_text()
         self.assertTrue("recordedSermonPractice(on: key)" in source)

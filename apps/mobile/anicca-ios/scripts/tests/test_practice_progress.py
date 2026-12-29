@@ -180,6 +180,8 @@ struct ElderMemory: Codable {
     var lots: Bool?
     var lotRevision: UUID?
     var plan: String?
+    var weekConsent: UUID?
+    mutating func setWeek(_ day: String?) { weekConsent = day.map { _ in UUID() } }
 }
 enum V13Analytics {
     static var sevens = 0
@@ -190,6 +192,7 @@ enum V13Analytics {
 enum ElderRecord {
     static var date = ""
     static func dayKey() -> String { date }
+    static func recordedSermonPractice(on day: String) {}
 ''' + record[record.index("    private static func log()"):record.index("    var day:")] + record[
             record.index("    static func practice("):record.index("        showOutside(log.days)", record.index("    static func practice("))
         ] + "        return true\n    }\n}\n" + record[record.index("extension ElderMemory {"):] + r'''
