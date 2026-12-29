@@ -462,6 +462,9 @@ final class OfflineScreensTests: XCTestCase {
         @MainActor func openScene(_ scene: String) {
             app.terminate()
             app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene]
+            if scene == "beat" || scene == "gong" {
+                app.launchArguments += ["-v13.elder.voice", "YES"]
+            }
             app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
             app.launch()
         }
@@ -469,7 +472,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-two"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-two"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -489,7 +492,7 @@ final class OfflineScreensTests: XCTestCase {
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
-                tap(["notice", "fit"].contains(scene) ? "elder-work-two" : "elder-work-begin")
+                tap(ready)
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
                 RunLoop.current.run(until: Date().addingTimeInterval(3))
                 tap("elder-work-tap")
@@ -504,6 +507,25 @@ final class OfflineScreensTests: XCTestCase {
                     XCTAssertFalse(element("elder-work-stay").exists, "An early stop is not two minutes.")
                 }
                 shot(end)
+
+                // Reopen the same introduction and take the lower, untimed option.
+                openScene(scene)
+                XCTAssertTrue(element(ready).waitForExistence(timeout: 60), scene)
+                let fixed = try XCTUnwrap(settledPosition(element(ready)))
+                let until = try XCTUnwrap(settledPosition(element("elder-work-until")))
+                XCTAssertLessThanOrEqual(fixed.maxY, until.minY, scene)
+                tap("elder-work-until")
+                XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), scene)
+                // The sound exercises have a three-second lead-in. A frozen 0:00 is not a running clock.
+                let ticking = app.staticTexts.matching(NSPredicate(
+                    format: "identifier == %@ AND label BEGINSWITH '0:' AND label != '0:00'", "elder-note"
+                )).firstMatch
+                XCTAssertTrue(ticking.waitForExistence(timeout: 12), "Expected elapsed time for \(scene)")
+                tap("elder-work-tap")
+                tap("elder-work-stop")
+                if scene == "fit" { tap("elder-drift-foggy") }
+                XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), scene)
+                XCTAssertFalse(element("elder-work-stay").exists, scene)
             }
             if scene == "stroll" {
                 tap("elder-work-until")
@@ -675,9 +697,7 @@ final class OfflineScreensTests: XCTestCase {
         return frame
     }
 
-    @MainActor private func tapElement(_ target: XCUIElement) {
-        guard target.waitForExistence(timeout: 20) else { return XCTFail("Expected control is missing.") }
-        guard alertsClear() else { return XCTFail("Unexpected alert before a tap.") }
+    @MainActor private func settledPosition(_ target: XCUIElement) -> CGRect? {
         var last = position(target)
         for _ in 0..<15 {   // wait until a sheet, menu or tab has stopped moving
             RunLoop.current.run(until: Date().addingTimeInterval(0.3))
@@ -685,6 +705,13 @@ final class OfflineScreensTests: XCTestCase {
             if now != nil, now == last { break }
             last = now
         }
+        return last
+    }
+
+    @MainActor private func tapElement(_ target: XCUIElement) {
+        guard target.waitForExistence(timeout: 20) else { return XCTFail("Expected control is missing.") }
+        guard alertsClear() else { return XCTFail("Unexpected alert before a tap.") }
+        let last = settledPosition(target)
         guard let last, isOnScreen(last) else { return XCTFail("Expected control is off screen.") }
         target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
