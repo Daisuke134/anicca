@@ -243,7 +243,7 @@ struct ElderBellList: View {
             HStack(spacing: AstryxTokens.space.s2) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                     Text(title(bell))
-                    Text(reason(bell)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(reason(bell)).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: AstryxTokens.space.s2)
                 Text(bell.why.silent ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
@@ -546,7 +546,7 @@ struct DailyWordsView: View {
                             VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                                 Text(L10n.t6(ko: "AI로 매일 나에게 맞는 알림 시간 정하기", ja: "AIで、毎日あなたに合わせる", en: "Fit each day to you with AI", es: "Adaptar cada día a ti con IA",
                                              fr: "Adapter chaque jour à toi avec l’IA", de: "Jeden Tag mit KI auf dich abstimmen", ptBR: "Adaptar cada dia a você com IA"))
-                                Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .accessibilityIdentifier("v13-daily-ai")
@@ -573,7 +573,7 @@ struct DailyWordsView: View {
                             if !preview.ref.isEmpty {
                                 Text(L10n.t6(ko: "바탕이 된 가르침 · ", ja: "もとにした教え：", en: "Based on: ", es: "Basado en: ",
                                              fr: "D’après : ", de: "Nach: ", ptBR: "Baseado em: ") + preview.source)
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(ElderFont.small).foregroundStyle(ElderInk.soft)
                             }
                         }
                 }

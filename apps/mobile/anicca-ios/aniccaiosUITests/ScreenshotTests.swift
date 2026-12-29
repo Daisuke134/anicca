@@ -368,9 +368,9 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertFalse(element(id).exists, "A new person is asked to choose: \(id)")
         }
         shot("20-daily-words")
-        reveal(element("v13-daily-save"))
+        // The two buttons stay at the bottom. Pulling the page down would close it.
+        XCTAssertTrue(element("v13-daily-save").exists, "The save button is missing.")
         shot("21-daily-words-preview")
-        reveal(element("v13-daily-close"))
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
         reveal(element("v13-menu-write-review"))

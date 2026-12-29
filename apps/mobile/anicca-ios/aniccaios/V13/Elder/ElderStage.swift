@@ -92,7 +92,7 @@ struct ElderStage<Center: View, Footer: View>: View {
                 if speaker { ElderSpeaker().padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s2) }
             }
         }
-        .background(scene.ground.ignoresSafeArea())
+        .background((plain ? ElderInk.leaf : scene.ground).ignoresSafeArea())
         .environment(\.colorScheme, .dark)
     }
 }
