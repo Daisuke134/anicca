@@ -63,6 +63,18 @@ class BlindReview(unittest.TestCase):
         self.assertEqual(main(self.args + ['--counts-only']), 3)
         self.assertEqual(main(self.args + ['--judge-labels', str(model)]), 3)
 
+    def test_rubric_is_fixed_across_reviewers_in_each_mode(self):
+        other = dict(self.card, trace_id=trace_key('person', 'other'), labeler_id='expert2',
+                     rubric='opposite criterion')
+        self.pack(self.card, other)
+        self.assertNotIn('example', self.collect(['q'], 3))
+        self.pack(self.card, dict(other, failure_mode='humor'))
+        self.collect(['p', 'y'])
+        self.assertEqual(main(self.args + ['--counts-only']), 2)
+        self.pack(self.card, other)
+        self.assertEqual(main(self.args + ['--counts-only']), 3)
+        self.assertNotIn('example', self.collect([], 3))
+
     def test_reject_conflicting_material_for_one_delivery(self):
         self.pack(self.card, dict(self.card, failure_mode='humor', response='unrelated'))
         self.assertNotIn('example', self.collect(['s', 's'], 3))

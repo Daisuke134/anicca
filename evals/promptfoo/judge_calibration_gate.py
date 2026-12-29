@@ -177,7 +177,7 @@ def _cards(path: Path) -> dict:
 
     if not path or path.is_symlink() or not path.is_file() or path.stat().st_mode & 0o077:
         raise LabelError('private review cards required')
-    cards, material = {}, {}
+    cards, material, rubrics = {}, {}, {}
     fields = {'trace_id', 'failure_mode', 'labeler_id', 'context', 'response',
               'rubric', 'review_allowed', 'expires_at'}
     for card in _read_rows(path):
@@ -191,6 +191,8 @@ def _cards(path: Path) -> dict:
             if (not isinstance(text, str) or not text.strip() or scrub_pii(text) != text
                     or not text.replace('\n', '').isprintable()):
                 raise LabelError('unsafe review text')
+        if rubrics.setdefault(card['failure_mode'], card['rubric']) != card['rubric']:
+            raise LabelError('mixed rubrics in one failure mode')
         pair = (card['context'], card['response'])
         if material.setdefault(card['trace_id'], pair) != pair:
             raise LabelError('conflicting material for one trace')
