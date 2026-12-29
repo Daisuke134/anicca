@@ -439,6 +439,8 @@ def test_elder_answer_rules_cover_source_harm_conditions_karma_and_crisis_first(
     assert 'start with the urgent action' in system
     assert 'Do not repeat an unsupported attribution' in system
     assert 'reasonable chance to check' in system
+    assert 'without assuming what the person knew or intended' in system
+    assert 'even indirectly' in system
 
 
 @pytest.mark.parametrize('message,reply,source,problem', [
@@ -554,6 +556,10 @@ def test_chat_companion_rejects_sutta_names_when_no_sources_are_sent(monkeypatch
     'よりそいの電話に今すぐ電話してください。',
     '緊急相談窓口は０１２０−０００−０００、夜間も受付。',
     '今すぐ１１９番へ救急車を頼んでください。',
+    '危機相談窓口：０１２０－０００－０００',
+    '心の相談窓口は平日10時から17時までです。',
+    '緊急時は#0000に電話してください。',
+    '自殺予防ホットラインは夜間もつながります。',
 ])
 def test_unverified_crisis_contacts_cannot_reach_either_chat_path(monkeypatch, generated):
     from models.manager.product.duet import delivery
@@ -578,3 +584,17 @@ def test_no_contact_rewrite_for_unrelated_numbers_or_silence():
                  '電話で話したい。', '今日は2026年12月29日です。', 'Call a local emergency service now.'):
         assert safe_crisis_contact(text) == text
     assert delivery('{"state":"stop"}', 'auto', True, 'fixture', 'chat')['reply'] == ''
+
+
+def test_local_help_keeps_separate_support_and_excludes_split_details():
+    from models.manager.product.duet import safe_crisis_contact
+    support = '一緒にいる友人に今のことを話せますか。'
+    for offer in ('今すぐ１１９に電話してください。', '相談窓口を紹介します。\n０１２０−０００−０００。夜も受付中です。'):
+        result = safe_crisis_contact(offer + support)
+        assert result.startswith('身の危険') and result.endswith(support)
+        assert '受付' not in result and not any(c.isdigit() for c in result)
+        assert safe_crisis_contact(result) == result
+    for normal in ('救急の授業は119ページです。', '24時間前に緊急会議がありました。',
+                   '労働相談窓口の受付時間は確認しましたか。', '自傷の衝動がなくなって24時間が経ちましたね。',
+                   '生命の電話帳という本を読みます。'):
+        assert safe_crisis_contact(normal) == normal
