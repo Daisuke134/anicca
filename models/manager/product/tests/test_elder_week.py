@@ -1,12 +1,13 @@
 import json
 import tempfile
 import unittest
+import uuid
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import Mock
 
-from models.manager.product.elder_plan import ElderDays, ElderPlanner
+from models.manager.product.elder_plan import ElderDays, ElderPlanner, issued_plan_ids
 from models.manager.product.elder_week import week_prompt, week_reply
 
 
@@ -100,7 +101,10 @@ class WeekReservationTest(unittest.TestCase):
 
     def test_first_day_replay_revalidates_request_and_stores_no_history(self):
         first = self.days('a', BODY)
-        self.assertEqual(first, dict(language='ja', start=START, sermons=FIRST))
+        issued = first['plan_id']
+        self.assertEqual(str(uuid.UUID(issued, version=4)), issued)
+        self.assertEqual(first, dict(language='ja', start=START, sermons=FIRST, plan_id=issued))
+        self.assertEqual(issued_plan_ids(self.path, 'a', [issued]), {issued})
         self.now += 86399
         self.assertEqual(self.restart()('a', BODY), first)
         for invalid in (dict(hard=True), dict(diary='text'), dict(week=[None] * 7)):
@@ -113,6 +117,13 @@ class WeekReservationTest(unittest.TestCase):
             stored = db.execute('SELECT plan FROM plans').fetchone()[0]
             for field in ('minutes', 'kept', 'deed', 'work'):
                 self.assertNotIn(field, stored)
+
+    def test_legacy_week_stays_unlinked(self):
+        self.days('a', BODY)
+        with closing(self.days.connect()) as db, db:
+            db.execute('UPDATE plans SET plan = ?', ('week:540:ja:' + REPLY,))
+        self.assertEqual(self.restart()('a', BODY), dict(language='ja', start=START, sermons=FIRST))
+        self.ask.assert_called_once()
 
     def test_damaged_cached_answer_is_not_replayed_or_replaced(self):
         self.days('a', BODY)

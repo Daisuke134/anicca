@@ -3,6 +3,8 @@ import json
 import re
 import tempfile
 import unittest
+import uuid
+from contextlib import closing
 from email.message import Message
 from io import BytesIO
 from pathlib import Path
@@ -12,7 +14,7 @@ from urllib.response import addinfourl
 
 from fastapi.testclient import TestClient
 
-from models.manager.product.elder_plan import (ElderDays, ElderPlanner, TEACHINGS, check, clean_known, from_env, prompt)
+from models.manager.product.elder_plan import (ElderDays, ElderPlanner, TEACHINGS, check, clean_known, from_env, issued_plan_ids, prompt)
 from models.manager.product.http_api import create_app
 
 KNOWN = dict(language='ja', worry='work', level='sometimes', place='work', day=12,
@@ -188,6 +190,35 @@ class ElderDaysTest(unittest.TestCase):
                 with self.assertRaises(HTTPError):
                     days(str(status), KNOWN)
                 send.assert_called_once()
+
+    def test_issued_ids_are_per_plan_and_match_only_authorized_retained_plans(self):
+        days = self.days()
+        first = days('a', KNOWN)
+        issued = first['plan_id']
+        self.assertEqual(str(uuid.UUID(issued, version=4)), issued)
+        self.assertEqual(self.days()('a', KNOWN), first)
+        other = days('b', KNOWN)['plan_id']
+        self.assertNotEqual(issued, other)
+        self.assertEqual(issued_plan_ids(days.path, 'a', [issued, other]), {issued})
+        self.assertEqual(issued_plan_ids(days.path, 'a', [other]), set())
+        days.delete('a')
+        self.assertEqual(issued_plan_ids(days.path, 'a', [issued]), set())
+
+    def test_corrupt_id_is_neither_replayed_nor_matched(self):
+        days = self.days()
+        first = days('a', KNOWN)
+        with closing(days.connect()) as db, db:
+            db.execute('UPDATE plans SET plan = ?', (json.dumps(dict(first, plan_id='invalid')),))
+        with self.assertRaises(ValueError):
+            days('a', KNOWN)
+        self.assertEqual(issued_plan_ids(days.path, 'a', ['invalid']), set())
+
+    def test_failed_reservation_is_not_issued(self):
+        days = self.days('not json')
+        token = uuid.uuid4()
+        with patch('uuid.uuid4', return_value=token), self.assertRaises(ValueError):
+            days('a', KNOWN)
+        self.assertEqual(issued_plan_ids(days.path, 'a', [str(token)]), set())
 
     def test_one_plan_a_day_and_a_limit_for_everybody(self):
         days = self.days()

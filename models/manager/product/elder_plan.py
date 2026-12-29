@@ -242,6 +242,30 @@ def _plan_step(step):
         raise PlanRefused(step, str(error)) from error
 
 
+def _valid_id(value):
+    return isinstance(value, str) and re.fullmatch(
+        r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', value)
+
+
+def _replay(plan):
+    if 'plan_id' in plan and not _valid_id(plan['plan_id']):
+        raise ValueError('invalid stored plan ID')
+    return plan
+
+
+def issued_plan_ids(path, owner, eligible_ids):
+    """Match authorized candidates for one pseudonymous subject without returning plan content."""
+    with closing(sqlite3.connect(Path(path).absolute().as_uri() + '?mode=ro', uri=True)) as db:
+        rows = db.execute("""
+            WITH saved(payload) AS (
+                SELECT CASE WHEN plan GLOB 'week:*' THEN substr(plan, instr(plan, '{')) ELSE plan END
+                FROM plans WHERE owner = ?
+            )
+            SELECT json_extract(payload, '$.plan_id') FROM saved WHERE json_valid(payload)
+        """, (owner,))
+        return set(eligible_ids).intersection(value for value, in rows if _valid_id(value))
+
+
 class ElderDays:
     """One plan a person a day, and a limit for everybody together, so the cost is known before the day starts."""
 
@@ -291,7 +315,7 @@ class ElderDays:
                     if min(day, original_day) < first + 7:
                         if (weekly and day == original_day == first and language == locale
                                 and not answer.startswith('pending:')):
-                            return week_reply(answer, start=start, language=language)
+                            return _replay(week_reply(answer, start=start, language=language, stored=True))
                         raise OSError('week already reserved')
             if weekly:
                 # Daily reservations lack an offset. Wait until their date ends even at UTC-14.
@@ -308,23 +332,25 @@ class ElderDays:
                     bells = [dict(time=clock(b['minute']), text=b['text']) for b in plan['bells']]
                     if check({**plan, 'bells': bells}, known):
                         raise ValueError('stored plan no longer fits')
-                    return plan
+                    return _replay(plan)
             usage = db.execute('SELECT used FROM daily_usage WHERE utc_day = ?', (utc_day,)).fetchone()
             if row or (usage[0] if usage else 0) >= self.daily_limit:
                 raise OSError('no more plans today')
             # The place is taken before the model is asked: a retry or a failure cannot spend twice.
             prefix = f'week:{offset}:{language}:' if weekly else ''
-            reservation = prefix + 'pending:' + uuid.uuid4().hex
+            reservation_id = uuid.uuid4()
+            reservation = prefix + 'pending:' + reservation_id.hex
             db.execute('INSERT INTO plans VALUES (?, ?, ?)', (owner, day, reservation))
             db.execute('INSERT INTO daily_usage VALUES (?, 1) ON CONFLICT(utc_day) DO UPDATE SET used = used + 1',
                        (utc_day,))
         with _plan_step('generation'):
             if weekly:
                 plan = week_reply(self.planner.ask(question), start=start, language=language)
-                stored = prefix + json.dumps({'sermons': plan['sermons']})
             else:
                 plan = self.planner(body)
-                stored = json.dumps(plan, ensure_ascii=False)
+            plan['plan_id'] = str(reservation_id)
+            payload = dict(sermons=plan['sermons'], plan_id=plan['plan_id']) if weekly else plan
+            stored = prefix + json.dumps(payload, ensure_ascii=False)
         with closing(self.connect()) as db, db:
             if weekly:
                 db.execute('BEGIN IMMEDIATE')
