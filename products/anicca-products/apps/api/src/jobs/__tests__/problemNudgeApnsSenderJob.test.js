@@ -57,18 +57,18 @@ let profileSequence = 0;
 const run = () => runProblemNudgeApnsSender(start, { apnsClient: { sendAlert } });
 
 beforeEach(() => {
-  vi.useFakeTimers().setSystemTime(start);
+  vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(start);
   vi.stubEnv('PUSH_ENV', 'dev').stubEnv('APNS_ENDPOINT', 'development')
     .stubEnv('MANAGER_PRODUCT_URL', 'https://manager.invalid').stubEnv('MANAGER_SENDER_TOKEN', 'fake');
   profile = { metadata: { consent_scope: ['push'] } };
   settings = { notificationsEnabled: true, timezone: 'UTC', language: 'en' };
   const profileId = 'test-' + ++profileSequence;
-  tokens = ['a', 'b'].map(id => ({ id, profileId, token: id, deviceId: id, env: 'dev', disabledAt: null }));
+  tokens = ['a', 'b'].map(id => ({ id, profileId, token: id, deviceId: id, env: 'dev', disabledAt: null, updatedAt: new Date(+start - 2000) }));
   parent = null;
   sends = new Map();
   db.pushToken.findMany.mockImplementation(async () => tokens.map(t => ({ ...t })));
   db.pushToken.findFirst.mockImplementation(async ({ where }) =>
-    tokens.find(t => Object.entries(where).every(([k, v]) => t[k] === v)));
+    tokens.find(t => Object.entries(where).every(([k, v]) => k === 'updatedAt' ? t[k] >= v.gte && t[k] < v.lt : t[k] === v)));
   db.profile.findUnique.mockImplementation(async () => profile);
   db.userSetting.findUnique.mockImplementation(async () => settings);
   db.$transaction.mockImplementation(fn => fn(db));
@@ -213,17 +213,23 @@ it('never queries Manager for a deleted profile, even with a stale token', async
   expect(sendAlert).not.toHaveBeenCalled();
 });
 
-it('does not block the next device while reporting APNs acceptance', async () => {
-  vi.setSystemTime(+start + 59000);
+it('starts the receipt before the second device and waits for it only at the end', async () => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
   const order = [];
-  sendAlert.mockImplementation(async ({ deviceToken }) => { order.push(deviceToken); return {}; });
+  sendAlert.mockImplementation(async ({ deviceToken }) => {
+    order.push(deviceToken);
+    if (deviceToken === 'b') release();
+    return {};
+  });
   observe.mockImplementation(async () => {
     order.push('report');
-    vi.setSystemTime(+start + 61000);
+    await pending;
+    order.push('done');
     return { ok: true };
   });
   await run();
-  expect(order).toEqual(['a', 'b', 'report']);
+  expect(order).toEqual(['a', 'report', 'b', 'done']);
 });
 
 it('rejects a late response even if the transport has not surfaced its abort yet', async () => {
@@ -234,17 +240,18 @@ it('rejects a late response even if the transport has not surfaced its abort yet
   expect(decide).toHaveBeenCalledTimes(1);
 });
 
-it('does not disable a replacement token when APNs rejects the old token', async () => {
+it.each(['replacement', 'same'])('does not disable a %s token registration after an old rejection', async kind => {
   tokens = tokens.slice(0, 1);
   const update = async ({ where, data }) => {
-    const row = tokens.find(t => Object.entries(where).every(([k, v]) => t[k] === v));
+    const row = tokens.find(t => Object.entries(where).every(([k, v]) => k === 'updatedAt' ? t[k] >= v.gte && t[k] < v.lt : t[k] === v));
     if (row) Object.assign(row, data);
     return { count: row ? 1 : 0 };
   };
   db.pushToken.update.mockImplementation(update);
   db.pushToken.updateMany.mockImplementation(update);
   sendAlert.mockImplementation(async () => {
-    tokens[0].token = 'replacement';
+    if (kind === 'replacement') tokens[0].token = 'replacement';
+    tokens[0].updatedAt = start;
     throw Object.assign(new ApnsError(), { status: 410, reason: 'Unregistered' });
   });
   await run();
@@ -301,4 +308,78 @@ it('preserves paid slots without using the free allowance', async () => {
   await runProblemNudgeApnsSender(current, { apnsClient: { sendAlert } });
   expect(db.nudgeDelivery.count).not.toHaveBeenCalled();
   expect(sendAlert).toHaveBeenCalledTimes(2);
+});
+
+it.each(['scope', 'language', 'zone', 'body', 'decision'])('checks the persisted %s before reusing a concurrent assignment', async kind => {
+  const create = db.nudgeDelivery.create.getMockImplementation();
+  db.nudgeDelivery.create.mockImplementation(async args => {
+    const row = await create(args);
+    if (kind === 'scope') parent.consentScope = ['push', 'revoked'];
+    if (kind === 'zone') parent.timezone = 'Asia/Tokyo';
+    if (kind === 'language') parent.lang = 'ja';
+    if (kind === 'body') parent.messageBody = 'different';
+    if (kind === 'decision') parent.messageDetail = JSON.stringify({ ...JSON.parse(parent.messageDetail), send: false });
+    return row;
+  });
+  await run();
+  expect(sendAlert).not.toHaveBeenCalled();
+  expect(observe).not.toHaveBeenCalled();
+});
+
+it('refuses a queued snapshot after a partial withdrawal on the first device', async () => {
+  profile.metadata.consent_scope = ['push', 'withdrawn'];
+  const claim = db.nudgeDelivery.updateMany.getMockImplementation();
+  db.nudgeDelivery.updateMany.mockImplementation(async args => {
+    const result = await claim(args);
+    profile.metadata.consent_scope = ['push'];
+    return result;
+  });
+  await run();
+  await run();
+  expect(sendAlert).not.toHaveBeenCalled();
+  expect(observe).not.toHaveBeenCalled();
+});
+
+it.each(['parent', 'child'])('does not convert acceptance to a failure on a %s write error', async side => {
+  tokens = tokens.slice(0, 1);
+  (side === 'parent' ? db.nudgeDelivery : db.nudgeDeliverySend).update.mockRejectedValueOnce(Error('storage'));
+  const out = await run();
+  await run();
+  expect(out).toMatchObject({ sent: 1, failed: 0 });
+  expect(sendAlert).toHaveBeenCalledTimes(1);
+  expect(observe).toHaveBeenCalledTimes(1);
+  expect(sends.get('a').status).toBe(side === 'parent' ? 'sent' : 'sending');
+  expect(db.pushToken.updateMany).not.toHaveBeenCalled();
+});
+
+it('bounds in-flight reports and collects them without retrying failures', async () => {
+  tokens = ['a', 'b', 'c', 'd'].map(id => ({ ...tokens[0], id, token: id, profileId: 'owner-' + id }));
+  db.nudgeDelivery.findFirst.mockImplementation(async ({ where }) =>
+    parent?.profileId === where.profileId ? parent : null);
+  let active = 0, peak = 0;
+  observe.mockImplementation(async () => {
+    peak = Math.max(peak, ++active);
+    await new Promise(resolve => setImmediate(resolve));
+    active--;
+    throw Error('observation unavailable');
+  });
+  const out = await run();
+  expect(out).toMatchObject({ sent: 4, failed: 0 });
+  expect(peak).toBe(2);
+  expect(active).toBe(0);
+  expect(observe).toHaveBeenCalledTimes(4);
+  expect(sendAlert).toHaveBeenCalledTimes(4);
+});
+
+it.each(['APNS_ACCEPTANCE_UNKNOWN', 'ECONNRESET'])('fences an ambiguous transport outcome (%s)', async code => {
+  tokens = tokens.slice(0, 1);
+  sendAlert.mockRejectedValueOnce(Object.assign(Error('disconnected'), { code }));
+  const out = await run();
+  await run();
+  expect(out).toMatchObject({ sent: 0, failed: 0 });
+  expect(parent.status).toBe('sending');
+  expect(sends.get('a').status).toBe('sending');
+  expect(sendAlert).toHaveBeenCalledTimes(1);
+  expect(db.pushToken.updateMany).not.toHaveBeenCalled();
+  expect(observe).not.toHaveBeenCalled();
 });
