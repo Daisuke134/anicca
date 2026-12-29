@@ -31,6 +31,7 @@ enum CrisisSupport {
 
     static func matches(_ text: String) -> Bool {
         let plain = text.lowercased().replacingOccurrences(of: "’", with: "'")
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
         // 否定された語句だけを除き、同じ文の別のSOSは見落とさない。
         let signal = plain.replacingOccurrences(of: #"(죽고|사라지고)\s*싶지\s*않"#,
                                                 with: " ", options: .regularExpression)
