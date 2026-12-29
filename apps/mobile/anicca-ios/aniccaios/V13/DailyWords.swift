@@ -526,6 +526,8 @@ struct DailyWordsView: View {
             guard scenePhase == .active else { return }
             authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         }
+        // Without this the name of the page replaces the names of the two buttons at the bottom.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("v13-daily")
     }
 
