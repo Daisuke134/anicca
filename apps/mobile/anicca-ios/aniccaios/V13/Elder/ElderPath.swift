@@ -1242,7 +1242,9 @@ enum ElderPath {
         if hour >= 21 || hour < 4 {
             // 同じ「眠れない」でも、怒りには慈しみ、考えすぎには呼吸、疲れた人には横になる瞑想（AN 9.1、6.55）。
             let kind = ["words": "kind", "future": "breath", "work": "breath"][worry ?? ""] ?? "rest"
-            return Sit(kind: kind, minutes: min(10, minutes), full: min(10, minutes))
+            // 夜ふけは、一分だけ。眠るほうが先。
+            let short = hour < 4 ? 1 : min(10, minutes)
+            return Sit(kind: kind, minutes: short, full: short)
         }
         let order: [String]
         switch n {
@@ -1293,7 +1295,10 @@ enum ElderPath {
         var result: [Cue] = []
         var at = 4.0
         let gap = minutes <= 1 ? 3.0 : minutes <= 5 ? 9.0 : 18.0
-        for id in ElderScript.ids(kind == "walk" ? "walk" : "sit." + kind, in: lines) {
+        var ids = ElderScript.ids(kind == "walk" ? "walk" : "sit." + kind, in: lines)
+        // 息を見ていても、考えは来る。来た時の知り方を、三つ目のあとに言う。
+        if kind == "breath", lines["sit.mind.2"] != nil { ids.insert("sit.mind.2", at: min(3, ids.count)) }
+        for id in ids {
             let end = at + length(id)
             guard end < (minutes <= 1 ? total - 4 : closing) else { break }
             result.append(Cue(second: at, id: id))

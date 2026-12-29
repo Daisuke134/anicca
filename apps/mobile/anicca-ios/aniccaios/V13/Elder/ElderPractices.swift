@@ -616,6 +616,7 @@ struct ElderHardView: View {
 struct ElderLearnedView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
+    @State private var erasing = false
 
     private struct Row: Identifiable {
         let id: String
@@ -679,12 +680,13 @@ struct ElderLearnedView: View {
     }
 
     var body: some View {
-        ElderPanel(title: ui("learned"), text: ElderScript.text("learn.end"), counts: true) {
+        let rows = rows, erased = erasing && !rows.contains { $0.forget != nil }
+        ElderPanel(title: ui("learned"), text: erased ? ui("erased") : ElderScript.text("learn.end"), face: "happy", counts: true) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 HStack(spacing: AstryxTokens.space.s2) {
                     ElderCard(title: row.fact, detail: "→ " + row.change)
                     if let forget = row.forget {
-                        Button(ui("forget")) { record.remember(forget) }
+                        Button(ui("forget")) { erasing = true; record.remember(forget) }
                             .font(ElderFont.small)
                             .foregroundStyle(ElderInk.soft)
                             .frame(minWidth: AstryxTokens.size.touch, minHeight: AstryxTokens.size.touch)
@@ -696,7 +698,7 @@ struct ElderLearnedView: View {
                 .elderLand(index, every: 0.9)
             }
         } footer: {
-            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+            Button(ui("goback"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
         }
         .task { ElderVoice.shared.say("learn.end") }
         .onDisappear { ElderVoice.shared.hush() }

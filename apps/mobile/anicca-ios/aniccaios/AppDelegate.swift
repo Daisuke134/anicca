@@ -142,11 +142,13 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 let id = response.notification.request.identifier
                 if ReminderPlanner.owns(id) {
                     let action = ReminderPlanner.BellAction(rawValue: response.actionIdentifier)
+                    let inUse = UIApplication.shared.applicationState == .active
                     await ReminderPlanner.answerBell(action, id: id,
                                                      text: alertBody, deliveredAt: response.notification.date)
                     if response.actionIdentifier == UNNotificationDefaultActionIdentifier || action?.opens == true,
                        ReminderPlanner.consumeChatReturn(id) {
                         ReminderPlanner.openedAway = content.categoryIdentifier.hasPrefix(ReminderPlanner.awayCategory)
+                        ReminderPlanner.openedInUse = inUse
                         ReminderPlanner.openedID = id
                         ReminderPlanner.openedWord = alertBody
                         NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)

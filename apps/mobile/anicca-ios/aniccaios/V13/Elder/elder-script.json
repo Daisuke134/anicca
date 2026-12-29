@@ -1225,7 +1225,7 @@
  },
  {
   "id": "home.jar",
-  "face": "happy",
+  "face": "laughing",
   "ref": "",
   "ja": "今日の一滴が、たまっているよ。見ていくかい。",
   "en": "Today’s drops have gathered. Will you look?",
@@ -5607,13 +5607,13 @@
   "id": "ui.today.notice",
   "face": "",
   "ref": "",
-  "ja": "今日は、気づいたら押そう。",
-  "en": "Today, tap when you notice.",
-  "es": "Hoy, toca cuando lo notes.",
-  "fr": "Aujourd’hui, touche quand tu remarques.",
-  "de": "Heute tippst du, wenn du es bemerkst.",
-  "pt-BR": "Hoje, toque quando notar.",
-  "ko": "오늘은 알아차리면 누르자꾸나."
+  "ja": "すわろう。音が、ときどき鳴るよ。",
+  "en": "Let us sit. A sound rings now and then.",
+  "es": "Sentémonos. A veces sonará un sonido.",
+  "fr": "Asseyons-nous. Un son se fera parfois entendre.",
+  "de": "Setzen wir uns. Manchmal erklingt ein Ton.",
+  "pt-BR": "Vamos sentar. Às vezes, um som vai tocar.",
+  "ko": "함께 앉자꾸나. 가끔 소리가 울릴 거란다."
  },
  {
   "id": "ui.today.stroll",
@@ -6219,13 +6219,13 @@
   "id": "ui.end.stand",
   "face": "",
   "ref": "",
-  "ja": "立っているだけで、よかったんだよ。",
-  "en": "Standing was enough.",
-  "es": "Estar de pie era suficiente.",
-  "fr": "Rester debout suffisait.",
-  "de": "Einfach zu stehen war genug.",
-  "pt-BR": "Ficar de pé já bastava.",
-  "ko": "서 있는 것만으로 충분했단다."
+  "ja": "立っているだけで、修行だったね。",
+  "en": "Just standing was practice.",
+  "es": "Solo estar de pie ya fue práctica.",
+  "fr": "Rester debout, c’était déjà pratiquer.",
+  "de": "Nur zu stehen war schon Übung.",
+  "pt-BR": "Só ficar em pé já foi prática.",
+  "ko": "서 있는 것만으로도 수행이었단다."
  },
  {
   "id": "ui.end.kind",
@@ -6394,5 +6394,77 @@
   "de": "Du hast noch keine Geschichte gehört. Die vom Morgen stehen dann hier.",
   "pt-BR": "Você ainda não ouviu nenhuma história. As da manhã ficarão aqui.",
   "ko": "아직 들은 이야기가 없구나. 아침 이야기부터 여기에 모인단다."
+ },
+ {
+  "id": "ui.widget.morning",
+  "face": "",
+  "ref": "",
+  "ja": "おはよう。今日の一滴は、これから。",
+  "en": "Good morning. Today’s drop is still to come.",
+  "es": "Buenos días. La gota de hoy está por llegar.",
+  "fr": "Bonjour. La goutte du jour est à venir.",
+  "de": "Guten Morgen. Der Tropfen von heute kommt noch.",
+  "pt-BR": "Bom dia. A gota de hoje ainda vem.",
+  "ko": "좋은 아침이구나. 오늘의 한 방울은 이제부터란다."
+ },
+ {
+  "id": "ui.widget.day",
+  "face": "",
+  "ref": "",
+  "ja": "心は、いま、どこにいる？",
+  "en": "Where is your mind now?",
+  "es": "¿Dónde está tu mente ahora?",
+  "fr": "Où est ton esprit, là ?",
+  "de": "Wo ist dein Geist gerade?",
+  "pt-BR": "Onde está a sua mente agora?",
+  "ko": "마음은 지금 어디에 있니?"
+ },
+ {
+  "id": "ui.widget.night",
+  "face": "",
+  "ref": "",
+  "ja": "寝る前に、息をひとつ。",
+  "en": "One breath before sleep.",
+  "es": "Una respiración antes de dormir.",
+  "fr": "Un souffle avant de dormir.",
+  "de": "Ein Atemzug vor dem Schlaf.",
+  "pt-BR": "Uma respiração antes de dormir.",
+  "ko": "자기 전에 숨 한 번."
+ },
+ {
+  "id": "ui.widget.done",
+  "face": "",
+  "ref": "",
+  "ja": "今日の一滴、たまったよ。",
+  "en": "Today’s drop is in.",
+  "es": "La gota de hoy ya está.",
+  "fr": "La goutte du jour est là.",
+  "de": "Der Tropfen von heute ist da.",
+  "pt-BR": "A gota de hoje já está.",
+  "ko": "오늘의 한 방울이 모였단다."
+ },
+ {
+  "id": "ui.erased",
+  "face": "",
+  "ref": "",
+  "ja": "ぜんぶ、消したよ。また、いちから知り合おう。",
+  "en": "All erased. Let us get to know each other again.",
+  "es": "Todo borrado. Volvamos a conocernos desde el principio.",
+  "fr": "Tout est effacé. Refaisons connaissance.",
+  "de": "Alles gelöscht. Lernen wir uns neu kennen.",
+  "pt-BR": "Tudo apagado. Vamos nos conhecer de novo.",
+  "ko": "모두 지웠단다. 처음부터 다시 알아 가자꾸나."
+ },
+ {
+  "id": "ui.goback",
+  "face": "",
+  "ref": "",
+  "ja": "もどる",
+  "en": "Back",
+  "es": "Volver",
+  "fr": "Retour",
+  "de": "Zurück",
+  "pt-BR": "Voltar",
+  "ko": "돌아가기"
  }
 ]

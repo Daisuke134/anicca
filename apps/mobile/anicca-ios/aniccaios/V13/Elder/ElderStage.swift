@@ -340,6 +340,7 @@ struct ElderPanel<Content: View, Footer: View>: View {
                 }
                 .padding(.top, AstryxTokens.space.s4)
             }
+            .padding(.top, AstryxTokens.size.borderWidth)   // 端から離すと、送った字が時計の下へ入らない
             VStack(spacing: AstryxTokens.space.s3) { footer }
         }
         .foregroundStyle(ElderInk.words)

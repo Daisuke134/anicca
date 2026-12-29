@@ -28,6 +28,7 @@ struct AniccaWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AniccaWidget", provider: ElderTimeline()) { entry in
             ElderCountsView(counts: entry.counts, look: entry.look).modifier(ElderRoomBackground(room: entry.room))
+                .widgetURL(URL(string: "anicca://elder/widget/\(entry.look)"))
         }
         .configurationDisplayName("Anicca")
         .description(WidgetWords.about)

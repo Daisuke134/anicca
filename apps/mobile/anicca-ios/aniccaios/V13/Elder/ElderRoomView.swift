@@ -33,6 +33,8 @@ struct ElderRoomView: View {
     @StateObject private var signal = ElderSignal()
     @State private var choosingLength = false
     @State private var showMenu = false
+    /// メニューから開いた時は、閉じたらメニューへもどる。
+    @State private var learnedFromMenu = false
     @State private var showBell = false
     @State private var bellAfterMenu = false
     @State private var showPlans = false
@@ -75,7 +77,7 @@ struct ElderRoomView: View {
             plansFlowID = "v13-elder"
             showPlans = true
         }) {
-            V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
+            V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { learnedFromMenu = true; act = .learned }, onWork: { kind in
                 guard kind != "bell" else { bellAfterMenu = true; return }
                 guard kind != "breath" else { act = .sit(.init(kind: kind, minutes: 1, full: 1, chosen: true)); return }
                 guard kind != "walk" else { act = .length(walk); return }
@@ -296,7 +298,7 @@ struct ElderRoomView: View {
             case .mirror: main(ui("look")) { act = .mirror }
             case .walk: main(ui("walkbtn")) { act = .sit(stroll) }
             case .jar: main(ui("show")) { act = .jar(dropping: false) }
-            case .done: main(ui("walkbtn"), quiet: true) { act = .sit(stroll) }
+            case .done: main(ui("walkbtn")) { act = .sit(stroll) }
             }
         }
     }
@@ -527,6 +529,7 @@ struct ElderRoomView: View {
             ElderLearnedView(record: record) {
                 record.remember { $0.learnedShown = true }
                 finish()
+                if learnedFromMenu { learnedFromMenu = false; showMenu = true }
             }
         }
     }
@@ -622,8 +625,9 @@ struct ElderRoomView: View {
         guard let word = ReminderPlanner.openedWord else { return }
         // 一度見せたら消す。残すと、アプリへ戻るたびに同じ文が出る。
         ReminderPlanner.openedWord = nil
-        let away = ReminderPlanner.openedAway
+        let away = ReminderPlanner.openedAway, inUse = ReminderPlanner.openedInUse
         ReminderPlanner.openedAway = false
+        ReminderPlanner.openedInUse = false
         // 座っている人と、久しぶりに帰ってきた人を、鐘の文で中断しない。
         if case .sit = act { return }
         if case .tasteSit = act { return }
@@ -664,8 +668,8 @@ struct ElderRoomView: View {
         act = nil
         openedKey = key
         opened = word
-        // 夜の問いは、開いたことが答え。
-        if key?.hasPrefix("recall.") == true { notice() }
+        // 夜の問いと、使っている時に鳴った鐘は、押したことが答え。
+        if key?.hasPrefix("recall.") == true || (inUse && key?.hasPrefix("bell.") == true) { notice() }
     }
 
     private func markMoneyDay() {

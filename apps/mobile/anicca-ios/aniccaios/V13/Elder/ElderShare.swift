@@ -175,6 +175,7 @@ private struct ElderShareAction<Content: View>: View {
     let picture: UIImage?
     @ViewBuilder let label: () -> Content
     @State private var sharing = false
+    @State private var sent = false
 
     private var items: [Any] {
         if let picture { return [picture, ElderShareButton.message(for: surface)] }
@@ -188,14 +189,24 @@ private struct ElderShareAction<Content: View>: View {
             V13Analytics.shareTapped(surface.rawValue)
             sharing = true
         } label: {
-            label()
+            label().opacity(sent ? 0 : 1).overlay {
+                if sent {
+                    Text(L10n.t6(ko: "보냈어요", ja: "送りました", en: "Sent", es: "Enviado", fr: "Envoyé", de: "Gesendet", ptBR: "Enviado"))
+                        .font(ElderFont.label)
+                }
+            }
+        }
+        .task(id: sent) {
+            guard sent else { return }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            sent = false
         }
         .sheet(isPresented: $sharing) {
             ShareSheet(items: items, onComplete: {
                 V13Analytics.shareCompleted(surface.rawValue)
             }, onPresented: {
                 V13Analytics.sharePresented(surface.rawValue)
-            })
+            }, onSent: { sent = true })
         }
     }
 }

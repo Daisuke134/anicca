@@ -26,18 +26,23 @@ struct DailyWord: Codable, Equatable, Identifiable {
     /// 「法句経 5」のような、教えの場所の読み方。
     var source: String { Self.source(of: ref) }
 
+    /// 話の名前。定まった訳のある物だけ。
+    private static let names: [String: (ja: String, en: String)] = [
+        "AN 3.99": ("塩のかたまり", "A Lump of Salt"), "SN 36.6": ("矢", "The Arrow"), "SN 56.31": ("シンサパーの葉", "Simsapa Leaves"),
+        "MN 22": ("蛇のたとえ", "The Simile of the Snake"), "Snp 1.8": ("慈しみ", "Loving-Kindness")]
+
     static func source(of ref: String) -> String {
         let parts = ref.split(separator: " ", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return ref }
         let japanese = ["Dhp": "法句経", "MN": "中部", "SN": "相応部", "AN": "増支部",
                         "DN": "長部", "Snp": "スッタニパータ", "Iti": "如是語経"]
-        if L10n.lang == "ja" { return (japanese[parts[0]] ?? parts[0]) + " " + parts[1] }
+        if L10n.lang == "ja" { return (japanese[parts[0]] ?? parts[0]) + " " + parts[1] + (names[ref].map { "「\($0.ja)」" } ?? "") }
         if L10n.lang == "ko" {
             let korean = ["Dhp": "법구경", "MN": "맛지마 니까야", "SN": "상윳따 니까야", "AN": "앙굿따라 니까야",
                           "DN": "디가 니까야", "Snp": "숫따니빠따", "Iti": "이띠붓따까"]
             return (korean[parts[0]] ?? parts[0]) + " " + parts[1]
         }
-        return parts[0] == "Dhp" ? "Dhammapada " + parts[1] : ref
+        return parts[0] == "Dhp" ? "Dhammapada " + parts[1] : ref + (L10n.lang == "en" ? names[ref].map { " · \($0.en)" } ?? "" : "")
     }
 
     static let all: [DailyWord] = {
@@ -249,7 +254,18 @@ struct ElderBellList: View {
         }
     }
 
+    /// 最初の日に「明日の朝、会いに行く」と約束した日。
+    static let promisedKey = "elder.promisedMorning"
+
+    private func promised(_ bell: ElderPath.Bell) -> Bool {
+        bell.slot == 0 && bell.why == .new && UserDefaults.standard.string(forKey: Self.promisedKey) == ElderRecord.dayKey()
+    }
+
     private func title(_ bell: ElderPath.Bell) -> String {
+        if promised(bell) {
+            return L10n.t6(ko: "아침 약속", ja: "朝の約束", en: "Our morning promise", es: "La promesa de la mañana", fr: "La promesse du matin",
+                           de: "Unser Versprechen am Morgen", ptBR: "A promessa da manhã")
+        }
         switch bell.why {
         case .practice: return ElderScript.ui("k.seat")
         case .rest, .own:
@@ -264,6 +280,10 @@ struct ElderBellList: View {
 
     /// その時刻にした理由。端末に残っている記録だけから言う。
     private func reason(_ bell: ElderPath.Bell) -> String {
+        if promised(bell) {
+            return L10n.t6(ko: "오늘 약속했으니까요", ja: "今日、約束したから", en: "Because I promised you today", es: "Porque te lo prometí hoy",
+                           fr: "Parce que je te l’ai promis aujourd’hui", de: "Weil ich es dir heute versprochen habe", ptBR: "Porque prometi a você hoje")
+        }
         switch bell.why {
         case .plan:
             return L10n.t6(ko: "AI가 내 기록을 바탕으로 정한 시간", ja: "あなたの記録から、AIで考えた時刻", en: "Chosen by AI from your record", es: "Elegida por la IA según tu registro",
@@ -510,9 +530,8 @@ struct DailyWordsView: View {
     }
 
     private var times: some View {
-        NavigationStack {
-            Form {
-                Section(L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
+        ElderPanel(title: title) {
+            part(L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
                                 fr: "Quand je t’appellerai", de: "Wann ich dich rufe", ptBR: "Quando vou chamar você")) {
                     if byHand {
                         Toggle(isOn: $auto) {
@@ -544,9 +563,9 @@ struct DailyWordsView: View {
                                 .accessibilityIdentifier("v13-daily-time-\(index)")
                         }
                     }
-                }
-                if let preview {
-                    Section(L10n.t6(ko: "다음에 받을 한마디", ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
+            }
+            if let preview {
+                part(L10n.t6(ko: "다음에 받을 한마디", ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
                                     fr: "Ton prochain mot", de: "Dein nächstes Wort", ptBR: "Sua próxima mensagem")) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(preview.text).fixedSize(horizontal: false, vertical: true)
@@ -557,29 +576,25 @@ struct DailyWordsView: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        .padding(.vertical, AstryxTokens.space.s1)
-                    }
-                }
-                Section {
-                    Button { Task { await save() } } label: {
-                        Text(L10n.t6(ko: "매일 받기", ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
-                                     fr: "Les recevoir chaque jour", de: "Täglich erhalten", ptBR: "Receber todos os dias"))
-                            .font(.body.bold())
-                    }
-                    .buttonStyle(ChunkyButtonStyle())
-                    .disabled(saving)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: AstryxTokens.space.s2, leading: 0, bottom: AstryxTokens.space.s3, trailing: 0))
-                    .accessibilityIdentifier("v13-daily-save")
                 }
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    back
-                }
-            }
+        } footer: {
+            Button(L10n.t6(ko: "매일 받기", ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
+                                     fr: "Les recevoir chaque jour", de: "Täglich erhalten", ptBR: "Receber todos os dias")) { Task { await save() } }
+                .buttonStyle(ElderButtonStyle()).disabled(saving).accessibilityIdentifier("v13-daily-save")
+            back.buttonStyle(ElderButtonStyle(quiet: true))
         }
+    }
+
+    /// 緑の画面の、題つきのまとまり。
+    private func part<Content: View>(_ name: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
+            Text(name).font(ElderFont.small).foregroundStyle(ElderInk.soft)
+            content()
+        }
+        .tint(Theme.green)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(AstryxTokens.space.s4)
+        .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.container).fill(ElderInk.veil))
     }
 }

@@ -419,6 +419,8 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-forget-hard")
         XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
         tap("elder-close")
+        // It was opened from the menu, so it goes back there.
+        tap("v13-menu-close")
 
         // The noticing work starts from the menu at any time: two minutes, or until I stop.
         tap("elder-menu")

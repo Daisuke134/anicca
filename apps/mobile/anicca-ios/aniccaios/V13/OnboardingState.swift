@@ -345,6 +345,8 @@ enum ReminderPlanner {
 
     /// 開いた通知は、離れた人への声かけだったか。
     @MainActor static var openedAway = false
+    /// アプリを使っている時に出た知らせを押した。
+    @MainActor static var openedInUse = false
 
     /// 「通知を減らす」。次の声かけを一回とばす。帰ってくれば、予約は作り直される。
     @MainActor private static func skipNextAway() async {
