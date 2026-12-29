@@ -10,6 +10,7 @@
 - 成田さんへの報告は日本語。承認は不要（全部承認済み）。
 - 数字は docs/team/SCOREBOARD.md が正本。
 ## タスク
+- [~] [Codex / E1] RLの合成データ出力前にHarborの採点器を検査し、提出回答の採点と未採点を区別する。
 - [x] [Codex / of-app-1228] 鐘の初回割付を保ち、再計画・許可の取り消し・救済時の比較を検証。
 - [Codex] 公開入口の会社、iPhoneアプリ、研究、Life Managerの説明を日英でそろえる。
 - 12/15 Codex R-02 本番中継503時の自動再送と手動復旧を検証（ChatClient、ChatDeadlineTests）。
