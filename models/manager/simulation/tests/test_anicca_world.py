@@ -231,3 +231,12 @@ def test_comedy_rejected_lines_cannot_earn_positive_synthetic_benefit():
         assert result.benefit_delta == 0
     assert perform("死ね", 2500).benefit_delta == -0.50
     assert sum(row.benefit_delta > 0 for row in world.trajectory_log) == 1
+
+
+def test_youtube_world_rejects_invalid_or_exact_deadline_even_before_arena_scoring():
+    world = AniccaWorld(entities=[TwinEntity(entity_id="v", role="audience")],
+                        game_master=YouTubeLiveGameMaster())
+    for latency in (-1, False, 2000, float("inf"), float("nan")):
+        step = world.step(InterventionAction(kind="humor", channel="youtube_live",
+                                             target_id="v", content="Hi", latency_ms=latency))
+        assert not step.latency_ok

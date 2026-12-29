@@ -296,3 +296,29 @@ def test_probe_rejects_correct_decisions_without_paired_world_steps(monkeypatch)
     assert report["correct_within_budget"] == 12
     assert report["paired_windows"] == 0
     assert not report["passed"]
+
+
+def test_cpu_probe_clock_failure_prevents_a_pass_without_altering_policy_accuracy():
+    import json
+    from models.manager.simulation.youtube_live_benchmark import decode_compact, measure_windows
+
+    for end in (-1, float("-inf"), float("nan"), float("inf")):
+        answers = iter(["YES", "NO", "NO", "YES"] * 3)
+        times = iter([0, end] + [0, 0.25] * 11)
+        result = measure_windows(lambda _: decode_compact(next(answers)), clock=times.__next__)
+        assert result["correct_decisions"] == 12
+        assert not result["passed"]
+        assert result["within_budget"] == 11
+        assert result["windows"][0]["decision_ms"] is None
+        assert result["median_decision_ms"] is None
+        json.dumps(result, allow_nan=False)
+
+
+def test_cpu_probe_keeps_the_duration_used_for_its_budget_decision():
+    from models.manager.simulation.youtube_live_benchmark import decode_compact, measure_windows
+
+    clock = iter([0, 1.99999999] * 12)
+    result = measure_windows(lambda _: decode_compact("NO"), clock=clock.__next__)
+    assert result["within_budget"] == 12
+    assert result["median_decision_ms"] < 2000
+    assert all(row["decision_ms"] < 2000 for row in result["windows"])
