@@ -21,6 +21,65 @@ class PlanLink(unittest.TestCase):
         self.assertIn("respond(plan(), to: exposure)", ROOM)
         self.assertNotIn("respond(", ROOM.split("V13MenuSheet(", 1)[1].split(".sheet(", 1)[0])
 
+    def test_measurement_never_changes_which_sit_opens(self):
+        self.assertIn("if ElderPath.opens(minutes, deep: deep) { respond(plan(chosenMinutes: minutes), to: lengthExposure) } else { deepen() }", ROOM)
+        path = (APP / "V13/Elder/ElderPath.swift").read_text()
+        def block(source, name):
+            start = source.index("    " + name)
+            return source[start:source.index("\n    }", start) + 7]
+        code = """
+import Foundation
+enum ElderPath {
+    struct WorkLength { let kind: String; let minutes: Int; let wentOn: Bool }
+""" + block(path, "struct Sit: Equatable") + """
+}
+enum ElderPlan {
+    struct Exposure: Equatable {
+        let id = UUID()
+        func choice(_ sit: ElderPath.Sit) -> String { sit.minutes == 5 ? "accepted" : "changed" }
+    }
+}
+enum ElderRecord {
+    static var allowed = true
+    static func permits(_ shown: ElderPlan.Exposure) -> Bool { allowed }
+}
+class Home {
+    enum Act: Equatable { case sit(ElderPath.Sit) }
+    var act: Act?
+    let exposure = ElderPlan.Exposure()
+    var eligibleOffer = true
+    func plan() -> ElderPath.Sit { .init(kind: "breath", minutes: 5, full: 15) }
+""" + block(ROOM, "private func respond(") + block(ROOM, "private func sit(") + """
+    func check(_ selection: ElderPath.Sit, shown: ElderPlan.Exposure?, linked: Bool) {
+        sit(selection)
+        let original = act
+        act = nil
+        respond(selection, to: shown)
+        guard case .sit(var opened) = act else { fatalError("no sit") }
+        precondition(opened.exposure == (linked ? exposure : nil))
+        opened.exposure = nil
+        precondition(original == .sit(opened))
+    }
+}
+let home = Home()
+for selection in [home.plan(), home.plan().untilStop, ElderPath.Sit(kind: "mind", minutes: 10, full: 20, chosen: true)] {
+    ElderRecord.allowed = true
+    home.eligibleOffer = true
+    home.check(selection, shown: home.exposure, linked: true)
+    home.check(selection, shown: nil, linked: false)
+    home.check(selection, shown: .init(), linked: false)
+    home.eligibleOffer = false
+    home.check(selection, shown: home.exposure, linked: false)
+    home.eligibleOffer = true
+    ElderRecord.allowed = false
+    home.check(selection, shown: home.exposure, linked: false)
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "main.swift"
+            source.write_text(code)
+            subprocess.run(["swift", source], cwd=tmp, check=True)
+
     def test_no_start_before_running_or_result_before_30_seconds(self):
         self.assertIn("if case .sit(let plan) = act, plan.exposure != nil { return }", ROOM)
         order = ["await sitting.begin()", "sitting.phase == .running", "sitting.sittingID != nil",
