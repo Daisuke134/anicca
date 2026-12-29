@@ -96,3 +96,79 @@ precondition(rows.suffix(3).allSatisfy { $0["plan_id"] == nil && $0["exposure_id
             source = Path(tmp) / "main.swift"
             source.write_text(code)
             subprocess.run(["swift", source], check=True, cwd=tmp)
+
+    def test_launch_waits_then_rechecks_permission_before_dispatch(self):
+        manager = (APP / "Services/AnalyticsManager.swift").read_text()
+        queue = manager[manager.index("    private var launchEvents:"):manager.index("    static let elderBuildResolved")]
+        methods = manager[manager.index("    func track(_ event:"):manager.index("    func trackScreenViewed(")]
+        methods = "\n".join(line for line in methods.splitlines() if "logger.debug(" not in line)
+        events = manager.split("enum AnalyticsEvent: String {", 1)[1].split("\n}", 1)[0]
+        code = """
+import Foundation
+typealias MixpanelType = Any
+enum AnalyticsEvent: String {
+""" + events + """
+}
+enum ChatClient { typealias Owner = String; static func currentOwner() -> String? { "A" } }
+class AppState { static let shared = AppState(); var chatGeneration = UUID() }
+struct DailyWordPlan { static var current: DailyWordPlan?; let own: Int? }
+enum ElderRecord { static func dayKey() -> String { "today" } }
+enum L10n { static let lang = "en" }
+struct Plan { var day = "today"; var planID: String? = "id"; var isFit = true }
+struct ElderMemory {
+    static var saved = ElderMemory()
+    var lots: Bool? = true
+    var lotRevision: UUID? = UUID()
+    var plan: Plan? = Plan()
+    static func load(for owner: String) -> Self { saved }
+}
+enum ElderPath {
+    static func planned(_ memory: ElderMemory, on: String, lang: String) -> Plan? {
+        memory.lots == true ? memory.plan : nil
+    }
+}
+enum V13Analytics { static let firstObservedOpenKey = "unused" }
+class Mixpanel {
+    static let sink = Mixpanel()
+    static func mainInstance() -> Mixpanel { sink }
+    var rows = [[String: Any]]()
+    func track(event: String, properties: [String: Any]) { rows.append(properties) }
+}
+class Manager {
+    var context: [String: Any] = ["app_environment": "unknown"]
+""" + queue + methods + """
+    func begin() { launchEvents = [] }
+    func flush(_ store: String) { context["app_environment"] = store; flushLaunchEvents() }
+}
+let m = Manager(), sink = Mixpanel.sink
+let props = ["flow": "v13", "plan_id": "id"]
+func submit() {
+    for event: AnalyticsEvent in [.elderPlan, .elderOffer, .elderScene, .elderPractice] {
+        m.track(event, properties: props)
+    }
+}
+m.begin(); submit(); precondition(sink.rows.isEmpty)
+m.flush("production")
+precondition(sink.rows.count == 4)
+for row in sink.rows {
+    precondition(row["app_environment"] as? String == "production")
+    precondition(row["time"] as? Int == row["event_timestamp"] as? Int)
+}
+sink.rows = []
+m.begin(); submit(); m.flush("unknown"); submit()
+precondition(sink.rows.isEmpty)
+m.begin(); submit(); ElderMemory.saved.lots = false; m.flush("production"); submit()
+precondition(sink.rows.isEmpty)
+ElderMemory.saved.lots = true
+m.begin(); submit(); ElderMemory.saved.lotRevision = UUID(); m.flush("production")
+precondition(sink.rows.isEmpty)
+m.begin(); submit(); AppState.shared.chatGeneration = UUID(); m.flush("production")
+precondition(sink.rows.isEmpty)
+m.begin(); for _ in 0..<9 { submit() }; precondition(sink.rows.isEmpty)
+m.flush("production"); precondition(sink.rows.count == 32)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "main.swift"
+            source.write_text(code)
+            run = subprocess.run(["swift", source], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr[:1200])
