@@ -37,3 +37,11 @@ reference calculations and replay the fixed scores. This adds no new L3 cases.
    the paired difference and zero invalid outputs. With one family or fewer, omit the interval and
    never report superiority. Retain individual row-based intervals only
    as descriptive statistics. This diagnostic does not certify promotion.
+
+6. Include the last visible choice in every comparison and in strongest
+   reference selection. Preserve repetitions when extracting it. Use the
+   same reference in the history classifier. Count every miss including
+   invalid outputs, retain synthetic provenance and cap only the preview
+   of raw traces at 50. Reject misaligned traces. Recheck the pinned
+   development rows with the frozen history model settings and report
+   aggregate counts only. These rows remain outside the five-slice gate.
