@@ -262,7 +262,12 @@ struct ElderRoomView: View {
     // 同じことばのまま計画が届いても、声を繰り返さずに表示だけを更新する。
     private var offeredPlanID: String? {
         guard offer == .sit, opened == nil, !noticed, !bites, habit == nil else { return nil }
-        return record.memory.plan?.planID
+        let today = ElderRecord.dayKey()
+        guard let made = ElderPath.planned(record.memory, on: today, lang: L10n.lang),
+              made.day == today, made.planID != nil, DailyWordPlan.current?.own == nil else { return nil }
+        let shown = plan()
+        guard made.sit.localKind == shown.kind, made.sit.minutes == shown.minutes else { return nil }
+        return made.planID
     }
 
     private var eligibleOffer: Bool {
@@ -351,6 +356,9 @@ struct ElderRoomView: View {
     }
 
     private func sitTitle(_ plan: ElderPath.Sit) -> String {
+        if act == nil, offeredPlanID != nil {
+            return "\(ui("t." + plan.kind))  \(plan.minutes) \(ui("minutes"))"
+        }
         if plan.kind == "rest" { return ui("liedown") }
         // 決まった長さか、ずっとかは、次の画面で選ぶ。
         if plan.isWork { return ui("begin") }

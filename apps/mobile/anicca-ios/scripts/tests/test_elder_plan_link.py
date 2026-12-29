@@ -29,7 +29,7 @@ class PlanLink(unittest.TestCase):
         self.assertIn('let wait = ElderVoice.shared.say(homeLine)', audio)
         self.assertNotIn("ElderVoice.shared.say", task.split("private var offeredPlanID", 1)[0])
         self.assertLess(task.index("600_000_000"), task.index("V13Analytics.offered(offer"))
-        self.assertIn("record.memory.plan?.planID", task)
+        self.assertIn("return made.planID", task)
 
     def test_measurement_never_changes_which_sit_opens(self):
         self.assertIn("if ElderPath.opens(minutes, deep: deep) { respond(plan(chosenMinutes: minutes), to: lengthExposure) } else { deepen() }", ROOM)
@@ -131,6 +131,48 @@ print(memory.sitDays)
             run = subprocess.run(["swift", source], cwd=tmp, capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr[:1200])
             self.assertEqual(run.stdout.splitlines(), ["0", "0", "1"])
+
+    def test_plan_title_shows_the_kind_and_minutes_in_each_language(self):
+        path = (APP / "V13/Elder/ElderPath.swift").read_text()
+        languages = (APP / "V13/OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
+        title = ROOM[ROOM.index("    private func sitTitle("):ROOM.index("    private func main(")]
+        self.assertIn("main(sitTitle(plan())) { respond(plan(), to: exposure) }", ROOM)
+        code = languages + path[path.index("struct ElderLine:"):path.index("enum ElderScript")] + """
+let rows = try JSONDecoder().decode([ElderLine].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+func ui(_ name: String) -> String { rows.first { $0.id == "ui." + name }!.text }
+enum ElderPath { struct Sit { let kind: String; let minutes: Int; let isWork = false } }
+struct Home {
+    var offeredPlanID: String? = "example"
+    var act: String?
+""" + title + """
+    func check() {
+        for kind in ["breath", "body", "feel", "mind", "kind", "just", "rest"] {
+            let label = sitTitle(.init(kind: kind, minutes: 5))
+            let name = ui("t." + kind)
+            if name.isEmpty || !label.contains(name) || !label.contains("5 " + ui("minutes")) {
+                print(L10n.lang, kind, label)
+            }
+        }
+    }
+    func checkUnlinked() {
+        precondition(sitTitle(.init(kind: "rest", minutes: 5)) == ui("liedown"))
+        precondition(sitTitle(.init(kind: "breath", minutes: 5)).hasPrefix(ui("sit")))
+    }
+}
+for language in L10n.supportedLocales {
+    L10n.lang = language
+    Home().check()
+    Home(offeredPlanID: nil).checkUnlinked()
+    Home(act: "sermon").checkUnlinked()
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "main.swift"
+            source.write_text(code)
+            run = subprocess.run(["swift", source, APP / "V13/Elder/elder-script.json"],
+                                 cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr[:900])
+            self.assertEqual(run.stdout.splitlines(), [])
 
     def test_event_ids_and_results_offline(self):
         manager = (APP / "Services/AnalyticsManager.swift").read_text()
