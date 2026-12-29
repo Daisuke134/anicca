@@ -72,12 +72,13 @@ struct ElderRoomView: View {
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
                 guard kind != "bell" else { bellAfterMenu = true; return }
+                guard kind != "breath" else { act = .sit(.init(kind: kind, minutes: 1, full: 1, chosen: true)); return }
                 guard kind != "walk" else { act = .length(walk); return }
                 guard kind != "stones" else { act = .stones(nil); return }
                 guard kind != "passes" else { act = .passes; return }
                 guard kind != "week" else { act = .week; return }
                 guard kind != "bedtime" else { act = .bedtime; return }
-                let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : kind == "breath" ? 1 : 0
+                let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
         }

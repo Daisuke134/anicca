@@ -275,7 +275,9 @@ struct V13MenuSheet: View {
             destination(ElderScript.ui("t.walk"), "walk") { onWork("walk") }
             destination(ElderScript.ui("t.stroll"), "stroll") { onWork("stroll") }
             destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
+            destination(ElderScript.ui("eveningkind"), "kind") { onWork("kind") }
             destination(ElderScript.ui("sevendays"), "week") { onWork("week") }
+            destination(ElderScript.ui("heardtales"), "heard") { onWork("heard") }
         }
     }
 
