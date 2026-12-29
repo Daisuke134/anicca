@@ -16,8 +16,9 @@ Connects real-world observation ledgers (SNS `calibration-log.jsonl` and ClientW
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
+from datetime import datetime, timedelta, timezone
 from dataclasses import dataclass
 import json
 import math
@@ -89,53 +90,110 @@ class CalibrationObservation:
     timestamp: str = ''
     source: str = 'empirical'
     record_id: str = ''
+    decision_at: str = ''
 
 
-def load_sns_calibration_ledger(path: str | Path) -> list[CalibrationObservation]:
-    """Load real SNS observations from `team/twin/calibration-log.jsonl`."""
-    observations: list[CalibrationObservation] = []
-    with Path(path).open('r', encoding='utf-8') as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            row = json.loads(line)
-            if 'p_event' not in row or 'y' not in row:
-                continue
-            observations.append(
-                CalibrationObservation(
-                    surface=canonicalize_surface(row.get('surface')),
-                    p_raw=_clip_prob(float(row['p_event'])),
-                    y=1.0 if float(row['y']) >= 0.5 else 0.0,
-                    timestamp=str(row.get('ts_utc') or row.get('read_at_utc') or ''),
-                    source='sns_calibration_log',
-                    record_id=str(row.get('intervention_id') or row.get('object_id') or ''),
-                )
-            )
-    observations.sort(key=lambda o: (o.timestamp, o.record_id))
+def _utc(value: str, *, jst=False) -> datetime:
+    t = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if t.tzinfo is None:
+        if not jst:
+            raise ValueError('Missing time zone')
+        t = t.replace(tzinfo=timezone(timedelta(hours=9)))
+    return t.astimezone(timezone.utc)
+
+
+def _jsonl(path: Path):
+    with path.open('r', encoding='utf-8') as f:
+        for line in f:
+            if line.strip():
+                yield json.loads(line)
+
+
+def _unique(rows, key):
+    result = {}
+    for row in rows:
+        uid = key(row)
+        if isinstance(uid, str) and uid and uid.strip() == uid:
+            result[uid] = None if uid in result else row
+    return result
+
+
+def load_sns_calibration_ledger(path: str | Path, *, horizon='1h') -> list[CalibrationObservation]:
+    """Replay one legacy reaction window. Likes are post-level proxies, not author reports."""
+    start, end = {'1h': (1, 3), '24h': (24, 30)}[horizon]
+    path = Path(path)
+    source = path.parent.parent / 'data/social-interventions.jsonl'
+    actions = _unique(_jsonl(source), lambda r: (r.get('intervention') or {}).get('intervention_id'))
+    reads = _unique((r for r in _jsonl(path) if r.get('horizon') == horizon),
+                    lambda r: r.get('intervention_id'))
+    object_counts = Counter(r.get('object_id') for r in actions.values() if r)
+    observations = []
+    for uid, row in reads.items():
+        action = actions.get(uid)
+        if not action or not row:
+            continue
+        pred = action.get('predicted_response') or {}
+        metrics = row.get('metrics') or {}
+        p, y = row.get('p_event'), row.get('y')
+        likes, reply = metrics.get('likes'), metrics.get('reply_back')
+        if (any(r.get('withdrawn') or r.get('is_synthetic')
+                for r in (row, action, action['intervention'], action.get('stimulus') or {}, pred))
+                or object_counts[row.get('object_id')] != 1
+                or (action.get('stimulus') or {}).get('consent_scope') != 'public_timeline_reply'
+                or not row.get('object_id') or row['object_id'] != action.get('object_id')
+                or row.get('surface') not in ('x_messaging', 'bluesky_messaging')
+                or row['surface'] != action.get('source_surface')
+                or pred.get('locked_before_execution') is not True
+                or pred.get('predicted_outcome') != 'author_like_or_reply'
+                or row.get('predicted_outcome') != pred['predicted_outcome']
+                or row.get('event') != 'reply_or_like'
+                or type(p) not in (int, float) or not 0 <= p <= 1
+                or (pred.get('probabilities') or {}).get('reply_or_like') != p
+                or type(likes) is not int or likes < 0 or type(reply) is not bool
+                or type(y) not in (int, float) or y != int(reply or likes > 0)):
+            continue
+        try:
+            decision = _utc(action['intervention']['timestamp_utc'])
+            published = decision
+            if row['surface'] == 'x_messaging':
+                published = _utc((action.get('real_outcome') or {})['published_at_utc'])
+            read = _utc(row['read_at_utc'])
+            logged = _utc(row['ts_utc'])
+        except (AttributeError, KeyError, ValueError):
+            continue
+        if (published < decision or read > logged
+                or not timedelta(hours=start) <= read - published < timedelta(hours=end)):
+            continue
+        observations.append(CalibrationObservation(
+            row['surface'], p, y, logged.isoformat(), 'sns_calibration_log', uid, decision.isoformat()))
     return observations
 
 
 def load_clientwork_forecast_ledger(path: str | Path) -> list[CalibrationObservation]:
-    """Load resolved real ClientWork observations from `clientwork-forecast-ledger.csv`."""
-    observations: list[CalibrationObservation] = []
+    """Use the forecast's creation time, never its resolution time, for replay."""
+    observations = []
     with Path(path).open('r', encoding='utf-8', newline='') as fh:
-        for row in csv.DictReader(fh):
-            y_raw = (row.get('actual_replied_48h') or '').strip().lower()
-            p_raw = (row.get('p_reply_48h') or '').strip()
-            if y_raw not in ('y', 'n', '1', '0', 'yes', 'no', 'true', 'false') or not p_raw:
-                continue
-            observations.append(
-                CalibrationObservation(
-                    surface=canonicalize_surface(row.get('platform')),
-                    p_raw=_clip_prob(float(p_raw)),
-                    y=1.0 if y_raw in ('y', '1', 'yes', 'true') else 0.0,
-                    timestamp=str(row.get('resolved_at_jst') or row.get('created_at_jst') or ''),
-                    source='clientwork_forecast_ledger',
-                    record_id=str(row.get('forecast_id') or row.get('job_id') or ''),
-                )
-            )
-    observations.sort(key=lambda o: (o.timestamp, o.record_id))
+        rows = _unique(csv.DictReader(fh), lambda row: row.get('forecast_id'))
+    for uid, row in rows.items():
+        if not row:
+            continue
+        y = (row.get('actual_replied_48h') or '').strip().lower()
+        if y not in ('y', 'n', '1', '0', 'yes', 'no', 'true', 'false'):
+            continue
+        try:
+            p = float(row['p_reply_48h'])
+            decision = _utc(row['created_at_jst'], jst=True)
+            logged = _utc(row['resolved_at_jst'], jst=True)
+        except (KeyError, AttributeError, ValueError, TypeError):
+            continue
+        positive = y in ('y', '1', 'yes', 'true')
+        window_end = decision + timedelta(hours=48)
+        if (not 0 <= p <= 1 or logged <= decision or not row.get('platform')
+                or (not positive and logged < window_end)):
+            continue
+        observations.append(CalibrationObservation(
+            canonicalize_surface(row['platform']), p, float(positive),
+            max(logged, window_end).isoformat(), 'clientwork_forecast_ledger', uid, decision.isoformat()))
     return observations
 
 
@@ -263,7 +321,7 @@ class EmpiricalSurfaceCalibrator:
             }
         return {
             'total_observations': self._global_n,
-            'global_observed_rate': round(self._global_y / self._global_n, 4) if self._global_n else 0.0,
+            'global_observed_rate': round(self._global_y / self._global_n, 4) if self._global_n else None,
             'global_posterior_rate': round(self.global_base_rate(), 4),
             'surfaces': surfaces,
         }
@@ -275,43 +333,73 @@ def evaluate_walk_forward(
     prior_strength: float = 4.0,
     slope_weight: float = 0.35,
 ) -> dict[str, Any]:
-    """Strict online walk-forward evaluation (predict t using only < t, zero future leakage)."""
+    """Update only from labels logged strictly before each decision."""
     cal = EmpiricalSurfaceCalibrator(prior_strength=prior_strength, slope_weight=slope_weight)
-    raw_probs: list[float] = []
-    cal_probs: list[float] = []
-    outcomes: list[float] = []
-
-    for obs in observations:
+    rows = sorted((_utc(o.decision_at or o.timestamp), _utc(o.timestamp), i)
+                  for i, o in enumerate(observations))
+    resolved = sorted((end, i) for _, end, i in rows)
+    totals, counts = Counter(), Counter()
+    cursor = 0
+    raw_probs, cal_probs, outcomes = [], [], []
+    comparisons = []
+    for start, end, i in rows:
+        obs = observations[i]
+        if (end < start or type(obs.y) not in (int, float) or obs.y not in (0, 1)
+                or type(obs.p_raw) not in (int, float) or not 0 <= obs.p_raw <= 1):
+            raise ValueError('Invalid binary replay observation')
+        while cursor < len(resolved) and resolved[cursor][0] < start:
+            past = observations[resolved[cursor][1]]
+            cal.update(past.surface, past.p_raw, past.y)
+            totals[past.surface] += past.y
+            counts[past.surface] += 1
+            cursor += 1
         p_cal = cal.calibrate(obs.surface, obs.p_raw)
         raw_probs.append(obs.p_raw)
         cal_probs.append(p_cal)
         outcomes.append(obs.y)
-        cal.update(obs.surface, obs.p_raw, obs.y)
+        if counts[obs.surface]:
+            comparisons.append((obs.p_raw, p_cal, totals[obs.surface] / counts[obs.surface], obs.y))
+    for _, i in resolved[cursor:]:
+        past = observations[i]
+        cal.update(past.surface, past.p_raw, past.y)
 
-    n = len(outcomes)
-    mean_y = sum(outcomes) / n if n else 0.0
-    clim_probs = [mean_y] * n
+    n, k = len(rows), len(comparisons)
+    def average(values):
+        return math.fsum(values) / k if k else None
 
-    raw_brier = brier_score(raw_probs, outcomes)
-    cal_brier = brier_score(cal_probs, outcomes)
-    clim_brier = brier_score(clim_probs, outcomes)
-    raw_ece = expected_calibration_error(raw_probs, outcomes)
-    cal_ece = expected_calibration_error(cal_probs, outcomes)
-    bss_vs_raw = (1.0 - cal_brier / raw_brier) if raw_brier > 0.0 else 0.0
+    raw, adjusted, prior_mean = [average(abs(r[j] - r[3]) for r in comparisons) for j in range(3)]
+    infinite = any(p in (0, 1) and q != p for p, q, _, _ in comparisons)
+    kl = None if infinite else average(
+        q * (math.log(q) - math.log(p)) + (1 - q) * (math.log1p(-q) - math.log1p(-p))
+        for p, q, _, _ in comparisons)
+    blockers = []
+    if k < 50:
+        blockers.append('insufficient_history')
+    if infinite or (kl is not None and kl > .08):
+        blockers.append('drift_exceeded')
+    if k and adjusted > .15:
+        blockers.append('mae_exceeded')
+    if k and adjusted >= min(raw, prior_mean):
+        blockers.append('no_improvement')
+    raw_brier = brier_score(raw_probs, outcomes) if n else None
+    cal_brier = brier_score(cal_probs, outcomes) if n else None
+    def rounded(value):
+        return round(value, 6) if value is not None else None
 
     return {
-        'n': n,
-        'observed_rate': round(mean_y, 4),
-        'raw_mean_p': round(sum(raw_probs) / n, 4) if n else 0.0,
-        'calibrated_mean_p': round(sum(cal_probs) / n, 4) if n else 0.0,
-        'raw_brier': round(raw_brier, 4),
-        'calibrated_brier': round(cal_brier, 4),
-        'climatology_brier': round(clim_brier, 4),
-        'brier_reduction_pct': round(bss_vs_raw * 100.0, 2),
-        'raw_ece': round(raw_ece, 4),
-        'calibrated_ece': round(cal_ece, 4),
-        'raw_roc_auc': round(roc_auc(raw_probs, outcomes), 4) if roc_auc(raw_probs, outcomes) is not None else None,
-        'calibrated_roc_auc': round(roc_auc(cal_probs, outcomes), 4) if roc_auc(cal_probs, outcomes) is not None else None,
+        'n': n, 'no_history': n - k, 'use_calibration': not blockers, 'blockers': blockers,
+        'comparison': {'n': k, 'raw_mae': rounded(raw), 'calibrated_mae': rounded(adjusted),
+                       'prior_mae': rounded(prior_mean), 'kl_nats': rounded(kl), 'kl_infinite': infinite},
+        'observed_rate': rounded(sum(outcomes) / n) if n else None,
+        'raw_mean_p': rounded(sum(raw_probs) / n) if n else None,
+        'calibrated_mean_p': rounded(sum(cal_probs) / n) if n else None,
+        'raw_brier': rounded(raw_brier), 'calibrated_brier': rounded(cal_brier),
+        'climatology_brier': rounded(average((p - y) ** 2 for _, _, p, y in comparisons)),
+        'brier_reduction_pct': round((1 - cal_brier / raw_brier) * 100, 2) if raw_brier else None,
+        'raw_ece': rounded(expected_calibration_error(raw_probs, outcomes)) if n else None,
+        'calibrated_ece': rounded(expected_calibration_error(cal_probs, outcomes)) if n else None,
+        'raw_roc_auc': rounded(roc_auc(raw_probs, outcomes)),
+        'calibrated_roc_auc': rounded(roc_auc(cal_probs, outcomes)),
         'final_calibrator': cal.summary(),
     }
 
@@ -358,35 +446,41 @@ def run_grounded_society_simulation(
     sns_ledger_path: str | Path | None = None,
     clientwork_ledger_path: str | Path | None = None,
     target_surface: str = 'bluesky_messaging',
+    sns_horizon: str = '1h',
     n_seeds: int = 32,
     n_events: int = 250,
     n_items: int = 10,
 ) -> dict[str, Any]:
-    """Run real-data walk-forward calibration and grounded 2x2 factorial society simulation."""
+    """Evaluate related observations only. A rejected correction leaves the base model intact."""
+    target_surface = canonicalize_surface(target_surface)
     report: dict[str, Any] = {
         'data_separation': {
-            'calibration_metrics': 'real_world_empirical_walk_forward',
-            'factorial_counterfactuals': 'empirically_calibrated_simulation',
+            'calibration_metrics': 'historical_replay_only',
+            'factorial_counterfactuals': 'simulation_only',
         },
         'walk_forward': {},
     }
+    inputs = {}
+    if sns_ledger_path is not None:
+        inputs['sns'] = load_sns_calibration_ledger(sns_ledger_path, horizon=sns_horizon)
+        report['sns_horizon'] = sns_horizon
+    if clientwork_ledger_path is not None:
+        inputs['clientwork'] = load_clientwork_forecast_ledger(clientwork_ledger_path)
 
-    combined_obs: list[CalibrationObservation] = []
-    if sns_ledger_path is not None and Path(sns_ledger_path).exists():
-        sns_obs = load_sns_calibration_ledger(sns_ledger_path)
-        report['walk_forward']['sns'] = evaluate_walk_forward(sns_obs)
-        combined_obs.extend(sns_obs)
-
-    if clientwork_ledger_path is not None and Path(clientwork_ledger_path).exists():
-        cw_obs = load_clientwork_forecast_ledger(clientwork_ledger_path)
-        report['walk_forward']['clientwork'] = evaluate_walk_forward(cw_obs)
-        combined_obs.extend(cw_obs)
-
-    if combined_obs:
-        combined_obs.sort(key=lambda o: (o.timestamp, o.record_id))
-        report['walk_forward']['combined'] = evaluate_walk_forward(combined_obs)
-
-    calibrator = EmpiricalSurfaceCalibrator().fit(combined_obs)
+    calibrator = EmpiricalSurfaceCalibrator()
+    applied = False
+    for source, records in inputs.items():
+        report['walk_forward'][source] = evaluate_walk_forward(records)
+        social = target_surface in ('x_messaging', 'bluesky_messaging')
+        if (source == 'sns') != social:
+            continue
+        target = [row for row in records if row.surface == target_surface]
+        if target:
+            decision = evaluate_walk_forward(target)
+            report['target_replay'] = decision
+            applied = decision['use_calibration']
+            if applied:
+                calibrator.fit(target)
     engine = CalibratedSocietyEngine(calibrator=calibrator, surface=target_surface)
 
     factorial = run_factorial_experiment(
@@ -408,7 +502,8 @@ def run_grounded_society_simulation(
 
     report['calibrated_society_simulation'] = {
         'target_surface': canonicalize_surface(target_surface),
-        'surface_posterior_base_rate': round(calibrator.surface_base_rate(target_surface), 4),
+        'calibration_applied': applied,
+        'surface_posterior_base_rate': round(calibrator.surface_base_rate(target_surface), 4) if applied else None,
         'n_seeds': n_seeds,
         'n_events_per_world': n_events,
         'total_simulated_events': n_seeds * 4 * n_events,
@@ -422,6 +517,7 @@ def run_grounded_society_simulation(
 def main() -> None:
     parser = argparse.ArgumentParser(description='Run empirically calibrated society simulation.')
     parser.add_argument('--sns-ledger', type=str, default=None, help='Path to calibration-log.jsonl')
+    parser.add_argument('--sns-horizon', choices=('1h', '24h'), default='1h')
     parser.add_argument('--clientwork-ledger', type=str, default=None, help='Path to clientwork-forecast-ledger.csv')
     parser.add_argument('--surface', type=str, default='bluesky_messaging', help='Target surface to simulate')
     parser.add_argument('--seeds', type=int, default=32, help='Number of CRN seeds per factorial cell')
@@ -430,6 +526,7 @@ def main() -> None:
 
     result = run_grounded_society_simulation(
         sns_ledger_path=args.sns_ledger,
+        sns_horizon=args.sns_horizon,
         clientwork_ledger_path=args.clientwork_ledger,
         target_surface=args.surface,
         n_seeds=args.seeds,
