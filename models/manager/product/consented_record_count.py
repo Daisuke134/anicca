@@ -6,8 +6,13 @@ consent withdrawal, so the R-10 count and the benchmark intake can never
 disagree. On top of it this adds only what R-10 asks for:
 
 * per-surface counts over the four v2 surfaces (home, push, chat, poyo_tap);
-* ``linked_to_outcome``: real cases whose outcome is observed (not
-  ``window_open`` / ``delivery_unconfirmed``);
+* ``linked_to_outcome``: cases scorable after the window closes, including
+  silence. Split by assigned arm as ``scorable``.
+* ``behavior_observed`` counts decisions with an observed action so far,
+  including negative events, even in open windows. Delivery alone and survey
+  responses do not qualify. Sends require prior or same-time exposure.
+  Distinct people are counted within each arm. Neither measure is relief.
+  Only ``scorable_with_behavior`` shares the closed-window denominator of ``scorable``.
 * unique pseudonymous person IDs and explicitly conflicting delivery events;
 * unmatched events and distinct person/case pairs without any decision.
   These diagnostics never count toward consented volume or outcomes.
@@ -53,6 +58,10 @@ class ArmFollowup:
     benefit_missing: int = 0
     delivery_confirmed: int = 0
     post_exposure_benefit_observed: int = 0
+    scorable: int = 0
+    scorable_with_behavior: int = 0
+    behavior_observed: int = 0
+    people_with_behavior: int = 0
 
 
 @dataclass
@@ -97,12 +106,20 @@ def count_journal(path: str | os.PathLike, now: float | None = None,
         conflicting_decisions=counts['conflicting_decisions'],
         unmatched_events=counts['unmatched_events'],
         unmatched_cases=counts['unmatched_cases'],
-        linked_to_outcome=sum(1 for c in real if c['outcome_status'] not in _UNOBSERVED),
         excluded={k: v for k, v in counts.items() if k.startswith('excluded_')},
     )
+    people = {name: set() for name in result.followup_by_arm}
     for c in real:
         result.by_surface[c['surface']] += 1
-        arm = result.followup_by_arm['send' if c['treatment_assigned'] else 'no_send']
+        name = 'send' if c['treatment_assigned'] else 'no_send'
+        arm = result.followup_by_arm[name]
+        if c['outcome_status'] not in _UNOBSERVED:
+            arm.scorable += 1
+            if c['behavior_observed']:
+                arm.scorable_with_behavior += 1
+        if c['behavior_observed']:
+            arm.behavior_observed += 1
+            people[name].add(c['person_id'])
         arm.decisions += 1
         if c['outcome_status'] == 'delivery_unconfirmed':
             arm.delivery_unconfirmed += 1
@@ -116,6 +133,9 @@ def count_journal(path: str | os.PathLike, now: float | None = None,
             arm.benefit_pending += 1
         else:
             arm.benefit_missing += 1
+    for name, arm in result.followup_by_arm.items():
+        result.linked_to_outcome += arm.scorable
+        arm.people_with_behavior = len(people[name])
     return result
 
 
