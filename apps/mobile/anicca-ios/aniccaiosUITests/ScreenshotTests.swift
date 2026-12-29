@@ -692,3 +692,221 @@ final class OfflineScreensTests: XCTestCase {
         add(attachment)
     }
 }
+
+/// Real 1.15.5 (1061) English 7-scene recording for the YC demo video (team/applications/yc-demo-1229/README.md).
+final class YCDemoRecordTests: XCTestCase {
+    private var app: XCUIApplication!
+    private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
+    private var seq = 0
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    private func signal(_ action: String, _ scene: String) {
+        seq += 1
+        let ts = String(format: "%.6f", Date().timeIntervalSince1970)
+        let payload = "\(seq)|\(action)|\(scene)|\(ts)\n"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("yc-demo-cmd.txt")
+        try? payload.write(to: url, atomically: true, encoding: .utf8)
+        NSLog("%@", "YC_DEMO_CMD \(payload)")
+    }
+
+    private func hold(_ seconds: TimeInterval) {
+        RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    @MainActor private func element(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    @MainActor private func tap(_ id: String, timeout: TimeInterval = 20,
+                                file: StaticString = #filePath, line: UInt = #line) {
+        let target = element(id)
+        XCTAssertTrue(target.waitForExistence(timeout: timeout), "Missing \(id)", file: file, line: line)
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    @MainActor private func launchApp(scene: String? = nil) {
+        app = XCUIApplication()
+        var args = ["-ANICCA_LANG", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        if let scene { args += ["-elderScene", scene] }
+        app.launchArguments = args
+        app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
+        app.launchEnvironment["TZ"] = "Asia/Bangkok"
+        app.launch()
+    }
+
+    @MainActor private func cancelStoreSignInIfPresent() {
+        let alerts = springboard.alerts
+        guard alerts.firstMatch.waitForExistence(timeout: 3) else { return }
+        let cancel = alerts.firstMatch.buttons["Cancel"]
+        if cancel.exists && cancel.isHittable {
+            cancel.tap()
+            _ = alerts.firstMatch.waitForNonExistence(timeout: 5)
+        }
+    }
+
+    @MainActor private func allowNotificationsIfPrompted() {
+        let alerts = springboard.alerts
+        guard alerts.firstMatch.waitForExistence(timeout: 10) else { return }
+        let allow = alerts.firstMatch.buttons["Allow"]
+        if allow.exists && allow.isHittable {
+            allow.tap()
+            _ = alerts.firstMatch.waitForNonExistence(timeout: 5)
+        }
+    }
+
+    @MainActor private func reveal(_ target: XCUIElement) {
+        for _ in 0..<8 {
+            let frame = target.frame
+            if !frame.isEmpty && app.frame.insetBy(dx: 0, dy: 24).contains(frame) && target.isHittable { return }
+            let below = frame.isEmpty || frame.midY > app.frame.midY
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.72 : 0.28))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.30 : 0.70))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
+            hold(0.3)
+        }
+    }
+
+    @MainActor
+    func testRecordSevenScenes() throws {
+        executionTimeAllowance = 900
+
+        // --- Setup (not recorded): pass first minute, grant notifications, reach clean morning Home ---
+        launchApp()
+        XCTAssertTrue(element("elder-words").waitForExistence(timeout: 60), "Elder did not appear.")
+        cancelStoreSignInIfPresent()
+        tap("elder-start-voice", timeout: 15)
+        tap("elder-pick-none", timeout: 120)
+        tap("elder-pick-never", timeout: 120)
+        tap("elder-ask-skip", timeout: 60)
+        // Accept notifications so Scene 02 delivers a real morning iOS notification banner.
+        tap("elder-next", timeout: 60)
+        allowNotificationsIfPrompted()
+        tap("paywall-entry-free", timeout: 60)
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "Home did not open after setup.")
+        hold(1.5)
+
+        // --- Scene 01 (0-6s): Home. Elder speaks first. ---
+        app.terminate()
+        hold(1.0)
+        signal("START", "01-home-elder-speaks")
+        hold(0.6)
+        launchApp()
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "Scene 01 Home did not open.")
+        hold(7.5)
+        signal("END", "01-home-elder-speaks")
+        hold(2.5)
+
+        // --- Scene 02 (6-18s): Tap morning notification -> Elder's short sermon (with voice). ---
+        app.terminate()
+        hold(0.6)
+        launchApp(scene: "morningBell")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "Scene 02 trigger launch failed.")
+        hold(0.7)
+        XCUIDevice.shared.press(.home)
+        hold(0.6)
+        signal("START", "02-morning-notification-sermon")
+        let bannerPred = NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS 'You sat down' OR label CONTAINS 'Look at this glass'")
+        let banner = springboard.descendants(matching: .any).matching(bannerPred).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 15), "Morning notification banner did not appear.")
+        hold(1.8)
+        banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 20), "Sermon did not open from notification.")
+        hold(17.5)
+        signal("END", "02-morning-notification-sermon")
+        hold(2.5)
+
+        // --- Scene 03 (18-32s): Sit 1 minute. Ending bell. ---
+        app.terminate()
+        hold(0.6)
+        launchApp()
+        XCTAssertTrue(element("elder-tile-sit").waitForExistence(timeout: 30), "Scene 03 Home did not open.")
+        hold(1.2)
+        signal("START", "03-one-minute-sit-bell")
+        hold(0.8)
+        tap("elder-tile-sit", timeout: 15)
+        XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "1-minute sit did not start.")
+        // Wait naturally for the full 1:00 -> 0:00 sit and ending bell (no speed-up).
+        XCTAssertTrue(element("elder-next").waitForExistence(timeout: 95), "1-minute sit did not finish naturally.")
+        // Let the ending bell resonance (4s) and Elder's closing voice finish.
+        hold(11.0)
+        signal("END", "03-one-minute-sit-bell")
+        hold(2.5)
+
+        // --- Scene 06 (56-66s): One drop in water jar. Streak days. ---
+        // Recorded immediately after Scene 03 while v13.elder.dropped is unset so afterPractice() triggers dropping:true naturally.
+        signal("START", "06-water-jar-drop-streak")
+        hold(0.8)
+        tap("elder-next", timeout: 15)
+        XCTAssertTrue(element("elder-close").waitForExistence(timeout: 20), "Water jar did not open.")
+        hold(9.5)
+        signal("END", "06-water-jar-drop-streak")
+        hold(2.5)
+
+        // Unrecorded transition: consume one-time ElderTimesView if it appears after first drop, then reopen Jar for Scene 07.
+        tap("elder-close", timeout: 15)
+        hold(2.0)
+        if element("elder-times-later").waitForExistence(timeout: 3) {
+            tap("elder-times-later", timeout: 10)
+        }
+        XCTAssertTrue(element("elder-jar").waitForExistence(timeout: 20), "Home did not appear after jar.")
+        tap("elder-jar", timeout: 15)
+        XCTAssertTrue(element("elder-close").waitForExistence(timeout: 15), "Jar did not reopen for Scene 07.")
+        hold(1.0)
+
+        // --- Scene 07 (66-75s): Return to Home. Elder. ---
+        signal("START", "07-return-home-elder")
+        hold(0.8)
+        tap("elder-close", timeout: 15)
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 20), "Did not return to Home.")
+        hold(8.0)
+        signal("END", "07-return-home-elder")
+        hold(2.5)
+
+        // --- Scene 04 (32-44s): Ask one precept -> answer -> Elder's reply. ---
+        XCTAssertTrue(element("elder-tile-precepts").waitForExistence(timeout: 15), "Precepts tile missing.")
+        hold(0.8)
+        signal("START", "04-precept-answer-reply")
+        hold(0.8)
+        tap("elder-tile-precepts", timeout: 15)
+        XCTAssertTrue(element("elder-mirror-hard").waitForExistence(timeout: 30), "First precept did not appear.")
+        hold(4.2)
+        tap("elder-mirror-hard", timeout: 15)
+        hold(7.5)
+        signal("END", "04-precept-answer-reply")
+        hold(2.5)
+
+        // --- Scene 05 (44-56s, 1.15.5): Menu -> "Tap when you notice" -> tap a few times -> self-notice count. ---
+        app.terminate()
+        hold(0.6)
+        launchApp()
+        XCTAssertTrue(element("elder-menu").waitForExistence(timeout: 30), "Scene 05 Home did not open.")
+        hold(1.2)
+        signal("START", "05-menu-notice-count-1.15.5")
+        hold(0.8)
+        tap("elder-menu", timeout: 15)
+        XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 15), "Menu did not open.")
+        hold(0.8)
+        let noticeRow = element("v13-menu-notice")
+        reveal(noticeRow)
+        tap("v13-menu-notice", timeout: 15)
+        XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 15), "Notice intro did not open.")
+        hold(3.8)
+        tap("elder-work-begin", timeout: 15)
+        XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 15), "Notice work did not begin.")
+        hold(2.2)
+        tap("elder-work-tap", timeout: 10)
+        hold(2.2)
+        tap("elder-work-tap", timeout: 10)
+        hold(2.2)
+        tap("elder-work-tap", timeout: 10)
+        hold(1.8)
+        tap("elder-work-stop", timeout: 10)
+        XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 15), "Notice done screen did not appear.")
+        hold(7.5)
+        signal("END", "05-menu-notice-count-1.15.5")
+        hold(2.5)
+    }
+}

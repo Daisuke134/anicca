@@ -497,6 +497,11 @@ struct ElderRoomView: View {
         // 何日も先に出る場面を、通しテストで写真に撮るための入口。製品には入らない。
         if let scene = UserDefaults.standard.string(forKey: "elderScene") {
             switch scene {
+            case "morningBell":
+                let name = ElderPath.sermon(record.memory)
+                if let word = ElderScript.notice("sermon.\(name).1")?.text {
+                    ReminderPlanner.scheduleDemoMorningSermon(body: word, after: 4.0)
+                }
             case "path": act = .path
             case "ten": act = .ten
             case "month": act = .month

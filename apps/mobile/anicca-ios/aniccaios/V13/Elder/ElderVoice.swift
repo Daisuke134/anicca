@@ -71,6 +71,9 @@ final class ElderVoice: ObservableObject {
         }
         player = sound
         start(sound)
+        #if ELDER_SCENES
+        Self.logDemoEvent("PLAY voice \(url.lastPathComponent)")
+        #endif
         speaking = true
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(sound.duration * 1_000_000_000))
@@ -80,6 +83,9 @@ final class ElderVoice: ObservableObject {
     }
 
     func hush() {
+        #if ELDER_SCENES
+        if player != nil { Self.logDemoEvent("HUSH voice") }
+        #endif
         player?.stop()
         player = nil
         if speaking { speaking = false }
@@ -147,6 +153,9 @@ final class ElderVoice: ObservableObject {
               let sound = try? AVAudioPlayer(contentsOf: url) else { return }
         chime = sound
         start(sound)
+        #if ELDER_SCENES
+        Self.logDemoEvent("PLAY sfx elder_bell.m4a")
+        #endif
     }
 
     func drop() { play("elder_drop") }
@@ -156,7 +165,28 @@ final class ElderVoice: ObservableObject {
               let sound = try? AVAudioPlayer(contentsOf: url) else { return }
         chime = sound
         start(sound)
+        #if ELDER_SCENES
+        Self.logDemoEvent("PLAY sfx \(url.lastPathComponent)")
+        #endif
     }
+
+    #if ELDER_SCENES
+    nonisolated static func logDemoEvent(_ event: String) {
+        let ts = String(format: "%.6f", Date().timeIntervalSince1970)
+        let line = "\(ts) \(event)\n"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("yc-demo-audio.log")
+        if let data = line.data(using: .utf8) {
+            if FileManager.default.fileExists(atPath: url.path),
+               let handle = try? FileHandle(forWritingTo: url) {
+                _ = try? handle.seekToEnd()
+                try? handle.write(contentsOf: data)
+                try? handle.close()
+            } else {
+                try? data.write(to: url, options: .atomic)
+            }
+        }
+    }
+    #endif
 }
 
 /// 座る・歩く時間。始まりの鐘、導き、静けさ、終わりの鐘を一本の音につないで流す。
@@ -217,6 +247,18 @@ final class ElderSitting: ObservableObject {
         player.volume = ElderVoice.isEnabled ? 1 : 0
         sittingID = ElderRecord.beginSitting()
         player.play()
+        #if ELDER_SCENES
+        if ElderVoice.isEnabled {
+            ElderVoice.logDemoEvent("SIT_BEGIN \(String(format: "%.3f", total))")
+            ElderVoice.logDemoEvent("SIT_CLIP elder_bell.m4a 0.000")
+            for cue in cues {
+                if let url = ElderVoice.url(cue.id) {
+                    ElderVoice.logDemoEvent("SIT_CLIP \(url.lastPathComponent) \(String(format: "%.3f", cue.second))")
+                }
+            }
+            ElderVoice.logDemoEvent("SIT_CLIP elder_bell.m4a \(String(format: "%.3f", total))")
+        }
+        #endif
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         UIApplication.shared.isIdleTimerDisabled = true
         phase = .running
@@ -290,6 +332,9 @@ final class ElderSitting: ObservableObject {
     /// 途中で終える。座った秒はそのまま返す。
     func stop() -> Int {
         let seconds = Int(elapsed)
+        #if ELDER_SCENES
+        ElderVoice.logDemoEvent("SIT_STOP")
+        #endif
         release(silence: true)
         phase = .finished
         return seconds

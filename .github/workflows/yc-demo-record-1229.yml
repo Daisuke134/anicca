@@ -1,0 +1,47 @@
+name: YC demo 1.15.5 raw 7-scene recording
+
+on:
+  push:
+    branches:
+      - gemini/yc-demo-record-1229
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile/anicca-ios
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            apps/mobile/anicca-ios
+            .github/workflows/yc-demo-record-1229.yml
+      - name: Setup Xcode, timezone (morning 9:xx), ffmpeg, and BlackHole audio
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo systemsetup -settimezone Asia/Bangkok || true
+          date
+          for c in Production Staging; do cp Configs/$c.xcconfig.example Configs/$c.xcconfig; done
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg || true
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install blackhole-2ch switchaudio-osx || true
+          sudo killall coreaudiod || true
+          sleep 2
+          SwitchAudioSource -s "BlackHole 2ch" || true
+          SwitchAudioSource -a || true
+      - name: Record all 7 real 1.15.5 (1061) English scenes
+        run: |
+          python3 scripts/record-yc-demo-1229.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yc-demo-1229-raw
+          path: apps/mobile/anicca-ios/yc-demo-raw/
+          if-no-files-found: warn
+          retention-days: 7

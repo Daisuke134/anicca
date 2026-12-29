@@ -281,6 +281,29 @@ enum ReminderPlanner {
         UserDefaults.standard.set(Array(ids.suffix(64)), forKey: key)
     }
 
+    #if ELDER_SCENES
+    @MainActor private static var demoMorningScheduled = false
+    @MainActor static func scheduleDemoMorningSermon(body: String, after seconds: TimeInterval = 4.0) {
+        guard !demoMorningScheduled else { return }
+        demoMorningScheduled = true
+        let content = UNMutableNotificationContent()
+        content.title = L10n.lang == "ko" ? "아니짜" : L10n.t("アニッチャ", "Anicca")
+        content.body = body
+        content.sound = bellSound
+        content.categoryIdentifier = bellCategory
+        let id = idPrefix + "m" + UUID().uuidString
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+        if let owner = DecisionRecorder.shared.account() {
+            var plan = Schedule.load(for: owner)
+            plan.paused = false
+            plan.save(for: owner)
+            rememberChatReturn(id, owner: owner)
+        }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        ElderVoice.logDemoEvent("PLAY_DELAYED sfx elder_bell.m4a \(String(format: "%.3f", seconds))")
+    }
+    #endif
+
     @MainActor static func forgetCancelled(_ requests: [UNNotificationRequest], remaining: [String], owner: String) {
         // 即時取消の対象には配信済みも含まれる。予定時刻を過ぎたものは残す。
         let cancelled = requests.compactMap { request -> String? in
