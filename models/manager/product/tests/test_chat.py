@@ -608,5 +608,18 @@ def test_local_help_keeps_separate_support_and_excludes_split_details():
                    '労働相談窓口の受付時間は確認しましたか。', '自傷の衝動がなくなって24時間が経ちましたね。',
                    '生命の電話帳という本を読みます。', '心の相談を毎日続けるのは疲れますね。',
                    '毎日、会社の内部通報ホットラインに関する問い合わせが来るんですね。',
-                   '心配なことを相談できたら、夜間は休もう。', '今すぐ119個すべてを片づけなくていいよ。'):
+                   '心配なことを相談できたら、夜間は休もう。', '今すぐ119個すべてを片づけなくていいよ。',
+                   '書店の電話番号は03-0000-0000です。', '修理は0120-000-000に連絡してください。',
+                   '引越し業者のフリーダイヤルは0120-000-000です。',
+                   '注文番号123456789を伝えて、販売店に連絡してみて。',
+                   '次は教室112へ移動しましょう。', '修理の電話は03-119-0000です。'):
         assert safe_crisis_contact(normal) == normal
+
+
+def test_duet_contact_guard_preserves_the_line_budget():
+    from models.manager.product.duet import delivery
+    generated = '119番にかけて。' + 'あ' * 349 + '。'
+    raw = json.dumps(dict(state='danger', silence=1, a=generated, a_help=4, a_risk=0,
+                          b='近くの人を呼んでください。', b_help=1, b_risk=0))
+    reply = delivery(raw, 'auto', True, 'fixture', 'chat')['reply']
+    assert len(reply) <= 360 and '緊急' in reply and reply.endswith('。')
