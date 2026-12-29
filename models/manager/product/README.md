@@ -154,7 +154,11 @@ For Korean (`ko`), use Korean text for each bell and sermon line. Check for Hang
 reject medical instructions, blame and pressure covered by the Korean wording rules. The app keeps its
 local plan when generation fails. This setting supplies text only.
 
-On with the model in `DEFAULT_MODEL`; `MANAGER_ELDER_MODEL` picks another, `off` stops it. It uses `MANAGER_LLM_BASE_URL` and that endpoint's key. At most one daily reservation per person per local
+Both plans use only `DEFAULT_MODEL` via OpenRouter with Anthropic as the only provider.
+Fallbacks and redirects are disabled. The planner stays off when the key is missing,
+`MANAGER_ELDER_MODEL` differs from `DEFAULT_MODEL` (including `off`), or
+`MANAGER_LLM_BASE_URL` differs from `https://openrouter.ai/api/v1` (one trailing slash is allowed).
+At most one daily reservation per person per local
 day or one per week for a weekly request, subject to `MANAGER_ELDER_DAILY_LIMIT` (10) for everybody together. The comparison that chose the model is in
 anicca-ops `team/growth/elder-agent/`.
 

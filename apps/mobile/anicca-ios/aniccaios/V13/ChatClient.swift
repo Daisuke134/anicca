@@ -343,17 +343,21 @@ struct ChatClient {
     enum PlanAnswer { case unreachable, answered(ElderPlan?) }
 
     /// AIの長老が考えた一日。送るのは記号と数だけ（ElderMemory.known）。考えるのに十秒ほどかかるので、長めに待つ。
-    @MainActor func elderPlan(_ known: [String: Any]) async -> PlanAnswer {
-        guard let owner = identity(), let body = try? JSONSerialization.data(withJSONObject: known) else { return .unreachable }
+    @MainActor func elderPlan(_ known: [String: Any], for owner: Owner,
+                              permitted: @MainActor () -> Bool) async -> PlanAnswer {
+        guard let body = try? JSONSerialization.data(withJSONObject: known) else { return .unreachable }
         var req = URLRequest(url: baseURL.appendingPathComponent("manager/elder-plan"))
         req.httpMethod = "POST"
         req.timeoutInterval = 75
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = body
         for attempt in 0..<2 {
-            guard let token = await credential(for: owner, refresh: attempt > 0), !token.isEmpty else { return .unreachable }
+            guard !Task.isCancelled, identity() == owner, permitted(),
+                  let token = await credential(for: owner, refresh: attempt > 0), !token.isEmpty,
+                  !Task.isCancelled, identity() == owner, permitted() else { return .unreachable }
             req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-            guard let (data, response) = try? await session.data(for: req), identity() == owner,
+            guard let (data, response) = try? await session.data(for: req),
+                  !Task.isCancelled, identity() == owner, permitted(),
                   let status = (response as? HTTPURLResponse)?.statusCode else { return .unreachable }
             if status == 401 && attempt == 0 { continue }
             return .answered(status == 200 ? try? JSONDecoder().decode(ElderPlan.self, from: data) : nil)

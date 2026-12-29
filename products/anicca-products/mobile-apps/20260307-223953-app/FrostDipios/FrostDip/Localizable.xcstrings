@@ -301,16 +301,6 @@
         }
       }
     },
-    "Join 1,000+ cold plungers" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1,000人以上の冷水浴愛好家に参加"
-          }
-        }
-      }
-    },
     "Weekly" : {
       "localizations" : {
         "ja" : {

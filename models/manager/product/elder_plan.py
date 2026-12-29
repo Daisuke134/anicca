@@ -13,6 +13,7 @@ import json
 import re
 import sqlite3
 import time
+import urllib.error
 import urllib.request
 import uuid
 from contextlib import closing
@@ -60,7 +61,8 @@ CODES = {
     'place': {'work', 'school', 'family', 'alone', None},
 }
 SITS = {'breath', 'body', 'feel', 'mind', 'kind', 'walk', 'lie', 'open'}
-PRACTICES = SITS | {'deed', 'sermon', 'precepts'}
+# The phone also records finished exercises that the elder cannot prescribe.
+PRACTICES = SITS | {'deed', 'sermon', 'precepts', 'stand', 'beat', 'notice', 'fit', 'gong'}
 # Medicine, treatment, "must", blame. A plan with one of these is refused whatever the rest says.
 REFUSED = re.compile(r'薬|治療|診断|病気|治る|治り|べきだ|べきです|なければならない|サボ|怠け|\b(medication|medicine|therapy|diagnos\w+|cure[sd]?|'
                      r'you must|you should|lazy|medicament\w+|Medikament\w*|remédio\w*|médicament\w*)\b|https?:|[<>{}`]', re.I)
@@ -200,15 +202,26 @@ class ElderPlanner:
 
 # Best value of ten heads in the blind comparison of 2026-12-28 (anicca-ops team/growth/elder-agent).
 DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6'
+OPENROUTER = 'https://openrouter.ai/api/v1'
 
 
-def chat_model(base_url, model, api_key, timeout=25):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
+
+
+def chat_model(base_url, model, api_key, timeout=25, *, elder=False):
     """ask() for any OpenAI-compatible endpoint."""
+    send = urllib.request.build_opener(_NoRedirect).open if elder else urllib.request.urlopen
+
     def ask(text):
+        body = dict(model=model, messages=[dict(role='user', content=text)], max_tokens=2000)
+        if elder:
+            body['provider'] = dict(only=['anthropic'], allow_fallbacks=False)
         request = urllib.request.Request(base_url.rstrip('/') + '/chat/completions', headers={
             'Content-Type': 'application/json', 'Authorization': 'Bearer ' + api_key},
-            data=json.dumps(dict(model=model, messages=[dict(role='user', content=text)], max_tokens=2000)).encode())
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+            data=json.dumps(body).encode())
+        with send(request, timeout=timeout) as response:
             return json.load(response)['choices'][0]['message']['content'] or ''
     return ask
 
@@ -326,7 +339,8 @@ def erase_plan(elder, store_path, owner):
 def from_env(env, path, key):
     """MANAGER_ELDER_MODEL=off turns the elder's head off. A day costs at most MANAGER_ELDER_DAILY_LIMIT plans of two calls each."""
     model = env.get('MANAGER_ELDER_MODEL', DEFAULT_MODEL)
-    if model == 'off' or not key:
+    base_url = env.get('MANAGER_LLM_BASE_URL', OPENROUTER)
+    if not key or model != DEFAULT_MODEL or base_url not in (OPENROUTER, OPENROUTER + '/'):
         return None
-    ask = chat_model(env.get('MANAGER_LLM_BASE_URL', 'https://openrouter.ai/api/v1'), model, key)
+    ask = chat_model(OPENROUTER, model, key, elder=True)
     return ElderDays(path, ElderPlanner(ask, model), int(env.get('MANAGER_ELDER_DAILY_LIMIT', '10')))
