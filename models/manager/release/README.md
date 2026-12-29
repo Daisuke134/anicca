@@ -20,6 +20,11 @@ with `inspect_artifacts=True` to apply the CLI checks as well.
   `upstream` must be a nonempty list of objects with a nonblank source name
   and a permitted license string. The required categories are `weights` and
   `eval_data`, respectively. A generic data category cannot relax either license.
+  For final M4 weights the CLI compares the candidate upstream declarations
+  against the bundled MOF by name, license and source URL, regardless of
+  order. Review changes to the base or training sources in the bundled MOF
+  before submitting an updated manifest. Matching declarations alone cannot
+  establish the lineage of the submitted bytes.
 - Component paths must be nonempty regular files inside the repository.
   Component URLs remain unverified offline. The [dashboard snapshot](open-dashboard.md)
   records aggregate task counts and app activity with a pinned source and
