@@ -315,6 +315,18 @@ struct V13MenuSheet: View {
                         .accessibilityIdentifier("v13-menu-voice")
                 }
                 Section {
+                    // App Storeを開くだけ。お礼も、良い評価だけのお願いも書かない（審査の決まり）。
+                    if let writeReview = URL(string: "https://apps.apple.com/app/id6755129214?action=write-review") {
+                        Link(destination: writeReview) {
+                            Text(L10n.t6(
+                                ko: "App Store에 리뷰 쓰기",
+                                ja: "App Storeで感想を書く", en: "Write a review on the App Store",
+                                es: "Escribe una reseña en el App Store", fr: "Écrire un avis sur l’App Store",
+                                de: "Eine Bewertung im App Store schreiben", ptBR: "Escreva uma avaliação na App Store"))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityIdentifier("v13-menu-write-review")
+                    }
                     Link(copy.text(UICopyIntent.menuPrivacy, fallback: L10n.t6(
                         ko: "개인정보 처리방침", ja: "プライバシーポリシー", en: "Privacy policy",
                         es: "Política de privacidad", fr: "Confidentialité",
