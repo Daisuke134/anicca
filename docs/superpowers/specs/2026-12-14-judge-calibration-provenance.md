@@ -71,7 +71,11 @@ A file cannot attest those facts. Do not copy journal rows into CARDS.
 
 Each card has exactly trace_id (from trace_key), failure_mode, labeler_id
 (opaque reviewer code), context, response, rubric, review_allowed (true)
-and expires_at (Unix seconds). One assignment per trace and mode. Omit
+and expires_at (Unix seconds). One assignment per trace and mode.
+Use one fixed rubric text per failure mode across all traces and reviewers
+in CARDS. If multiple languages are needed, use the same approved multilingual
+rubric for that mode. Reject mixed criteria before display, counting or
+scoring. Other modes can have different criteria. Omit
 identities, model hints, splits, outcomes and scores. Keep files outside
 the repository. Never send them to reviewers. Use an unrecorded supervised
 terminal without shell or file access for the reviewer.
