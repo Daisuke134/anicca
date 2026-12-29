@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from models.manager.product.tests.test_micro_intervention_loop import _v2_decision
 from evals.promptfoo.judge_calibration_gate import (
@@ -86,6 +87,72 @@ class LoadLabelsTest(unittest.TestCase):
                'human_pass': True, 'judge_pass': True}
         with self.assertRaises(LabelError):
             load_labels(self._write([row, row]))
+
+
+class IndependentIntakeTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.human = Path(directory.name) / 'human.jsonl'
+        self.model = Path(directory.name) / 'model.jsonl'
+
+    @staticmethod
+    def write(path, rows):
+        path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+
+    def prepare(self, rows):
+        journal = _fixture_journal(self.human.parent, rows)
+        self.humans = [{k: v for k, v in r.items() if k != 'judge_pass'} for r in rows]
+        self.judges = [dict(trace_id=r['trace_id'], failure_mode=r['failure_mode'],
+                            judge_pass=r['judge_pass'], judge_profile_id='frozen') for r in rows]
+        self.write(self.human, self.humans)
+        return [str(self.human), '--journal', str(journal)]
+
+    def test_counts_never_score_or_expose_verdicts_even_when_full(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 140, 140)]
+        args = self.prepare(rows)
+        with patch('evals.promptfoo.judge_calibration_gate._split_stats', side_effect=AssertionError):
+            for batch, code in [(self.humans[:1], 2), (self.humans, 0)]:
+                self.write(self.human, batch)
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(main(args + ['--counts-only']), code)
+                result = json.loads(output.getvalue())
+                self.assertEqual(result['verdict'], 'ready' if not code else 'insufficient')
+                self.assertNotIn(batch[0]['trace_id'], output.getvalue())
+                self.assertNotIn('fixture-owner', output.getvalue())
+                for m in result['modes'].values():
+                    for split in ('dev', 'test'):
+                        self.assertEqual(set(m[split]), {'n_pass', 'n_fail'})
+        self.write(self.model, reversed(self.judges))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(args + ['--judge-labels', str(self.model)]), 0)
+        self.assertEqual(json.loads(output.getvalue())['verdict'], 'pass')
+        self.write(self.human, rows[:1])
+        self.assertEqual(main(args + ['--counts-only']), 3)
+        self.write(self.human, self.humans[:1])
+        Path(args[2]).write_text('')
+        self.assertEqual(main(args + ['--counts-only']), 3)
+
+    def test_join_requires_exact_single_profile_verdicts_and_protects_both_inputs(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 2, 1)]
+        args = self.prepare(rows)
+        args.extend(['--judge-labels', str(self.model)])
+        self.write(self.model, reversed(self.judges))
+        original = self.model.read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(args), 2)
+        self.assertEqual(json.loads(output.getvalue()),
+                         json.loads(json.dumps(evaluate_gate(rows, journal=Path(args[2])))))
+        self.assertEqual(main(args + ['--out-json', str(self.model)]), 3)
+        self.assertEqual(self.model.read_bytes(), original)
+        first, *rest = self.judges
+        for bad in (rest, self.judges + [first], [dict(first, judge_profile_id='other')] + rest,
+                    [dict(first, trace_id='unmatched')] + rest, [dict(first, human_pass=True)] + rest,
+                    [dict(first, judge_pass=1)] + rest, [dict(first, judge_profile_id='')] + rest):
+            self.write(self.model, bad)
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(main(args), 3)
+                self.assertNotIn('unmatched', errors.getvalue())
 
 
 class GateTest(unittest.TestCase):
