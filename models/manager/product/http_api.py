@@ -15,6 +15,7 @@ import hmac
 from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
+from .interventions import PUSH_LOCAL_SECONDS, PUSH_REPLY_SECONDS
 from .interventions import CHAT_REPLY_SECONDS, ChatBudget, ChatCompanion, InterventionStore, comedy_context, duet_context
 from .learning_store import LearningStore
 
@@ -117,20 +118,21 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             items = body['decisions']
             if not isinstance(items, list) or not 1 <= len(items) <= 100:
                 raise ValueError('invalid batch')
-            from starlette.concurrency import run_in_threadpool
             results = []
             for item in items:
                 if not isinstance(item['subject'], str) or not item['subject']:
                     raise ValueError('invalid subject')
                 owner = hmac.new(pseudonym_key, item['subject'].encode(), hashlib.sha256).hexdigest()
-                results.append(await run_in_threadpool(store.decide_push, owner,
-                    item['delivery_id'], item['context'], item['push_state']))
+                deadline = time.monotonic() + PUSH_REPLY_SECONDS
+                results.append(await _chat_call(deadline, store.decide_push, owner,
+                    item['delivery_id'], item['context'], item['push_state'],
+                    push_deadline=deadline - PUSH_LOCAL_SECONDS))
             return {'decisions': results}
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid push decision or model output')
         except PermissionError:
             raise HTTPException(410, 'subject deleted')
-        except OSError:
+        except (OSError, asyncio.TimeoutError, sqlite3.OperationalError):
             raise HTTPException(503, 'generation unavailable')
 
     @api.post('/push-observations')
@@ -147,7 +149,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             owner = hmac.new(pseudonym_key, body['subject'].encode(), hashlib.sha256).hexdigest()
             from starlette.concurrency import run_in_threadpool
             return await run_in_threadpool(store.observe, owner, body['delivery_id'],
-                                           body['event'], _observed_at(body))
+                                           body['event'], _observed_at(body), origin='sender')
         except (ValueError, KeyError, TypeError):
             raise HTTPException(422, 'invalid observation')
         except LookupError:
