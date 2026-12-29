@@ -140,6 +140,20 @@ a model call. If a request is interrupted before reservation and deletion finish
 recreate that day's plan. Remove saved plans even when the model is switched off. Deletion does
 not refund model usage.
 
+Every newly committed daily or weekly response has one top-level `plan_id` (canonical
+lowercase UUIDv4). Promote the reservation UUID only on successful replacement. The
+same saved plan returns the same ID on replay. Keep older plans without an ID unlinked.
+A pending, failed, erased or superseded reservation cannot establish issuance.
+Keep the ID in the existing protected plan JSON with the same erasure and retention.
+Never send it to the model or add it to logs, cost records or a public lookup endpoint.
+
+For local reconciliation, `elder_plan.issued_plan_ids(path, owner, eligible_ids)` returns only
+the intersection of previously authorized candidate IDs with retained issued plans for the same
+server-side pseudonymous subject in
+`${MANAGER_STORE_PATH}.elder.sqlite`. Apply existing consent and purpose limits before
+calling. Missing evidence remains unknown. Issuance alone establishes neither delivery
+nor practice, benefit or permission to train.
+
 For HTTP 422, return only `no plan`. Count each refusal once in the server log as
 `manager_elder_plan status=422 kind=<daily|weekly|unknown> stage=<step>`. Use only fixed labels for
 the request, stored answer, generation, local date change, lost reservation or an unclassified step
