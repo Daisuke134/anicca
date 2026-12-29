@@ -35,7 +35,11 @@ enum CrisisSupport {
         // 否定された語句だけを除き、同じ文の別のSOSは見落とさない。
         let signal = plain.replacingOccurrences(of: #"(죽고|사라지고)\s*싶지\s*않"#,
                                                 with: " ", options: .regularExpression)
-        return phrases.contains { signal.contains($0) }
+        // 単独の否定と diet などの部分一致を除く。別の危機表現があれば残す。
+        let checked = signal.replacingOccurrences(
+            of: #"^(?:i )?(?:don't|do not|never) (?:want to|wanna) die[.!?]*$|(?:want to|wanna) die(?=[a-z])"#,
+            with: " ", options: .regularExpression)
+        return phrases.contains { checked.contains($0) }
     }
 
     /// 番号は国ごと。言語では決めない（日本語の人が米国にいることもある）。
