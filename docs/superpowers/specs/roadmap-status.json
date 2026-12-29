@@ -23,7 +23,7 @@
       "priority": 2,
       "title": "iOS V13 6-locale + button overflow fix, Simulator screenshots/video, submit 1.12.4, post demo video",
       "wave": 1,
-      "passes": false,
+      "passes": true,
       "evidence": [
         "anicca#9793 touched OnboardingConfig.swift and Theme.swift only",
         "Actions run 48779131222 (ja, success) & 48786400039 (en, screenshots captured; failed only on hardcoded Tap on '面談' selector) produced 1.12.4 Simulator screenshots and 18s 9:16 social/demo videos (ja & en)",
@@ -35,12 +35,13 @@
         "anicca#9958 and #9962 merged; JA simulator chat run 49233813246.",
         "2026-12-24 JST: 1.12.7 (build 2145) READY_FOR_DISTRIBUTION in App Store Connect, submitted 00:28 JST (anicca-ops#3469 issuecomment-8020257182); the public US App Store page shows 1.12.7.",
         "Apple 2026-12-28 00:36:05 UTC: the JP and US storefronts list Anicca 1.13.2 (build 202612272317, READY_FOR_DISTRIBUTION). The 1.12.4 submission in the original title is historical. https://apps.apple.com/jp/app/id6755129214 and https://apps.apple.com/us/app/id6755129214",
-        "Release tag r02-store-1.13.2-202612272317 (f3c281e80273856630721ab9324b28658c36175f): V13Root.swift routes from the first practice to the Elder room. Japanese simulator run 52108777544 and English run 52121518887 cover selected screens. Guided audio and bells are playback. Chat and live calls are outside the redesigned product."
+        "公開1.13.2（202612272317、READY_FOR_DISTRIBUTION）のタグ r02-store-1.13.2-202612272317 は f3c281e80273856630721ab9324b28658c36175f。試験対象 9ffe2c68f5 との差は配布ワークフロー1件だけ。日英の実行時チェックアウト db59406a82 と 9ffe2c68f5 は同じツリー。https://github.com/Daisuke134/anicca/compare/9ffe2c68f5...f3c281e802",
+        "日英 https://github.com/Daisuke134/anicca/actions/runs/52108777544 と es・fr・de・pt-BR https://github.com/Daisuke134/anicca/actions/runs/52108771228 で各33枚、計198枚。frは初回0枚で終了後に再実行し33枚。6言語の画面を目視し、初回実践から部屋へ戻る操作で別言語の混入やボタンの文字切れを認めず。日本語の06と10は遷移途中の撮影。同じ実行の動画（artifact 17976018916）で06は約160〜162秒、10は約119〜125秒に全文が読める。",
+        "初回の呼吸を1回記録し、無料で続けて部屋を開き、自分で座る実践を選択。途中で終了し、水がめを閉じて部屋へ戻るところまで6言語で成功。https://github.com/Daisuke134/anicca/blob/9ffe2c68f5/apps/mobile/anicca-ios/aniccaiosUITests/ScreenshotTests.swift#L295-L334",
+        "判定は公開版と同じアプリコードのシミュレータが対象。実機での通知・音声、審査版、次版は別に検収する。旧デモ投稿は配布条件外。"
       ],
-      "gap": "Check all six locales for text leakage and button overflow on the current practice flow. Verify first practice, free continuation from the offer, self-chosen practice and return to the room. The two simulator captures do not establish six-language coverage or device use. Legacy demo-video distribution is deferred and does not block iOS release.",
-      "needs": [
-        "mac-xcode"
-      ]
+      "gap": "",
+      "needs": []
     },
     {
       "id": "R-03",
