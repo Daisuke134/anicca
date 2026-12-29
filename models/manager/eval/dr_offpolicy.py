@@ -47,6 +47,14 @@ def _extract_mu_hats(case):
     return mu0, mu1
 
 
+def binary_aipw_contrast(case, y, treated, probability):
+    """Send minus pass, given the probability of the observed binary arm."""
+    mu0, mu1 = _extract_mu_hats(case)
+    if treated:
+        return (mu1 - mu0) + (y - mu1) / probability
+    return (mu1 - mu0) - (y - mu0) / probability
+
+
 def estimate_binary_ate(
     cases,
     *,
@@ -80,18 +88,16 @@ def estimate_binary_ate(
         e1 = _clip(e1, min_propensity, 1.0 - min_propensity)
         e0 = 1.0 - e1
 
-        mu0, mu1 = _extract_mu_hats(case)
 
         if treated:
             n_treated += 1
             w = 1.0 / e1
             ipw_i = y / e1
-            dr_i = (mu1 - mu0) + (y - mu1) / e1
         else:
             n_control += 1
             w = 1.0 / e0
             ipw_i = -y / e0
-            dr_i = (mu1 - mu0) - (y - mu0) / e0
+        dr_i = binary_aipw_contrast(case, y, treated, e1 if treated else e0)
 
         weights.append(w)
         ipw_scores.append(ipw_i)

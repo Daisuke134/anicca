@@ -11,6 +11,8 @@ Consumes pre-authorized, de-identified text preference pairs with:
   on-policy trainer must call them on its own rollouts.
 - Separate counts for synthetic and real inputs. Provenance, consent and
   promotion require independent checks. The preflight probes are synthetic.
+- OSim and the new synthetic v2 AIPW probe support CPU dry runs only.
+  A research export is not a training grant.
 """
 from __future__ import annotations
 
@@ -27,6 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from models.manager.eval.dr_offpolicy import _supported_assignment, _unit_number, binary_aipw_contrast
 from models.manager.rl.message_checks import has_unverified_quote, is_harmful
 from models.manager.rl import (
     audit_grpo_group_collapse,
@@ -111,15 +114,53 @@ def _check_leakage_or_pii(text: str) -> str | None:
     return None
 
 
+AIPW_LANE = "synthetic-v2-aipw"
+
+
+def _synthetic_preference(row, seen):
+    """Exercise the real objective on hypothetical decisions only, never a grant."""
+    case = row["decision"]
+    if (row.get("is_synthetic") is not True or not isinstance(case, dict)
+            or case.get("is_synthetic") is not True
+            or row.keys() - {"prompt", "decision", "is_synthetic"}
+            or not _supported_assignment(case, .05)):
+        raise ValueError("Expected one supported synthetic v2 decision without supplied labels")
+    key = case["person_id"], case["case_id"]
+    if key in seen:
+        raise ValueError("Duplicate synthetic decision")
+    seen.add(key)
+    treated = case["treatment_assigned"]
+    y = case.get("participant_benefit")
+    closed = (("responded_in_window", "engaged_in_window", "skipped_after_delivery",
+               "no_reaction_after_delivery") if treated else ("control_observed", "control_unobserved"))
+    if (case.get("outcome_status") not in closed or case.get("benefit_conflict") is not False
+            or case.get("fallback") is not False or not _unit_number(y)
+            or set(case.get("sim_predictions") or {}) != {"no_send", *case["candidate_ids"]}):
+        raise ValueError("Missing forecasts or unresolved participant benefit")
+    delta = binary_aipw_contrast(case, y, treated, case["assigned_probability"])
+    if not delta:
+        raise ValueError("A zero contrast cannot choose an action")
+    chosen, rejected = ("send_message", "pass") if delta > 0 else ("pass", "send_message")
+    return dict(prompt=row.get("prompt"), chosen=chosen, rejected=rejected, is_synthetic=True,
+                source_lane=AIPW_LANE, dr_weight=abs(delta))
+
+
 def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
     if not path.exists():
         raise FileNotFoundError(f"CORO dataset not found: {path}")
     examples: list[CoroExample] = []
+    seen = set()
     for idx, raw_line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         line = raw_line.strip()
         if not line:
             continue
         row = json.loads(line)
+        if not isinstance(row, dict):
+            raise ValueError(f"Line {idx}: expected an object")
+        if "decision" in row:
+            row = _synthetic_preference(row, seen)
+        elif row.get("source_lane") in (AIPW_LANE, "anicca-consented-v2"):
+            raise ValueError(f"Line {idx}: reserved decision lane")
         prompt, chosen, rejected = (row.get(k) for k in ("prompt", "chosen", "rejected"))
         if not all(isinstance(t, str) and t.strip() for t in (prompt, chosen, rejected)):
             raise ValueError(f"Line {idx}: prompt, chosen, and rejected must be non-empty")
@@ -351,6 +392,7 @@ def summarize_coro_plan(
         "output_dir": output_dir,
         "n_examples": len(items),
         "synthetic_count": synthetic_count,
+        "synthetic_aipw_count": sum(e.source_lane == AIPW_LANE for e in items),
         "real_count": real_count,
         "source_lanes": sorted({x.source_lane for x in items}),
         "clip_bounds": [0.5, 2.0],
@@ -388,6 +430,11 @@ def _main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     examples = load_and_validate_coro_jsonl(Path(args.dataset_jsonl))
+    osim = "osim" in args.base_model.casefold()
+    if not args.dry_run and (osim or any(e.source_lane == AIPW_LANE for e in examples)):
+        raise ValueError("Only --dry-run is available for OSim or synthetic v2 decisions")
+    if osim and any(not e.is_synthetic for e in examples):
+        raise ValueError("OSim real decisions require independently verified training consent")
     preflight = run_rl_preflight_audits(min_margin=2.0, max_flip_rate=0.0)
     plan = summarize_coro_plan(
         examples,
