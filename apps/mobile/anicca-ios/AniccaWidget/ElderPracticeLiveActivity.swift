@@ -53,6 +53,8 @@ struct ElderPracticeLiveActivity: Widget {
             Group {
                 if let left = state.left {
                     Text(String(format: "%d:%02d", left / 60, left % 60))
+                } else if let since = state.since {
+                    Text(timerInterval: since...max(since, state.endsAt), countsDown: false)
                 } else {
                     Text(timerInterval: Date()...max(Date(), state.endsAt), countsDown: true)
                 }

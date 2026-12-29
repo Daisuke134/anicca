@@ -41,7 +41,7 @@ struct ElderWorkView: View {
     @State private var ear = 0
     /// 選んだ長さ。0 は、やめるまで続ける。
     @State private var pick: Int? = nil
-    /// 二分で終わったあと、「このまま、ずっと」続けたか。
+    /// 決まった長さで終わったあと、「このまま、ずっと」続けたか。
     @State private var wentOn = false
     /// 夜（21時から4時）。鐘を小さく、間を長く、終わりの鐘は鳴らさない。
     @State private var night = false
@@ -87,14 +87,14 @@ struct ElderWorkView: View {
                 VStack(spacing: AstryxTokens.space.s3) {
                     // 音の間がばらばらか、五秒ごとかは、人に選ばせない。裏のくじで決めて、くらべる。
                     if listens {
-                        Button(ui("begin")) { begin() }
+                        Button("\(plan.minutes) \(ui("minutes"))") { begin() }
                             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
                     } else {
                         Button(ui("twoMinutes")) { begin(pick: 2) }
                             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-two")
-                        Button(ui("until")) { begin(pick: 0) }
-                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-until")
                     }
+                    Button(ui("until")) { begin(pick: 0) }
+                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-until")
                     Button(ui("notnow")) { onDone(practised) }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-later")
                 }
             }
@@ -195,9 +195,10 @@ struct ElderWorkView: View {
     /// 音ひとつが、棒ひとつ。高いほど、押すのがおくれた。点数は付けない。
     private var path: some View {
         let high = AstryxTokens.size.touch * 3, speeds = beats.speeds(rung)
+        let hidden = max(0, rung - 60)   // 長く続けた時は、終わりの六十だけを描く
         return VStack(spacing: AstryxTokens.space.s3) {
             HStack(alignment: .bottom, spacing: AstryxTokens.space.s0_5) {
-                ForEach(Array(marks.enumerated()), id: \.offset) { beat, mark in
+                ForEach(Array(marks.enumerated().dropFirst(hidden)), id: \.offset) { beat, mark in
                     if let speed = speeds[beat] {
                         Capsule().fill(mark == .late ? ElderInk.words : ElderInk.lamp)
                             .frame(maxWidth: AstryxTokens.space.s5)
@@ -248,8 +249,10 @@ struct ElderWorkView: View {
         fits = plan.kind == "fit" || (plan.kind == "notice" && open && !plan.chosen && Bool.random())
         wait = record.memory.bellWait ?? ElderNotices.firstWait
         waitBefore = wait
-        if plan.kind == "gong" { gongs = ElderGongs(later: false) } else if plan.kind == "beat", !plan.chosen { gongs = ElderGongs(later: Bool.random()) }
-        if listens { beats = ElderBeats(spacing: plan.kind == "beat" && plan.chosen || Bool.random() ? .fixed : .jitter, seed: UInt64.random(in: UInt64.min...UInt64.max)) }
+        // 続ける時は、くじを引き直さない。さっきと同じ鳴り方のまま続く。
+        if wentOn { gongs = gongs.map { ElderGongs(later: $0.later) } }
+        else if plan.kind == "gong" { gongs = ElderGongs(later: false) } else if plan.kind == "beat", !plan.chosen { gongs = ElderGongs(later: Bool.random()) }
+        if listens { beats = ElderBeats(spacing: wentOn ? beats.spacing : plan.kind == "beat" && plan.chosen || Bool.random() ? .fixed : .jitter, seed: UInt64.random(in: UInt64.min...UInt64.max)) }
         if !listens {
             group = record.memory.driftGroup ?? ElderNotices.groups.randomElement()!
             if record.memory.driftGroup == nil { record.remember { $0.driftGroup = group } }
@@ -385,12 +388,13 @@ struct ElderWorkView: View {
         }
     }
 
-    /// 二分で終わったあと、そのまま「やめるまで」続ける。
+    /// 決まった長さで終わったあと、そのまま「やめるまで」続ける。
     private func goOn() {
         guard phase == .done, canGoOn else { return }
         wentOn = true
         savedSeconds = 0
         ear = 0
+        rung = 0
         notices = ElderNotices()
         elapsed = 0
         said = ""
@@ -422,7 +426,7 @@ struct ElderWorkView: View {
         let before = record.day.minutes ?? 0
         let minutes = record.sat(seconds: seconds)
         // sat は日誌を再読する。途中でやめた時や保存できなかった時は、続きをすすめない。
-        if reachedEnd, length.canContinue(saved: seconds), record.day.minutes == before + 2,
+        if reachedEnd, length.canContinue(saved: seconds), record.day.minutes == before + length.minutes,
            record.memory.spareDay == ElderRecord.dayKey() {
             savedSeconds = seconds
             savedOwner = ChatClient.currentOwner()
@@ -437,10 +441,10 @@ struct ElderWorkView: View {
             var result: [String: MixpanelType] = [
                 "now": marks.filter { $0 == .now }.count, "late": marks.filter { $0 == .late }.count,
                 "missed": marks.filter { $0 == .missed }.count, "chosen": plan.chosen,
-                "gongs": gongs?.rung.count ?? 0, "gong_beats": (gongs?.rung ?? []).map(String.init).joined(separator: ","),
+                "gongs": gongs?.rung.count ?? 0, "gong_beats": (gongs?.rung ?? []).suffix(120).map(String.init).joined(separator: ","),
                 "timing": gongs.map { $0.later ? "later" : "now" } ?? "none",
                 "spacing": beats.spacing.rawValue, "length": length.label, "went_on": wentOn,
-                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ",")]
+                "speeds_ms": beats.speeds(rung).suffix(120).map { $0.map(String.init) ?? "-" }.joined(separator: ",")]
             if !beats.taps.isEmpty {
                 result.merge(["usual_ms": Int(beats.usual * 1000), "sway_ms": Int(beats.sway * 1000)]) { value, _ in value }
             }

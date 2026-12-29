@@ -313,7 +313,6 @@ for hour in [3, 4, 20, 21] {
 }
 let shorter = ElderPath.sit(days: 180, level: nil, worry: nil, hour: 8, deep: true, chosenMinutes: 5)
 check(shorter.minutes == 5 && shorter.full == 5, "short choice has no upsell")
-check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 60, full: 60), deep: true), "one hour maximum")
 
 // Free people who sat three days get one twenty-minute sit; choosing the usual length does not use it.
 check(!ElderPath.tasteAvailable(sitDays: 2, deep: false, used: nil), "taste waits for three days")
@@ -359,7 +358,13 @@ for preset in [0, 2] {
     check(!continued.canContinue(saved: 120) && continued.label == "until_stop", "no second continuation")
 }
 let soundWork = ElderPath.Sit(kind: "beat", minutes: 5, full: 5).workLength(pick: nil, wentOn: false)
-check(soundWork.seconds == 300 && !soundWork.canContinue(saved: 120), "leave the sound exercise alone")
+check(soundWork.seconds == 300 && !soundWork.canContinue(saved: 120) && soundWork.canContinue(saved: 300), "five finished minutes of sound can go on")
+let soundOn = ElderPath.Sit(kind: "gong", minutes: 5, full: 5).workLength(pick: 0, wentOn: true)
+check(soundOn.seconds == 10500 && soundOn.previous == 300 && !soundOn.canContinue(saved: 300), "sound goes on for up to three hours")
+let longBeats = ElderBeats(spacing: .jitter, seed: 7)
+let manyBeats = longBeats.count(total: 10800)
+check(manyBeats > 1500 && manyBeats < 4096, "three hours of sounds")
+check((0..<manyBeats).allSatisfy { (2.0...10.0).contains(longBeats.onset($0 + 1) - longBeats.onset($0)) }, "every gap is two to ten seconds")
 let plain = ElderPath.Sit(kind: "breath", minutes: 3, full: 3)
 func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false, recent: [ElderPlan.Did] = []) -> String {
     ElderPath.variety(plain, days: days, hour: hour, sound: sound, hard: hard, recent: recent).kind
@@ -702,11 +707,8 @@ let sums = ElderPath.month(from: "2026-12-26") { ["2026-12-26": 1, "2027-01-01":
 check(sums.first == 3 && sums.last == 12, "week one against week four")
 for worry in [nil, "words", "work", "future", "blame", "sleep", "none"] as [String?] { check(lines[ElderPath.nightLine(worry)] != nil, "night words") }
 check(ElderPath.sit(days: 0, level: nil, worry: "words", hour: 23, deep: false).kind == "kind", "kindness for anger at night")
-let five = ElderPath.Sit(kind: "breath", minutes: 5, full: 5)
-check(ElderPath.canGoOn(five, deep: false), "five more")
-check(!ElderPath.canGoOn(.init(kind: "breath", minutes: 5, full: 5, more: true), deep: true), "asked once")
-check(!ElderPath.canGoOn(.init(kind: "body", minutes: 15, full: 15), deep: false), "never past the free length")
-check(!ElderPath.canGoOn(.init(kind: "walk", minutes: 5, full: 5), deep: true), "not on a walk")
+let untilStop = ElderPath.Sit(kind: "breath", minutes: 5, full: 15).untilStop
+check(untilStop == ElderPath.Sit(kind: "breath", minutes: 0, full: 0, guide: 5) && !untilStop.isWork, "guided as usual, then silence, and no upsell")
 
 // Someone who stopped is called less and less, and is never told they missed a day they did not miss.
 let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day }
@@ -1575,6 +1577,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertNotIn('begin(spacing', intro)  # the person is never asked how the sounds are spaced
         self.assertIn('Button(ui("twoMinutes")) { begin(pick: 2) }', intro)
         self.assertIn('Button(ui("until")) { begin(pick: 0) }', intro)
+        self.assertIn('Button("\\(plan.minutes) \\(ui("minutes"))") { begin() }', intro)
         self.assertIn('accessibilityIdentifier("elder-work-two")', intro)
         self.assertIn('accessibilityIdentifier("elder-work-until")', intro)
         self.assertNotIn("canChooseLength", intro)
@@ -1585,7 +1588,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("length.canContinue(saved: savedSeconds)", works)
         self.assertIn("savedGeneration == AppState.shared.chatGeneration", works)
         self.assertIn("savedOwner == ChatClient.currentOwner()", works)
-        self.assertIn("record.day.minutes == before + 2", works)
+        self.assertIn("record.day.minutes == before + length.minutes", works)
         self.assertIn("if reachedEnd", works)
         self.assertIn("finish(reachedEnd: true)", works)
         self.assertLess(works.index("guard let start = ElderRecord.endSitting("), works.index("savedSeconds = seconds"))

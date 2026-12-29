@@ -51,10 +51,13 @@ struct OneTapBellView: View {
     var body: some View {
         Group {
             if let plan = sittingPlan {
-                ElderSitView(plan: plan, record: record, onDeep: {}, onMore: nil) { _ in
+                ElderSitView(plan: plan, record: record, onDeep: {}, onMore: {
+                    sittingPlan = ElderPath.Sit(kind: plan.kind, minutes: 0, full: 0, more: true)
+                }) { _ in
                     sittingPlan = nil
                     showingFirst = false
                 }
+                .id(plan.more)
             } else if showingFirst {
                 firstCard
             } else {
