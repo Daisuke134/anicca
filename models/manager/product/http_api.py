@@ -280,20 +280,10 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             if not isinstance(body, dict):
                 raise ValueError('body')
             from starlette.concurrency import run_in_threadpool
-            signals = body.get('habit_signals')
+            # Chat and profile access do not authorize secondary inference.
+            if 'habit_signals' in body:
+                raise HTTPException(403, 'habit inference requires separate consent')
             answers = body.get('answers')
-            if signals is not None:
-                if not isinstance(signals, list) or not signals or len(signals) > 3:
-                    raise ValueError('habit_signals')
-                if habits is None:
-                    raise HTTPException(503, 'habit inference unavailable')
-                merged = await run_in_threadpool(habits.infer_and_store, twin, owner, signals)
-                if merged is None:
-                    raise HTTPException(503, 'habit inference unavailable')
-                if not isinstance(answers, dict) or not answers:
-                    profile = await run_in_threadpool(twin.profile, owner) if twin is not None else None
-                    stats = await run_in_threadpool(twin.stats, owner) if twin is not None else {}
-                    return {'profile': profile, 'habits': merged, **stats}
             if twin is None:
                 raise HTTPException(503, 'twin memory unavailable')
             if not isinstance(answers, dict) or len(answers) > 60:
@@ -401,12 +391,14 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
     @api.post('/learning/delete')
     async def learning_delete(request: Request):
         owner = await subject(request)
-        if learning is not None:
-            from starlette.concurrency import run_in_threadpool
-            await run_in_threadpool(learning.delete, owner)
-        if twin is not None:
-            from starlette.concurrency import run_in_threadpool as _rt2
-            await _rt2(twin.delete, owner)
+        try:
+            from .habits import erase_habits
+            for backend in (learning, twin):
+                if backend is not None:
+                    await run_in_threadpool(backend.delete, owner)
+            await run_in_threadpool(erase_habits, habits, store.path, owner)
+        except (OSError, sqlite3.Error):
+            raise HTTPException(503, 'erasure incomplete')
         return {'deleted': True}
 
     @api.delete('/evidence')
