@@ -37,7 +37,7 @@ class ConsentLinkageTest(unittest.TestCase):
         late = count_journal(self.path, now=T0 + WINDOW_SEC)
         self.assertEqual(late.real_consented, 3)
         self.assertEqual(late.unique_people, 2)
-        self.assertEqual(late.linked_to_outcome, 2)
+        self.assertEqual(late.linked_to_outcome, 1)  # The control rating alone is not an action.
         self.assertEqual(late.followup_by_arm['send'].delivery_unconfirmed, 1)
         self.assertEqual(late.followup_by_arm['send'].benefit_missing, 2)
         self.assertEqual(late.followup_by_arm['no_send'].delivery_unconfirmed, 0)

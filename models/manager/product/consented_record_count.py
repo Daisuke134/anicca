@@ -6,8 +6,7 @@ consent withdrawal, so the R-10 count and the benchmark intake can never
 disagree. On top of it this adds only what R-10 asks for:
 
 * per-surface counts over the four v2 surfaces (home, push, chat, poyo_tap);
-* ``linked_to_outcome``: real cases whose outcome is observed (not
-  ``window_open`` / ``delivery_unconfirmed``);
+* ``linked_to_outcome``: real cases with a resolved engagement score;
 * unique pseudonymous person IDs and explicitly conflicting delivery events;
 * unmatched events and distinct person/case pairs without any decision.
   These diagnostics never count toward consented volume or outcomes.
@@ -41,7 +40,6 @@ from models.manager.product.export_cases import WINDOW_SEC, export_journal_cases
 
 R10_FIRST_TARGET = 50
 R10_PASS_TARGET = 100
-_UNOBSERVED = {'window_open', 'delivery_unconfirmed'}
 
 
 @dataclass
@@ -79,6 +77,11 @@ class R10Count:
     def as_dict(self) -> dict:
         d = asdict(self)
         d['passes'] = self.passes
+        d['followup_evidence'] = {
+            'delivery_confirmed': 'client_reported_event',
+            'independent_delivery_verification': 'unmeasured',
+            'manager_verification_scope': 'not_assessed',
+        }
         return d
 
 
@@ -97,7 +100,7 @@ def count_journal(path: str | os.PathLike, now: float | None = None,
         conflicting_decisions=counts['conflicting_decisions'],
         unmatched_events=counts['unmatched_events'],
         unmatched_cases=counts['unmatched_cases'],
-        linked_to_outcome=sum(1 for c in real if c['outcome_status'] not in _UNOBSERVED),
+        linked_to_outcome=sum(1 for c in real if c['proximal_engagement'] is not None),
         excluded={k: v for k, v in counts.items() if k.startswith('excluded_')},
     )
     for c in real:
