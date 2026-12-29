@@ -620,6 +620,8 @@ struct ElderRoomView: View {
         guard let word = ReminderPlanner.openedWord else { return }
         // 一度見せたら消す。残すと、アプリへ戻るたびに同じ文が出る。
         ReminderPlanner.openedWord = nil
+        let away = ReminderPlanner.openedAway
+        ReminderPlanner.openedAway = false
         // 座っている人と、久しぶりに帰ってきた人を、鐘の文で中断しない。
         if case .sit = act { return }
         if case .tasteSit = act { return }
@@ -628,8 +630,7 @@ struct ElderRoomView: View {
         replied = nil
         openedKey = nil
         // 離れていた人は、どの日でも「おかえり」で迎える。
-        if ReminderPlanner.openedAway {
-            ReminderPlanner.openedAway = false
+        if away {
             opened = nil
             act = .back
             return
