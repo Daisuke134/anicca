@@ -150,3 +150,12 @@ def test_requested_budget_includes_late_sends_and_uses_unrounded_timings():
     report = arena.run_paired_ab([text])
     assert report["decision_accuracy"] == 1
     assert report["requested_end_to_end_under_budget"] is None
+
+
+def test_decimal_stage_boundary_and_out_of_range_durations():
+    arena = YouTubeLiveArena()
+    exact = LiveChatWindow("exact", 30, 0.8, 0.2, "Hi", 632.16, True, 1126.12, 241.72)
+    assert exact.effective_end_to_end_ms() == 2000.0
+    assert arena.run_paired_ab([exact])["late_sends_blocked"] == 1
+    oversized = LiveChatWindow("large", 30, 0.8, 0.2, "Hi", 10**1000, True, 1, 1)
+    assert arena.run_paired_ab([oversized])["invalid_timing_blocked"] == 1

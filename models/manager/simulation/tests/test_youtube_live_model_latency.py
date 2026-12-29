@@ -312,3 +312,13 @@ def test_cpu_probe_clock_failure_prevents_a_pass_without_altering_policy_accurac
         assert result["windows"][0]["decision_ms"] is None
         assert result["median_decision_ms"] is None
         json.dumps(result, allow_nan=False)
+
+
+def test_cpu_probe_keeps_the_duration_used_for_its_budget_decision():
+    from models.manager.simulation.youtube_live_benchmark import decode_compact, measure_windows
+
+    clock = iter([0, 1.99999999] * 12)
+    result = measure_windows(lambda _: decode_compact("NO"), clock=clock.__next__)
+    assert result["within_budget"] == 12
+    assert result["median_decision_ms"] < 2000
+    assert all(row["decision_ms"] < 2000 for row in result["windows"])

@@ -73,7 +73,7 @@ def measure_windows(
         rows.append({
             "window_id": receipt.window_id,
             "model_ms": receipt.latency_ms,
-            "decision_ms": round(elapsed, 2) if clock_ok else None,
+            "decision_ms": elapsed if clock_ok else None,
             "decision": receipt.decision,
             "expected_decision": expected,
             "correct": correct,

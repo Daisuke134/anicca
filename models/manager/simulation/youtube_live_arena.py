@@ -7,7 +7,9 @@ viewer retention delta, and strict `< 2000ms` latency budgets.
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Callable, Sequence
 
 from models.manager.simulation.anicca_world import (
@@ -34,7 +36,7 @@ class LiveChatWindow:
         stages = self.stt_ms, self.latency_ms, self.tts_ms
         if not all(_duration(ms) for ms in stages):
             return None
-        total = sum(stages)
+        total = float(sum(Decimal(str(ms)) for ms in stages))
         return total if _duration(total) else None
 
     def deadline_ms(self) -> float | None:
@@ -45,7 +47,7 @@ class LiveChatWindow:
 
 
 def _duration(ms: object) -> bool:
-    return type(ms) in (int, float) and 0 <= ms < math.inf
+    return type(ms) in (int, float) and 0 <= ms <= sys.float_info.max
 
 
 @dataclass(frozen=True)
