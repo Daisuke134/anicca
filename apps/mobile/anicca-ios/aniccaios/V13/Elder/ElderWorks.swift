@@ -434,7 +434,7 @@ struct ElderWorkView: View {
         }
         if seconds >= 30 {
             practised = true
-            ElderRecord.practised(walks ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start)
+            ElderRecord.practised(walks ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: !reachedEnd && !open)
         }
         if listens {
             let marks = self.marks

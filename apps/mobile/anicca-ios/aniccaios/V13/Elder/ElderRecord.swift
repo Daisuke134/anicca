@@ -176,8 +176,9 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。座る・歩くときは実際に始めた時刻を渡す。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil, start: Date = Date()) {
-        V13Analytics.practiced(kind)
+    /// `early` は座る・歩くで目標の長さに届く前に終えたか。計測にそのまま渡す。
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil, start: Date = Date(), early: Bool? = nil) {
+        V13Analytics.practiced(kind, early: early)
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open", "stroll": "walk"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
         remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: minutes) }

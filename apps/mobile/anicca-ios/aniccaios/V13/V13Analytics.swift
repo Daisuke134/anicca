@@ -83,9 +83,16 @@ enum V13Analytics {
     /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
     /// `by` は「気づいた」だけに付ける。自分で開いて押したか、鐘に気づかされて押したか。
-    static func practiced(_ practice: Practice, by: String? = nil) {
-        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice]
-            .merging(by.map { ["by": $0] } ?? [:]) { mine, _ in mine })
+    /// `early` は座る・歩くだけに付ける。目標の長さに届く前に終えたか。
+    /// `utc_offset_minutes` は端末のローカル日で集計するための、その時の時差（分）。
+    static func practiced(_ practice: Practice, by: String? = nil, early: Bool? = nil) {
+        var properties: [String: MixpanelType] = [
+            "flow": flow, "practice": practice.rawValue, "voice": elderVoice,
+            "utc_offset_minutes": TimeZone.current.secondsFromGMT(for: Date()) / 60
+        ]
+        if let by { properties["by"] = by }
+        if let early, practice == .sit || practice == .walk { properties["early"] = early }
+        AnalyticsManager.shared.track(.elderPractice, properties: properties)
     }
 
     /// 音のワークの結果。数と、合図の種類だけ。
