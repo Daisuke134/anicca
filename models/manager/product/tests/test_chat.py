@@ -426,6 +426,9 @@ def test_elder_answer_rules_cover_source_harm_conditions_karma_and_crisis_first(
     system = ChatCompanion.SYSTEM
     assert 'Separate what a teaching source says from your own interpretation' in system
     assert 'never say "many teachers say" or similar without support' in system
+    assert 'attribute only what the supplied source passages support' in system
+    assert 'say you cannot verify the claim and label your own reading' in system
+    assert 'and name the source;' not in system
     assert 'Never promise that an action is harmless or that no harm will follow' in system
     assert 'name at least one real limit, risk, or person who could be hurt' in system
     assert 'say how the answer differs for each: whether the person knew, was deceived, or did not check' in system
