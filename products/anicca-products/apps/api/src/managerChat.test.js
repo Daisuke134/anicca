@@ -245,6 +245,18 @@ it('never counts an interrupted response as HTTP 200', async () => {
   expect(log.mock.calls).toEqual([['{"event":"manager_chat","auth":"guest","result":"aborted"}']]);
 });
 
+it.each(['/api/manager', '/manager'])('never replays a record after a lost response at %s', async prefix => {
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'member-fixture');
+  const auth = 'Bearer ' + signJwtHs256(claims, 'member-fixture');
+  service.mockRejectedValue(new Error('connection lost'));
+  await request(createMinimalRelay()).post(prefix + '/decision-records')
+    .set('Authorization', auth).set('X-Anicca-Record-Scope', 'account-v2')
+    .send({ record_id: 'a'.repeat(64), record: {
+      schema_version: 'v2', event: 'consent_revoked', case_id: 'account-withdrawal', observed_at: 1765300400,
+    } }).expect(503, { error: 'Manager unavailable' });
+  expect(service).toHaveBeenCalledTimes(1);
+});
+
 it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at %s', async prefix => {
   vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
   vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
