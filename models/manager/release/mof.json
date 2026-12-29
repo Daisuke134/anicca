@@ -36,7 +36,8 @@
      ]},
     {"name": "supporting_libraries", "category": "code", "license": "MIT", "path": "models/manager/api/requirements.txt"},
     {"name": "aniccaworld_simulator", "category": "code", "license": "MIT", "path": "models/manager/simulation/anicca_world.py"},
-    {"name": "open_dashboard", "category": "docs", "license": "CC-BY-4.0", "path": "https://aniccaai.com/open/",
-     "note": "Live page is part of the public post; not checked by this gate."}
+    {"name": "open_dashboard", "category": "docs", "license": "CC-BY-4.0", "path": "models/manager/release/open-dashboard.md",
+     "url": "https://aniccaai.com/open/",
+     "note": "Offline snapshot of public aggregates. Verify the live dashboard separately when publishing."}
   ]
 }
