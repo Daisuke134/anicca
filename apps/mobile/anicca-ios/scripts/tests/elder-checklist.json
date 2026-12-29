@@ -77,6 +77,13 @@
   "picture": "41-friend"
  },
  {
+  "scene": "メニュー",
+  "what": "メニューの下からApp Storeの感想を書く画面を開ける",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-write-review",
+  "picture": "42-write-review"
+ },
+ {
   "scene": "はじめて開く",
   "what": "「明日の朝も来ていいかい」と聞いてから、通知の許可",
   "file": "V13/Elder/ElderFirstMinuteView.swift",
@@ -211,9 +218,9 @@
  },
  {
   "scene": "日替わり",
-  "what": "「気づいたら、押す」は、ホームからいつでも始められ、やめるまで続く。音を消した人には震えで呼ぶ",
-  "file": "V13/Elder/ElderRoomView.swift",
-  "proof": "elder-notice",
+  "what": "「気づいたら、押す」は、始めに二分か、やめるまで続けるかを選ぶ。音を消した人には震えで呼ぶ",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "elder-work-until",
   "picture": "05-home"
  },
  {

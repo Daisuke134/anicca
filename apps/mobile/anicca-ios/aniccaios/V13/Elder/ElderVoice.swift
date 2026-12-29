@@ -86,6 +86,8 @@ final class ElderVoice: ObservableObject {
     }
 
     /// 画面を消しても続ける。`onPress` を渡すと、イヤホンのボタンで呼ばれる。
+    var isHolding: Bool { silence?.isPlaying == true }
+
     func hold(title: String = "", onPress: (() -> Void)? = nil) {
         letGo()
         guard Self.isEnabled, let url = Bundle.main.url(forResource: "elder_drop", withExtension: "m4a"),
@@ -100,6 +102,7 @@ final class ElderVoice: ObservableObject {
         sound.volume = 0
         silence = sound
         start(sound)
+        guard isHolding else { letGo(); return }
         if onPress != nil {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = [
                 MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"), MPNowPlayingInfoPropertyPlaybackRate: 1.0]
@@ -135,9 +138,9 @@ final class ElderVoice: ObservableObject {
         }
     }
 
-    func bell() {
+    func bell(soft: Bool = false) {
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-        play("elder_bell")
+        play("elder_bell", volume: soft ? 0.35 : 1)
     }
 
     /// 自分でたたくワンタップの鐘。声の設定が「なし」でも、たたいた人に音とふるえを返す。
@@ -151,9 +154,10 @@ final class ElderVoice: ObservableObject {
 
     func drop() { play("elder_drop") }
 
-    private func play(_ name: String) {
+    private func play(_ name: String, volume: Float = 1) {
         guard Self.isEnabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
               let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        sound.volume = volume
         chime = sound
         start(sound)
     }

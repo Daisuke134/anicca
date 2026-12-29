@@ -16,6 +16,7 @@ struct ElderRoomView: View {
     @EnvironmentObject private var onboarding: OnboardingState
     @Environment(\.scenePhase) private var scenePhase
     @State private var act: Act?
+    @State private var lastScene: String?
     @State private var opened: String?
     @State private var noticed = false
     /// 「もう五分」で同じ瞑想を続ける時、新しい一座として始めるための番号。
@@ -37,7 +38,11 @@ struct ElderRoomView: View {
         }
         .environmentObject(record)
         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: act)
-        .onAppear { arrive(scenePhase) }
+        .onAppear {
+            arrive(scenePhase)
+            countScene()
+        }
+        .onChange(of: act) { _ in countScene() }
         .onChange(of: onboarding.sevenDropsRequested) { requested in
             if requested { openSevenDrops() }
         }
@@ -94,7 +99,8 @@ struct ElderRoomView: View {
         let fitted = ElderPath.sit(usual, menu: ElderPath.menuSermon(record.memory, on: today), days: record.memory.sitDays, level: record.memory.level, hour: hour)
         let planned = ElderPath.sit(fitted, planned: ElderPath.planned(record.memory, on: ElderRecord.dayKey(), lang: L10n.lang)?.sit, hour: hour)
         return ElderPath.variety(planned, days: record.memory.sitDays, hour: hour,
-                                 sound: ElderVoice.isEnabled && !UIAccessibility.isVoiceOverRunning, hard: record.memory.hardDay == ElderRecord.dayKey())
+                                 sound: ElderVoice.isEnabled && !UIAccessibility.isVoiceOverRunning, hard: record.memory.hardDay == ElderRecord.dayKey(),
+                                 recent: record.memory.recent ?? [])
     }
 
     /// 今日の説法。AIの長老が考えた話があれば、それ。
@@ -114,6 +120,8 @@ struct ElderRoomView: View {
         case .sermon: return "home.morning"
         case .mirror: return "home.evening"
         case .night: return ElderPath.nightLine(record.memory.worry)
+        // 今日の分が終わるのは、朝か昼。夜ではないので「閉じて休みなさい」とは言わず、下の「歩く」に合わせる。
+        case .done: return "home.walk"
         default: return "home." + offer.rawValue
         }
     }
@@ -143,8 +151,6 @@ struct ElderRoomView: View {
                 HStack(spacing: AstryxTokens.space.s2) {
                     Button { act = .jar(dropping: false) } label: { Label(jarLabel, systemImage: "drop.fill") }
                         .accessibilityIdentifier("elder-jar")
-                    Button(ui("t.notice")) { act = .sit(openNotice) }
-                        .accessibilityIdentifier("elder-notice")
                     Button(ui("hardnow")) { act = .hard }
                         .accessibilityIdentifier("elder-hard")
                 }
@@ -189,9 +195,6 @@ struct ElderRoomView: View {
         guard days > 0 else { return ui("jar") }
         return "\(ui("jar")) \(days)\(L10n.lang == "ja" ? "日" : "")"
     }
-
-    /// 長さを決めず、やめるまで続ける。
-    private var openNotice: ElderPath.Sit { .init(kind: "notice", minutes: 0, full: 0) }
 
     private var topBar: some View {
         HStack(spacing: AstryxTokens.space.s2) {
@@ -254,6 +257,42 @@ struct ElderRoomView: View {
     }
 
     // MARK: 場面
+
+    /// 同じ場面が続く時は1回だけ数える。ホームは `act` が nil の時なので、現れる時も数える。
+    private func countScene() {
+        guard let name = Self.scene(act), name != lastScene else { return }
+        lastScene = name
+        V13Analytics.scene(name)
+    }
+
+    /// 計測に出す場面の名前。関連する値（話の文や計画）は出さない。
+    private static func scene(_ act: Act?) -> String? {
+        guard let act else { return "room.home" }
+        switch act {
+        case .first: return "room.first"
+        case .back: return "room.back"
+        case .hundred: return "room.hundred"
+        case .vessels: return "room.vessels"
+        case .place: return "room.place"
+        case .ten: return "room.ten"
+        case .stay: return "room.stay"
+        case .joined: return "room.joined"
+        case .path: return "room.path"
+        case .month: return "room.month"
+        case .times: return "room.times"
+        case .renew: return "room.renew"
+        // 端末内の振り返りや、回答から進む支えの画面は通常の利用計測に出さない。
+        case .relief, .hard: return nil
+        case .sermon, .told: return "room.sermon"
+        case .sit(let plan), .tasteSit(let plan): return "room.sit." + plan.kind
+        case .deed: return "room.deed"
+        case .mirror: return "room.mirror"
+        case .jar: return "room.jar"
+        case .learned: return "room.learned"
+        case .taste: return "room.taste"
+        case .tasteAfter: return "room.taste_after"
+        }
+    }
 
     @ViewBuilder private func stage(_ act: Act) -> some View {
         switch act {

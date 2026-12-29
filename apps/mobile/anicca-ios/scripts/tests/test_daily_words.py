@@ -123,9 +123,12 @@ precondition(words.allSatisfy { $0.text == $0.ja })
         self.assertNotIn("ElderScript.lines[", (V13 / "OnboardingState.swift").read_text())
 
     def test_the_last_call_neither_hurries_nor_speaks_of_losing(self):
-        row = next(r for r in json.loads((V13 / "Elder/elder-script.json").read_text()) if r["id"] == "ui.push.last")
-        self.assertNotRegex(row["ja"], r"失|なくな|途切|切れ|消え|まだ間に合|急|今すぐ|連続|日目|！")
-        self.assertNotRegex(row["en"], r"(?i)streak|lose|lost|miss|hurry|last chance|before it|row|!")
+        rows = [next(r for r in json.loads((V13 / "Elder/elder-script.json").read_text()) if r["id"] == "ui.push.last")]
+        rows += json.loads((V13 / "Elder/last-call.json").read_text())
+        for row in rows:
+            with self.subTest(line=row["id"]):
+                self.assertNotRegex(row["ja"], r"失|なくな|途切|切れ|消え|まだ間に合|急|今すぐ|連続|日目|！")
+                self.assertNotRegex(row["en"], r"(?i)streak|lose|lost|miss|hurry|last chance|before it|row|!")
 
     def test_the_elder_decides_and_nothing_is_left_to_choose(self):
         self.assertNotIn("v13-daily-theme-", self.swift)

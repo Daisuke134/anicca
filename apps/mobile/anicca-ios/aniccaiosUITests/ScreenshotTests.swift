@@ -370,6 +370,9 @@ final class OfflineScreensTests: XCTestCase {
         reveal(element("v13-daily-close"))
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
+        reveal(element("v13-menu-write-review"))
+        XCTAssertTrue(element("v13-menu-write-review").exists, "The App Store review link is missing from the menu.")
+        shot("42-write-review")
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
@@ -412,13 +415,19 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
         tap("elder-close")
 
-        // The noticing work starts from the menu at any time.
+        // The noticing work starts from the menu at any time: two minutes, or until I stop.
         tap("elder-menu")
         reveal(element("v13-menu-notice"))
         tap("v13-menu-notice")
-        XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
-        tap("elder-work-later")
-        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
+        XCTAssertTrue(element("elder-work-two").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
+        XCTAssertTrue(element("elder-work-until").exists, "The noticing work cannot be kept going until I stop.")
+        tap("elder-work-until")
+        XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "Until I stop did not start.")
+        tap("elder-work-stop")
+        XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "A manual stop needs an ending.")
+        XCTAssertFalse(element("elder-work-stay").exists, "An open exercise can't offer an extension.")
+        tap("elder-work-done")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Finishing the menu exercise did not lead home.")
 
         // The bell to strike by hand opens after the menu has closed. The first strike of a day offers one minute.
         tap("elder-menu")
@@ -460,7 +469,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-begin"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-begin"), ("84-gong", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-begin"), ("84-gong", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -480,7 +489,7 @@ final class OfflineScreensTests: XCTestCase {
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
-                tap("elder-work-begin")
+                tap(scene == "notice" ? "elder-work-two" : "elder-work-begin")
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
                 RunLoop.current.run(until: Date().addingTimeInterval(3))
                 tap("elder-work-tap")
@@ -491,6 +500,9 @@ final class OfflineScreensTests: XCTestCase {
                     tap("elder-drift-foggy")
                 }
                 XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
+                if scene == "notice" {
+                    XCTAssertFalse(element("elder-work-stay").exists, "An early stop is not two minutes.")
+                }
                 shot(end)
             }
             if scene == "seven" {
@@ -516,7 +528,7 @@ final class OfflineScreensTests: XCTestCase {
             if scene == "times" {
                 XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
                 tap("elder-times-later")
-                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
+                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Finishing the menu exercise did not lead home.")
             }
             if scene == "reliefskip" {
                 tap("elder-relief-skip")
