@@ -39,7 +39,7 @@ PACKAGE_FILES = sorted([LICENSE.name, *RUNTIME_FILES, *ICONS.values()])
 
 REMOTE_CODE_PATTERNS = [
     (re.compile(r"""(?:src|href)\s*=\s*["']https?://"""), "remote <script>/<link> reference"),
-    (re.compile(r"""\bfetch\s*\(\s*["']https?://"""), "fetch() to a remote URL"),
+    (re.compile(r"\b(?:fetch|sendBeacon|XMLHttpRequest|WebSocket|EventSource)\s*\("), "network request API"),
     (re.compile(r"""\bimport\s*\(\s*["']https?://"""), "dynamic import of a remote module"),
     (re.compile(r"""(?:XMLHttpRequest|WebSocket)\s*\(\s*["']wss?://|https?://"""), "network object to a remote URL"),
     (re.compile(r"""\beval\s*\("""), "eval() (disallowed by MV3 CSP)"),

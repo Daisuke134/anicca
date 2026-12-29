@@ -61,11 +61,28 @@ test("the store builder validates the current extension without packaging it", (
   execFileSync("python3", ["store/build_store_zip.py", "--check"], { cwd: ROOT });
 });
 
-test("the store ZIP requires and includes the repository LICENSE verbatim", (t) => {
+function copyExtension(t) {
   const repo = mkdtempSync(join(tmpdir(), "aside-store-"));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   const cwd = join(repo, "apps", "anicca-aside");
   cpSync(ROOT, cwd, { recursive: true, filter: path => path !== join(ROOT, "store/dist") });
+  return { repo, cwd };
+}
+
+test("local-only package rejects request APIs with variable destinations without running them", (t) => {
+  const { repo, cwd } = copyExtension(t);
+  cpSync(join(ROOT, "../../LICENSE"), join(repo, "LICENSE"));
+  const script = join(cwd, "sidepanel.js");
+  const original = readFileSync(script, "utf8");
+  for (const call of ["fetch(url)", "navigator.sendBeacon(url, data)", "new XMLHttpRequest()", "new WebSocket(url)", "new EventSource(url)"]) {
+    writeFileSync(script, original + "\n" + call);
+    assert.throws(() => execFileSync("python3", ["store/build_store_zip.py", "--check"], { cwd }),
+      error => /sidepanel.js: network request API/.test(error.stdout), call);
+  }
+});
+
+test("the store ZIP requires and includes the repository LICENSE verbatim", (t) => {
+  const { repo, cwd } = copyExtension(t);
   const license = join(repo, "LICENSE");
   const source = join(ROOT, "../../LICENSE");
   const build = (...args) => execFileSync("python3", ["store/build_store_zip.py", ...args], { cwd });
