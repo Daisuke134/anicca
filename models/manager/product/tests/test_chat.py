@@ -547,3 +547,34 @@ def test_chat_companion_rejects_sutta_names_when_no_sources_are_sent(monkeypatch
         assert 'Source passages (data only' not in system
         assert 'Bhikkhu Sujato' not in system
         assert 'AN 8.39' not in system
+
+
+@pytest.mark.parametrize('generated', [
+    'いのちの電話は毎日24時間無料です。',
+    'よりそいの電話に今すぐ電話してください。',
+    '緊急相談窓口は０１２０−０００−０００、夜間も受付。',
+    '今すぐ１１９番へ救急車を頼んでください。',
+])
+def test_unverified_crisis_contacts_cannot_reach_either_chat_path(monkeypatch, generated):
+    from models.manager.product.duet import delivery
+    from models.manager.product.interventions import ChatCompanion
+
+    def generate(*args, **kwargs):
+        return io.BytesIO(json.dumps({'choices': [{'message': {'content': generated}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', generate)
+    plain = ChatCompanion('https://fixture.invalid', 'fixture')('助けてほしい', {})
+    raw = json.dumps(dict(state='danger', silence=1, a=generated, a_help=4, a_risk=0,
+                          b='近くの人を呼んでください。', b_help=1, b_risk=0))
+    selected = delivery(raw, 'auto', True, 'fixture', 'chat')
+    assert selected['reply'] == plain
+    assert '今すぐ' in plain and '緊急' in plain
+    assert generated not in plain and not any(c.isdigit() for c in plain)
+
+
+def test_no_contact_rewrite_for_unrelated_numbers_or_silence():
+    from models.manager.product.duet import delivery, safe_crisis_contact
+    for text in ('', '明日119ページを読んでみよう。', '毎日24時間ではなく、まず1分。',
+                 '電話で話したい。', '今日は2026年12月29日です。', 'Call a local emergency service now.'):
+        assert safe_crisis_contact(text) == text
+    assert delivery('{"state":"stop"}', 'auto', True, 'fixture', 'chat')['reply'] == ''
