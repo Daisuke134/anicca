@@ -19,3 +19,11 @@
 "paywall_b_restore_empty" = "이 Apple 계정에는 구매 내역이 없습니다. 다른 계정으로 구매했다면 그 계정으로 로그인해 주세요.";
 "paywall_b_restore_failed" = "구매를 복원하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";
 "common_close" = "닫기";
+"paywall_primer_title" = "아니짜와 이야기할 준비가 되었어요";
+"paywall_primer_subtitle" = "짧은 질문, 아니짜와의 대화, 작은 매일의 목표.";
+"paywall_primer_feature1" = "짧은 질문으로 아니짜가 당신을 알아갑니다";
+"paywall_primer_feature2" = "아니짜와 이야기하고, 작은 매일의 목표를 세워요";
+"paywall_primer_feature3" = "언제든지 취소 가능";
+"common_continue" = "계속하기";
+"onboarding_rating_title" = "아니짜는\n마음에 드시나요?";
+"rating_cta" = "아니짜 평가하기";

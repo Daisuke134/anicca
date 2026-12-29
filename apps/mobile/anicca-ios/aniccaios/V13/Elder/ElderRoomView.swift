@@ -867,7 +867,9 @@ extension ElderPlan {
                   "二本目は、心があとから足す、嘆きや悲しみです。", "今日、仕事でちくっとしたら、息をひとつして「これは一本目」と、そっと気づいてみませんか。"]
         let en = ["Someone was struck by an arrow.", "It hurt, and then a second arrow came.", "The first arrow is the pain itself.",
                   "The second is the grief the heart adds.", "Today, when something stings at work, take one breath and notice: this is the first arrow."]
-        return ElderPlan(teaching: "arrows", source: "SN 36.6", bells: [.init(minute: 1290, text: "")], sermon: L10n.lang == "ja" ? ja : en,
+        let ko = ["어떤 사람에게 화살이 한 대 박혔습니다.", "그것만으로도 아픈데, 곧 두 번째 화살이 날아와 박힙니다.", "첫 번째 화살은 아픔 그 자체입니다.",
+                  "두 번째 화살은 마음이 뒤늦게 덧붙이는 한탄과 슬픔입니다.", "오늘 일하다가 마음이 따끔하면, 숨을 한 번 쉬고 ‘이건 첫 번째 화살이구나’ 하고 가만히 알아차려 보지 않겠어요?"]
+        return ElderPlan(teaching: "arrows", source: "SN 36.6", bells: [.init(minute: 1290, text: "")], sermon: L10n.lang == "ja" ? ja : L10n.lang == "ko" ? ko : en,
                          sit: .init(kind: "breath", minutes: 5), model: "")
     }
 }

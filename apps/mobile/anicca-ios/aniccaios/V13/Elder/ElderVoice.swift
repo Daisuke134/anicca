@@ -39,7 +39,7 @@ final class ElderVoice: ObservableObject {
     }
 
     nonisolated static func reading(_ text: String) -> Double {
-        max(3, 1.6 + Double(text.count) * (L10n.lang == "ja" ? 0.15 : 0.07))
+        max(3, 1.6 + Double(text.count) * ((L10n.lang == "ja" || L10n.lang == "ko") ? 0.15 : 0.07))
     }
 
     /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
@@ -108,7 +108,7 @@ final class ElderVoice: ObservableObject {
         guard isHolding else { letGo(); return }
         if onPress != nil {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = [
-                MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"), MPNowPlayingInfoPropertyPlaybackRate: 1.0]
+                MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca", ko: "아니짜"), MPNowPlayingInfoPropertyPlaybackRate: 1.0]
         }
     }
 
@@ -341,7 +341,7 @@ final class ElderSitting: ObservableObject {
     private func announce() {
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: ElderScript.ui("t." + kind),
-            MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"),
+            MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca", ko: "아니짜"),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
             MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0
         ]

@@ -2601,7 +2601,7 @@
   "fr": "Écouter",
   "de": "Anhören",
   "pt-BR": "Ouvir",
-  "ko": "법문 읽기"
+  "ko": "법문 듣기"
  },
  {
   "id": "ui.again",
@@ -4665,7 +4665,7 @@
   "fr": "Commencer avec la voix et la cloche",
   "de": "Mit Stimme und Glocke beginnen",
   "pt-BR": "Começar com voz e sino",
-  "ko": "종소리와 함께 시작"
+  "ko": "목소리와 종소리로 시작"
  },
  {
   "id": "ui.start.quiet",

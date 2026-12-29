@@ -29,14 +29,14 @@ struct InterviewView: View {
             answeredGauge
             Spacer()
             if done {
-                Text(L10n.t("ありがとう!教えてくれたこと、ちゃんと覚えたよ", "Thanks! I've remembered what you told me"))
+                Text(L10n.t("ありがとう!教えてくれたこと、ちゃんと覚えたよ", "Thanks! I've remembered what you told me", ko: "고마워요! 알려 준 것, 잘 기억했어요."))
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 24)
                 // ツインの学習の見える化 (本人指示 12/9 23:27): 今回覚えた項目数と、サーバー保存の読み戻し結果
                 if saveOK {
-                    Text(verifiedStats ?? L10n.t("ツインを更新したよ", "Your twin is updated"))
+                    Text(verifiedStats ?? L10n.t("ツインを更新したよ", "Your twin is updated", ko: "트윈을 업데이트했어요."))
                         .font(.subheadline)
                         .foregroundStyle(Theme.green)
                         .multilineTextAlignment(.center)
@@ -44,7 +44,7 @@ struct InterviewView: View {
                         .padding(.top, 10)
                         .accessibilityIdentifier("v13-iv-save-ok")
                 } else {
-                    Text(L10n.t("この端末には保存したよ。サーバーへの同期に失敗したから、あとで自動で送り直すよ", "Saved on this device. Server sync failed - I'll retry automatically later"))
+                    Text(L10n.t("この端末には保存したよ。サーバーへの同期に失敗したから、あとで自動で送り直すよ", "Saved on this device. Server sync failed - I'll retry automatically later", ko: "이 기기에 저장했어요. 서버 동기화에 실패해서 나중에 자동으로 다시 보낼게요."))
                         .font(.subheadline)
                         .foregroundStyle(Theme.accent)
                         .multilineTextAlignment(.center)
@@ -104,7 +104,7 @@ struct InterviewView: View {
                     .foregroundStyle(Theme.ink)
                     .animation(.spring(response: 0.4, dampingFraction: 0.75), value: milestone.level)
                 Spacer()
-                Text("\(L10n.t6(ja: "答えた質問", en: "Questions answered", es: "Preguntas respondidas", fr: "Questions répondues", de: "Beantwortete Fragen", ptBR: "Perguntas respondidas")) \(answered)/\(total)")
+                Text("\(L10n.t6(ko: "답한 질문", ja: "答えた質問", en: "Questions answered", es: "Preguntas respondidas", fr: "Questions répondues", de: "Beantwortete Fragen", ptBR: "Perguntas respondidas")) \(answered)/\(total)")
                     .font(.caption.bold().monospacedDigit())
                     .foregroundStyle(Theme.green)
                     .contentTransition(.numericText())
@@ -140,7 +140,7 @@ struct InterviewView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(L10n.t6(
+                .accessibilityLabel(Text(L10n.t6(ko: "면담 닫기",
                     ja: "面談を閉じる", en: "Close interview", es: "Cerrar entrevista",
                     fr: "Fermer l’entretien", de: "Gespräch schließen", ptBR: "Fechar entrevista"
                 )))
@@ -149,7 +149,7 @@ struct InterviewView: View {
             ProgressView(value: Double(min(index, questions.count)), total: Double(max(questions.count, 1)))
                 .tint(Theme.green)
                 .accessibilityIdentifier("v13-iv-progress")
-            Text(L10n.t("面談", "Interview"))
+            Text(L10n.t("面談", "Interview", ko: "면담"))
                 .font(.subheadline.bold())
                 .foregroundStyle(Theme.grey)
                 .padding(.leading, 8)
@@ -181,7 +181,7 @@ struct InterviewView: View {
             }
             .padding(.horizontal, 24)
         case .free:
-            TextField(L10n.t("ここに書いてね", "Write it here"), text: $freeText, axis: .vertical)
+            TextField(L10n.t("ここに書いてね", "Write it here", ko: "여기에 써 줘"), text: $freeText, axis: .vertical)
                 .lineLimit(3...6)
                 .padding(14)
                 .background(Theme.card)
@@ -196,27 +196,27 @@ struct InterviewView: View {
         VStack(spacing: 10) {
             if done {
                 if !saveOK {
-                    Button(L10n.t(sending ? "同期中..." : "もういちど同期する", sending ? "Syncing..." : "Retry sync")) { retrySync() }
+                    Button(L10n.t(sending ? "同期中..." : "もういちど同期する", sending ? "Syncing..." : "Retry sync", ko: sending ? "동기화 중..." : "다시 동기화하기")) { retrySync() }
                         .buttonStyle(ChunkyButtonStyle())
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .padding(.horizontal, 24)
                         .disabled(sending)
                         .accessibilityIdentifier("v13-iv-retry")
                 }
-                Button(L10n.t("とじる", "Close")) { dismiss() }
+                Button(L10n.t("とじる", "Close", ko: "닫기")) { dismiss() }
                     .buttonStyle(ChunkyButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .padding(.horizontal, 24)
                     .accessibilityIdentifier("v13-iv-close")
             } else if let q = question {
-                Button(L10n.t(index == questions.count - 1 ? "おわり" : "つぎへ", index == questions.count - 1 ? "Done" : "Next")) { advance(q) }
+                Button(L10n.t(index == questions.count - 1 ? "おわり" : "つぎへ", index == questions.count - 1 ? "Done" : "Next", ko: index == questions.count - 1 ? "끝" : "다음")) { advance(q) }
                     .buttonStyle(ChunkyButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .padding(.horizontal, 24)
                     .disabled(!canAdvance(q) || sending)
                     .accessibilityIdentifier("v13-iv-next")
                 if q.skippable {
-                    Button(L10n.t("あとで", "Later")) { skip(q) }
+                    Button(L10n.t("あとで", "Later", ko: "나중에")) { skip(q) }
                         .font(.subheadline)
                         .foregroundStyle(Theme.grey)
                         .accessibilityIdentifier("v13-iv-skip")
@@ -340,9 +340,9 @@ struct InterviewView: View {
         if let rb = await client.fetchTwin() {
             let stats = (rb["stats"] as? [String: Any]) ?? rb
             if let n = stats["memories"] ?? stats["count"] ?? stats["n"] {
-                return (true, L10n.t("ツインを更新したよ (保存確認: \(n)件)", "Twin updated (saved, verified: \(n) memories)"))
+                return (true, L10n.t("ツインを更新したよ (保存確認: \(n)件)", "Twin updated (saved, verified: \(n) memories)", ko: "트윈을 업데이트했어요 (저장 확인: \(n)개)"))
             }
         }
-        return (true, L10n.t("ツインを更新したよ (読み戻しは未確認)", "Twin updated (read-back unverified)"))
+        return (true, L10n.t("ツインを更新したよ (読み戻しは未確認)", "Twin updated (read-back unverified)", ko: "트윈을 업데이트했어요 (다시 읽기 미확인)"))
     }
 }
