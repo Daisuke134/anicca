@@ -34,7 +34,9 @@ It must match both `chat_attempt_started` and `chat_attempt_finished` with
 Silence, failed attempts, unseen replies and restored history produce no delivery.
 This event does not establish consent, reading or benefit.
 
-## V13 料金案内を閉じた操作
+## V13 料金案内での選択と終了
+
+利用者が料金プランをタップした時だけ、既存の `product_selected` に表示中の `flow_id` を付ける。年額などの初期表示は `paywall_disclosure_visible` で確認する。選択と購入開始、購入結果は別々に集計する。
 
 `PaywallFlowContainer` で「無料のまま」または「×」を押した時に、閉じる直前に一度だけ既存の `onboarding_paywall_dismissed_free` を記録する。追加する項目は表示中の `stage`（`entry`、`compare`、`reminder`、`plans`）、操作 `by`（`free`、`close`）、表示イベントと同じ `flow_id` に限る。強制終了、画面の消失、購入、復元からは記録しない。操作の有無から離れた理由や契約状態は推定しない。
 
