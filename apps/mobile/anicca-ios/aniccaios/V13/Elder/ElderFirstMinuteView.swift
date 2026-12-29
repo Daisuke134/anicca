@@ -87,6 +87,7 @@ struct ElderFirstMinuteView: View {
                     // 「うん、来て」と言った人にだけ、通知の許可を聞く。
                     guard !asking else { return }
                     asking = true
+                    if line == "first.promise" { UserDefaults.standard.set(ElderRecord.dayKey(), forKey: ElderBellList.promisedKey) }
                     Task { @MainActor in
                         let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
                         V13Analytics.morningVisit(granted ? "granted" : "denied")

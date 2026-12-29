@@ -31,13 +31,23 @@ struct ElderPlan: Codable { var day, lang: String?; var isFit: Bool { true } }
     static func load(for owner: String?) -> Self { Mock.memory }
     func asksPlan(on day: String) -> Bool { lots && !hard && day != planAsked }
 }
-enum V13Analytics { static func planned(_ plan: ElderPlan, practiceDays: Int) {} }
+enum PracticeLog { static let changed = Notification.Name("practice") }
+@MainActor enum NotificationCenter {
+    static let `default` = NotificationCenterBridge()
+    struct NotificationCenterBridge {
+        @MainActor func post(name: Notification.Name, object: Any?) {
+            precondition(name == PracticeLog.changed && Mock.memory.plan != nil && Mock.received)
+            Mock.refreshes += 1
+        }
+    }
+}
+@MainActor enum V13Analytics { static func planned(_ plan: ElderPlan, practiceDays: Int) { Mock.received = true } }
 enum ReminderPlanner { static func scheduleNextDays() {} }
 
 @MainActor enum Mock {
     static var owner = "one", day = "2026-12-29"
     static var memory = ElderMemory()
-    static var at = "", sends = 0
+    static var at = "", sends = 0, refreshes = 0, received = false
     static func change(_ when: String) {
         if at == when + "-owner" { owner = "two" }
         if at == when + "-revoked" { memory.lots = false }
@@ -85,14 +95,14 @@ enum ReminderPlanner { static func scheduleNextDays() {} }
             Mock.day = "2026-12-29"
             Mock.memory = ElderMemory()
             DailyWordPlan.current = nil
-            Mock.sends = 0
+            Mock.sends = 0; Mock.refreshes = 0; Mock.received = false
             Mock.at = change
             ElderRecord.askPlan()
             Mock.change("task")
             while ElderRecord.asking { await Task.yield() }
-            if Mock.sends != count || (Mock.memory.plan != nil) != saved ||
+            if Mock.refreshes != (saved ? 1 : 0) || Mock.sends != count || (Mock.memory.plan != nil) != saved ||
                     (Mock.memory.planAsked != nil) != saved {
-                failures.append("\(change) sent=\(Mock.sends) saved=\(Mock.memory.plan != nil)")
+                failures.append("\(change) refreshes=\(Mock.refreshes) sent=\(Mock.sends) saved=\(Mock.memory.plan != nil)")
             }
         }
         await check("normal", 1, true)

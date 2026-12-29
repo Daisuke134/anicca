@@ -20,9 +20,12 @@ tags: [e2e-gate]
 - assertNotVisible: { id: "v13-menu-share" }
 - scrollUntilVisible:
     element:
-      id: "v13-menu-voice"
+      id: "v13-menu-about"
     direction: DOWN
     timeout: 90000
+- tapOn: { id: "v13-menu-about", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "v13-menu-voice" }, timeout: 5000 }
+- tapOn: { id: "v13-menu-back", retryTapIfNoChange: false }
 - assertNotVisible: { id: "v13-research-consent" }
 - tapOn: { id: "v13-menu-close", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "elder-main" }, timeout: 5000 }

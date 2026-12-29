@@ -80,12 +80,30 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderScene, properties: ["flow": flow, "scene": name])
     }
 
+    typealias SitResult = (exposure: ElderPlan.Exposure, practiceID: UUID, interrupted: Bool)
+
+    static func started(_ sit: ElderPath.Sit, exposure: ElderPlan.Exposure) -> UUID {
+        let id = UUID()
+        AnalyticsManager.shared.track(.elderScene, properties: [
+            "flow": flow, "scene": "room.sit." + sit.kind, "plan_id": exposure.planID,
+            "exposure_id": exposure.id.uuidString, "practice_id": id.uuidString, "choice": exposure.choice(sit)
+        ])
+        return id
+    }
+
     /// どの修行をしたかを数える。
     enum Practice: String { case sermon, aware, sit, walk, deed, mirror }
     /// `by` は「気づいた」だけに付ける。自分で開いて押したか、鐘に気づかされて押したか。
-    static func practiced(_ practice: Practice, by: String? = nil) {
-        AnalyticsManager.shared.track(.elderPractice, properties: ["flow": flow, "practice": practice.rawValue, "voice": elderVoice]
-            .merging(by.map { ["by": $0] } ?? [:]) { mine, _ in mine })
+    static func practiced(_ practice: Practice, by: String? = nil, result: SitResult? = nil) {
+        var properties: [String: MixpanelType] = ["flow": flow, "practice": practice.rawValue, "voice": elderVoice]
+        properties["by"] = by
+        if let (shown, id, interrupted) = result {
+            properties["plan_id"] = shown.planID
+            properties["exposure_id"] = shown.id.uuidString
+            properties["practice_id"] = id.uuidString
+            properties["outcome"] = interrupted ? "interrupted" : "completed"
+        }
+        AnalyticsManager.shared.track(.elderPractice, properties: properties)
     }
 
     /// 音のワークの結果。数と、合図の種類だけ。
@@ -105,9 +123,14 @@ enum V13Analytics {
     }
 
     /// 長老がホームで何をすすめたか。`elder_practice` と並べると、すすめた言葉で人が本当に動いた割合がわかる。
-    /// すすめの種類と、声か字かだけを送る。
-    static func offered(_ offer: String, textOnly: Bool = false) {
-        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
+    /// 当日の提案そのものを見せた時だけ、受信した計画の番号と今回の表示の番号を付ける。
+    static func offered(_ offer: String, textOnly: Bool = false, exposure: ElderPlan.Exposure? = nil) {
+        var properties: [String: MixpanelType] = ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice]
+        if let exposure {
+            properties["plan_id"] = exposure.planID
+            properties["exposure_id"] = exposure.id.uuidString
+        }
+        AnalyticsManager.shared.track(.elderOffer, properties: properties)
     }
 
     /// 「友だちに見せる」を押した。共有画面の表示と操作の完了は別に数える。
@@ -152,12 +175,14 @@ enum V13Analytics {
         ].merging(lot(call.lot)) { mine, _ in mine })
     }
 
-    /// AIの長老の計画が届いた。話の札、鐘の数、座る種類と長さ、AIの名前だけ。書かれた文は送らない。
+    /// AIの長老の計画が届いた。計画の番号、話の札、鐘の数、座る種類と長さ、AIの名前。書かれた文は送らない。
     static func planned(_ plan: ElderPlan, practiceDays: Int) {
-        AnalyticsManager.shared.track(.elderPlan, properties: [
+        var properties: [String: MixpanelType] = [
             "flow": flow, "teaching": plan.teaching, "bells": plan.bells.count, "sit": plan.sit.kind, "minutes": plan.sit.minutes,
             "model": plan.model, "practice_days": practiceDays
-        ])
+        ]
+        properties["plan_id"] = plan.planID
+        AnalyticsManager.shared.track(.elderPlan, properties: properties)
     }
 
     /// くじの番号、鳴らしたか、鳴る確率。まかせていない人の鐘には、つかない。

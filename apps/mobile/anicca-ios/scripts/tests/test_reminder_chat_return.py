@@ -120,7 +120,8 @@ MainActor.assumeIsolated {
         branch = PLANNER[PLANNER.index("    @MainActor static func answerBell("):]
         later = branch[:branch.index("        let minute = calendar.component")] + "    }"
         source = self.planner_fixture().replace("// INSERT_LATER", """
-    enum BellAction { case later }
+    enum BellAction { case later, fewer }
+    @MainActor static func skipNextAway() async {}
     static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
         precondition(abs(fire.timeIntervalSinceNow - 3600) < 10)
         return .init(identifier: evening, trigger: UNCalendarNotificationTrigger(fire: fire))
@@ -182,3 +183,19 @@ await run()
         self.assertLess(opened.index("ReminderPlanner.openedWord = alertBody"), opened.index("post(name: ReminderPlanner.openChat"))
         self.assertIn("QuoteNavigationCoordinator.shared.request", opened)
         self.assertIn(".onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in readOpenedWord() }", room)
+
+    def test_app_open_requires_a_valid_bell_return_or_quote_navigation(self):
+        delegate = (APP / "AppDelegate.swift").read_text()
+        callback = delegate.split("didReceive response: UNNotificationResponse", 1)[1].split("completionHandler()", 1)[0]
+        event = "DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)"
+        before, routed = callback.split("ReminderPlanner.consumeChatReturn(id) {", 1)
+        self.assertIn("NotificationEngagementTracker.captureOpened(", before)
+        self.assertNotIn(event, before)
+        if "var opens: Bool" in PLANNER:
+            self.assertIn("self == .show || self == .back", PLANNER)
+            self.assertIn("UNNotificationDefaultActionIdentifier || action?.opens == true", before)
+        bell, quote = routed.split("} else {", 1)
+        self.assertEqual(bell.count(event), 1)
+        self.assertLess(bell.index(event), bell.index("post(name: ReminderPlanner.openChat"))
+        self.assertEqual(quote.count(event), 1)
+        self.assertIn("QuoteNavigationCoordinator.shared.request", quote)

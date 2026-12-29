@@ -42,7 +42,26 @@ final class AnalyticsManager {
 
     private var verifiedStore: String?
     private var identifiedID: String?
-    private var launchEvents: [(AnalyticsEvent, [String: MixpanelType])]?
+    private var launchEvents: [(AnalyticsEvent, [String: MixpanelType], PlanPermission?)]?
+
+    // Kept in memory only. Never put account or permission metadata in the event.
+    private struct PlanPermission: Equatable {
+        let owner: ChatClient.Owner
+        let generation: UUID
+        let revision: UUID?
+    }
+
+    private static func planPermission(_ properties: [String: MixpanelType]) -> PlanPermission? {
+        guard let owner = ChatClient.currentOwner(), DailyWordPlan.current?.own == nil else { return nil }
+        let memory = ElderMemory.load(for: owner), today = ElderRecord.dayKey()
+        guard let plan = ElderPath.planned(memory, on: today, lang: L10n.lang),
+              plan.isFit, plan.day == today, plan.planID == (properties["plan_id"] as? String) else { return nil }
+        return PlanPermission(owner: owner, generation: AppState.shared.chatGeneration, revision: memory.lotRevision)
+    }
+
+    private static func needsStore(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
+        event == .elderPlan || event == .elderOffer || event == .elderPractice || p["plan_id"] != nil
+    }
 
     static let elderBuildResolved = Notification.Name("anicca.elder.buildResolved")
     private(set) var checkingElderBuild = false
@@ -226,14 +245,23 @@ final class AnalyticsManager {
             (merged["flow_id"] as? String)?.hasPrefix("v13-") == true {
             merged["flow_version"] = "v13"
         }
-        merged["event_id"] = UUID().uuidString
+        // Linked offers and starts reuse their own event ID. Results refer to a different event.
+        let link = event == .elderOffer ? "exposure_id" : event == .elderScene ? "practice_id" : nil
+        merged["event_id"] = link.flatMap { merged[$0] as? String } ?? UUID().uuidString
         merged["event_timestamp"] = Int(Date().timeIntervalSince1970 * 1_000)
+        var permission: PlanPermission?
+        if event == .elderPlan || merged["plan_id"] != nil {
+            guard let current = Self.planPermission(merged) else { return }
+            permission = current
+        }
+        if let count = launchEvents?.count, count >= 32, Self.needsStore(event, merged) { return }
         if let count = launchEvents?.count, count < 32, Self.isLaunchMeasurement(event, merged) {
             // The SDK otherwise records the time of the flush, which can be seconds later.
             merged["time"] = merged["event_timestamp"]
-            launchEvents?.append((event, merged))
+            launchEvents?.append((event, merged, permission))
             return
         }
+        if Self.needsStore(event, merged), merged["app_environment"] as? String == "unknown" { return }
         if event == .elderMilestone, merged["app_environment"] as? String == "unknown" { return }
         Mixpanel.mainInstance().track(event: event.rawValue, properties: merged)
         logger.debug("Tracked event: \(event.rawValue, privacy: .public)")
@@ -248,7 +276,7 @@ final class AnalyticsManager {
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
              .elderShareTapped, .elderSharePresented, .elderShareCompleted,
-             .elderScene, .elderWork, .elderLastCall, .elderLastCallDrawn,
+             .elderPlan, .elderOffer, .elderPractice, .elderScene, .elderWork, .elderLastCall, .elderLastCallDrawn,
              .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
              .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
             return true
@@ -260,7 +288,9 @@ final class AnalyticsManager {
         guard let pending = launchEvents else { return }
         launchEvents = nil
         let store = context
-        for (event, original) in pending {
+        for (event, original, permission) in pending {
+            if Self.needsStore(event, original), store["app_environment"] as? String == "unknown" { continue }
+            if let permission, Self.planPermission(original) != permission { continue }
             var properties = original
             properties["app_environment"] = store["app_environment"]
             properties["validation_sha"] = store["validation_sha"]
