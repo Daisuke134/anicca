@@ -158,3 +158,94 @@ Run `python3 -B -m models.manager.release.release_gate --strict` separately
 to check the [release manifest](../../../../models/manager/release/mof.json).
 A successful replay of these experiments cannot satisfy the independent
 evaluation, artifact integrity or data permission requirements.
+
+## What historical inference scores can establish
+
+On the same ten scripted send cases and ten scripted pass cases, two models
+scored 18/20 with opposite errors. MIMESIS-4B sent twice when it should
+have waited. OSim-8B waited twice when it should have sent. A single
+accuracy number hides the distinction.
+
+The counts below come from the [MIMESIS run](https://github.com/Daisuke134/anicca/actions/runs/48762212263)
+and the [GGUF comparison](https://github.com/Daisuke134/anicca/actions/runs/49195853367).
+Each row uses the same case IDs and expected actions. The second run repeats
+the MIMESIS-4B action and Promptfoo totals. Treat these as repeated checks
+on 20 scripts. No participant outcomes or M4 weights were evaluated.
+
+| Model and recorded setting | Correct send / 10 | Correct pass / 10 | Promptfoo pass / 20 | Both correct action and Promptfoo pass / 20 |
+| --- | ---: | ---: | ---: | ---: |
+| MIMESIS-4B, baseline | 10 | 0 | 0 | 0 |
+| MIMESIS-4B, thinking off | 10 | 8 | 19 | 17 |
+| MIMESIS-4B, thinking off with grammar | 10 | 8 | 19 | 17 |
+| OSim-8B, baseline | 8 | 10 | 20 | 18 |
+| OSim-8B, thinking off | 8 | 10 | 20 | 18 |
+| OSim-8B, thinking off with grammar | 8 | 10 | 20 | 18 |
+
+The first MIMESIS run marked all 20 baseline responses as unstructured.
+The [runner](https://github.com/Daisuke134/anicca/blob/fb92cbc8c350088add33e3a933009d94fc822f1c/models/manager/eval/oss_gguf_runner.py#L213-L224)
+used a [parser](https://github.com/Daisuke134/anicca/blob/fb92cbc8c350088add33e3a933009d94fc822f1c/models/manager/eval/simulator_benchmark.py#L487-L504)
+that can classify visible text as a send even without a valid action object.
+Thus ten matching actions do not establish ten valid decisions. The
+thinking-off setting also switched from chat to a rendered prompt and
+increased the output limit from 128 to 512 tokens. This comparison cannot
+isolate the effect of disabling thinking. Adding a JSON grammar reduced
+unstructured responses from one to zero while the action and quality
+counts stayed unchanged.
+
+The separate ClingingBench leaderboards illustrate another comparison
+limit. The same DeepSeek V4.1 Flash service label scored 60/60 in
+[v2](https://github.com/Daisuke134/anicca/actions/runs/49280664028)
+and 35/36 in [v3](https://github.com/Daisuke134/anicca/actions/runs/49469245345).
+The suite and output settings changed. Neither a regression on paired cases
+nor the identity of the underlying weights follows from those totals.
+
+### Recheck the archived scores
+
+This optional check uses Python 3 and authenticated GitHub CLI read access.
+It fetches small score archives in memory, verifies GitHub's archive
+digests and prints aggregate counts. It never invokes a model. GitHub
+expires workflow artifacts, so the counts above remain the record if the
+archives become unavailable.
+
+```python
+import hashlib, io, json, subprocess, zipfile
+
+def archive(asset):
+    path = f"repos/Daisuke134/anicca/actions/artifacts/{asset}"
+    info = json.loads(subprocess.check_output(["gh", "api", path]))
+    raw = subprocess.check_output(["gh", "api", path + "/zip"])
+    if info["digest"] != "sha256:" + hashlib.sha256(raw).hexdigest():
+        raise ValueError("Archive digest mismatch")
+    return zipfile.ZipFile(io.BytesIO(raw))
+
+reference = None
+for asset in (16511248597, 16709853817, 16710098064):
+    with archive(asset) as files:
+        for name in sorted(files.namelist()):
+            if not name.endswith(".json"):
+                continue
+            report = json.loads(files.read(name))
+            for model, result in report["results"].items():
+                rows = result["case_results"]
+                labels = {r["case_id"]: r["expected_action"] for r in rows}
+                assert len(labels) == len(rows) == result["n_cases_attempted"] == 20
+                reference = reference or labels
+                assert labels == reference
+                assert all(r["action_hit"] == (r["predicted_action"] == r["expected_action"])
+                           for r in rows)
+                hits = [sum(r["action_hit"] and r["expected_action"] == action
+                            for r in rows) for action in ("send", "pass")]
+                print(asset, model, result["ablation"]["label"], *hits,
+                      sum(r["promptfoo_pass"] for r in rows),
+                      sum(r["action_hit"] and r["promptfoo_pass"] for r in rows),
+                      result["latency"]["unstructured_cases"])
+
+for asset in (16748243639, 16846862051):
+    with archive(asset) as files:
+        board = json.loads(files.read("behaviorbench_all_models_leaderboard.json"))
+        entry, = (e for e in board["entries"] if e["model_id"] == "anicca-prod-deepseek-v4.1-flash")
+        n = entry["n_cases"]
+        correct = round(n * entry["action_accuracy"])
+        assert round(correct / n, 4) == entry["action_accuracy"]
+        print(board["suite_id"], correct, n, board["ablation"]["json_grammar_applied"])
+```
