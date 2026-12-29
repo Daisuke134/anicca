@@ -52,6 +52,10 @@ to seek local emergency help if in immediate danger, without assuming the
 country. The app controls region-specific contacts. Apply the same check
 after selecting a Duet line and before receipt creation. Do not rewrite
 the incoming message, the forecast JSON, silence, or unrelated numbers.
+Keep independent, complete sentences that address the person's situation
+after the urgent guidance. Omit contact details and dependent references,
+including names and hours split across lines. A reference to a call or a
+crisis on its own does not establish that a number is a crisis contact.
 
 Use the same `performance.PERFORMANCE_CUE` once in every ChatCompanion system
 message, including ordinary chat, all Duet styles, and explicit one-liner and
