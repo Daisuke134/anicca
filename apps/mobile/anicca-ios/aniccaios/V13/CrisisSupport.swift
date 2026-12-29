@@ -37,7 +37,7 @@ enum CrisisSupport {
                                                 with: " ", options: .regularExpression)
         // 単独の否定と diet などの部分一致を除く。別の危機表現があれば残す。
         let checked = signal.replacingOccurrences(
-            of: #"^(?:i )?(?:don't|do not|never) (?:want to|wanna) die[.!?]*$|(?:want to|wanna) die(?=[a-z])"#,
+            of: #"^(?:i )?(?:don't|do not|never) (?:want to|wanna) die[.!?]*$|(?:want to|wanna) die(?=t(?:s|ing|ed|ary)?\b)"#,
             with: " ", options: .regularExpression)
         return phrases.contains { checked.contains($0) }
     }
