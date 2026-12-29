@@ -142,6 +142,17 @@ class TestEmpiricalSurfaceCalibrator(unittest.TestCase):
             result = load_sns_calibration_ledger('team/twin/calibration-log.jsonl')
         self.assertEqual(len(result), 5)
 
+    def test_early_positive_is_retained_but_waits_for_the_full_window(self):
+        data = """forecast_id,created_at_jst,platform,p_reply_48h,actual_replied_48h,resolved_at_jst
+positive,2026-12-20 09:00,NEAR,0.2,Y,2026-12-21 02:15
+negative,2026-12-20 09:00,NEAR,0.2,N,2026-12-21 02:15
+invalid,2026-12-20 09:00,NEAR,0.2,Y,2026-12-20 09:00
+"""
+        with patch.object(Path, 'open', return_value=StringIO(data)):
+            rows = load_clientwork_forecast_ledger('client.csv')
+        self.assertEqual([(r.record_id, r.y, r.timestamp) for r in rows],
+                         [('positive', 1, '2026-12-22T00:00:00+00:00')])
+
     def test_loaders_and_grounded_society_simulation_end_to_end(self):
         files = {name: '\n'.join(map(json.dumps, values)) for name, values in self.inputs().items()}
         cw_lines = ['forecast_id,created_at_jst,platform,p_reply_48h,actual_replied_48h,resolved_at_jst']

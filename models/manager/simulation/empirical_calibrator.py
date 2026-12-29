@@ -182,11 +182,14 @@ def load_clientwork_forecast_ledger(path: str | Path) -> list[CalibrationObserva
             logged = _utc(row['resolved_at_jst'], jst=True)
         except (KeyError, AttributeError, ValueError, TypeError):
             continue
-        if not 0 <= p <= 1 or logged < decision + timedelta(hours=48) or not row.get('platform'):
+        positive = y in ('y', '1', 'yes', 'true')
+        window_end = decision + timedelta(hours=48)
+        if (not 0 <= p <= 1 or logged <= decision or not row.get('platform')
+                or (not positive and logged < window_end)):
             continue
         observations.append(CalibrationObservation(
-            canonicalize_surface(row['platform']), p, float(y in ('y', '1', 'yes', 'true')),
-            logged.isoformat(), 'clientwork_forecast_ledger', uid, decision.isoformat()))
+            canonicalize_surface(row['platform']), p, float(positive),
+            max(logged, window_end).isoformat(), 'clientwork_forecast_ledger', uid, decision.isoformat()))
     return observations
 
 
