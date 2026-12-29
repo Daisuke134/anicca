@@ -1302,10 +1302,10 @@
 "paywall_trial_timeline_charge" = "Fim do teste — %@ se você não cancelar antes";
 "paywall_trial_timeline_promise" = "Sempre avisaremos você antes de qualquer cobrança.";
 "paywall_b_trial_badge" = "3 DIAS GRÁTIS";
-"paywall_b_retry" = "Recarregar planos";
-"paywall_b_load_failed" = "Não foi possível carregar os planos. Verifique sua conexão e tente novamente.";
+"paywall_b_retry" = "Tentar de novo";
+"paywall_b_load_failed" = "Não consegui ler o preço";
 "paywall_b_purchase_failed" = "Não foi possível concluir a compra. Se você foi cobrado, toque em “Restaurar compras”.";
-"paywall_b_restore_empty" = "Nenhuma compra ativa para restaurar.";
+"paywall_b_restore_empty" = "Nenhuma compra nesta Conta Apple. Se você comprou com outra, entre com ela.";
 "paywall_b_restore_failed" = "Não foi possível restaurar as compras. Verifique sua conexão e tente novamente.";
 "paywall_b_lifetime_badge" = "ÚNICO";
 "paywall_b_per_lifetime" = " · pagamento único";
@@ -1327,7 +1327,7 @@
 "paywall_b_feature_personalized" = "A Anicca aprende você com perguntas curtas";
 "paywall_b_feature_nudges" = "Pequenas metas do dia";
 "paywall_b_subtitle" = "Perguntas curtas e pequenas metas do dia";
-"paywall_b_title" = "Continuar com o ancião";
+"paywall_b_title" = "Sentar mais fundo";
 "paywall_plan_cta_trial" = "Começar grátis";
 "paywall_plan_cta_no_trial" = "Começar jornada";
 "paywall_plan_trust_trial" = "3 dias grátis, depois %@. Cancele quando quiser.";
