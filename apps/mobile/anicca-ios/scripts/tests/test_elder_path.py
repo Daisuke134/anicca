@@ -10,8 +10,8 @@ from pathlib import Path
 APP = Path(__file__).resolve().parents[2]
 V13 = APP / "aniccaios/V13"
 SCRIPT = V13 / "Elder/elder-script.json"
-VOICE_LANGS = ("ja", "en", "es", "fr", "de", "pt-BR")
-TEXT_LANGS = (*VOICE_LANGS, "ko")
+VOICE_LANGS = ("ja", "en", "es", "fr", "de", "pt-BR", "ko")
+TEXT_LANGS = VOICE_LANGS
 
 HARNESS = r'''
 import Foundation

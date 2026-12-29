@@ -280,7 +280,7 @@ final class OfflineScreensTests: XCTestCase {
         "fr": ("fr_FR", "Inspire", "Et expire", "Écouter", "jours de suite"),
         "de": ("de_DE", "Einatmen", "Und ausatmen", "Anhören", "Tage in Folge"),
         "pt-BR": ("pt_BR", "Inspire", "E solte o ar", "Ouvir", "dias seguidos"),
-        "ko": ("ko_KR", "들이쉬고", "내쉬고", "법문 읽기", "일 이어진 수행"),
+        "ko": ("ko_KR", "들이쉬고", "내쉬고", "법문 듣기", "일 이어진 수행"),
     ]
 
     @MainActor
