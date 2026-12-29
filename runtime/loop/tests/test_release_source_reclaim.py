@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 import pytest
@@ -9,7 +10,7 @@ import pytest
 from runtime.loop import loop_cleanup
 
 
-def fixture(tmp_path, *, extra_files=0):
+def fixture(tmp_path, *, extra_files=0, extra_name=None):
     repo = tmp_path / "repo"
     repo.mkdir()
     subprocess.run(["git", "init", "-b", "main"], cwd=repo, check=True, capture_output=True)
@@ -22,6 +23,8 @@ def fixture(tmp_path, *, extra_files=0):
              "bin/credentials.py": b"keep credential", "bin/changed.py": b"original"}
     for index in range(extra_files):
         files[f"bin/bulk-{index:04d}.py"] = f"print({index})\n".encode()
+    if extra_name:
+        files[extra_name] = b"extra file"
     for name, data in files.items():
         path = repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -80,6 +83,41 @@ def test_default_file_batch_exceeds_old_256_file_limit(tmp_path):
     result = reclaim(release, repo)
     assert result["removed_files"] == 304
     assert not (release / "bin/bulk-0299.py").exists()
+
+
+def test_each_blob_checked_by_one_git_process(tmp_path, monkeypatch):
+    name = "bin/tab\tnew\nline.py"
+    repo, release, _ = fixture(tmp_path, extra_name=name)
+    popen = subprocess.Popen
+    checks = []
+
+    def count(argv, *args, **kwargs):
+        if "cat-file" in argv:
+            checks.append(argv)
+        return popen(argv, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", count)
+    assert reclaim(release, repo)["removed_files"] == 5
+    assert not (release / name).exists()
+    assert len(checks) == 1
+
+
+@pytest.mark.parametrize("answer", ["", "missing", "wrong blob 33", "tree 33", "blob 99999"])
+def test_bad_blob_reply_stops_before_effect(tmp_path, monkeypatch, answer):
+    repo, release, descriptor = fixture(tmp_path)
+    popen = subprocess.Popen
+
+    def broken(argv, *args, **kwargs):
+        if "cat-file" in argv:
+            script = "import sys; oid=sys.stdin.readline().strip(); print(oid, sys.argv[1])"
+            argv = [sys.executable, "-B", "-c", script, answer]
+        return popen(argv, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "Popen", broken)
+    result = reclaim(release, repo)
+    assert result["removed_files"] == 0
+    assert result["errors"] == 1
+    assert (release / "RELEASE.json").read_bytes() == descriptor
 
 
 def test_byte_or_time_budget_does_not_mark_or_delete(tmp_path):
