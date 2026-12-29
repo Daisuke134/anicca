@@ -36,7 +36,7 @@ enum ElderFirstMinute {
         press(skip)
         // "Yes, come" asks iOS for notifications. The capture never grants them.
         press(wait("elder-notnow", 60))
-        let free = wait("paywall-entry-free")
+        let free = wait("paywall-compare-free")
         seen("path")
         press(free)
     }
@@ -466,7 +466,7 @@ final class OfflineScreensTests: XCTestCase {
             app.launch()
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
-                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
+                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-compare-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
                      ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
@@ -545,11 +545,6 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")
                 shot("56-thirty-days")
             }
-            if scene == "plans" {
-                tap("paywall-entry-continue")
-                XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 10), "The table did not open.")
-                shot("57-compare")
-            }
         }
 
         // Outside the app, the row stands beside the camera while today has no drop.
@@ -596,8 +591,8 @@ final class OfflineScreensTests: XCTestCase {
         // The path to the plans: yearly and monthly are sold, weekly and lifetime are not, and the page can be left without paying.
         app.launchArguments = base + ["-elderScene", "plans"]
         app.launch()
-        XCTAssertTrue(element("paywall-entry-continue").waitForExistence(timeout: 60), "The plans did not open.")
-        tap("paywall-entry-continue")
+        XCTAssertTrue(element("paywall-compare-continue").waitForExistence(timeout: 60), "The plans did not open.")
+        XCTAssertTrue(element("paywall-compare-free").isHittable, "The comparison must allow staying free.")
         tap("paywall-compare-continue")
         let limit = Date().addingTimeInterval(60)
         while !element("paywall-plan-annual").exists, !element("paywall-load-retry").exists, Date() < limit {

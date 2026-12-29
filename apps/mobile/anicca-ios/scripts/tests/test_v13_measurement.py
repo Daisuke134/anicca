@@ -96,7 +96,7 @@ class Measurement(unittest.TestCase):
         self.assertIn("plan.isActive, plan.willRenew", trial[:trial.index("self.init(")])
         self.assertIn("told = await RenewalNotice.registered(for: trial.end)", steps)
         self.assertIn("if begun == nil, PaywallGateVariant.showsCloseButton(", screens)
-        self.assertIn("plansFirst ? .plans : .entry", screens)
+        self.assertIn("plansFirst ? .plans : .compare", screens)
         self.assertIn("trialDays == nil ? .plans : .reminder", screens)
         self.assertEqual(screens.count("dismissPaywall(."), 5)
         body = screens.split("private func dismissPaywall(")[1].split("\n    }")[0]
