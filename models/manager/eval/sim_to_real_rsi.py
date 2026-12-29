@@ -134,13 +134,18 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
         arm = row.get("treatment_assigned")
         status = row.get("outcome_status")
         mature = (
-            arm is False and chosen == "no_send" and status == "control_observed"
+            arm is False and chosen == "no_send" and (
+                status == "control_observed"
+                or (status == "control_unobserved" and prediction_target == "participant_benefit")
+            )
         ) or (
             arm is True and _identifier(chosen) and chosen != "no_send" and status in (
                 "responded_in_window", "engaged_in_window", "skipped_after_delivery",
                 "no_reaction_after_delivery",
             )
         )
+        if prediction_target != "proximal_engagement" and row.get("benefit_conflict"):
+            mature = False
         if prediction_target == "post_exposure_benefit":
             mature = mature and arm is True and row.get("delivery_confirmed") is True
         # Retain invalid entries as ineligible pairs to reject both copies
