@@ -161,7 +161,7 @@ struct PaywallVariantBView: View {
     private var paywallContent: some View {
         VStack(spacing: 12) {
             Text(title)
-                .font(.system(.title2, design: .rounded).weight(.heavy))
+                .font(ElderFont.title)
                 .foregroundStyle(ElderInk.words)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -178,14 +178,14 @@ struct PaywallVariantBView: View {
                              fr: "Gratuit pour toujours : méditation jusqu’à 15 minutes, enseignements, la cloche, bonnes actions, les cinq préceptes, tes notes",
                              de: "Dauerhaft gratis: Meditation bis 15 Minuten, Lehrreden, die Glocke, gute Taten, die fünf Vorsätze, deine Einträge",
                              ptBR: "Grátis para sempre: meditação de até 15 minutos, falas, o sino, boas ações, os cinco preceitos, seus registros"))
-                    .font(.system(.footnote, design: .rounded))
+                    .font(ElderFont.small)
                     .foregroundStyle(ElderInk.words.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("paywall-free-scope")
                 planCards
                 Text(disclosure(for: package))
-                    .font(.system(.footnote, design: .rounded))
+                    .font(ElderFont.small)
                     .foregroundStyle(ElderInk.words)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -421,15 +421,15 @@ struct PaywallVariantBView: View {
         let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.container)
         return VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
             HStack(alignment: .firstTextBaseline) {
-                Text(planLength(for: package)).font(.system(.headline, design: .rounded).weight(.heavy))
+                Text(planLength(for: package)).font(ElderFont.count)
                 Spacer(minLength: AstryxTokens.space.s2)
                 Text(package.localizedPriceString)
-                    .font(.system(.body, design: .rounded).weight(.bold))
+                    .font(ElderFont.label)
                     .accessibilityIdentifier("paywall-billed-amount")
             }
             if let equivalent = monthlyEquivalent(for: package) {
                 Text(equivalent)
-                    .font(.system(.footnote, design: .rounded).weight(.semibold))
+                    .font(ElderFont.small)
                     .foregroundStyle(PaywallLook.glow)
                     .accessibilityIdentifier("paywall-monthly-equivalent")
             }

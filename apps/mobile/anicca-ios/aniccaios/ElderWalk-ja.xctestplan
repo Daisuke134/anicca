@@ -22,7 +22,8 @@
     {
       "parallelizable": false,
       "selectedTests": [
-        "OfflineScreensTests/testScreens()"
+        "OfflineScreensTests/testScreens()",
+        "OfflineScreensTests/testStoreGate()"
       ],
       "target": {
         "containerPath": "container:aniccaios.xcodeproj",

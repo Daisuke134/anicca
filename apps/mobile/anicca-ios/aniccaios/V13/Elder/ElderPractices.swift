@@ -25,8 +25,8 @@ struct ElderSitView: View {
     private var scene: ElderScene { plan.kind == "walk" ? .outdoors : .now }
     private var goesOn: Bool { !early && onMore != nil }
     private var endLine: String {
-        if early { return "sit.early" }
         if plan.kind == "walk" { return "walk.end" }
+        if early { return "sit.early" }
         return goesOn && plan.minutes == 5 ? "sit.more" : "sit.end"
     }
 
@@ -170,7 +170,7 @@ struct ElderMirrorView: View {
             .id(reply)
         } else {
             let id = "mirror.\(name).ask"
-            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : ui("s." + name), steps: index) {
+            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : nil, steps: index) {
                 HStack(spacing: AstryxTokens.space.s2) {
                     Button(ui("kept")) { answer(kept: true) }
                         .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-mirror-kept")
@@ -201,6 +201,8 @@ struct ElderMirrorView: View {
 struct ElderJarView: View {
     @ObservedObject var record: ElderRecord
     let dropping: Bool
+    /// 今日の一滴で、石がとどいた。
+    var stone = false
     let onDone: () -> Void
     @State private var landed = false
     @Environment(\.scenePhase) private var scenePhase
@@ -293,10 +295,13 @@ struct ElderJarView: View {
                           detail: L10n.t6(ko: "물독이 가득 찼구나.", ja: "水がめが、いっぱいになったよ。", en: "Your jar is full.", es: "Tu cántaro está lleno.", fr: "Ta jarre est pleine.", de: "Dein Krug ist voll.", ptBR: "O seu jarro está cheio."), lit: true)
                     .accessibilityIdentifier("elder-jar-seven")
             }
+            if stone, landed {
+                Text(ElderStonesView.arrived).font(ElderFont.words).elderThick().multilineTextAlignment(.center)
+            }
             // 案内が出る日は、棚卸しを休む。長老の言葉が、ボタンの下に隠れないように。
-            if progress.mend == nil, rest == nil, !glad, !weekDeeds.isEmpty { shelf }
+            if progress.mend == nil, rest == nil, !glad, !stone, !weekDeeds.isEmpty { shelf }
         } footer: {
-            Button(ui("next")) {
+            Button(stone && landed ? ElderStonesView.look : ui("next")) {
                 firstDropDay = nil
                 onDone()
             }

@@ -12,6 +12,8 @@ final class ElderVoice: ObservableObject {
 
     private var player: AVAudioPlayer?
     private var chime: AVAudioPlayer?
+    /// しずくの音。鳴っている鐘を切らないように、別に持つ。
+    private var droplet: AVAudioPlayer?
     private var lineID: String?
     /// 画面を消しても、次の声や鐘まで眠らないための、音のない音。
     private var silence: AVAudioPlayer?
@@ -95,7 +97,8 @@ final class ElderVoice: ObservableObject {
         if let onPress {
             let center = MPRemoteCommandCenter.shared()
             commands = [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand].map { command in
-                (command, command.addTarget { _ in Task { @MainActor in onPress() }; return .success })
+                // iOS が別の糸から呼ぶことがあるので、画面の糸に縛らない。
+                (command, command.addTarget { @Sendable _ in Task { @MainActor in onPress() }; return .success })
             }
         }
         sound.numberOfLoops = -1
@@ -152,7 +155,20 @@ final class ElderVoice: ObservableObject {
         start(sound)
     }
 
-    func drop() { play("elder_drop") }
+    func drop() {
+        guard Self.isEnabled, let url = Bundle.main.url(forResource: "elder_drop", withExtension: "m4a"),
+              let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        droplet = sound
+        start(sound)
+    }
+
+    /// 電話や、ほかのアプリの音声入力のあと。止められていた「音のない音」を、もう一度流す。
+    @discardableResult
+    func regain() -> Bool {
+        guard let silence else { return false }
+        start(silence)
+        return isHolding
+    }
 
     private func play(_ name: String, volume: Float = 1) {
         guard Self.isEnabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
@@ -269,8 +285,8 @@ final class ElderSitting: ObservableObject {
             .store(in: &signals)
         let center = MPRemoteCommandCenter.shared()
         commands = [
-            (center.playCommand, center.playCommand.addTarget { [weak self] _ in Task { @MainActor in self?.resume() }; return .success }),
-            (center.pauseCommand, center.pauseCommand.addTarget { [weak self] _ in Task { @MainActor in self?.pause() }; return .success })
+            (center.playCommand, center.playCommand.addTarget { @Sendable [weak self] _ in Task { @MainActor in self?.resume() }; return .success }),
+            (center.pauseCommand, center.pauseCommand.addTarget { @Sendable [weak self] _ in Task { @MainActor in self?.pause() }; return .success })
         ]
     }
 

@@ -365,10 +365,10 @@ func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false, 
     ElderPath.variety(plain, days: days, hour: hour, sound: sound, hard: hard, recent: recent).kind
 }
 check((0..<4).allSatisfy { handed($0) == "breath" }, "the first days are plain sitting")
-check(handed(5) == "stand" && handed(12) == "notice" && handed(19) == "beat" && handed(26) == "walk", "one new thing each week")
+check(handed(5) == "stand" && handed(12) == "notice" && handed(19) == "beat" && handed(26) == "stroll", "one new thing each week")
 check((4..<32).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
 check((4..<32).allSatisfy { handed($0, sound: false) != "beat" }, "without sound no sounding work")
-check(handed(19, sound: false) == "walk", "without sound the week's new thing moves on")
+check(handed(19, sound: false) == "stroll", "without sound the week's new thing moves on")
 check(ElderPath.variety(plain, days: 19, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
 // What one has kept at is shown more often: three times a week, never two days running.
 let keptNotice = (0..<8).map { _ in ElderPlan.Did(minute: 600, kind: "notice", minutes: 2) }
@@ -1259,12 +1259,11 @@ check(ElderPath.move(1, to: 1000, in: [1260, 1290, 1320]) == [1260, 1290, 1320] 
 check(try! JSONDecoder().decode(ElderMemory.self, from: original).sevenSeen == nil, "old memory still opens")
 
 func marks(_ days: Int, _ longest: Int, _ aware: Int) -> [ElderPath.Mark] { ElderPath.marks(practiceDays: days, longest: longest, aware: aware) }
-check(marks(0, 0, 0).isEmpty && ElderPath.nextMark(after: []) == .init(kind: .drop, count: 1), "a new person sees the first one ahead")
+check(marks(0, 0, 0).isEmpty, "a new person has none")
 check(marks(1, 1, 1) == [.init(kind: .drop, count: 1)], "one drop")
 check(marks(20, 14, 9).filter { $0.kind == .row }.map(\.count) == [3, 7, 14], "the longest row counts, even after it broke")
-check(marks(120, 100, 100).count == ElderPath.allMarks.count && ElderPath.nextMark(after: ElderPath.allMarks) == nil, "all of them")
+check(marks(120, 100, 100).count == ElderPath.allMarks.count, "all of them")
 check(ElderPath.allMarks.filter { $0.kind == .row }.map(\.count) == [3, 7, 14, 30, 50, 100], "rows")
-check(ElderPath.nextMark(after: marks(20, 14, 9)) == .init(kind: .aware, count: 10), "one next mark")
 
 let rows = try! JSONDecoder().decode([[String: String]].self, from: data)
 for lang in CommandLine.arguments.dropFirst(3).dropLast() {
@@ -1471,14 +1470,24 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("<string>audio</string>", (APP / "aniccaios/Info.plist").read_text())
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         self.assertIn("phase == .background, !speaksOn { ElderVoice.shared.hush() }", room)
-        self.assertIn("case .sermon, .told: return true", room)
+        self.assertIn("case .sermon, .told, .bedtime: return true", room)
         self.assertIn("carries: made == nil", room)
         works = (V13 / "Elder/ElderWorks.swift").read_text()
         self.assertIn('hold(title: ui("t." + plan.kind))', works)
         # Only the work that calls now and then goes on in a pocket: by sound, never by a buzz iOS would not play.
-        self.assertIn('if $0 == .background, listens || sign == "touch" || !ElderVoice.shared.isHolding { finish() }', works)
+        self.assertIn('if now == .background, cut == nil, listens || sign == "touch" || !ElderVoice.shared.isHolding {', works)
+        leaving = works.split(".onChange(of: scenePhase) { now in", 1)[1].split("AVAudioSession.interruptionNotification", 1)[0]
+        self.assertNotIn("finish(", leaving)
+        # A phone call, or dictating in another app, pauses the work. It must not ring the last bell and end it.
+        pause = works.split("AVAudioSession.interruptionNotification)", 1)[1].split(".onDisappear", 1)[0]
+        self.assertIn("cut = CACurrentMediaTime()", pause)
+        self.assertIn("goBack()", pause)
+        self.assertNotIn("finish()", pause)
+        back = works.split("private func goBack()", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("begun += CACurrentMediaTime() - cut", back)
+        self.assertIn("ElderVoice.shared.regain()", back)
         self.assertIn("silence?.isPlaying == true", (V13 / "Elder/ElderVoice.swift").read_text())
-        finish = works.split("private func finish(reachedEnd: Bool = false)", 1)[1]
+        finish = works.split("private func finish(reachedEnd: Bool = false, quiet: Bool = false)", 1)[1]
         self.assertIn("ElderVoice.shared.letGo()", finish)
         voice = (V13 / "Elder/ElderVoice.swift").read_text()
         let_go = voice.split("func letGo()", 1)[1].split("\n    }", 1)[0]
@@ -1490,7 +1499,7 @@ class ElderPathTests(unittest.TestCase):
         after = room.split("private func afterPractice()", 1)[1].split("\n    }", 1)[0]
         self.assertIn("dropping: first || celebrates", after)
         # Noticing never opens the jar by itself: the next button does, and so does coming back after a tap on the bell.
-        self.assertIn("if celebrates { afterPractice() } else { noticed = false }", room)
+        self.assertIn("if celebrates || !dropped { afterPractice() } else { noticed = false }", room)
         arrive = room.split("private func arrive(", 1)[1]
         self.assertIn("} else if celebrates, memory.hardDay != ElderRecord.dayKey() {\n            afterPractice()", arrive)
 
@@ -1563,7 +1572,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn('accessibilityIdentifier("elder-hard")', home)
         self.assertIn("recent: record.memory.recent ?? []", room)
         intro = works.split("case .intro:", 1)[1].split("case .running:", 1)[0]
-        self.assertIn('if plan.kind == "notice"', intro)
+        self.assertNotIn('begin(spacing', intro)  # the person is never asked how the sounds are spaced
         self.assertIn('Button(ui("twoMinutes")) { begin(pick: 2) }', intro)
         self.assertIn('Button(ui("until")) { begin(pick: 0) }', intro)
         self.assertIn('accessibilityIdentifier("elder-work-two")', intro)
@@ -1590,7 +1599,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("wentOn = true", go_on)
         self.assertIn("night = hour >= 21 || hour < 4", works)
         self.assertIn("ElderVoice.shared.bell(soft: night)", works)
-        self.assertIn("if !night { ElderVoice.shared.bell() }", works)
+        self.assertIn("if !night, !quiet { ElderVoice.shared.bell() }", works)
         self.assertIn("ElderNotices.wait(roll: .random(in: 0...1), night: night)", works)
         self.assertIn("let pace = night ? 2.0 : 1.0", works)
         self.assertIn("plan.workLength(pick: pick, wentOn: wentOn)", works)

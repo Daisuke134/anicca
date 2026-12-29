@@ -715,6 +715,8 @@ struct ElderNotices: Equatable {
     /// 声の合図には v を付ける（33+2100v）。気づかれずに過ぎた合図は 80- か 80-v。
     private(set) var log: [String] = []
     private(set) var returns: [Return] = []
+    /// 合図から押すまでの秒。
+    private(set) var replies: [Double] = []
     private var last = 0.0
     private var call: Double?
     private var voice = false
@@ -751,6 +753,7 @@ struct ElderNotices: Equatable {
         } else {
             called += 1
             if voice { byVoice += 1 }
+            replies.append(second - (call ?? second))
         }
         log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))\(voice ? "v" : "")")
         returns.append(Return(own: mine, after: second - last))
@@ -867,6 +870,12 @@ enum ElderPath {
     static let deedKinds = ["give", "keep", "grow"]
     static let sermons = ["glass", "arrows", "kurabe", "lute", "kotoba", "guest", "kuyami",
                           "rock", "isogi", "raft", "chou", "leaves", "yoru", "mother"]
+
+    /// 寝る前の説法。静かに終わる話だけを、日ごとに順番で。
+    static func bedtime(day: Int) -> String {
+        let quiet = ["yoru", "lute", "chou", "leaves", "mother"]
+        return quiet[((day % quiet.count) + quiet.count) % quiet.count]
+    }
 
     /// 途中の回答を「難しかった」に数えない。5問に答えた日の0は残す。
     static func keptIfComplete(_ answers: [Int: Bool]) -> Int? {
@@ -1066,12 +1075,22 @@ enum ElderPath {
         return usual
     }
 
+    /// よく続いたワークと、いちばん長く続けた分。二分より長く続けた物がなければ nil。
+    static func favorite(_ recent: [ElderPlan.Did]) -> (kind: String, minutes: Int)? {
+        let kinds = ["stand", "notice", "walk", "beat"]
+        var stayed: [String: Int] = [:]
+        for item in recent where kinds.contains(item.kind) { stayed[item.kind, default: 0] += max(0, item.minutes) }
+        guard let top = kinds.max(by: { (stayed[$0] ?? 0) < (stayed[$1] ?? 0) }),
+              let longest = recent.filter({ $0.kind == top }).map(\.minutes).max(), longest > 2 else { return nil }
+        return (top == "walk" ? "stroll" : top, longest)
+    }
+
     private static func varied(_ kind: String, usual: Sit) -> Sit {
         switch kind {
         case "notice": return Sit(kind: "notice", minutes: 2, full: 2)
         case "stand": return Sit(kind: "stand", minutes: 2, full: 2)
         case "beat": return Sit(kind: "beat", minutes: 5, full: 5)
-        case "walk": return Sit(kind: "walk", minutes: max(5, usual.minutes), full: max(5, usual.full))
+        case "walk": return Sit(kind: "stroll", minutes: 2, full: 2)
         default: return usual
         }
     }
@@ -1128,12 +1147,12 @@ enum ElderPath {
         var previous: Int { wentOn ? 120 : 0 }
         var seconds: Double {
             if minutes > 0 { return Double(minutes * 60) }
-            return Double((kind == "notice" ? 43_200 : 3_600) - previous)
+            return Double((["notice", "fit", "stroll"].contains(kind) ? 43_200 : 3_600) - previous)
         }
         var label: String { minutes == 0 ? "until_stop" : "\(minutes)min" }
 
         func canContinue(saved: Int) -> Bool {
-            kind == "notice" && minutes == 2 && !wentOn && saved == 120
+            ["notice", "fit", "stroll"].contains(kind) && minutes == 2 && !wentOn && saved == 120
         }
     }
 
@@ -1152,7 +1171,7 @@ enum ElderPath {
         }
 
         /// 音のワーク。
-        var isWork: Bool { ["notice", "fit", "beat", "gong"].contains(kind) }
+        var isWork: Bool { ["notice", "fit", "beat", "gong", "stroll"].contains(kind) }
     }
 
     static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool, chosenMinutes: Int? = nil) -> Sit {
@@ -1334,8 +1353,6 @@ enum ElderPath {
             }
         }
     }
-
-    static func nextMark(after earned: [Mark]) -> Mark? { allMarks.first { !earned.contains($0) } }
 
     // MARK: 30日
 
