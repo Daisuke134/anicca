@@ -140,6 +140,15 @@ final class ElderVoice: ObservableObject {
         play("elder_bell")
     }
 
+    /// 自分でたたくワンタップの鐘。声の設定が「なし」でも、たたいた人に音とふるえを返す。
+    func tapBell() {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        guard let url = Bundle.main.url(forResource: "elder_bell", withExtension: "m4a"),
+              let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        chime = sound
+        start(sound)
+    }
+
     func drop() { play("elder_drop") }
 
     private func play(_ name: String) {
@@ -156,6 +165,7 @@ final class ElderVoice: ObservableObject {
 final class ElderSitting: ObservableObject {
     enum Phase { case preparing, running, finished }
 
+    private(set) var sittingID: UUID?
     @Published private(set) var phase = Phase.preparing
     @Published private(set) var elapsed = 0.0
     @Published private(set) var lineID: String?
@@ -205,6 +215,7 @@ final class ElderSitting: ObservableObject {
         observe()
         // 「音なし」を選んだ人には、座る間も鳴らさない。時間と言葉はそのまま進む。
         player.volume = ElderVoice.isEnabled ? 1 : 0
+        sittingID = ElderRecord.beginSitting()
         player.play()
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         UIApplication.shared.isIdleTimerDisabled = true

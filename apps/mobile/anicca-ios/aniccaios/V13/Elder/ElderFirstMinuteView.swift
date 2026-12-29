@@ -121,10 +121,8 @@ private struct ElderStart: View {
                 }
                 Button(ui("start.voice")) { onStart(true) }
                     .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-start-voice")
-                if ElderVoice.speaks {
-                    Button(ui("start.quiet")) { onStart(false) }
-                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-start-quiet")
-                }
+                Button(ui("start.quiet")) { onStart(false) }
+                    .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-start-quiet")
                 Spacer()
             }
             .padding(.horizontal, AstryxTokens.space.s5)

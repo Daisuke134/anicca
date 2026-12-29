@@ -35,9 +35,9 @@ enum FeedbackInvite {
 
         var label: String {
             switch self {
-            case .helpful: return L10n.t("よかった", "Helpful")
-            case .okay: return L10n.t("ふつう", "So-so")
-            case .frustrated: return L10n.t("改善してほしい", "Needs work")
+            case .helpful: return L10n.t("よかった", "Helpful", ko: "좋았어요")
+            case .okay: return L10n.t("ふつう", "So-so", ko: "보통이에요")
+            case .frustrated: return L10n.t("改善してほしい", "Needs work", ko: "개선해 주세요")
             }
         }
     }
@@ -54,12 +54,12 @@ enum FeedbackInvite {
         var label: String {
             switch self {
             case .replies:
-                return L10n.t6(ja: "長老の案内", en: "The Elder’s guidance", es: "La guía del maestro",
+                return L10n.t6(ko: "노스님의 안내", ja: "長老の案内", en: "The Elder’s guidance", es: "La guía del maestro",
                                fr: "Les conseils du maître", de: "Anleitung des Ältesten", ptBR: "Orientações do mestre")
-            case .timing: return L10n.t("通知のタイミング", "Timing")
-            case .design: return L10n.t("使いやすさ", "UI / UX")
-            case .bug: return L10n.t("不具合", "Bug")
-            case .other: return L10n.t("その他", "Other")
+            case .timing: return L10n.t("通知のタイミング", "Timing", ko: "알림 시간")
+            case .design: return L10n.t("使いやすさ", "UI / UX", ko: "사용 편의성")
+            case .bug: return L10n.t("不具合", "Bug", ko: "오류")
+            case .other: return L10n.t("その他", "Other", ko: "기타")
             }
         }
     }
@@ -101,13 +101,13 @@ enum FeedbackInvite {
         let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         var headerLines: [String] = []
         if let sentiment {
-            headerLines.append(L10n.t("評価: \(sentiment.label)", "Rating: \(sentiment.label)"))
+            headerLines.append(L10n.t("評価: \(sentiment.label)", "Rating: \(sentiment.label)", ko: "평가: \(sentiment.label)"))
         }
         if let topic {
-            headerLines.append(L10n.t("カテゴリ: \(topic.label)", "Topic: \(topic.label)"))
+            headerLines.append(L10n.t("カテゴリ: \(topic.label)", "Topic: \(topic.label)", ko: "항목: \(topic.label)"))
         }
         if !trimmedNote.isEmpty {
-            headerLines.append(L10n.t("メモ: \(trimmedNote)", "Note: \(trimmedNote)"))
+            headerLines.append(L10n.t("メモ: \(trimmedNote)", "Note: \(trimmedNote)", ko: "메모: \(trimmedNote)"))
         }
         let prefix = headerLines.isEmpty ? "" : headerLines.joined(separator: "\n") + "\n\n---\n\n"
         let template = L10n.t(
@@ -130,9 +130,19 @@ enum FeedbackInvite {
 
             4. If you are open to a 15-minute chat, tell us a time that works.
 
+            """,
+            ko: """
+            1. 마지막으로 아니짜를 연 건 언제였나요? 무엇을 하려고 여셨나요?
+
+            2. 그때 가장 어렵거나 아쉬웠던 점은 무엇인가요?
+
+            3. 같은 목적으로 다른 앱이나 방법을 시도해 보셨나요?
+
+            4. 15분 정도 이야기를 나눠도 괜찮으시다면 편한 날짜와 시간을 적어 주세요.
+
             """)
         c.queryItems = [
-            URLQueryItem(name: "subject", value: L10n.t("アニッチャの感想", "Anicca feedback")),
+            URLQueryItem(name: "subject", value: L10n.t("アニッチャの感想", "Anicca feedback", ko: "아니짜 사용 후기")),
             URLQueryItem(name: "body", value: prefix + template),
         ]
         return c.url
@@ -177,7 +187,7 @@ struct V13FeedbackSheet: View {
                 }
                 .padding(20)
             }
-            .navigationTitle(L10n.t("感想を送る", "Send feedback"))
+            .navigationTitle(L10n.t("感想を送る", "Send feedback", ko: "의견 보내기"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -195,17 +205,18 @@ struct V13FeedbackSheet: View {
     }
 
     private var closeLabel: String {
-        L10n.t6(ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar")
+        L10n.t6(ko: "닫기", ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar")
     }
 
     private var formSection: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(L10n.t("使ってみて、どうでしたか?", "How is Anicca feeling so far?"))
+                Text(L10n.t("使ってみて、どうでしたか?", "How is Anicca feeling so far?", ko: "사용해 보니 어떠셨나요?"))
                     .font(.headline)
                     .foregroundStyle(Theme.ink)
                 Text(L10n.t("やめたくなった理由や小さな違和感も大歓迎です。",
-                            "Please tell us what worked and what got in your way."))
+                            "Please tell us what worked and what got in your way.",
+                            ko: "좋았던 점이나 불편했던 점, 그만 쓰고 싶었던 이유도 알려 주세요."))
                     .font(.subheadline)
                     .foregroundStyle(Theme.grey)
             }
@@ -239,7 +250,7 @@ struct V13FeedbackSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text(L10n.t("いちばん関係あること", "What is it mostly about?"))
+                Text(L10n.t("いちばん関係あること", "What is it mostly about?", ko: "어떤 내용과 가장 관련이 있나요?"))
                     .font(.subheadline.bold())
                     .foregroundStyle(Theme.ink)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
@@ -268,11 +279,11 @@ struct V13FeedbackSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.t("ひとことメモ（任意）", "Quick note (optional)"))
+                Text(L10n.t("ひとことメモ（任意）", "Quick note (optional)", ko: "짧은 메모(선택 사항)"))
                     .font(.subheadline.bold())
                     .foregroundStyle(Theme.ink)
                 TextField(
-                    L10n.t("最後に使ったとき、何がよかった・困りましたか?", "What worked well or felt frustrating last time?"),
+                    L10n.t("最後に使ったとき、何がよかった・困りましたか?", "What worked well or felt frustrating last time?", ko: "지난번에 사용하실 때 무엇이 좋았고 무엇이 불편했나요?"),
                     text: $note,
                     axis: .vertical
                 )
@@ -284,7 +295,8 @@ struct V13FeedbackSheet: View {
                 .accessibilityIdentifier("v13-feedback-note")
                 Text(L10n.t(
                     "アプリでは評価・項目・メモの有無を記録します。メモの本文を届けたいときは、メールで送ってください。",
-                    "The app records your rating, topic and whether you wrote a note. We only receive the note itself if you send the email."
+                    "The app records your rating, topic and whether you wrote a note. We only receive the note itself if you send the email.",
+                    ko: "앱에는 평가, 항목, 메모 작성 여부만 기록됩니다. 메모 내용은 이메일을 보내야 전달됩니다."
                 ))
                 .font(.footnote)
                 .foregroundStyle(Theme.grey)
@@ -293,7 +305,7 @@ struct V13FeedbackSheet: View {
             Button {
                 submit()
             } label: {
-                Text(L10n.t("評価と項目を送る", "Submit rating and topic"))
+                Text(L10n.t("評価と項目を送る", "Submit rating and topic", ko: "평가와 항목 보내기"))
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -310,7 +322,7 @@ struct V13FeedbackSheet: View {
                     openURL(mail)
                 } label: {
                     Label(
-                        L10n.t("つくっている人にメールで詳しく送る", "Email the founders directly"),
+                        L10n.t("つくっている人にメールで詳しく送る", "Email the founders directly", ko: "개발팀에 이메일로 자세히 보내기"),
                         systemImage: "envelope"
                     )
                     .font(.footnote.bold())
@@ -326,12 +338,13 @@ struct V13FeedbackSheet: View {
 
     private var thankYouSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(L10n.t("ありがとうございます!", "Thank you!"))
+            Text(L10n.t("ありがとうございます!", "Thank you!", ko: "감사합니다!"))
                 .font(.title3.bold())
                 .foregroundStyle(Theme.ink)
             Text(L10n.t(
                 "詳しいご感想やメモは、下のボタンでメールを開き、内容を確認してから送信できます。",
-                "To share more details or your note, open the email below, review it and send it."
+                "To share more details or your note, open the email below, review it and send it.",
+                ko: "자세한 의견이나 메모를 보내려면 아래 버튼으로 이메일을 열고 내용을 확인한 후 보내 주세요."
             ))
                 .font(.subheadline)
                 .foregroundStyle(Theme.grey)
@@ -341,7 +354,7 @@ struct V13FeedbackSheet: View {
                     openURL(mail)
                 } label: {
                     Label(
-                        L10n.t("創業者にメールで詳しく伝える", "Send details by email"),
+                        L10n.t("創業者にメールで詳しく伝える", "Send details by email", ko: "창업자에게 이메일로 자세히 알리기"),
                         systemImage: "envelope.fill"
                     )
                     .font(.subheadline.bold())
@@ -397,11 +410,12 @@ struct FeedbackInviteCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.t("使ってみて、どうだった?", "How is Anicca going for you?"))
+                    Text(L10n.t("使ってみて、どうだった?", "How is Anicca going for you?", ko: "사용해 보니 어땠나요?"))
                         .font(.subheadline.bold())
                         .foregroundStyle(Theme.ink)
                     Text(L10n.t("つくっている人に、正直な感想を教えてください。やめたくなった理由も大歓迎です。",
-                                "Tell the people who make it what you honestly think, including anything that made you want to stop."))
+                                "Tell the people who make it what you honestly think, including anything that made you want to stop.",
+                                ko: "개발팀에 솔직한 의견을 들려주세요. 그만 쓰고 싶었던 이유도 알려 주세요."))
                         .font(.caption)
                         .foregroundStyle(Theme.grey)
                 }
@@ -416,13 +430,13 @@ struct FeedbackInviteCard: View {
                         .padding(6)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L10n.t("閉じる", "Close"))
+                .accessibilityLabel(L10n.t("閉じる", "Close", ko: "닫기"))
                 .accessibilityIdentifier("v13-feedback-close")
             }
             Button {
                 showSheet = true
             } label: {
-                Text(L10n.t("感想を送る", "Send feedback"))
+                Text(L10n.t("感想を送る", "Send feedback", ko: "의견 보내기"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
