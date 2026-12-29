@@ -55,7 +55,10 @@ the incoming message, the forecast JSON, silence, or unrelated numbers.
 Keep independent, complete sentences that address the person's situation
 after the urgent guidance. Omit contact details and dependent references,
 including names and hours split across lines. A reference to a call or a
-crisis on its own does not establish that a number is a crisis contact.
+crisis on its own does not establish that a number is a crisis contact. Keep ordinary business phone numbers, including
+toll-free numbers, unchanged. For a full phone number require a crisis or
+support service cue. A short emergency code plus a call instruction is
+sufficient on its own.
 
 Use the same `performance.PERFORMANCE_CUE` once in every ChatCompanion system
 message, including ordinary chat, all Duet styles, and explicit one-liner and
