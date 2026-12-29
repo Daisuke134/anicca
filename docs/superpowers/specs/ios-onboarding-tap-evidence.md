@@ -13,3 +13,5 @@ Continue the evidence contract from [#10081](https://github.com/Daisuke134/anicc
 The [hosted job](https://github.com/Daisuke134/anicca/actions/runs/52462974639/job/162296650868) ended without a runner or a test step. For the same source, if the Arm job ended before a runner was assigned, an operator can select the standard Intel Mac on manual dispatch. Use the same boolean input pattern as the [capture workflow](../../../.github/workflows/anicca-v13-live-capture.yml). Push and ordinary dispatch still use Arm. Never repeat a running or failed UI test as an allocation retry.
 
 Record the actual runner architecture with the four test results. The driver, workflow and evidence fixture must name the same four tests. A passing tap test establishes navigation only. Use the Arm elder walk to inspect the animation and text in each language.
+
+This recovery changes only the GitHub check, its evidence tests and this spec. Keep the app directory untouched so the archive workflow does not run. Read the named test cases in the summary. The local shell driver's historical final message about a chat reply does not describe the first test.

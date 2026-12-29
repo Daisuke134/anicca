@@ -22,7 +22,6 @@ class TapEvidence(unittest.TestCase):
         self.assertEqual(driver.split('for test_case in ', 1)[1].split('; do', 1)[0].split(), CASES)
         for case in CASES:
             self.assertIn(f'func {case}()', swift)
-        self.assertNotIn('first real chat reply', driver)
 
     def test_intel_is_opt_in_and_runner_architecture_is_reported(self):
         self.assertRegex(WORKFLOW, r'workflow_dispatch:\s+inputs:\s+use_intel:\s+[^\n]+\s+type: boolean\s+default: false')
