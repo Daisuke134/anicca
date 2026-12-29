@@ -151,6 +151,27 @@ class TestClosedLoopBridge(unittest.TestCase):
             self.assertIsNone(receipt["harbor_evaluation"]["answer_scores"])
             self.assertEqual(path.read_bytes(), b"previous")
 
+    def test_direct_export_and_alternate_names_do_not_bypass_controls(self) -> None:
+        rows = bridge.verifiers_multiturn.build_multiturn_dataset()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "previous.jsonl"
+            path.write_bytes(b"previous")
+            with patch.object(bridge.verifiers_multiturn, "build_multiturn_dataset", return_value=[]):
+                with self.assertRaises(ValueError):
+                    export_grpo_posttraining_jsonl(rollout_ontology_bound_group()["records"], path)
+            self.assertEqual(path.read_bytes(), b"previous")
+            for row in rows:
+                (root / row["answer"]).mkdir()
+            (root / "task-0001-copy").mkdir()
+            duplicate = [{"answer": p.name} for p in sorted(root.glob("task-*"))]
+            with patch.object(bridge, "HARBOR_MB_DIR", root), patch.object(
+                bridge.verifiers_multiturn, "build_multiturn_dataset", return_value=duplicate
+            ):
+                receipt = run_closed_loop_pipeline(path)
+            self.assertEqual(receipt["harbor_evaluation"]["error"], "dataset")
+            self.assertEqual(path.read_bytes(), b"previous")
+
     def test_submitted_harbor_scores_are_separate_from_export_checks(self) -> None:
         rows = bridge.verifiers_multiturn.build_multiturn_dataset()
         answers = {row["answer"]: "not valid JSON" for row in rows}

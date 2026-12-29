@@ -419,4 +419,4 @@
 - 2026-12-21 13:49 JST [Codex] R18-SELL-README 日英とManagerBenchの3入口を担当。公開後に各リンクの着地を確認。
 - 2026-12-25 10:35 JST / Claude / ASTRYX-DESIGN-SYSTEM-1: 全画面の設計を Astryx（Meta が公開しているデザインシステム）に統一。手順は DESIGN.md、値は design/astryx/theme、検査は design/astryx/gate.py（#10364）。anicca-ops#3935 と anicca-products#1284 にも同じ規則と検査。
 - 2026-12-27 09:59 JST / Codex / 公開入口3文書でiPhoneアプリと研究の説明を統一。次は公開ページでリンクを確認。
-- 2026-12-29 15:22 JST / Codex / E1 [RLとHarbor](../../evals/harbor/managerbench/README.md)の接続。課題0件でも36件を出力した不具合を修正。既存の5問と空回答・模範解答を検査し、提出分の点は別に記録。接続関連16試験が通過。実利用者の結果は未観測。
+- 2026-12-29 15:25 JST / Codex / E1 [RLとHarbor](../../evals/harbor/managerbench/README.md)の接続。課題0件でも36件を出力した不具合を修正。既存の5問と空回答・模範解答を検査し、提出分の点は別に記録。直接出力と課題番号の重複を含む17試験が通過。実利用者の結果は未観測。

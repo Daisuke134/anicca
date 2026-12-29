@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from dataclasses import asdict, dataclass
@@ -319,6 +320,12 @@ def rollout_ontology_bound_group(
 
 def export_grpo_posttraining_jsonl(records: Sequence[Dict[str, Any]], output_path: Path) -> Path:
     """Export ontology-bound GRPO training records as deterministic JSONL (strictly is_synthetic=True)."""
+    return _write_grpo_jsonl(records, output_path, _evaluate_harbor(None, output_path))
+
+
+def _write_grpo_jsonl(records: Sequence[Dict[str, Any]], output_path: Path, harbor: Dict[str, Any]) -> Path:
+    if harbor["controls_passed"] is not True or harbor["error"] is not None:
+        raise ValueError("Harbor verification failed")
     # Validate the full batch before replacing an existing export.
     lines = []
     for rec in records:
@@ -350,7 +357,8 @@ def _evaluate_harbor(answers_path: Optional[Path], export_path: Optional[Path]) 
         names = [task.name for task in tasks]
         if [row["answer"] for row in rows] != names:
             return result
-        if not all(any(name.startswith(f"task-{n:04d}-") for name in names) for n in range(1, 6)):
+        numbers = {int(m[1]) for name in names if (m := re.fullmatch(r"task-([0-9]{4})-.+", name))}
+        if len(numbers) != len(names) or not set(range(1, 6)).issubset(numbers):
             return result
 
         result["error"] = "controls"
@@ -406,7 +414,7 @@ def run_closed_loop_pipeline(
             failed_audits.append("harbor")
     exported_path: Optional[str] = None
     if not failed_audits and export_jsonl_path is not None:
-        exported = export_grpo_posttraining_jsonl(rollout["records"], export_jsonl_path)
+        exported = _write_grpo_jsonl(rollout["records"], export_jsonl_path, harbor)
         exported_path = str(exported)
 
     return {
