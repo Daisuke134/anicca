@@ -160,7 +160,7 @@ def _check_source(rows: list[dict], journal: Path | None, *, delivered=False) ->
         raise LabelError('unverifiable labels: provide the current decision journal with --journal')
     # Re-export on every evaluation so revocation invalidates even old labels.
     try:
-        export = export_journal_cases(journal, include_synthetic=False)
+        export = export_journal_cases(journal, include_synthetic=False, require_decisions=True)
         eligible = {
             trace_key(c['person_id'], c['case_id'])
             for c in export['cases'] if c['is_synthetic'] is False
