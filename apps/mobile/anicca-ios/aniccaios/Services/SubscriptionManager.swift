@@ -29,12 +29,18 @@ final class SubscriptionManager: NSObject {
         // V2/StoreKit 2対応のシンプル構成
         // entitlementVerificationMode: .informational は推奨設定（検証結果を情報として提供）
         // 言語設定は自動検出されるため明示的な設定は不要
-        Purchases.configure(
-            with: Configuration.Builder(withAPIKey: apiKey)
-                .with(entitlementVerificationMode: .informational)
-                .build()
-        )
-        
+        let builder = Configuration.Builder(withAPIKey: apiKey)
+            .with(entitlementVerificationMode: .informational)
+        #if DEBUG && targetEnvironment(simulator)
+        if launchArguments.contains("--storekit-trial-test"), launchArguments.contains("--screenshot-paywall") {
+            guard let testUserID = ProcessInfo.processInfo.environment["ANICCA_STOREKIT_TEST_USER_ID"],
+                  testUserID.hasPrefix("anicca-storekit-"),
+                  UUID(uuidString: String(testUserID.dropFirst("anicca-storekit-".count))) != nil else { return }
+            _ = builder.with(appUserID: testUserID)
+        }
+        #endif
+        Purchases.configure(with: builder.build())
+
         Purchases.shared.delegate = self
 
         // 起動直後にSDKキャッシュのOfferingをAppStateへプリロード

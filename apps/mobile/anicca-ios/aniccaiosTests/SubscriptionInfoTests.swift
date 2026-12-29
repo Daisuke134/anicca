@@ -45,6 +45,37 @@ final class SubscriptionInfoTests: XCTestCase {
         XCTAssertTrue(info.isActiveSubscriber)
     }
 
+    func test_nonRenewingPaidAndTrialAccessEndsAtTheStoredDeadline() {
+        for status in ["canceled", "trialing"] {
+            var info = SubscriptionInfo.free
+            info.plan = .pro
+            info.status = status
+            info.willRenew = false
+            for end: Date? in [.distantFuture, .now, .distantPast, nil] {
+                info.currentPeriodEnd = end
+                let expected = end == .distantFuture
+                XCTAssertEqual(info.isEntitled, expected)
+                XCTAssertEqual(info.isActiveSubscriber, expected)
+                XCTAssertEqual(info.shouldShowPaywall, !expected)
+                XCTAssertEqual(info.isSubscriptionExpiredOrCanceled, !expected)
+            }
+            info.currentPeriodEnd = .distantFuture
+            info.plan = .free
+            XCTAssertFalse(info.isEntitled)
+            XCTAssertFalse(info.isActiveSubscriber)
+        }
+    }
+
+    func test_nonRenewingLifetimeStillHasAccessWithoutDeadline() {
+        var info = SubscriptionInfo.free
+        info.plan = .pro
+        info.status = "active"
+        info.willRenew = false
+        info.productIdentifier = "ai.anicca.app.ios.lifetime"
+        XCTAssertTrue(info.isEntitled)
+        XCTAssertTrue(info.isActiveSubscriber)
+    }
+
     func test_isActiveSubscriber_whenCanceled_returnsFalse() {
         let info = SubscriptionInfo(
             plan: .pro,
