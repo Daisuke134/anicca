@@ -20,6 +20,21 @@ appId: com.aniccafactory.frostdip
 - tapOn:
     id: "paywall_maybe_later"
 - waitForAnimationToEnd
+- tapOn:
+    id: "timer_breathing_prep"
+- extendedWaitUntil:
+    visible:
+      id: "breathing_skip"
+    timeout: 10000
+- tapOn:
+    id: "breathing_skip"
+- extendedWaitUntil:
+    visible:
+      id: "session_summary_save"
+    timeout: 80000
+- tapOn:
+    id: "session_summary_save"
+- waitForAnimationToEnd
 - takeScreenshot: /Users/anicca/anicca-project/mobile-apps/20260307-223953-app/screenshots/raw-67/ja/screen2_timer
 - tapOn:
     text: "履歴"
