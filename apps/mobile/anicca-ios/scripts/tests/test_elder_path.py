@@ -687,13 +687,14 @@ for days in 0...3000 {
 }
 
 check(ElderPath.jar(days: 0).fill == 0, "a broken row leaves an empty jar")
-let mendingLine = ElderPath.jarLine(row: 1, today: true, mending: true)
+let mendingLine = ElderPath.jarLine(row: 1, today: true, mend: 1)
 check(mendingLine == nil && ElderScript.text(mendingLine).isEmpty, "do not send someone away while mending today")
-check(ElderPath.jarLine(row: 1, today: true, mending: false) == "jar.more", "the normal words return after mending")
-check(ElderPath.jarLine(row: 0, today: false) == "jar.empty", "says it is empty")
-check(ElderPath.jarLine(row: 12, today: false) == "jar.none", "yesterday's water is still there")
-check(ElderPath.jarLine(row: 1, today: true) == "jar.more" && ElderPath.jarLine(row: 7, today: true) == "jar.more", "one more drop")
-check(ElderPath.jarLine(row: 8, today: true) == "jar.full" && ElderPath.jarLine(row: 101, today: true) == "jar.full", "a bigger jar")
+check(ElderPath.jarLine(row: 0, today: false, mend: 0) == "jar.empty", "an empty jar before the first of the three")
+check(ElderPath.jarLine(row: 0, today: false) == "jar.room", "says it is empty")
+check(ElderPath.jarLine(row: 12, today: false) == "jar.yet", "today's drop is still to come")
+check(ElderPath.jarLine(row: 12, today: false, rested: 1) == "pass.one" && ElderPath.jarLine(row: 12, today: true, rested: 1) == "pass.one", "a pass covered yesterday")
+check([1, 2, 3, 6, 50, 51, 99].map { ElderPath.jarLine(row: $0, today: true) } == ["jar.more", "pass.gift", "jar.more", "jar.more", "jar.more", "jar.walk", "jar.walk"], "one more drop")
+check([7, 100, 300, 1000].allSatisfy { ElderPath.jarLine(row: $0, today: true) == "jar.full" && ElderPath.jarLine(row: $0 + 1, today: true) == "jar.bigger" }, "full, then a bigger jar")
 
 // The path, the vessels, the first month and the night words follow the same numbers as the sits.
 check((0...4).map { ElderPath.path[$0].kind }.allSatisfy { !ElderScript.ids("sit." + $0, in: lines).isEmpty }, "path kinds exist")

@@ -437,7 +437,7 @@ struct ElderRoomView: View {
             ElderMirrorView(record: record, onDone: afterPractice)
         case .jar(let dropping):
             let stone = dropping ? ElderStonesView.due(record.progress, today: ElderRecord.dayKey()) : nil
-            ElderJarView(record: record, dropping: dropping, stone: stone != nil) {
+            ElderJarView(record: record, dropping: dropping, stone: stone != nil, onDeep: deep ? nil : { finish(); deepen() }, onPractise: { self.act = $0 == "sit" ? .sit(plan()) : $0 == "deed" ? .deed : .mirror }) {
                 if let stone { self.act = .stones(stone) } else if dropping { afterDrop() } else { finish() }
             }
         case .stones(let fresh):
