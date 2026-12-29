@@ -397,6 +397,11 @@ final class CrisisSupportTests: XCTestCase {
             XCTAssertFalse(CrisisSupport.matches("죽고\(gap)싶지 않아"))
             XCTAssertFalse(CrisisSupport.matches("I want\(gap)to dine tomorrow"))
             XCTAssertFalse(CrisisSupport.matches("su\(gap)icide"))
+            XCTAssertFalse(CrisisSupport.matches("I want\(gap)to diet tomorrow"))
+            XCTAssertFalse(CrisisSupport.matches("I don’t want\(gap)to die"))
+            XCTAssertFalse(CrisisSupport.matches("I do not\(gap)wanna die"))
+            XCTAssertTrue(CrisisSupport.matches("I don't want\(gap)to die, but I might hurt myself"))
+            XCTAssertTrue(CrisisSupport.matches("I wanna\(gap)die!"))
             XCTAssertTrue(CrisisSupport.matches("죽고\(gap)싶지 않아. 자해"))
         }
     }
