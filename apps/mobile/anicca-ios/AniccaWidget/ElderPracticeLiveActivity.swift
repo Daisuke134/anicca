@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -7,9 +8,7 @@ struct ElderPracticeLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ElderPracticeAttributes.self) { context in
             HStack(spacing: AstryxTokens.space.s3) {
-                Image(systemName: "figure.walk")
-                    .font(AstryxTokens.font.heading2)
-                    .foregroundStyle(WidgetAppearance.accent)
+                Elder().frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                     Text(context.attributes.title).font(AstryxTokens.font.heading4)
                     Text(context.attributes.line).font(AstryxTokens.font.supporting)
@@ -25,25 +24,37 @@ struct ElderPracticeLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.attributes.title, systemImage: "figure.walk").font(AstryxTokens.font.heading4)
+                    HStack(spacing: AstryxTokens.space.s2) {
+                        Elder().frame(width: 48, height: 48)
+                        Text(context.attributes.title).font(AstryxTokens.font.heading4)
+                    }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Left(state: context.state).font(AstryxTokens.font.heading4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(context.attributes.line).font(AstryxTokens.font.supporting)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(spacing: AstryxTokens.space.s2) {
+                        Text(context.attributes.line).font(AstryxTokens.font.supporting)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if #available(iOS 17.0, *), let stop = context.attributes.stop {
+                            Button(stop, intent: ElderWalkStop())
+                        }
+                    }
                 }
             } compactLeading: {
-                Image(systemName: "figure.walk")
+                Elder()
             } compactTrailing: {
                 Left(state: context.state).frame(maxWidth: AstryxTokens.space.s12)
             } minimal: {
-                Image(systemName: "figure.walk")
+                Elder()
             }
             .widgetURL(URL(string: "anicca://"))
             .keylineTint(WidgetAppearance.accent)
         }
+    }
+
+    private struct Elder: View {
+        var body: some View { Image("v13-happy").resizable().scaledToFit().accessibilityHidden(true) }
     }
 
     private struct Left: View {
@@ -103,7 +114,7 @@ struct ElderRowLiveActivity: Widget {
             } minimal: {
                 Image(systemName: "drop.fill").foregroundStyle(WidgetAppearance.water)
             }
-            .widgetURL(URL(string: "anicca://"))
+            .widgetURL(URL(string: "anicca://elder/widget/aware"))
             .keylineTint(WidgetAppearance.water)
         }
     }

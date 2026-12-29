@@ -172,11 +172,24 @@ struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
     var onComplete: (() -> Void)? = nil
     var onPresented: (() -> Void)? = nil
+    /// 人に送った時だけ。写し、保存、印刷では呼ばない。
+    var onSent: (() -> Void)? = nil
+
+    private static func sends(_ type: UIActivity.ActivityType?) -> Bool {
+        guard let type else { return false }
+        return [.message, .mail, .airDrop].contains(type) || !type.rawValue.hasPrefix("com.apple")
+    }
+
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = PresentedShareController(activityItems: items, applicationActivities: nil)
         controller.onPresented = onPresented
-        controller.completionWithItemsHandler = { _, completed, _, error in
-            if completed && error == nil { Task { @MainActor in onComplete?() } }
+        controller.completionWithItemsHandler = { type, completed, _, error in
+            guard completed, error == nil else { return }
+            let sent = Self.sends(type)
+            Task { @MainActor in
+                onComplete?()
+                if sent { onSent?() }
+            }
         }
         return controller
     }

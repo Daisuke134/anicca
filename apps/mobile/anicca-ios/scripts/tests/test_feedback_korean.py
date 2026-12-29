@@ -15,7 +15,8 @@ class FeedbackKoreanTests(unittest.TestCase):
                 self.assertRegex(call, r'ko:\s*"+[^"]*[가-힣]')
         self.assertIn("메모 작성 여부", SOURCE)
         self.assertIn("이메일을 보내야", SOURCE)
-        self.assertIn("15분", SOURCE)
+        # The page may say the words are read only where it opens the mail that carries them.
+        self.assertIn("이메일로 보내면", SOURCE)
 
 
 if __name__ == "__main__":

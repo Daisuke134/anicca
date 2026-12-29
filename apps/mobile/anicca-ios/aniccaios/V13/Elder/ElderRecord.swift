@@ -255,17 +255,25 @@ final class ElderRecord: ObservableObject {
     }
 
     @discardableResult
-    func notice(on date: String? = nil) -> Bool {
+    func notice(on date: String? = nil, own: Bool = true) -> Bool {
         let recorded = Self.practice(manualBellOn: date) { $0.aware = min(999, ($0.aware ?? 0) + 1) }
+        if recorded { Self.rememberMoment(own: own) }
         if recorded || date == nil { reload() }
         return recorded
     }
 
+    /// 気づいた時刻と、自分でか鐘でか。一日の線に丸で見せる。
+    static func rememberMoment(own: Bool) {
+        guard ElderMemory.read(for: ChatClient.currentOwner()) != nil else { return }
+        let time = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        remember { $0.moment(on: dayKey(), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), own: own) }
+    }
+
     /// 日誌を更新し、長老の履歴に加算する分を返す。
-    func sat(seconds: Int) -> Int {
+    func sat(seconds: Int, finished: Bool = true) -> Int {
         var minutes = (journal: 0, history: 0)
         let key = Self.dayKey()
-        remember { minutes = $0.addSit(seconds: seconds, on: key) }
+        remember { minutes = $0.addSit(seconds: seconds, on: key, finished: finished) }
         if minutes.journal > 0 {
             practice(on: key) { $0.minutes = PracticeCheckIn.adding(minutes.journal, to: $0.minutes) }
         }

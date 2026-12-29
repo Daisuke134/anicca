@@ -1424,7 +1424,7 @@
 "paywall_plan_privacy" = "Privacy";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Keep going with the elder";
+"paywall_b_title" = "Sit more deeply";
 "paywall_b_subtitle" = "Short questions and small daily goals";
 "paywall_b_feature_nudges" = "Small daily goals";
 "paywall_b_feature_personalized" = "Anicca learns you from short questions";
@@ -1450,11 +1450,11 @@
 "paywall_trial_timeline_charge" = "Trial ends — %@ unless you cancel first";
 "paywall_trial_timeline_promise" = "We'll always let you know before you're charged.";
 "paywall_b_trial_badge" = "3 DAYS FREE";
-"paywall_b_load_failed" = "Couldn't load plans. Check your connection and try again.";
+"paywall_b_load_failed" = "I could not get the price";
 "paywall_b_purchase_failed" = "Couldn't complete the purchase. If you were charged, tap Restore Purchases.";
-"paywall_b_restore_empty" = "No active purchase was found to restore.";
+"paywall_b_restore_empty" = "No purchases on this Apple Account. If you bought with another one, sign in with it.";
 "paywall_b_restore_failed" = "Couldn't restore purchases. Check your connection and try again.";
-"paywall_b_retry" = "Reload plans";
+"paywall_b_retry" = "Try again";
 
 // MARK: - Onboarding New 3 Screens (1.8.3)
 "onboarding_processing_title" = "Setting everything up for you";

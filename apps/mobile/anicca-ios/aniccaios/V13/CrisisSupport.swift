@@ -56,6 +56,21 @@ enum CrisisSupport {
         default: return []
         }
     }
+
+    /// 命の危ない時の番号（救急、警察）。知らない国では、番号を出さない。
+    static func emergency(region: String?) -> [String] {
+        switch region {
+        case "JP": return ["119", "110"]
+        case "KR": return ["119", "112"]
+        case "US", "CA": return ["911"]
+        case "GB": return ["999"]
+        case "IE", "FR", "ES", "DE", "AT", "CH": return ["112"]
+        case "BR": return ["192", "190"]
+        case "AU": return ["000"]
+        case "NZ": return ["111"]
+        default: return []
+        }
+    }
 }
 
 /// 処方された薬を自分の考えだけでやめる話には、教えより先に医師か薬剤師への相談を出す。これも端末の中だけで見分ける。
@@ -101,6 +116,7 @@ struct MedicineSupportCard: View {
 
 struct CrisisSupportCard: View {
     private let lines = CrisisSupport.lines(region: Locale.current.region?.identifier)
+    private let emergency = CrisisSupport.emergency(region: Locale.current.region?.identifier)
 
     var body: some View {
         VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
@@ -144,6 +160,16 @@ struct CrisisSupportCard: View {
                 ptBR: "Se você está em perigo agora, ligue para a emergência ou avise alguém por perto."))
                 .font(.footnote).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: AstryxTokens.space.s4) {
+                ForEach(emergency, id: \.self) { number in
+                    if let url = URL(string: "tel:" + number) {
+                        Link(destination: url) {
+                            Label(number, systemImage: "phone.fill").font(.body.weight(.semibold)).frame(minHeight: 44).contentShape(Rectangle())
+                        }
+                        .accessibilityIdentifier("v13-crisis-emergency")
+                    }
+                }
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)

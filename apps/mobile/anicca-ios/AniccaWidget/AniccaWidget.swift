@@ -4,7 +4,9 @@ import WidgetKit
 struct ElderEntry: TimelineEntry {
     let date: Date
     let counts: ElderCounts
-    var look: ElderLook { ElderLook(hour: Calendar.current.component(.hour, from: date), done: counts.done) }
+    private var hour: Int { Calendar.current.component(.hour, from: date) }
+    var look: ElderLook { ElderLook(hour: hour, done: counts.done) }
+    var room: String { ElderLook.room(hour: hour) }
 }
 
 struct ElderTimeline: TimelineProvider {
@@ -25,15 +27,35 @@ struct ElderTimeline: TimelineProvider {
 struct AniccaWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "AniccaWidget", provider: ElderTimeline()) { entry in
-            if #available(iOS 17.0, *) {
-                ElderCountsView(counts: entry.counts, look: entry.look).containerBackground(for: .widget) { WidgetAppearance.gradient }
-            } else {
-                ElderCountsView(counts: entry.counts, look: entry.look)
-            }
+            ElderCountsView(counts: entry.counts, look: entry.look).modifier(ElderRoomBackground(room: entry.room))
+                .widgetURL(URL(string: "anicca://elder/widget/\(entry.look)"))
         }
         .configurationDisplayName("Anicca")
         .description(WidgetWords.about)
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+/// 後ろの部屋の絵。字が読めるように、少し暗くする。鍵の画面の小さい形には敷かない。
+private struct ElderRoomBackground: ViewModifier {
+    let room: String
+    @Environment(\.widgetFamily) private var family
+
+    private var picture: some View {
+        Color.clear
+            .overlay(alignment: .top) { Image(room).resizable().scaledToFill() }
+            .overlay(WidgetAppearance.dusk)
+            .clipped()
+    }
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.containerBackground(for: .widget) { picture }
+        } else if family == .systemSmall || family == .systemMedium {
+            content.padding().background(picture)
+        } else {
+            content
+        }
     }
 }
 
@@ -46,22 +68,19 @@ struct ElderCountsView: View {
     private var number: Int { counts.row ?? counts.days }
     private var unit: String { counts.row == nil ? WidgetWords.days : WidgetWords.row }
 
+    /// はばの4割まで大きくする。
     private func face(_ side: CGFloat) -> some View {
-        Image(look.face).resizable().scaledToFit().frame(width: side, height: side).accessibilityHidden(true)
+        Image(look.face).resizable().scaledToFit().frame(minWidth: 44, maxWidth: side, maxHeight: side).accessibilityHidden(true)
     }
 
-    private var amount: some View {
-        Label("\(number)", systemImage: "drop.fill")
-            .font(AstryxTokens.font.heading2.monospacedDigit())
-            .foregroundStyle(WidgetAppearance.accent)
-    }
-
-    private var row: some View {
-        VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
-            amount
-            Text(unit).font(AstryxTokens.font.supporting)
+    private func amount(_ font: Font) -> some View {
+        HStack(spacing: AstryxTokens.space.s1) {
+            Image(systemName: "drop.fill").font(AstryxTokens.font.heading3)
+            Text("\(number)").font(font.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.5)
         }
-        .accessibilityElement(children: .combine)
+            .layoutPriority(1) // 数が切れるより、顔が少し小さくなる方がいい。
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(number) \(unit)")
     }
 
     var body: some View {
@@ -78,30 +97,26 @@ struct ElderCountsView: View {
         case .systemMedium:
             HStack(spacing: AstryxTokens.space.s3) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-                    row
-                    Spacer(minLength: AstryxTokens.space.s1)
-                    Text(WidgetWords.line(look)).font(AstryxTokens.font.label)
-                    Text(today).font(AstryxTokens.font.supporting)
+                    amount(AstryxTokens.font.display)
+                    Text(WidgetWords.line(look)).font(AstryxTokens.font.label.bold())
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                face(104)
+                face(146)
             }
             .minimumScaleFactor(0.7)
-            .foregroundStyle(WidgetAppearance.label)
+            .foregroundStyle(WidgetAppearance.water)
         default:
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: AstryxTokens.space.s1) {
-                    amount
+                    amount(AstryxTokens.font.heading1)
                     Spacer(minLength: 0)
-                    face(48)
+                    face(60)
                 }
-                // 顔の横では、「日つづいた修行」が途中で切れる。
-                Text(unit).font(AstryxTokens.font.supporting).lineLimit(1)
                 Spacer(minLength: 0)
-                Text(WidgetWords.line(look)).font(AstryxTokens.font.label)
+                Text(WidgetWords.line(look)).font(AstryxTokens.font.label.bold())
             }
             .minimumScaleFactor(0.7)
-            .foregroundStyle(WidgetAppearance.label)
+            .foregroundStyle(WidgetAppearance.water)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
     }
