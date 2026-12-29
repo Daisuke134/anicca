@@ -104,12 +104,17 @@ struct ElderWorkView: View {
                 }
             }
             .task { await run() }
-            .onChange(of: scenePhase) { if $0 == .background, listens || sign == "touch" || (cut == nil && !ElderVoice.shared.isHolding) { finish() } else if $0 == .active { goBack() } }
+            // ほかのアプリへ移った時も、鐘を鳴らして終わらせず、止まって待つ。画面を消して続けるワークは、そのまま続ける。
+            .onChange(of: scenePhase) { now in
+                if now == .background, cut == nil, listens || sign == "touch" || !ElderVoice.shared.isHolding {
+                    cut = CACurrentMediaTime()
+                } else if now == .active { goBack() }
+            }
             // 電話や、ほかのアプリの音声入力の間は、止まって待つ。終わったら続きから。鐘を鳴らして終わらせない。
             .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification).receive(on: DispatchQueue.main)) { note in
                 if note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue {
                     if cut == nil { cut = CACurrentMediaTime() }
-                } else { goBack() }
+                } else if !listens || scenePhase == .active { goBack() }
             }
             .onDisappear { if phase == .running { finish() } }
         case .asking:
@@ -332,6 +337,8 @@ struct ElderWorkView: View {
     /// 止まっていた分だけ始まりをずらして、続きから進める。
     private func goBack() {
         guard phase == .running, let cut else { return }
+        // 長く離れていた時は、離れた所までを記録して、鐘を鳴らさずに終える。
+        if CACurrentMediaTime() - cut > 600 { return finish(quiet: true) }
         begun += CACurrentMediaTime() - cut
         self.cut = nil
         if !listens { ElderVoice.shared.regain() }
@@ -339,6 +346,7 @@ struct ElderWorkView: View {
 
     private func tap(fromEar: Bool = false) {
         goBack()
+        guard phase == .running else { return }
         let now = CACurrentMediaTime() - begun
         guard phase == .running, now < total else { return }
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
@@ -378,7 +386,7 @@ struct ElderWorkView: View {
         begin(pick: 0)
     }
 
-    private func finish(reachedEnd: Bool = false) {
+    private func finish(reachedEnd: Bool = false, quiet: Bool = false) {
         guard phase == .running else { return }
         let duration = min(total, max(0, (cut ?? CACurrentMediaTime()) - begun))
         cut = nil
@@ -392,7 +400,7 @@ struct ElderWorkView: View {
         UIApplication.shared.isIdleTimerDisabled = false
         ElderVoice.shared.letGo()
         ElderVoice.shared.hush()
-        if !night { ElderVoice.shared.bell() }
+        if !night, !quiet { ElderVoice.shared.bell() }
         guard let start = ElderRecord.endSitting(sittingID, seconds: seconds) else {
             phase = .done
             return

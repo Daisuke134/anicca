@@ -1475,7 +1475,9 @@ class ElderPathTests(unittest.TestCase):
         works = (V13 / "Elder/ElderWorks.swift").read_text()
         self.assertIn('hold(title: ui("t." + plan.kind))', works)
         # Only the work that calls now and then goes on in a pocket: by sound, never by a buzz iOS would not play.
-        self.assertIn('if $0 == .background, listens || sign == "touch" || (cut == nil && !ElderVoice.shared.isHolding) { finish() }', works)
+        self.assertIn('if now == .background, cut == nil, listens || sign == "touch" || !ElderVoice.shared.isHolding {', works)
+        leaving = works.split(".onChange(of: scenePhase) { now in", 1)[1].split("AVAudioSession.interruptionNotification", 1)[0]
+        self.assertNotIn("finish(", leaving)
         # A phone call, or dictating in another app, pauses the work. It must not ring the last bell and end it.
         pause = works.split("AVAudioSession.interruptionNotification)", 1)[1].split(".onDisappear", 1)[0]
         self.assertIn("cut = CACurrentMediaTime()", pause)
@@ -1485,7 +1487,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("begun += CACurrentMediaTime() - cut", back)
         self.assertIn("ElderVoice.shared.regain()", back)
         self.assertIn("silence?.isPlaying == true", (V13 / "Elder/ElderVoice.swift").read_text())
-        finish = works.split("private func finish(reachedEnd: Bool = false)", 1)[1]
+        finish = works.split("private func finish(reachedEnd: Bool = false, quiet: Bool = false)", 1)[1]
         self.assertIn("ElderVoice.shared.letGo()", finish)
         voice = (V13 / "Elder/ElderVoice.swift").read_text()
         let_go = voice.split("func letGo()", 1)[1].split("\n    }", 1)[0]
@@ -1598,7 +1600,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("wentOn = true", go_on)
         self.assertIn("night = hour >= 21 || hour < 4", works)
         self.assertIn("ElderVoice.shared.bell(soft: night)", works)
-        self.assertIn("if !night { ElderVoice.shared.bell() }", works)
+        self.assertIn("if !night, !quiet { ElderVoice.shared.bell() }", works)
         self.assertIn("ElderNotices.wait(roll: .random(in: 0...1), night: night)", works)
         self.assertIn("let pace = night ? 2.0 : 1.0", works)
         self.assertIn("plan.workLength(pick: pick, wentOn: wentOn)", works)
