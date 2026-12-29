@@ -144,8 +144,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                                                      text: alertBody, deliveredAt: response.notification.date)
                     if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
                        ReminderPlanner.consumeChatReturn(id) {
-                        DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
                         ReminderPlanner.openedID = id
+                        DecisionPointRecorder.shared.recordResponse(deliveryId: deliveryId, event: .appOpened)
                         ReminderPlanner.openedWord = alertBody
                         NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
                     }
