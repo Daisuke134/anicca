@@ -207,11 +207,12 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca#9792 added apps/anicca-aside (code only)",
-        "Daisuke134/anicca-products#1211 merged the English and Japanese privacy page and redirect.",
-        "anicca#9882 is a draft store package and demo GIF."
+        "anicca#10235 integrated the four icons and packaging from draft #9882. The draft ZIP and accelerated demo are obsolete.",
+        "anicca-products#1211 serves the English and Japanese policy at https://aniccaai.com/aside/privacy/. The extension uses only sidePanel, disables incognito and keeps optional answers in memory.",
+        "anicca#10521: 26 tests passed. The 11-file build includes the CSS and MIT notice. SHA-256 4a99fc9b25b289ff19bee427547cc13e7c4e9c87f97caddf012dac9f7fa58c3b.",
+        "anicca-ops#5316 and #5331: isolated Chrome 159 verified silence until Check now, answer clearing, pause and fresh resume. The real panel GIF is 15 seconds. Local installation only."
       ],
-      "gap": "Verify minimal permissions, silence by default, and pause and resume in Chrome. Confirm the approved extension can be installed from the Chrome Web Store and publish a 15-second GIF of the real workflow on X/Product Hunt.",
+      "gap": "Confirm the publisher and item, capture a current store screenshot, verify approval and installation from the Chrome Web Store, and publish the 15-second workflow GIF on X and Product Hunt. Public post URLs remain unverified.",
       "needs": [
         "public-post"
       ]
