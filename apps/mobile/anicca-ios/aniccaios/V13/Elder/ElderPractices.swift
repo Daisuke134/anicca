@@ -244,7 +244,7 @@ struct ElderRowCount: View {
     let row: Int
     var total: Int?
 
-    private var words: String { ui(row == 1 ? "inrow.one" : "inrow") }
+    private var words: String { ElderScript.ui(row == 1 ? "inrow.one" : "inrow") }
 
     var body: some View {
         VStack(spacing: AstryxTokens.space.s0) {

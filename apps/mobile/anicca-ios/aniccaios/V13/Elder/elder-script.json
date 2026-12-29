@@ -3192,18 +3192,6 @@
   "ko": "앉는 시간을 여기서부터 늘릴게"
  },
  {
-  "id": "ui.m.level",
-  "face": "",
-  "ref": "",
-  "ja": "座る長さを、ここから伸ばす",
-  "en": "I lengthen your sits from here",
-  "es": "Desde aquí iré alargando tus sentadas",
-  "fr": "À partir d’ici, j’allongerai tes assises",
-  "de": "Von hier an verlängere ich dein Sitzen",
-  "pt-BR": "A partir daqui, vou aumentar o tempo sentado",
-  "ko": "앉는 시간을 여기서부터 늘릴게"
- },
- {
   "id": "ui.m.level.never",
   "face": "",
   "ref": "",
@@ -3250,18 +3238,6 @@
   "de": "Ich gebe dir Übungen, die an diesen Ort passen",
   "pt-BR": "Dou a você práticas que cabem nesse lugar",
   "ko": "그곳에서 할 수 있는 수행을 건넬게"
- },
- {
-  "id": "ui.m.hard",
-  "face": "",
-  "ref": "",
-  "ja": "明日の戒は、これにする",
-  "en": "This will be tomorrow’s precept",
-  "es": "Este será el precepto de mañana",
-  "fr": "Ce sera le précepte de demain",
-  "de": "Das wird der Vorsatz für morgen",
-  "pt-BR": "Este será o preceito de amanhã",
-  "ko": "내일의 계는 이걸로 할게"
  },
  {
   "id": "ui.m.bell",
@@ -3454,66 +3430,6 @@
   "de": "vor dem Glas den Schmerz ansehen",
   "pt-BR": "olhar a dor antes do copo",
   "ko": "잔을 들기 전에, 괴로움을 보기"
- },
- {
-  "id": "ui.k.first",
-  "face": "",
-  "ref": "",
-  "ja": "最初の日に押したこと",
-  "en": "What you tapped on day one",
-  "es": "Lo del primer día",
-  "fr": "Choisi le premier jour",
-  "de": "Am ersten Tag getippt",
-  "pt-BR": "Toque do primeiro dia",
-  "ko": "첫날에 누른 것"
- },
- {
-  "id": "ui.k.level",
-  "face": "",
-  "ref": "",
-  "ja": "瞑想",
-  "en": "Meditation",
-  "es": "Meditación",
-  "fr": "Méditation",
-  "de": "Meditation",
-  "pt-BR": "Meditação",
-  "ko": "명상"
- },
- {
-  "id": "ui.k.place",
-  "face": "",
-  "ref": "",
-  "ja": "いちばん長くいる場所",
-  "en": "Where you spend the day",
-  "es": "Dónde pasas el día",
-  "fr": "Ton lieu principal",
-  "de": "Wo du meist bist",
-  "pt-BR": "Onde passa o dia",
-  "ko": "가장 오래 있는 곳"
- },
- {
-  "id": "ui.k.hard",
-  "face": "",
-  "ref": "",
-  "ja": "難しかった戒",
-  "en": "A precept that was hard",
-  "es": "Un precepto difícil",
-  "fr": "Un précepte difficile",
-  "de": "Ein schwerer Vorsatz",
-  "pt-BR": "Um preceito difícil",
-  "ko": "어려웠던 계"
- },
- {
-  "id": "ui.k.bell",
-  "face": "",
-  "ref": "",
-  "ja": "気づいた時刻",
-  "en": "When you noticed",
-  "es": "Cuándo te diste cuenta",
-  "fr": "Quand tu l’as remarqué",
-  "de": "Wann du es bemerktest",
-  "pt-BR": "Quando você percebeu",
-  "ko": "알아차린 시간"
  },
  {
   "id": "ui.s.harm",
