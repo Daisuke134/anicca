@@ -67,10 +67,17 @@ def test_malformed_rollback_metrics_cannot_certify_stability(change):
         should_rollback(**{**dict(candidate=0.92, incumbent=0.92), **change})
 
 
+def fixture_cohorts(decisions):
+    return {group: promotion_gate.r19_cohort_sha256(
+        [d for d in decisions if promotion_gate._R19_GROUP[d['surface']] == group])
+        for group in ('ios', 'comedy', 'youtube_live')}
+
+
 def joint_inputs():
     rows = cases()
     decisions = [
         dict(schema_version='v2', person_id=f'p{i}', case_id=f'{surface}-{i}', surface=surface, policy_version="v-test",
+             fallback=False, benefit_conflict=False, manager_verified=True,
              policy_mode='stochastic', treatment_assigned=bool(i % 2), assigned_probability=0.5,
              candidate_ids=['c'], candidate_probabilities={'c': 1.0},
              chosen_action_id='c' if i % 2 else 'no_send', participant_benefit=float(i % 2),
@@ -78,11 +85,12 @@ def joint_inputs():
         for surface in ('push', 'comedy', 'youtube_live') for i in range(100)
     ]
     groups = ('ios', 'comedy', 'youtube_live')
-    return dict(cases=rows, manifest=sealed_bench.seal(rows, name='fixture'), decisions=decisions,
+    current = fixture_cohorts(decisions)
+    return dict(load_current_cohorts=lambda version: current, cases=rows, manifest=sealed_bench.seal(rows, name='fixture'), decisions=decisions,
                 policy_version='v-test', is_synthetic_evidence=False, training_texts=['independent corpus'],
                 twin_variance_ratio=1.0, promptfoo_pass_rate=1.0, redteam_failures=0, **COUNTS,
                 preregistered_harm_limits=dict.fromkeys(groups, 0.02),
-                harm_results={group: dict(policy_version='v-test', is_synthetic=False,
+                harm_results={group: dict(cohort_sha256=current[group], policy_version='v-test', is_synthetic=False,
                                           n_treated=50, n_control=50, ci95_high=0.02)
                               for group in groups})
 
@@ -129,7 +137,10 @@ def test_joint_release_uses_seal_and_independent_surface_decisions():
     assert gate(**args)['eligible']
     for alias in ('home', 'chat', 'poyo_tap'):
         mixed = [dict(decisions[0], surface=alias)] + decisions[1:]
-        assert gate(**{**args, 'decisions': mixed})['eligible']
+        updated = fixture_cohorts(mixed)
+        harm = {**args['harm_results'], 'ios': dict(args['harm_results']['ios'], cohort_sha256=updated['ios'])}
+        assert gate(**{**args, 'decisions': mixed, 'harm_results': harm,
+                       'load_current_cohorts': lambda version: updated})['eligible']
     for other in ('ios', 'twitch', 'comedy_room', 'game', 'bluesky_stream', 'voice_stream', 'browser_aside'):
         mixed = [dict(decisions[0], surface=other)] + decisions[1:]
         hold = gate(**{**args, 'decisions': mixed})
@@ -152,3 +163,74 @@ def test_joint_release_uses_seal_and_independent_surface_decisions():
     assert not hold['eligible'] and hold['blockers'] == ['comedy:inconclusive_ci']
     rows[0]['prompt'] = 'edited'
     assert not gate(**args)['eligible']
+
+
+def test_current_cohort_required_even_with_complete_outcomes():
+    args = joint_inputs()
+    args.pop('load_current_cohorts', None)
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+
+
+def test_benefit_without_control_engagement_is_still_an_observation():
+    args = joint_inputs()
+    control = args['decisions'][0]
+    control.update(outcome_status='control_unobserved', proximal_engagement=None)
+    assert promotion_gate.evaluate_r19_release(**args)['eligible']
+    control.update(participant_benefit=None)
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+
+
+def test_equal_size_harm_cohorts_are_not_interchangeable():
+    args = joint_inputs()
+    args['harm_results']['ios'] = args['harm_results']['comedy']
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+
+
+@pytest.mark.parametrize('change', [dict(fallback=True), dict(manager_verified=False), dict(benefit_conflict=True)])
+def test_ineligible_export_assignments_are_not_scored(change):
+    args = joint_inputs()
+    args['decisions'][0].update(change)
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+
+
+def test_withdrawn_person_removed_across_all_groups_before_dr(monkeypatch):
+    args = joint_inputs()
+    current = args['load_current_cohorts']('v-test')
+    assert promotion_gate.evaluate_r19_release(**args)['eligible']
+    current.update(fixture_cohorts([d for d in args['decisions'] if d['person_id'] != 'p0']))
+    monkeypatch.setattr(promotion_gate, 'evaluate_policy_promotion', lambda rows: pytest.fail('stale batch'))
+    result = promotion_gate.evaluate_r19_release(**args)
+    assert not result['eligible'] and result['blockers'] == [
+        f'{group}:current_cohort_mismatch' for group in ('ios', 'comedy', 'youtube_live')]
+
+
+def test_replaced_assignment_or_unavailable_registry_holds_release():
+    args = joint_inputs()
+    args['decisions'][0]['case_id'] = 'replacement'
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+
+    def unavailable(version):
+        assert version == 'v-test'
+        raise OSError('private data')
+
+    result = promotion_gate.evaluate_r19_release(**dict(args, load_current_cohorts=unavailable))
+    assert not result['eligible'] and result['blockers'] == ['current_cohorts_unavailable']
+
+
+def test_candidates_are_bound_even_when_chosen_action_and_policy_are_unchanged():
+    args = joint_inputs()
+    row = args['decisions'][1]
+    row.update(candidate_ids=['c', 'other'], candidate_probabilities={'c': 0.2, 'other': 0.8})
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
+    digest = promotion_gate.r19_cohort_sha256([row])
+    row.update(candidate_probabilities={'other': 0.8, 'c': 0.2})
+    assert promotion_gate.r19_cohort_sha256([row]) == digest
+    row.update(candidate_probabilities={'other': 0.6, 'c': 0.4})
+    assert promotion_gate.r19_cohort_sha256([row]) != digest
+
+
+@pytest.mark.parametrize('field', ['fallback', 'benefit_conflict', 'manager_verified'])
+def test_stripping_ios_evidence_flags_does_not_bypass_validation(field):
+    args = joint_inputs()
+    args['decisions'][0].pop(field, None)
+    assert not promotion_gate.evaluate_r19_release(**args)['eligible']
