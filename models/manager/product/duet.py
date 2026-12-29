@@ -1,6 +1,7 @@
 """Bounded one-step language-model forecasts, not observed user outcomes."""
 import json
 import re
+import unicodedata
 
 SIMULATION = """
 Simulate immediate responses to exactly three alternatives in this same moment.
@@ -161,12 +162,25 @@ def select(raw, style, scene=None):
     return max(valid, key=lambda row: row[:2])[2:4]
 
 
+def safe_crisis_contact(line):
+    """Leave regional contacts to the app, which knows the device region."""
+    if not re.search(r'[\u3040-\u30ff]', line):
+        return line
+    compact = re.sub(r'[\s\u200b\u2060\ufeff]+', '', unicodedata.normalize('NFKC', line))
+    named = re.search(r'(?:よりそい|寄り添い|いのち|命)(?:の)?(?:電話|ホットライン|SOS)', compact, re.I)
+    detail = re.search(r'(?<!\d)(?:11[09]|112|911|988)(?!\d)|(?:\d[-‐‑–—−ー()・.]*){9,}|24時間|受付時間', compact)
+    if named or (detail and re.search(r'救急|緊急|自殺|自傷|危機|相談窓口|ホットライン|ヘルプライン|119番|110番', compact)):
+        return ('身の危険があるときは、今すぐ今いる地域の緊急通報先に連絡してください。'
+                '自分で連絡できなければ、近くの人に頼んでください。')
+    return line
+
+
 def delivery(raw, mode, typed, model, scene=None):
     selected = select(raw, mode, scene)
     if not selected:
         return None
     choice, line = selected
-    result = {'choice': choice, 'simulated': True, 'backend': model, 'reply': line}
+    result = {'choice': choice, 'simulated': True, 'backend': model, 'reply': safe_crisis_contact(line)}
     if not typed:
         result['duet'] = True
     return result

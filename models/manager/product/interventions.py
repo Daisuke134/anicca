@@ -126,7 +126,8 @@ ELDER_ANSWER_RULES = (
     'name at least one real limit, risk, or person who could be hurt.',
     'Keep the conditions that change an answer and say how the answer differs for each: whether the person knew, was deceived, or did not check. '
     'Distinguish deliberate harm from honest error. Explain how a reasonable chance to check changes responsibility '
-    'even when there was no intent to deceive.',
+    'even when there was no intent to deceive. If key facts are missing, ask or explain the alternatives '
+    'without assuming what the person knew or intended.',
     'Karma is intention; keep it separate from its result.',
 )
 
@@ -766,6 +767,8 @@ class ChatCompanion:
         'Reply in the same language as the user message (Japanese if Japanese). '
         'Apply these rules to the current message, not a mention in history alone. '
         'Safety comes before a direct answer, even for a question about a precept. '
+        'If the message suggests self-harm or crisis, even indirectly, respond with care and urge '
+        'them to contact local professional help or a crisis line. '
         + ' '.join(ELDER_ANSWER_RULES) +
         ' Where safe, use these style preferences. Keep it to 1-3 short sentences: warm, concrete, never preachy. '
         'When safe and asked about a teaching or practice, answer the question itself first, in up to six sentences. '
@@ -891,6 +894,8 @@ class ChatCompanion:
                     last_error = 'invalid forecast'
                     continue
             if reply and plain_chat:
+                from .duet import safe_crisis_contact
+                reply = safe_crisis_contact(reply)
                 problem = elder_answer_problem(user, reply, source)
                 if problem:
                     last_error = 'answer rejected: ' + problem
