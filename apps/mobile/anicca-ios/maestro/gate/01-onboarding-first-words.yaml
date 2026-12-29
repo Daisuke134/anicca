@@ -1,4 +1,4 @@
-# E2E GATE 01: ordinary fresh install meets the elder, then the room, without consent, intake or plans.
+# E2E GATE 01: ordinary fresh install meets the elder, then the room, by staying free on the comparison.
 appId: ai.anicca.app.ios
 name: Gate 01 onboarding completes, first words appear
 tags: [e2e-gate]
@@ -15,10 +15,10 @@ tags: [e2e-gate]
 - runFlow: _elder_first_minute.yaml
 - extendedWaitUntil:
     visible:
-      id: "paywall-entry-free"
+      id: "paywall-compare-free"
     timeout: 60000
 - tapOn:
-    id: "paywall-entry-free"
+    id: "paywall-compare-free"
     retryTapIfNoChange: false
 - assertNotVisible: { id: "v13-s01-input" }
 - assertNotVisible: { id: "v13-s15-input" }

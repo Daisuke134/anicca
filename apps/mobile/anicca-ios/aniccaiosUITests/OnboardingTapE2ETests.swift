@@ -120,7 +120,7 @@ final class OnboardingTapE2ETests: XCTestCase {
         // s16 is the real RevenueCat paywall (PaywallFlowContainer). Its container id
         // v13-paywall-real can replace the children's ids, so match id or English label.
         // The paywall opens directly on the real RevenueCat plan cards (plans first).
-        XCTAssertFalse(app.buttons["paywall-entry-continue"].exists, "The paywall must open on the plan cards")
+        XCTAssertFalse(app.buttons["paywall-compare-continue"].exists, "The paywall must open on the plan cards")
         let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label IN %@", "paywall-plan-cta",
                                                         ["Start For Free", "Subscribe", "Unlock lifetime"])).firstMatch
         XCTAssertTrue(purchase.waitForExistence(timeout: 60), "Configured paywall products must load")

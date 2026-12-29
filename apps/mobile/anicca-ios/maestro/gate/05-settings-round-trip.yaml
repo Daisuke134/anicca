@@ -45,7 +45,7 @@ tags: [e2e-gate]
 - assertVisible:
     id: "elder-words"
 - takeScreenshot: "gate-05-settings-round-trip"
-# The plans, opened from the menu, follow the decided order: choose, compare,
+# The plans, opened from the menu, follow the decided order: compare,
 # (reminder, only when the store gives this person free days), price.
 - tapOn: { id: "elder-menu", retryTapIfNoChange: false }
 - scrollUntilVisible:
@@ -54,10 +54,6 @@ tags: [e2e-gate]
     direction: DOWN
     timeout: 90000
 - tapOn: { id: "v13-menu-pro", retryTapIfNoChange: false }
-- extendedWaitUntil: { visible: { id: "paywall-entry-continue" }, timeout: 20000 }
-- assertVisible: { id: "paywall-entry-free" }
-- takeScreenshot: "gate-05-plans-1-choose"
-- tapOn: { id: "paywall-entry-continue", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "paywall-compare-continue" }, timeout: 20000 }
 - assertVisible: { id: "paywall-compare-free" }
 - takeScreenshot: "gate-05-plans-2-compare"

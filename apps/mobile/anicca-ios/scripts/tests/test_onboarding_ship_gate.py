@@ -38,7 +38,7 @@ class OnboardingShipGateContracts(unittest.TestCase):
         self.assertIn("-ANICCA_DIAGNOSTIC_INTAKE", test.split("private func completeOnboarding(", 1)[1])
         for marker in ['v13-s00-continue', 'v13-s01-input', 'v13-s01-continue', 'v13-s02-continue',
                        'Don’t Allow', 'v13-choice-', 'v13-scn-scn_', 'v13-s15-input', 'v13-s15-continue',
-                       'paywall-entry-continue',
+                       'paywall-compare-continue',
                        'paywall-plan-cta', 'paywall-close-button', 'v13-chat-input']:
             self.assertIn(marker, test)
 
