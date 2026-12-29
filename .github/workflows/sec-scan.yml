@@ -44,15 +44,24 @@ jobs:
                ':(exclude)products/anicca-products/apps/api/src/routes/manager.js' \
                ':(exclude)products/anicca-products/apps/api/src/voiceRelay.test.js' \
                ':(exclude)docs/app-store/' \
+               ':(exclude)docs/team/BOARD.md' \
+               ':(exclude)docs/superpowers/plans/elder-week.md' \
                ':(exclude)docs/superpowers/specs/2026-10-05-anicca-ios-testflight-release.md' \
                ':(exclude)docs/superpowers/specs/2026-11-06-anicca-ios-product-growth-design.md' \
                ':(exclude)docs/superpowers/specs/2026-12-11-ios-capture-result.md' \
+               ':(exclude)docs/superpowers/specs/2026-12-25-ios-proactive-elder.md' \
+               ':(exclude)docs/superpowers/specs/elder-week.md' \
+               ':(exclude)docs/superpowers/specs/ios-elder-sit-length.md' \
+               ':(exclude)docs/superpowers/specs/ios-intro-locales.md' \
+               ':(exclude)docs/superpowers/specs/ios-one-practice.md' \
+               ':(exclude)docs/superpowers/specs/ios-practice-milestones.md' \
                ':(exclude).github/workflows/anicca-ios-build.yml' \
                ':(exclude).github/workflows/anicca-ios-publish-testflight.yml' \
                ':(exclude).github/workflows/anicca-ios-submit-appstore.yml' \
                ':(exclude).github/workflows/anicca-ios-testflight.yml' \
                ':(exclude).github/workflows/anicca-v13-live-capture.yml' \
                ':(exclude)tests/test_ios_internal_testflight.py' \
+               ':(exclude)models/manager/product/' \
                ':(exclude)models/manager/eval/tests/test_v13_capture_locale_contract.py'
           then
             echo "product_only=true" >> "$GITHUB_OUTPUT"
