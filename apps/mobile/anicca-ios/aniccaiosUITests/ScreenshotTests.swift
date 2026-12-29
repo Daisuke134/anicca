@@ -370,6 +370,9 @@ final class OfflineScreensTests: XCTestCase {
         reveal(element("v13-daily-close"))
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
+        reveal(element("v13-menu-write-review"))
+        XCTAssertTrue(element("v13-menu-write-review").exists, "The App Store review link is missing from the menu.")
+        shot("42-write-review")
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
