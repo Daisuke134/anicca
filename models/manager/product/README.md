@@ -134,6 +134,12 @@ For a daily request, an existing LLM plans one person's day, including when to r
 The phone sends codes and numbers only (`clean_known`); free text is refused. The sermon must be one of the cards in
 `TEACHINGS`, and its source comes from the card. A plan that breaks a rule is asked for once more, then refused, and
 the phone keeps its own rules. Hard days never reach the model.
+Describe the daily JSON fields without giving a sample time, exercise or duration to copy.
+Choose the sitting and any bell from the available record. Omit bells when none fits.
+Use distinct sermon lines. Reject an exact repeat after trimming surrounding whitespace,
+including in a saved plan. The model gets at most the existing single retry for a new plan.
+Never retry a saved plan. A repeated line is a structural defect, independent of whether
+a reader considers the plan helpful.
 After account deletion, another request for that subject returns HTTP 410 before the planner is called.
 The deletion check also runs inside the transaction that admits a daily or weekly plan, before it can reserve
 a model call. If a request is interrupted before reservation and deletion finishes first, do not

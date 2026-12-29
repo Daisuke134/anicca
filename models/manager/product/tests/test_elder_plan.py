@@ -110,6 +110,27 @@ class ElderPlanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ElderPlanner(answers(bad, 'not json'), 'm')(KNOWN)
 
+    def test_prompt_describes_fields_without_prescribing_an_example(self):
+        text = prompt(clean_known(KNOWN))
+        instructions, person = text.split('\nPERSON\n')
+        for example in ('7:10', '"kind":"breath"', '"minutes":3'):
+            self.assertNotIn(example, instructions)
+        self.assertIn('23:10', person)
+        self.assertIn('20:00', person)
+        self.assertIn('8:00', instructions)  # still avoid the unanswered time
+        self.assertIn('H:MM', instructions)
+        self.assertIn('1 to 45', instructions)
+
+    def test_repeated_sermon_line_requires_a_new_plan(self):
+        asked = []
+        repeated = PLAN['sermon'][:3] + ['  ' + PLAN['sermon'][0] + '  ']
+        replies = answers(json.dumps(dict(PLAN, sermon=repeated)), json.dumps(PLAN))
+        plan = ElderPlanner(lambda text: asked.append(text) or replies(text), 'm')(KNOWN)
+        self.assertEqual(plan['sermon'], PLAN['sermon'])
+        self.assertEqual(len(asked), 2)
+        self.assertIn('repeat', asked[1][len(asked[0]):])
+        self.assertNotIn(PLAN['sermon'][0], asked[1])
+
     def test_the_teaching_already_told_is_not_offered(self):
         text = prompt(clean_known(KNOWN))
         self.assertIn('tortoise', text)
@@ -250,6 +271,18 @@ class ElderDaysTest(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 days('a', {**KNOWN, **change})
         self.assertEqual(days('a', KNOWN), first)
+        self.assertEqual(len(self.asked), 1)
+
+    def test_stored_sermon_with_repeated_lines_is_not_retried(self):
+        days = self.days()
+        saved = days('a', KNOWN)
+        saved['sermon'][-1] = saved['sermon'][0]
+        db = days.connect()
+        self.addCleanup(db.close)
+        with db:
+            db.execute('UPDATE plans SET plan = ?', (json.dumps(saved),))
+        with self.assertRaisesRegex(ValueError, 'stored plan no longer fits'):
+            days('a', KNOWN)
         self.assertEqual(len(self.asked), 1)
 
     def test_every_time_zone_spends_the_same_utc_budget(self):
