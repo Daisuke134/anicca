@@ -147,3 +147,15 @@ def test_all_misses_counted_even_when_preview_is_capped():
     assert arm['failure_traces'][0]['is_synthetic']
     with pytest.raises(ValueError):
         bench.failure_traces(rows, ['wrong'] * 50)
+
+
+def test_history_gate_requires_a_family_interval_even_when_all_references_lose():
+    from models.manager.eval.psych101_history_model import summarize
+
+    rows = [case(str(i), participant=str(i)) for i in range(2)]
+    preds = ['0', '1']
+    assert not summarize(rows, preds)['passed_history_gate']
+    rows[1] = replace(rows[1], experiment='other')
+    result = summarize(rows, preds)
+    assert result['passed_history_gate']
+    assert result['paired']['last_choice_repeat']['ci95'] == [1, 1]

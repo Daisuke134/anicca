@@ -6,8 +6,8 @@ Run from the repo root with scikit-learn 1.8.0 installed:
 Fit a single ranker on separate transcripts. It scores previous response labels
 from visible history only. The target may be novel: count that as a miss.
 No task-specific label dictionary, test feedback, or participant ID as input.
-The bootstrap follows the existing row-level development benchmark; neither
-its intervals nor its threshold establish held-study or intervention effects.
+The gate uses paired study-family intervals. Row-level intervals describe
+this development sample. Neither establishes held-study or intervention effects.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import json
 import re
 
 from .psych101_choice_bench import (
-    CHOICE_RE, ChoiceCase, _norm, baseline_predictions, cases_from_rows,
+    CHOICE_RE, ChoiceCase, _norm, _paired_results, baseline_predictions, cases_from_rows,
     fetch_sample_rows, parse_transcript, score_predictions,
 )
 
@@ -98,11 +98,14 @@ def predict(model, context: str) -> str:
 
 def summarize(cases: list[ChoiceCase], preds: list[str]) -> dict:
     references = baseline_predictions(cases)
+    invalid = sum(not isinstance(p, str) or not p.strip() for p in preds)
+    preds = [p if isinstance(p, str) else "" for p in preds]
+    score = score_predictions(cases, preds)
+    paired = _paired_results(cases, preds, references)
     last = references.pop("last_choice_repeat")
     baseline = score_predictions(cases, last)
     other = {k: score_predictions(cases, v)["accuracy"]
              for k, v in references.items()}
-    score = score_predictions(cases, preds)
     misses, tasks = [], {}
     for c, pred, repeat in zip(cases, preds, last):
         hit = _norm(pred) == _norm(c.gold_choice)
@@ -116,7 +119,10 @@ def summarize(cases: list[ChoiceCase], preds: list[str]) -> dict:
             misses.append(hashlib.sha256(c.context.encode()).hexdigest())
     return {
         "score": score, "last_choice_repeat": baseline, "other_baselines": other,
-        "passed_history_gate": score["ci95"][0] > max(baseline["accuracy"], *other.values()),
+        "paired": paired, "invalid_outputs": invalid,
+        "passed_history_gate": invalid == 0 and all(
+            pair["ci95"] is not None and pair["ci95"][0] > 0 for pair in paired.values()
+        ),
         "by_experiment": tasks, "misses": misses,
     }
 
