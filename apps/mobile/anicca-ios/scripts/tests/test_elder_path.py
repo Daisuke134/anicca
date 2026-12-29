@@ -1330,7 +1330,7 @@ class ElderPathTests(unittest.TestCase):
         elder = V13 / "Elder"
         works = (elder / "ElderWorks.swift").read_text()
         record = (elder / "ElderRecord.swift").read_text()
-        start = works.split("private func begin() {", 1)[1].split("\n    }", 1)[0]
+        start = works.split("private func begin(endless: Bool? = nil) {", 1)[1].split("\n    }", 1)[0]
         self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("ElderRecord.beginSitting"))
         self.assertIn("guard let owner = ChatClient.currentOwner()", record.split("static func beginSitting(", 1)[1].split("\n    }", 1)[0])
         self.assertIn("session.generation == AppState.shared.chatGeneration", record)

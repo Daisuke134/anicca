@@ -417,6 +417,19 @@ final class OfflineScreensTests: XCTestCase {
         reveal(element("v13-menu-notice"))
         tap("v13-menu-notice")
         XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
+        // Until I stop: it runs with no end set, and a short one does not offer to go on.
+        tap("elder-work-open")
+        XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work without an end did not start.")
+        tap("elder-work-stop")
+        // The question about drifting comes only after a tap, so the ending is next.
+        XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work without an end has no ending.")
+        XCTAssertFalse(element("elder-work-go-on").exists, "Going on was offered after a work that already had no end.")
+        tap("elder-work-done")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The work did not lead home.")
+        tap("elder-menu")
+        reveal(element("v13-menu-notice"))
+        tap("v13-menu-notice")
+        XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 10), "The menu did not open the noticing work again.")
         tap("elder-work-later")
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
 

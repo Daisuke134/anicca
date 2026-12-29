@@ -143,8 +143,6 @@ struct ElderRoomView: View {
                 HStack(spacing: AstryxTokens.space.s2) {
                     Button { act = .jar(dropping: false) } label: { Label(jarLabel, systemImage: "drop.fill") }
                         .accessibilityIdentifier("elder-jar")
-                    Button(ui("t.notice")) { act = .sit(openNotice) }
-                        .accessibilityIdentifier("elder-notice")
                     Button(ui("hardnow")) { act = .hard }
                         .accessibilityIdentifier("elder-hard")
                 }
@@ -189,9 +187,6 @@ struct ElderRoomView: View {
         guard days > 0 else { return ui("jar") }
         return "\(ui("jar")) \(days)\(L10n.lang == "ja" ? "日" : "")"
     }
-
-    /// 長さを決めず、やめるまで続ける。
-    private var openNotice: ElderPath.Sit { .init(kind: "notice", minutes: 0, full: 0) }
 
     private var topBar: some View {
         HStack(spacing: AstryxTokens.space.s2) {

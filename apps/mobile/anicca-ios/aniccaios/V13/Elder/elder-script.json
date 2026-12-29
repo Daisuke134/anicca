@@ -5016,6 +5016,42 @@
   "ko": "화면을 꺼도 계속된단다. 이어폰 버튼으로도 누를 수 있어."
  },
  {
+  "id": "ui.two",
+  "face": "",
+  "ref": "",
+  "ja": "2分",
+  "en": "2 minutes",
+  "es": "2 minutos",
+  "fr": "2 minutes",
+  "de": "2 Minuten",
+  "pt-BR": "2 minutos",
+  "ko": "2분"
+ },
+ {
+  "id": "ui.untilstop",
+  "face": "",
+  "ref": "",
+  "ja": "やめるまで、ずっと",
+  "en": "Until I stop",
+  "es": "Hasta que yo pare",
+  "fr": "Jusqu’à ce que j’arrête",
+  "de": "Bis ich aufhöre",
+  "pt-BR": "Até eu parar",
+  "ko": "멈출 때까지 계속"
+ },
+ {
+  "id": "ui.stayon",
+  "face": "",
+  "ref": "",
+  "ja": "このまま、ずっと",
+  "en": "Go on until I stop",
+  "es": "Seguir hasta que yo pare",
+  "fr": "Continuer jusqu’à ce que j’arrête",
+  "de": "Weiter, bis ich aufhöre",
+  "pt-BR": "Continuar até eu parar",
+  "ko": "이대로 계속"
+ },
+ {
   "id": "ui.sometimes",
   "face": "",
   "ref": "",

@@ -37,11 +37,15 @@ struct ElderWorkView: View {
     @State private var group = "none"
     /// イヤホンのボタンで押した数。
     @State private var ear = 0
+    /// 始める時に選んだ長さ。true は、やめるまで、ずっと。
+    @State private var endless: Bool?
+    /// 二分を終えてから、そのまま続けた。
+    @State private var wentOn = false
 
     private var listens: Bool { plan.kind == "beat" || plan.kind == "gong" }
     /// 長さを決めずに、やめるまで続ける。
-    private var open: Bool { plan.minutes == 0 }
-    private var total: Double { open ? 3600 : Double(plan.minutes * 60) }
+    private var open: Bool { endless ?? (plan.minutes == 0) }
+    private var total: Double { open ? 3600 : Double((plan.minutes == 0 ? 2 : plan.minutes) * 60) }
     private var marks: [ElderBeats.Mark] { beats.marks(rung) }
     private var endLine: String? {
         listens ? beats.endLine(rung) : "work.returned"
@@ -53,8 +57,13 @@ struct ElderWorkView: View {
             ElderStage(face: "happy", text: ElderScript.text("work." + plan.kind),
                        note: listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil) {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    Button(ui("begin")) { begin() }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
-                    Button(ui("notnow")) { onDone(false) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-later")
+                    if listens {
+                        Button(ui("begin")) { begin() }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
+                    } else {
+                        Button(ui("two")) { begin(endless: false) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
+                        Button(ui("untilstop")) { begin(endless: true) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-open")
+                    }
+                    Button(ui("notnow")) { onDone(practised) }.buttonStyle(ElderButtonStyle(quiet: listens, faint: !listens)).accessibilityIdentifier("elder-work-later")
                 }
             }
             .task { ElderVoice.shared.say("work." + plan.kind) }
@@ -95,7 +104,12 @@ struct ElderWorkView: View {
                     if !notices.returns.isEmpty { wander }
                 }
             } footer: {
-                Button(ui("next")) { onDone(practised) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-done")
+                VStack(spacing: AstryxTokens.space.s3) {
+                    Button(ui("next")) { onDone(practised) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-done")
+                    if !listens, !open, elapsed >= total {
+                        Button(ui("stayon")) { goOn() }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-go-on")
+                    }
+                }
             }
             .task {
                 guard let endLine else { return }
@@ -156,8 +170,22 @@ struct ElderWorkView: View {
 
     private func seconds(_ value: Double) -> String { String(format: "%.2f ", value) + ui("seconds") }
 
-    private func begin() {
+    /// 二分のあと、やめるまで続ける。前の二分は、もう記録してある。
+    private func goOn() {
+        ElderVoice.shared.hush()
+        notices = ElderNotices()
+        sittingID = nil
+        elapsed = 0
+        said = ""
+        ear = 0
+        wentOn = true
+        phase = .intro
+        begin(endless: true)
+    }
+
+    private func begin(endless: Bool? = nil) {
         guard phase == .intro, sittingID == nil else { return }
+        self.endless = endless
         ElderVoice.shared.hush()
         fits = plan.kind == "fit" || (plan.kind == "notice" && open && !plan.chosen && Bool.random())
         wait = record.memory.bellWait ?? ElderNotices.firstWait
@@ -282,6 +310,7 @@ struct ElderWorkView: View {
     private func finish() {
         guard phase == .running else { return }
         let duration = min(total, max(0, CACurrentMediaTime() - begun))
+        elapsed = duration
         let seconds = Int(duration)
         if listens {
             rung = beats.finish(played: rung, at: duration - AVAudioSession.sharedInstance().outputLatency)
@@ -319,7 +348,7 @@ struct ElderWorkView: View {
             if fits { record.remember { $0.bellWait = wait } }
             V13Analytics.worked(plan.kind, seconds: seconds, result: [
                 "own": notices.own, "called": notices.called, "passed": notices.passed, "returns": notices.log.suffix(200).joined(separator: ","),
-                "open": open, "ear": ear, "timing": fits ? "fit" : "random", "sign": sign, "chosen": plan.chosen, "asked": group,
+                "open": open, "went_on": wentOn, "ear": ear, "timing": fits ? "fit" : "random", "sign": sign, "chosen": plan.chosen, "asked": group,
                 "wait_first": Int(first), "wait_last": Int(wait)])
         }
     }

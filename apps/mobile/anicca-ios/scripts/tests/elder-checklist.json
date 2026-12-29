@@ -211,10 +211,31 @@
  },
  {
   "scene": "日替わり",
-  "what": "「気づいたら、押す」は、ホームからいつでも始められ、やめるまで続く。音を消した人には震えで呼ぶ",
-  "file": "V13/Elder/ElderRoomView.swift",
-  "proof": "elder-notice",
-  "picture": "05-home"
+  "what": "「気づいたら、押す」は、メニューからいつでも始められる。音を消した人には震えで呼ぶ",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"notice\")",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "始める時のボタン「2分」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"two\")) { begin(endless: false) }",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "始める時のボタン「やめるまで、ずっと」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"untilstop\")) { begin(endless: true) }",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "2分を終えた時のボタン「このまま、ずっと」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"stayon\")) { goOn() }",
+  "picture": ""
  },
  {
   "scene": "座る",
