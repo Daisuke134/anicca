@@ -62,6 +62,8 @@ Connecting all four levels inside **one standardized Eval Harness** (Harbor-comp
 
 Before writing synthetic GRPO data, the [RL bridge](../../../models/manager/rl/closed_loop_bridge.py) must load the full local development set (tasks 0001–0005 and any additions) and check each verifier on both controls. An unanswered task must earn 0 and its reference answer 1. An empty, incomplete or duplicate set, a failed verifier, or an unreadable submitted batch fails the run and leaves any previous export untouched.
 
+For tasks 0001–0005, every cited evidence ID must occur in the supplied records, be relevant to the verdict, and appear only once. Order is immaterial. In task 0001, E1 is required and E2 may also be cited. In task 0002, E2 belongs to a different revision and cannot support this verdict. The remaining three tasks require every listed ID.
+
 Record submitted single-turn verdict scores separately. Without submissions, the score is null. A wrong answer earns 0, while a broken scorer yields no score. A successful run proves the checks ran. It does not certify a particular model, update weights, establish participant outcomes, or complete the eight-task target.
 
 ## 5. Immediate Execution Checklist (Owner & Team)
