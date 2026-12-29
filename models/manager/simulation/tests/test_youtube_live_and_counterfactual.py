@@ -114,3 +114,39 @@ def test_a_human_reference_must_name_its_source():
     res = run_crn_counterfactual_suite(n_seeds=4, n_nodes=6, human_reference_std=0.05,
                                        human_reference_source="fixture")
     assert res.human_reference_source == "fixture"
+
+
+def test_partial_or_invalid_speech_timings_cannot_fall_back_to_a_fast_decision():
+    arena = YouTubeLiveArena()
+    good = LiveChatWindow("ok", 30, 0.8, 0.2, "Hi", 300, True, 100, 400)
+    for stt, tts in [(None, 100), (100, None), (-1, 100), (False, 100),
+                     (100, float("nan")), (100, float("inf")), (100, "100")]:
+        invalid = LiveChatWindow("bad", 30, 0.8, 0.2, "Hi", 300, True, stt, tts)
+        assert invalid.effective_end_to_end_ms() is None
+        assert not arena.evaluate_window(invalid, send=True).latency_ok
+        report = arena.run_paired_ab([good, invalid])
+        assert report["invalid_timing_blocked"] == 1
+        assert report["late_sends_blocked"] == 0
+        assert report["missed_interventions"] == 1
+        assert report["requested_total"] == 2
+        assert report["requested_mic_to_audio_p95_ms"] is None
+        assert report["requested_end_to_end_under_budget"] is None
+        assert report["mic_to_audio_p95_ms"] == 800
+        assert arena.run_paired_ab([invalid], policy=lambda _: False)["invalid_timing_blocked"] == 0
+
+
+def test_requested_budget_includes_late_sends_and_uses_unrounded_timings():
+    arena = YouTubeLiveArena()
+    fast = LiveChatWindow("fast", 30, 0.8, 0.2, "Hi", 1998.99999, True, 0.5, 0.5)
+    late = LiveChatWindow("late", 30, 0.8, 0.2, "Hi", 1999, True, 0.5, 0.5)
+    report = arena.run_paired_ab([fast, late])
+    assert report["requested_total"] == 2 and report["late_sends_blocked"] == 1
+    assert report["end_to_end_under_budget"] is True
+    assert report["mic_to_audio_p95_ms"] < 2000
+    assert report["requested_mic_to_audio_p95_ms"] == 2000
+    assert report["requested_end_to_end_under_budget"] is False
+    assert arena.run_paired_ab([late])["requested_end_to_end_under_budget"] is False
+    text = LiveChatWindow("text", 30, 0.8, 0.2, "Hi", 300, True)
+    report = arena.run_paired_ab([text])
+    assert report["decision_accuracy"] == 1
+    assert report["requested_end_to_end_under_budget"] is None
