@@ -120,6 +120,8 @@ struct ElderRoomView: View {
         case .sermon: return "home.morning"
         case .mirror: return "home.evening"
         case .night: return ElderPath.nightLine(record.memory.worry)
+        // 今日の分が終わるのは、朝か昼。夜ではないので「閉じて休みなさい」とは言わず、下の「歩く」に合わせる。
+        case .done: return "home.walk"
         default: return "home." + offer.rawValue
         }
     }

@@ -261,6 +261,11 @@ check(ElderPath.offer(hour: 22, today: T(minutes: 1, mirrored: true)) == .jar, "
 check(ElderPath.offer(hour: 2, today: T()) == .night, "deep night asks for nothing")
 check(ElderPath.offer(hour: 9, today: T(aware: 1, minutes: 3, heard: true)) == .done, "enough is enough")
 
+let completedDay = T(aware: 1, minutes: 3, deeds: 1, mirrored: true, heard: true)
+for hour in 0..<24 {
+    check((ElderPath.offer(hour: hour, today: completedDay) == .done) == (4..<17).contains(hour), "walk after daytime practice")
+}
+
 // Sits match what the elder promised on day one, and free sits never pass the free length.
 check(ElderPath.sit(days: 0, level: "never", worry: nil, hour: 7, deep: false) == .init(kind: "breath", minutes: 1, full: 1), "one minute")
 check(ElderPath.sit(days: 0, level: "sometimes", worry: nil, hour: 7, deep: false).minutes == 5, "five minutes")
@@ -1540,6 +1545,12 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("SermonView(record: record, name: nil, made: plan", room)
         self.assertIn("ElderPath.precept(for: name, teaching: made?.teaching,", room)
         self.assertIn("$0.heard(name, made, on: key)", room)
+
+    def test_a_finished_day_at_noon_is_not_sent_to_rest(self):
+        # The daytime suggestion should agree with the Walk button.
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        self.assertIn('case .done: return "home.walk"', room)
+        self.assertIn('case .done: main(ui("walkbtn")', room)
 
     def test_open_practice_home_and_work(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
