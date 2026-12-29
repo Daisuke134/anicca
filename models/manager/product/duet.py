@@ -169,24 +169,26 @@ def safe_crisis_contact(line):
         return line
     if re.search(r'[a-zA-Z]{3}', compact) and not re.search(r'[\u3040-\u30ff]', compact):
         return line
-    if re.fullmatch(r'「[^」]+」(?:は|を).{1,12}語(?:で|に)[“「"][^”」"]+[”」"](?:だよ|です)?。?', compact):
+    if re.fullmatch(r'[「『][^」』]+[」』](?:は|を).{0,12}(?:語で|語に|訳すると|訳すと)[“「"][^”」"]+[”」"](?:だよ|です)?。?', compact):
         return line
     named = re.search(r'(?:よりそい|寄り添い|いのち|(?<!生)命)(?:の)?(?:電話(?!帳)|ホットライン|SOS)', compact, re.I)
     hotline = re.search(r'(?:こころ|心|精神)(?:の)?(?:健康)?相談(?:統一)?(?:室|窓口|電話|ダイヤル|センター|所)|'
                         r'(?:危機|緊急|自殺|自傷|救急)(?:予防|防止|支援)?(?:相談|ダイヤル|窓口|センター|ホットライン)|'
                         r'(?:相談|支援)(?:ホットライン|ヘルプライン)', compact)
     phone = re.compile(r'(?:\d[-‐‑–—−ー()・./]*){9,}')
-    codes = phone.sub(' ', compact)
-    short = r'(?<!\d)(?<!内線)(?:11[09]|112|911|988|[#♯]\d{3,5})(?!\d|ページ|人|日|円|分|時|年|個|件|回|号室)'
+    codes = re.sub(r'内線(?:番号)?(?:は|の|:)?\d+', '', phone.sub(' ', compact))
+    short = r'(?<!\d)(?:11[09]|112|911|988|[#♯]\d{3,5})(?!\d|ページ|人|日|円|分|時|年|個|件|回|号室)'
     schedule = r'(?:[\d一二三四五六七八九十]{1,4}(?:時|h|:\d\d)|夜間|終日|無休|朝から|平日|土日|曜日|祝日|受付中|いつでも)'
-    service = re.search(r'救急|緊急|自殺|自傷|危機|相談窓口|通報', compact)
+    service = re.compile(r'救急|緊急|自殺|自傷|危機|相談窓口|通報')
+    local_code = any(re.search(short, phrase) and service.search(phrase)
+                     for phrase in re.split(r'[。！？]', codes))
     directed = re.search(short + r'(?:番)?(?:[へに](?:通報|かけ|電話|連絡|発信)|を呼)', codes)
     urgent = re.search(r'(?:今すぐ|すぐに|抱えず|危険なら)[、,]?' + short + r'(?:番)?へ', codes)
     recommend = re.search(r'電話(?:し|を|へ|に)|かけ|つなが|連絡|相談|頼っ|利用|今すぐ|無料', compact)
-    if not (directed or urgent or (re.search(short, codes) and (service or hotline))
+    if not (directed or urgent or local_code
             or (named and recommend)
             or ((named or hotline) and re.search(schedule, compact, re.I))
-            or (phone.search(compact) and (named or service or hotline))):
+            or (phone.search(compact) and (named or service.search(compact) or hotline))):
         return line
 
     guidance = ('身の危険があるときは、今すぐ今いる地域の緊急通報先に連絡してください。'

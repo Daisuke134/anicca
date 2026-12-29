@@ -621,7 +621,10 @@ def test_local_help_keeps_separate_support_and_excludes_split_details():
                    'In Japan, call 119 for 救急 (an ambulance).',
                    '今すぐチケット#1234を確認してみて。', '一人でバスに乗るなら、系統110が便利だよ。',
                    '予約番号は119です。すぐにお店へ確認しましょう。',
-                   '「119に電話して」は英語で “Call 119.” だよ。'):
+                   '「119に電話して」は英語で “Call 119.” だよ。',
+                   '困ったら内線の110に電話してみてね。',
+                   '緊急連絡先は社員証の裏だよ。入館証は受付番号119で受け取ってね。',
+                   '「110番にかけてください」を英訳すると “Please call 110.” です。'):
         assert safe_crisis_contact(normal) == normal
 
 
