@@ -60,6 +60,8 @@ final class CorruptingDefaults: UserDefaults {
         func load() -> OnePracticeStore { OnePracticeStore(defaults: db) }
         var first = load(), stale = load()
         precondition(first.state == .ready(.aware) && db.persistentDomain(forName: suite)?.isEmpty != false)
+        let beforeEnrollment = stale.eraseTarget
+        precondition(beforeEnrollment == nil)
         first.start(.aware, now: start)
         guard case let .active(original) = first.state else { fatalError("consented start") }
         stale.start(.alcohol, now: start)
@@ -71,7 +73,8 @@ final class CorruptingDefaults: UserDefaults {
         precondition(first.update { $0.answer(.no, id: original.id, day: 0, now: next) })
         guard case let .active(answered) = load().state else { fatalError("reload") }
         precondition(answered != original && answered.questionDay(at: next) == nil)
-        stale.erase(confirmed: stale.eraseTarget)
+        // A confirmation from before joining cannot affect a later practice.
+        stale.erase(confirmed: beforeEnrollment)
         precondition(load().state == .active(answered))
 
         ChatClient.owner = .member("same")
@@ -154,6 +157,52 @@ final class CorruptingDefaults: UserDefaults {
         }
         corrupted.erase(confirmed: corrupted.eraseTarget)
         precondition(load().state == .ready(.aware))
+        // Bulk erasure may succeed for every other key while this practice remains.
+        let bulk = RefusingDefaults(suiteName: suite)!
+        var bulkRun = load()
+        bulkRun.start(.aware, now: start)
+        let originalData = db.data(forKey: key)!
+        bulk.rejectPrimary = true
+        PracticeLog.erase(for: ChatClient.owner, defaults: bulk)
+        var failures: [String] = []
+        if load().state != .erasePending || db.data(forKey: key + ".stopping") == nil {
+            failures.append("bulk")
+        }
+        var restored = load()
+        restored.retryStop()
+        if load().state != .ready(.aware) { failures.append("retry") }
+        PracticeLog.erase(for: ChatClient.owner, defaults: db)
+        db.set(originalData, forKey: key)
+        bulk.rejectMarker = true
+        PracticeLog.erase(for: ChatClient.owner, defaults: bulk)
+        if load().state != .erasePending { failures.append("memory") }
+        PracticeLog.erase(for: ChatClient.owner, defaults: db)
+        db.set("broken", forKey: key)
+        bulk.rejectMarker = false
+        PracticeLog.erase(for: ChatClient.owner, defaults: bulk)
+        if load().state != .erasePending { failures.append("damaged") }
+        db.set(originalData, forKey: key)
+        if load().state != bulkRun.state { failures.append("different") }
+        PracticeLog.erase(for: ChatClient.owner, defaults: db)
+
+        // Answering in one window must not silently cancel a stop request in another.
+        var writer = load()
+        writer.start(.aware, now: start)
+        guard case .active(let shared) = writer.state else { fatalError("practice expected") }
+        var pauseTab = load(), eraseTab = load(), responseTab = load()
+        let confirmed = eraseTab.eraseTarget
+        precondition(writer.update { $0.answer(.yes, id: shared.id, day: 0, now: next) })
+        precondition(!responseTab.update { $0.answer(.no, id: shared.id, day: 0, now: next) })
+        pauseTab.update { $0.setPaused(true, id: shared.id, now: next) }
+        guard case .active(var latest) = writer.state, case .active(let paused) = load().state else {
+            fatalError("pause did not preserve record")
+        }
+        precondition(latest.setPaused(true, id: shared.id, now: next))
+        if paused != latest { failures.append("pause") }
+        eraseTab.erase(confirmed: confirmed)
+        if load().state != .ready(.aware) { failures.append("erase") }
+        precondition(failures.isEmpty, "stop-errors \(failures)")
+
         // A refused pause must survive another view, and a second refusal, without offering a question.
         let control = RefusingDefaults(suiteName: suite)!
         var attempt = OnePracticeStore(defaults: control)

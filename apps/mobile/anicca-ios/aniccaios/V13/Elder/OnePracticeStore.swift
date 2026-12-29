@@ -32,16 +32,20 @@ struct OnePracticeStore {
 
     private var pending: Stop? {
         guard let key, let target = eraseTarget else { return nil }
-        guard let data = PracticeLog.unsavedStops[key] ?? defaults.data(forKey: key + ".stopping"),
-              let stop = try? JSONDecoder().decode(Stop.self, from: data), stop.target == target else { return nil }
-        return stop
+        guard let data = PracticeLog.unsavedStops[key] ?? defaults.data(forKey: key + ".stopping") else { return nil }
+        if let stop = try? JSONDecoder().decode(Stop.self, from: data) {
+            return stop.target == target ? stop : nil
+        }
+        // 本人の一括消去が失敗した場合は、その時に残った保存内容とだけ照合する。
+        guard let saved = defaults.object(forKey: key), let fingerprint = PracticeLog.practiceFingerprint(saved),
+              data == Data(fingerprint.utf8) else { return nil }
+        return Stop(target: target, pausedAt: nil)
     }
 
     private mutating func block(_ stop: Stop, key: String) {
         displayedStop = stop
         guard let data = try? JSONEncoder().encode(stop) else { return }
-        defaults.set(data, forKey: key + ".stopping")
-        PracticeLog.unsavedStops[key] = defaults.data(forKey: key + ".stopping") == data ? nil : data
+        PracticeLog.saveStop(data, key: key, defaults: defaults)
         notify()
     }
 
@@ -95,9 +99,7 @@ struct OnePracticeStore {
         guard let data = saved as? Data,
               let practice = try? JSONDecoder().decode(OnePractice.self, from: data), practice.isValid else {
             // 同じ人の別の壊れた記録にも古い消去確認を使わない。元データは複製しない。
-            if let bytes = try? PropertyListSerialization.data(fromPropertyList: [saved], format: .binary, options: 0) {
-                damagedKey = DecisionRecordBuilder.sha256Hex(bytes.base64EncodedString())
-            }
+            damagedKey = PracticeLog.practiceFingerprint(saved)
             snapshot = .damaged
             return
         }
@@ -117,9 +119,13 @@ struct OnePracticeStore {
 
     @discardableResult
     mutating func update(_ change: (inout OnePractice) -> Bool) -> Bool {
-        guard let key = unchangedKey(), case .active(var practice) = state else { return false }
-        let original = practice.id, wasPaused = practice.paused
-        guard change(&practice), practice.id == original else { return false }
+        let previous = state
+        reload()
+        guard let key, case .active(let seen) = previous, case .active(var practice) = state,
+              practice.id == seen.id else { return false }
+        let original = practice.id, wasPaused = practice.paused, unchanged = practice == seen
+        guard change(&practice), practice.id == original,
+              unchanged || (!wasPaused && practice.paused) else { return false }
         if save(practice, key: key) { return true }
         if !wasPaused, practice.paused, eraseTarget == .practice(original) {
             block(Stop(target: .practice(original), pausedAt: practice.updatedAt), key: key)
@@ -138,7 +144,8 @@ struct OnePracticeStore {
     }
 
     mutating func erase(confirmed target: EraseTarget?) {
-        guard let target, let key = unchangedKey(), eraseTarget == target else { return }
+        reload()
+        guard let target, let key, eraseTarget == target else { return }
         defaults.removeObject(forKey: key)
         reload()
         if case .ready = snapshot {
