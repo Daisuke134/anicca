@@ -350,8 +350,9 @@ struct ElderRoomView: View {
             ElderTalk(ids: ElderScript.returnLines(worry: record.memory.worry, streak: record.progress.practice.current),
                       button: ui("next")) { finish() }
                 .onAppear { ElderVoice.shared.bell() }
+        case .hundred where record.memory.greetedHundred: BeyondView(record: record) { finish(); if $0 { self.act = .vessels } }
         case .hundred:
-            ElderTalk(ids: ElderScript.ids("hundred"), button: ui("next"), onDone: {
+            ElderTalk(ids: ["hundred.over"] + ElderScript.ids("hundred"), button: ui("next"), onDone: {
                 record.remember { $0.greetedHundred = true }
                 self.act = .vessels
             }, flows: true, joy: ElderJoy())
@@ -359,7 +360,7 @@ struct ElderRoomView: View {
         case .vessels:
             VesselsView(days: record.progress.practiceDays, onDone: finish)
         case .stay:
-            ElderTalk(ids: ["offer.stay"], button: ui("next"), onDone: finish)
+            ElderTalk(ids: ["offer.stay"], said: [ElderScript.text("offer.stay")], source: ui(record.dayNumber < 10 ? "d.again10" : "d.again"), button: ui("next"), onDone: finish)
         case .joined:
             ElderTalk(ids: ["renew.on"], button: ui("next"), onDone: finish, joy: ElderJoy())
                 .onAppear { ElderVoice.shared.bell() }
@@ -791,34 +792,53 @@ private struct PlaceView: View {
     }
 }
 
-/// 十日目に一度だけ。本人の十日、次の三十日の順に見せてから、深い修行を案内する。
+/// 十日目に一度だけ。長老が声をかけ、本人の十日、次の三十日の順に見せてから、深い修行を案内する。
 private struct TenView: View {
     @ObservedObject var record: ElderRecord
     let onDone: (_ wantsDeep: Bool) -> Void
-    @State private var planned = false
+    private enum Page { case hello, days, plan }
+    @State private var page = Page.hello
 
     var body: some View {
-        if planned { plan } else { days }
+        switch page {
+        case .hello: ElderTalk(ids: ["offer.ten"], button: ui("show"), onDone: { page = .days })
+        case .days: days
+        case .plan: plan
+        }
+    }
+
+    /// 直近十日の本当の記録だけを出す。分からないことの行は出さない。
+    private var rows: [(title: String, detail: String)] {
+        let memory = record.memory
+        let from = Calendar.current.date(byAdding: .day, value: -9, to: Date()).map { ElderRecord.dayKey($0) } ?? ""
+        let n = PracticeProgress(days: record.days.filter { $0.key >= from }, today: ElderRecord.dayKey()).practiceDays
+        var rows = [(title: ui("d.tendays"), detail: L10n.t6(ko: "10일 중 \(n)일", ja: "10日のうち\(n)日", en: "\(n) of 10", es: "\(n) de 10", fr: "\(n) sur 10", de: "\(n) von 10", ptBR: "\(n) de 10"))]
+        if let hour = ElderPath.bestHour(memory.recent ?? []) { rows.append((title: ui("d.best"), detail: Self.around(hour))) }
+        if let worry = memory.worry, worry != "none" { rows.append((title: ui("d.weighed"), detail: ui("w." + worry))) }
+        if let change = memory.worry.map({ ui("m." + $0) }) ?? memory.level.map({ ui("m.level." + $0) }) { rows.append((title: ui("d.changed"), detail: change)) }
+        return rows
+    }
+
+    private static func around(_ hour: Int) -> String {
+        let part = hour < 4 ? "夜中" : hour < 11 ? "朝" : hour < 17 ? "昼" : "夜"
+        let clock = ElderPath.clock(hour * 60)
+        return L10n.t6(ko: "\(clock)쯤", ja: "\(part)の\((hour + 11) % 12 + 1)時台", en: "Around \(clock)", es: "Hacia las \(clock)", fr: "Vers \(clock)", de: "Gegen \(clock)", ptBR: "Por volta das \(clock)")
     }
 
     private var days: some View {
-        ElderPanel(title: ui("d.ten"), text: ElderScript.text("offer.ten")) {
-            ElderCard(title: ui("d.tendays"), detail: dayCount(record.progress.practiceDays))
-            ElderCard(title: ui("d.tenmin"), detail: "\(record.progress.totalMinutes ?? 0)")
-            ElderCard(title: ui("d.tenaware"), detail: "\(record.days.values.reduce(0) { $0 + ($1.aware ?? 0) })")
-            if let worry = record.memory.worry {
-                ElderCard(title: ui("k.first") + "  " + ui("w." + worry), detail: ui("m." + worry))
+        ElderPanel(title: ui("d.ten"), text: ElderScript.text("offer.made"), counts: true) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                ElderCard(title: row.title, detail: row.detail).elderLand(index)
             }
         } footer: {
-            Button(ui("d.see30")) { planned = true }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-ten-plan")
-            Button(ui("notnow")) { onDone(false) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-ten-later")
+            Button(ui("d.see30")) { page = .plan }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-ten-plan")
         }
-        .task { ElderVoice.shared.say("offer.ten") }
+        .task { ElderVoice.shared.say("offer.made") }
     }
 
     /// 毎日座った時に、本当に渡す瞑想と長さ。約束だけの表にしない。
     private var plan: some View {
-        ElderPanel(title: ui("d.next30"), text: ElderScript.text("offer.plan")) {
+        ElderPanel(title: ui("d.next30"), text: ElderScript.text("offer.plan"), counts: true) {
             ForEach(Array(["pa.1", "pa.2", "wk.3", "wk.4"].enumerated()), id: \.offset) { week, name in
                 let sits = (0..<7).map {
                     ElderPath.sit(days: record.memory.sitDays + week * 7 + $0, level: record.memory.level,
@@ -827,10 +847,11 @@ private struct TenView: View {
                 let kinds = sits.map(\.kind).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(2)
                 ElderCard(title: ui(name), detail: kinds.map { ui("t." + $0) }.joined(separator: " / ")
                           + "  \(sits.last?.minutes ?? 1) " + ui("minutes"))
+                    .elderLand(week)
             }
         } footer: {
-            Button(ui("d.try")) { onDone(true) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-ten-try")
-            Button(ui("notnow")) { onDone(false) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-ten-later")
+            Button(ui("d.look")) { onDone(true) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-ten-try")
+            Button(ui("d.asis")) { onDone(false) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-ten-later")
         }
         .task { ElderVoice.shared.say("offer.plan") }
     }
@@ -855,6 +876,54 @@ private struct PathView: View {
     }
 }
 
+/// 百日のあとの朝。鐘と一言だけ。同じことは、合計が変わるまで二度言わない。
+private struct BeyondView: View {
+    @ObservedObject var record: ElderRecord
+    /// true なら、このあと器の表を見せる。
+    let onDone: (_ showsVessels: Bool) -> Void
+    @State private var id: String?
+    private static let shownKey = "v13.elder.beyond"
+
+    /// いま言うこと。もう言ったら nil。
+    @MainActor static func due(_ record: ElderRecord) -> String? {
+        let progress = record.progress
+        guard let id = ElderPath.beyond(total: progress.practiceDays, practice: progress.practice, hour: Calendar.current.component(.hour, from: Date())),
+              UserDefaults.standard.string(forKey: shownKey) != "\(id) \(progress.practiceDays)" else { return nil }
+        return id
+    }
+
+    private var tag: String {
+        let n = record.progress.practiceDays
+        switch id {
+        case "beyond.first":
+            return L10n.t6(ko: "\(n + 1)일째 · 모두 \(n)일", ja: "\(n + 1)日目　合計 \(n)日", en: "Day \(n + 1) · \(n) days in all", es: "Día \(n + 1) · \(n) días en total",
+                           fr: "Jour \(n + 1) · \(n) jours en tout", de: "Tag \(n + 1) · insgesamt \(n) Tage", ptBR: "Dia \(n + 1) · \(n) dias no total")
+        case "beyond.rest":
+            return L10n.t6(ko: "모두 \(n)일. 줄지 않았어요", ja: "合計 \(n)日。減っていない", en: "\(n) days in all. None lost", es: "\(n) días en total. Ninguno perdido",
+                           fr: "\(n) jours en tout. Aucun perdu", de: "Insgesamt \(n) Tage. Keiner verloren", ptBR: "\(n) dias no total. Nenhum perdido")
+        default:
+            return L10n.t6(ko: "모두 \(n)일. 다음은 강", ja: "合計 \(n)日。次は、川", en: "\(n) days in all. Next, the river", es: "\(n) días en total. Después, el río",
+                           fr: "\(n) jours en tout. Ensuite, la rivière", de: "Insgesamt \(n) Tage. Als Nächstes der Fluss", ptBR: "\(n) dias no total. Depois, o rio")
+        }
+    }
+
+    var body: some View {
+        ElderStage(face: id.flatMap { ElderScript.lines[$0]?.face } ?? "happy", text: ElderScript.text(id), tag: id == nil ? nil : tag) {
+            Button(ui("walkon")) { onDone(id == "beyond.well") }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+        }
+        .task {
+            guard id == nil else { return }
+            guard let due = Self.due(record) else { return onDone(false) }
+            id = due
+            UserDefaults.standard.set("\(due) \(record.progress.practiceDays)", forKey: Self.shownKey)
+            ElderVoice.shared.bell()
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            if !Task.isCancelled { ElderVoice.shared.say(due) }
+        }
+        .onDisappear { ElderVoice.shared.hush() }
+    }
+}
+
 /// 百日のあと。器は大きくなり、最後は数えなくなる。
 private struct VesselsView: View {
     let days: Int
@@ -870,10 +939,10 @@ private struct VesselsView: View {
     }
 
     var body: some View {
-        ElderPanel(title: title, text: ElderScript.text("hundred.sea")) {
+        ElderPanel(title: title, text: ElderScript.text("hundred.sea"), counts: true) {
             ForEach(Array(["7", "100", "300", "1000", ui("nocount")].enumerated()), id: \.offset) { index, size in
                 let here = index == ElderPath.vessel(days: days)
-                ElderCard(title: ui("v.\(index + 1)"), detail: (Int(size).map(dayCount) ?? size) + (here ? "  " + ui("here") : ""), lit: here)
+                ElderCard(title: ui("v.\(index + 1)"), detail: (Int(size).map(dayCount) ?? size) + (here ? "  " + ui("here") : ""), lit: here).elderLand(index)
             }
         } footer: {
             Button(walkOn, action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
@@ -924,12 +993,12 @@ private struct MonthView: View {
     }
 
     var body: some View {
-        ElderPanel(title: ui("month"), text: ElderScript.text("month.look")) {
+        ElderPanel(title: ui("month"), text: ElderScript.text("month.look"), counts: true) {
             ForEach(Self.rows(record)) { row in
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                     Text(ui(row.id)).font(ElderFont.small).foregroundStyle(ElderInk.soft)
-                    weekLine(ui("pa.1"), row.first, in: row, lit: false)
-                    weekLine(ui("wk.4"), row.last, in: row, lit: true)
+                    weekLine(ui("month.w1"), row.first, in: row, lit: false)
+                    weekLine(ui("month.w4"), row.last, in: row, lit: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
@@ -940,32 +1009,27 @@ private struct MonthView: View {
         .task { ElderVoice.shared.say("month.look") }
     }
 
+    /// 気づきだけは、一週間の合計を一日の回数にして出す。
+    private func shown(_ value: Int, in row: Row) -> String {
+        guard row.id == "month.aware" else { return "\(value)" }
+        return (Double(value) / 7).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: L10n.lang)))
+    }
+
     private func weekLine(_ name: String, _ week: Week, in row: Row, lit: Bool) -> some View {
         let precepts = row.id == "month.kept"
         return VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
             HStack(spacing: AstryxTokens.space.s2) {
                 Text(name).font(ElderFont.small)
                 if let value = week.value {
-                    if row.comparable {
-                        let top = max(row.first.value ?? 0, row.last.value ?? 0, 1)
-                        GeometryReader { space in
-                            Capsule().fill(ElderInk.veil).overlay(alignment: .leading) {
-                                Capsule().fill(lit ? ElderInk.lamp : ElderInk.soft)
-                                    .frame(width: value == 0 ? 0 : max(space.size.height, space.size.width * Double(value) / Double(top)))
-                            }
-                        }
-                        .frame(height: AstryxTokens.space.s5)
-                        .accessibilityHidden(true)
-                    } else {
-                        Spacer(minLength: 0)
-                    }
-                    Text("\(value)").font(ElderFont.label.monospacedDigit())
+                    ElderBar(value: value, top: max(row.first.value ?? 0, row.last.value ?? 0), lit: lit)
+                    Text(shown(value, in: row)).font(ElderFont.label.monospacedDigit())
                 } else {
                     Spacer(minLength: 0)
                     Text(ui(precepts ? "month.unanswered" : "month.none")).font(ElderFont.small)
                 }
             }
-            if week.recordedDays > 0 {
+            // 記録した日の数がちがう二週は、そのことも書く。
+            if !row.comparable, week.recordedDays > 0 {
                 let coverage = ui(precepts ? "month.answered" : "month.logged")
                 Text("\(coverage) \(week.recordedDays)/7").font(ElderFont.small).foregroundStyle(ElderInk.soft)
             }
@@ -1012,29 +1076,56 @@ private struct RenewView: View {
     @State private var goesOn: Bool?
     @Environment(\.openURL) private var openURL
 
-    private var line: String { trial ? "offer.ending" : "offer.renew" }
+    /// 「来週」と言えるのは、知らせを出した日だけ。
+    private var line: String { trial ? "offer.ending" : RenewalNotice.scheduledToday() ? "offer.year" : "offer.renew" }
 
     var body: some View {
         switch goesOn {
         case nil:
-            ElderPanel(title: ui("renew.ask"), text: ElderScript.text(line)) {
-                if !trial {
-                    ElderCard(title: ui("d.tendays"), detail: dayCount(record.progress.practiceDays))
-                    ElderCard(title: ui("d.tenmin"), detail: "\(record.progress.totalMinutes ?? 0)")
+            Group {
+                if trial {
+                    ElderPanel(title: ui("renew.ask"), text: ElderScript.text(line)) { EmptyView() } footer: { choices }
+                } else {
+                    ElderStage(face: "happy", text: ElderScript.text(line)) {
+                        VStack(spacing: AstryxTokens.space.s3) { choices }
+                    }
                 }
-            } footer: {
-                Button(ui("next")) { answer(true) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-renew-on")
-                Button(ui("renew.stop")) { answer(false) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-renew-stop")
             }
             .task { ElderVoice.shared.say(line) }
         case true?:
-            ElderTalk(ids: [trial ? "renew.on" : "renew.year"], button: ui("next"), onDone: onDone)
+            if trial { ElderTalk(ids: ["renew.on"], button: ui("next"), onDone: onDone) } else { year }
         case false?:
-            ElderTalk(ids: ["renew.off"], button: ui("renew.apple"), onDone: {
+            ElderTalk(ids: [trial ? "renew.free" : "renew.off"], button: ui("renew.apple"), onDone: {
                 if let url = URL(string: "https://apps.apple.com/account/subscriptions") { openURL(url) }
                 onDone()
             }, declineButton: ui("close"), onDecline: onDone)
         }
+    }
+
+    @ViewBuilder private var choices: some View {
+        Button(ui(trial ? "goon" : "next")) { answer(true) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-renew-on")
+        Button(ui("renew.stop")) { answer(false) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-renew-stop")
+    }
+
+    /// 直近一年の、本当の記録。
+    private var year: some View {
+        let from = Calendar.current.date(byAdding: .year, value: -1, to: Date()).map { ElderRecord.dayKey($0) } ?? ""
+        let progress = PracticeProgress(days: record.days.filter { $0.key > from }, today: ElderRecord.dayKey())
+        return ElderPanel(title: ui("year"), text: ElderScript.text("renew.year"), counts: true) {
+            ElderCard(title: ui("d.tendays"), detail: dayCount(progress.practiceDays)).elderLand(0)
+            ElderCard(title: ui("year.sat"), detail: Self.time(progress.totalMinutes ?? 0)).elderLand(1)
+        } footer: {
+            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+        }
+        .task { ElderVoice.shared.say("renew.year") }
+        .onDisappear { ElderVoice.shared.hush() }
+    }
+
+    private static func time(_ minutes: Int) -> String {
+        let h = minutes / 60
+        guard h > 0 else { return "\(minutes) " + ui("minutes") }
+        return L10n.t6(ko: "\(h)시간", ja: "\(h)時間", en: h == 1 ? "1 hour" : "\(h) hours", es: h == 1 ? "1 hora" : "\(h) horas", fr: h == 1 ? "1 heure" : "\(h) heures",
+                       de: h == 1 ? "1 Stunde" : "\(h) Stunden", ptBR: h == 1 ? "1 hora" : "\(h) horas")
     }
 
     private func answer(_ on: Bool) {
