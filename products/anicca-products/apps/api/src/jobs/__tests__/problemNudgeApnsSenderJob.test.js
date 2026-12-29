@@ -151,6 +151,48 @@ it.each(['expired', 'deleted', 'withdrawn', 'disabled', 'token', 'rotated', 'tim
   expect(parent).toBeNull();
 });
 
+it.each([undefined, ['push']])('rejects a temporary scope expansion at inference from %j', async initial => {
+  profile.metadata = initial ? { consent_scope: initial } : {};
+  const expanded = initial ? ['push', 'other'] : ['push'];
+  db.profile.findUnique.mockResolvedValueOnce(profile).mockResolvedValueOnce(profile)
+    .mockResolvedValueOnce({ metadata: { consent_scope: expanded } });
+  await run();
+  expect(sendAlert).not.toHaveBeenCalled();
+  expect(decide).not.toHaveBeenCalled();
+});
+
+it.each(['new settings', 'disabled'])('invalidates all devices after transient %s before claim', async kind => {
+  const initial = kind === 'new settings' ? null : settings;
+  settings = initial;
+  db.userSetting.findUnique.mockResolvedValueOnce(initial).mockResolvedValueOnce(initial)
+    .mockResolvedValueOnce({ notificationsEnabled: kind === 'new settings', timezone: 'UTC', language: 'en' });
+  await run();
+  expect(sendAlert).not.toHaveBeenCalled();
+  expect(parent).toBeNull();
+});
+
+it('keeps the original recording scope without adding push', async () => {
+  profile.metadata.consent_scope = ['intervention_log'];
+  await run();
+  expect(sendAlert).toHaveBeenCalledTimes(2);
+  expect(parent.consentScope).toEqual(['intervention_log']);
+});
+
+it('rejects malformed consent instead of treating it as legacy', async () => {
+  profile.metadata.consent_scope = null;
+  await run();
+  expect(decide).not.toHaveBeenCalled();
+  expect(sendAlert).not.toHaveBeenCalled();
+});
+
+it('preserves unchanged legacy registration without adding scopes', async () => {
+  profile.metadata = {};
+  settings = null;
+  await run();
+  expect(sendAlert).toHaveBeenCalledTimes(2);
+  expect(parent.consentScope).toEqual([]);
+});
+
 it('revalidates after the atomic claim and leaves no unattempted send in flight', async () => {
   const claim = db.nudgeDelivery.updateMany.getMockImplementation();
   db.nudgeDelivery.updateMany.mockImplementation(async args => {

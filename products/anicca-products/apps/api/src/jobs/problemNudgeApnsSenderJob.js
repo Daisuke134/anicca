@@ -9,7 +9,6 @@ import { appName } from '../modules/affirmations/affirmationsLoader.js';
 import ApnsClient, { ApnsError } from '../services/apns/apnsClient.js';
 import { getEntitlementState } from '../services/subscriptionStore.js';
 import { getRawPushEnv, parsePushEnv } from '../utils/pushEnv.js';
-import { consentAllows, consentScopeOf } from '../utils/consentScope.js';
 
 const logger = baseLogger.withContext('AffirmationApnsSenderJob');
 
@@ -27,16 +26,27 @@ function pushDecisionId(profileId, day, slot) {
   return `${hex.slice(0,8)}-${hex.slice(8,12)}-4${hex.slice(13,16)}-a${hex.slice(17,20)}-${hex.slice(20,32)}`;
 }
 
+function sameScope(a, b) {
+  return Array.isArray(a) && Array.isArray(b) &&
+    a.every(key => b.includes(key)) && b.every(key => a.includes(key));
+}
+
+function scopeUnchanged(profile, initial) {
+  if (!profile) return false;
+  const current = profile.metadata?.consent_scope;
+  return current === undefined ? initial === undefined : sameScope(current, initial);
+}
+
 // Other ticks in this process may overlap. Keep only IDs, and only for this minute.
 let decisionMinute;
 const attemptedDecisions = new Set();
 
-async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang, deadline }) {
+async function managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang, deadline, scope }) {
   const url = process.env.MANAGER_PRODUCT_URL;
   const token = process.env.MANAGER_SENDER_TOKEN;
   if (!url || !token) throw new Error('Manager sender unavailable');
   const profile = await prisma.profile.findUnique({ where: { id: profileId }, select: { metadata: true } });
-  if (!profile || !consentAllows(profile.metadata)) return null;
+  if (!scopeUnchanged(profile, scope)) return null;
   const reactions = await prisma.nudgeOutcome.findMany({
     where: { event: { userId: profileId } }, orderBy: { createdAt: 'desc' }, take: 20,
     select: { signals: true, reward: true, createdAt: true },
@@ -326,14 +336,18 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
       select: { notificationsEnabled: true, timezone: true, language: true },
     });
     const settings = await readSettings();
-    if (settings && settings.notificationsEnabled === false) continue;
+    if (settings && settings.notificationsEnabled !== true) continue;
 
     // #1406/#1411: empty consent_scope means no recording and no sending.
     const consentProfile = await prisma.profile.findUnique({
       where: { id: profileId }, select: { metadata: true },
     });
-    if (!consentProfile || !consentAllows(consentProfile.metadata)) continue;
-    const consentScope = consentScopeOf(consentProfile?.metadata);
+    if (!consentProfile) continue;
+    const raw = consentProfile.metadata?.consent_scope;
+    if (raw !== undefined && (!Array.isArray(raw) || !raw.length ||
+        !raw.every(key => typeof key === 'string' && key.trim()))) continue;
+    const scope = raw?.slice();
+    const consentScope = scope ?? [];
 
     // Subscription policy is enforced server-side:
     // - free: 3 total problem nudges per day (picked deterministically) per profileId
@@ -360,7 +374,9 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
     let request;
     let ownedDeliveryId;
     let reported = false;
+    let invalidated = false;
     for (const t of profileTokens) {
+      if (invalidated) break;
       // Prisma dates have millisecond precision; PostgreSQL creation timestamps may have microseconds.
       const registration = {
         id: t.id, profileId, deviceId: t.deviceId, token: t.token, env, disabledAt: null,
@@ -376,10 +392,11 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
             select: { id: true },
           }),
         ]);
-        return Date.now() < deadline && token && profile && consentAllows(profile.metadata) &&
-          consentScope.every(scope => consentScopeOf(profile.metadata).includes(scope)) &&
-          (!settings || current) && current?.notificationsEnabled !== false &&
+        const unchanged = scopeUnchanged(profile, scope) &&
+          (settings === null ? current === null : current?.notificationsEnabled === true) &&
           (current?.timezone || 'UTC') === timezone && normalizeCatalogLang(current?.language || 'en') === lang;
+        if (!unchanged) invalidated = true;
+        return unchanged && token && Date.now() < deadline;
       };
       const sendOne = async ({ scheduledTime, slotIndex, slotsPerDay }) => {
         if (!isSlotDue({ nowUtc, timezone, scheduledTime })) return;
@@ -401,7 +418,7 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
         let decision;
         try {
           decision = snapshot ? JSON.parse(snapshot.messageDetail || '{}') :
-            await (request ??= managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang, deadline }));
+            await (request ??= managerPushDecision({ profileId, deliveryDayLocal, scheduledTime, lang, deadline, scope }));
         } catch {
           logger.warn('Manager unavailable; push suppressed (no catalogue fallback)');
           return;
@@ -535,7 +552,7 @@ export async function runProblemNudgeApnsSender(nowUtc = new Date(), { apnsClien
           id: deliveryId, profileId, problemType, scheduledTime, deliveryDayLocal: deliveryDayDate,
         } });
         if (!stored || stored.timezone !== timezone || stored.lang !== lang ||
-            !stored.consentScope?.every(scope => consentScope.includes(scope)) ||
+            !sameScope(stored.consentScope, consentScope) ||
             stored.messageDetail !== detail || stored.messageBody !== decision.chosen?.text ||
             stored.messageTitle !== title || stored.messageBody !== hook) return;
 
