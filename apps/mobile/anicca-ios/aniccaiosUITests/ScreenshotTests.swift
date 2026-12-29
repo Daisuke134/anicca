@@ -469,7 +469,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))

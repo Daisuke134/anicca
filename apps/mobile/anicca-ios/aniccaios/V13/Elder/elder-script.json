@@ -3648,18 +3648,6 @@
   "ko": "약을 스스로 끊지 마세요. 오늘 안에 처방한 의사나 약사와 상의하세요. 저는 의사를 대신할 수 없습니다."
  },
  {
-  "id": "sit.more",
-  "face": "happy",
-  "ref": "",
-  "ja": "五分、座れたね。足がつらくなければ、もう五分、続けようか。",
-  "en": "Five minutes. If your legs are fine, shall we go five more?",
-  "es": "Has terminado la sentada. Si no te duelen las piernas, ¿seguimos cinco minutos más?",
-  "fr": "Tu es resté assis jusqu’au bout. Si tes jambes vont bien, on continue cinq minutes ?",
-  "de": "Du hast bis zum Ende gesessen. Wenn die Beine es erlauben, noch fünf Minuten?",
-  "pt-BR": "Você ficou até o fim. Se as pernas estiverem bem, vamos mais cinco minutos?",
-  "ko": "오 분 앉았구나. 다리가 아프지 않으면, 오 분만 더 해 볼래?"
- },
- {
   "id": "night.anger",
   "face": "sad",
   "ref": "AN 9.1",
@@ -3742,30 +3730,6 @@
   "de": "Ich verstehe. Dein Krug bleibt, wie er ist. Die Morgenworte gehen weiter wie bisher.",
   "pt-BR": "Entendi. O seu jarro fica como está. Os ensinamentos da manhã continuam como antes.",
   "ko": "알았어. 물독은 그대로 남는단다. 아침 법문도 지금처럼 이어지고."
- },
- {
-  "id": "ui.more5",
-  "face": "",
-  "ref": "",
-  "ja": "もう五分",
-  "en": "Five more",
-  "es": "Cinco más",
-  "fr": "Encore cinq",
-  "de": "Noch fünf",
-  "pt-BR": "Mais cinco",
-  "ko": "오 분 더"
- },
- {
-  "id": "ui.enough",
-  "face": "",
-  "ref": "",
-  "ja": "ここまで",
-  "en": "Enough",
-  "es": "Hasta aquí",
-  "fr": "C’est assez",
-  "de": "Genug",
-  "pt-BR": "Até aqui",
-  "ko": "여기까지"
  },
  {
   "id": "ui.d.see30",

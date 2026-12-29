@@ -5,8 +5,10 @@ import Foundation
 struct ElderPracticeAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var endsAt: Date
-        /// 止まっている間だけ、残りの秒。
+        /// 止まっている間だけ、残りの秒。「やめるまで」の時は、過ぎた秒。
         var left: Int?
+        /// 「やめるまで」の時だけ、始まった時刻。
+        var since: Date?
     }
 
     var title: String

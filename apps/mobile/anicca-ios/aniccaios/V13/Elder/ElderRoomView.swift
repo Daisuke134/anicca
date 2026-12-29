@@ -11,6 +11,8 @@ struct ElderRoomView: View {
         case sermon(String), told(ElderPlan), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
         case taste, tasteSit(ElderPath.Sit), tasteAfter
         case stones(Int?), passes, week, bedtime
+        /// 決まった長さか、やめるまでかを選ぶ。
+        case length(ElderPath.Sit)
     }
 
     @StateObject private var record = ElderRecord()
@@ -20,7 +22,7 @@ struct ElderRoomView: View {
     @State private var lastScene: String?
     @State private var opened: String?
     @State private var noticed = false
-    /// 「もう五分」で同じ瞑想を続ける時、新しい一座として始めるための番号。
+    /// 「このまま、ずっと」で同じ瞑想を続ける時、新しい一座として始めるための番号。
     @State private var sitting = 0
     @ObservedObject private var account = AppState.shared
     @StateObject private var signal = ElderSignal()
@@ -70,7 +72,7 @@ struct ElderRoomView: View {
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
                 guard kind != "bell" else { bellAfterMenu = true; return }
-                guard kind != "walk" else { act = .sit(walk); return }
+                guard kind != "walk" else { act = .length(walk); return }
                 guard kind != "stones" else { act = .stones(nil); return }
                 guard kind != "passes" else { act = .passes; return }
                 guard kind != "week" else { act = .week; return }
@@ -165,6 +167,11 @@ struct ElderRoomView: View {
         } footer: {
             VStack(spacing: AstryxTokens.space.s4) {
                 mainButton
+                // 上は、長老が決めた長さ。長くいたい人は、やめるまで。音のワークは、次の画面で同じように選ぶ。
+                if opened == nil, !noticed, offer == .sit || offer == .night, !plan().isWork {
+                    Button(ui("until")) { sit(plan().untilStop) }
+                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-sit-until")
+                }
                 if ElderPath.canChooseLength(hour: hour, deep: deep) { lengthButton }
                 if hour < 12, opened == nil, !noticed, record.memory.sermonDay == ElderRecord.dayKey() {
                     Button(ui("again")) { act = lastSermon }
@@ -203,7 +210,7 @@ struct ElderRoomView: View {
                                es: "¿Cuánto meditamos hoy? Un ratito está bien.", fr: "Combien de temps méditer aujourd’hui ? Même un instant suffit.",
                                de: "Wie lange sitzen wir heute? Kurz ist auch gut.", ptBR: "Quanto tempo vamos meditar hoje? Pode ser só um pouquinho.")
         return Button(title) { choosingLength = true }
-            .buttonStyle(ElderButtonStyle(quiet: true))
+            .buttonStyle(ElderButtonStyle(faint: true))
             .accessibilityIdentifier("elder-sit-length")
             .confirmationDialog(question, isPresented: $choosingLength, titleVisibility: .visible) {
                 ForEach(ElderPath.sitLengths, id: \.self) { minutes in
@@ -261,13 +268,19 @@ struct ElderRoomView: View {
     }
 
     private func sitTitle(_ plan: ElderPath.Sit) -> String {
-        // 二分か、ずっとかは、次の画面で選ぶ。
-        if ["notice", "stroll"].contains(plan.kind) { return ui("begin") }
-        return "\(ui(plan.kind == "stand" || plan.isWork ? "t." + plan.kind : "sit"))  \(plan.minutes) \(ui("minutes"))"
+        // 決まった長さか、ずっとかは、次の画面で選ぶ。
+        if plan.isWork { return ui("begin") }
+        return "\(ui(plan.kind == "stand" ? "t." + plan.kind : "sit"))  \(plan.minutes) \(ui("minutes"))"
     }
 
     private func main(_ title: String, quiet: Bool = false, action: @escaping () -> Void) -> some View {
         Button(title, action: action).buttonStyle(ElderButtonStyle(quiet: quiet)).accessibilityIdentifier("elder-main")
+    }
+
+    /// 「やめるまで、ずっと」で始める。
+    private func sit(_ plan: ElderPath.Sit) {
+        V13Analytics.answered("sit_length", "until_" + plan.kind)
+        act = .sit(plan)
     }
 
     private var stroll: ElderPath.Sit { .init(kind: "stroll", minutes: 2, full: 2) }
@@ -315,6 +328,7 @@ struct ElderRoomView: View {
         case .relief, .hard: return nil
         case .sermon, .told: return "room.sermon"
         case .sit(let plan), .tasteSit(let plan): return "room.sit." + plan.kind
+        case .length: return "room.length"
         case .deed: return "room.deed"
         case .mirror: return "room.mirror"
         case .jar: return "room.jar"
@@ -401,12 +415,22 @@ struct ElderRoomView: View {
             ElderSitView(plan: plan, record: record, onDeep: {
                 finish()
                 deepen()
-            }, onMore: ElderPath.canGoOn(plan, deep: deep) ? {
-                guard ElderPath.canGoOn(plan, deep: deep) else { return }
+            }, onMore: {
                 sitting += 1
-                self.act = .sit(ElderPath.Sit(kind: plan.kind, minutes: 5, full: 5, more: true))
-            } : nil, onDone: { early in afterSit(plan, early: early) })
+                self.act = .sit(ElderPath.Sit(kind: plan.kind, minutes: 0, full: 0, more: true))
+            }, onDone: { early in afterSit(plan, early: early) })
             .id(sitting)
+        case .length(let plan):
+            ElderStage(scene: .outdoors, face: "happy", text: ui("today.stroll")) {
+                VStack(spacing: AstryxTokens.space.s3) {
+                    Button("\(plan.minutes) \(ui("minutes"))") { self.act = .sit(plan) }
+                        .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-length-usual")
+                    Button(ui("until")) { sit(plan.untilStop) }
+                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-length-until")
+                    Button(ui("notnow"), action: finish)
+                        .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-length-later")
+                }
+            }
         case .deed:
             ElderDeedView(record: record) { $0 ? afterPractice() : finish() }
         case .mirror:
@@ -590,6 +614,8 @@ struct ElderRoomView: View {
             case "passes": act = .passes
             case "week": act = .week
             case "bedtime": act = .bedtime
+            case "length": act = .length(walk)
+            case "open": act = .sit(ElderPath.Sit(kind: "breath", minutes: 3, full: 3).untilStop)
             case "times": act = .times
             case "bell": showBell = true
             case "stand", "notice", "stroll": act = .sit(.init(kind: scene, minutes: 2, full: 2))

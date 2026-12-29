@@ -245,10 +245,10 @@
   "picture": ""
  },
  {
-  "scene": "座る",
-  "what": "もう五分",
+  "scene": "どのワークも、好きなだけ",
+  "what": "座る、歩く、立つの終わりの「このまま、ずっと」",
   "file": "V13/Elder/ElderPractices.swift",
-  "proof": "elder-more",
+  "proof": "accessibilityIdentifier(\"elder-stay\")",
   "picture": ""
  },
  {
@@ -719,5 +719,26 @@
   "file": "V13/Elder/ElderRoomView.swift",
   "proof": "ElderPath.bedtime(day: record.dayNumber)",
   "picture": "91-bedtime"
+ },
+ {
+  "scene": "どのワークも、好きなだけ",
+  "what": "ホームの「やめるまで、ずっと」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "accessibilityIdentifier(\"elder-sit-until\")",
+  "picture": ""
+ },
+ {
+  "scene": "どのワークも、好きなだけ",
+  "what": "メニューから歩く時に、長さか「やめるまで」を選ぶ",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "accessibilityIdentifier(\"elder-length-until\")",
+  "picture": "92-length"
+ },
+ {
+  "scene": "どのワークも、好きなだけ",
+  "what": "「やめるまで」は、過ぎた時間を数え上げる",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "open ? Int(sitting.elapsed)",
+  "picture": "93-open"
  }
 ]

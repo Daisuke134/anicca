@@ -194,7 +194,9 @@ final class ElderSitting: ObservableObject {
     let kind: String
     let minutes: Int
     let cues: [ElderPath.Cue]
-    var total: Double { Double(minutes * 60) }
+    /// 「やめるまで」は、終わりの鐘を十二時間先に置く。
+    var total: Double { open ? 43_200 : Double(minutes * 60) }
+    private var open: Bool { minutes == 0 }
 
     private var player: AVPlayer?
     private var observer: Any?
@@ -202,10 +204,12 @@ final class ElderSitting: ObservableObject {
     private var commands: [(MPRemoteCommand, Any)] = []
     private var activity: Activity<ElderPracticeAttributes>?
 
-    init(kind: String, minutes: Int) {
-        self.kind = kind
-        self.minutes = minutes
-        cues = ElderPath.cues(kind: kind, minutes: minutes, lines: ElderScript.lines, length: ElderVoice.length)
+    init(_ sit: ElderPath.Sit) {
+        kind = sit.kind
+        minutes = sit.minutes
+        let cues = ElderPath.cues(kind: sit.kind, minutes: max(1, sit.minutes, sit.guide), lines: ElderScript.lines, length: ElderVoice.length)
+        // 続けた時は、もう話さない。「やめるまで」の時は、「もうすぐ鐘が鳴る」と言わない。
+        self.cues = sit.more ? [] : sit.minutes == 0 ? cues.filter { $0.id != "sit.soon" } : cues
     }
 
     func begin() async {
@@ -335,19 +339,21 @@ final class ElderSitting: ObservableObject {
     }
 
     private func announce() {
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        var info: [String: Any] = [
             MPMediaItemPropertyTitle: ElderScript.ui("t." + kind),
             MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"),
-            MPMediaItemPropertyPlaybackDuration: total,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
             MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0
         ]
+        if !open { info[MPMediaItemPropertyPlaybackDuration] = total }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
     // MARK: ロック画面とダイナミックアイランド（歩く時だけ。座る時は目を閉じている）
 
     private var activityState: ElderPracticeAttributes.ContentState {
-        .init(endsAt: Date().addingTimeInterval(total - elapsed), left: paused ? Int(total - elapsed) : nil)
+        .init(endsAt: Date().addingTimeInterval(total - elapsed), left: paused ? Int(open ? elapsed : total - elapsed) : nil,
+              since: open ? Date().addingTimeInterval(-elapsed) : nil)
     }
 
     private func startActivity() {
