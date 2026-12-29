@@ -216,11 +216,11 @@ def main():
     p.add_argument("--check", type=Path, help="Fail on any change to the frozen replay, including provenance")
     args = p.parse_args()
     result = finite(aggregate(args.root))
-    if args.check and result != json.loads(args.check.read_text()):
+    payload = (json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    if args.check and payload != args.check.read_bytes():
         raise SystemExit("REPRODUCTION_CONDITION_DIFFERENCE: investigate; do not overwrite baseline")
-    payload = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\n"
     if args.output:
-        args.output.write_text(payload)
+        args.output.write_bytes(payload)
     print(f"PASS: {len(result['rows'])} family/task/condition rows; {len(result['incomplete'])} incomplete arms; no pooled score")
 
 
