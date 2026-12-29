@@ -32,9 +32,9 @@ class SecurityScanWorkflowContractTests(unittest.TestCase):
                      "-c", "commit.gpgsign=false", *args], cwd=repo, text=True,
                 ).strip()
 
-            def check_scope(expected, base="HEAD^1"):
+            def check_scope(expected, base="HEAD^1", **extra):
                 output.write_text("")
-                env = dict(os.environ, BASE_SHA=git("rev-parse", base), GITHUB_OUTPUT=str(output))
+                env = dict(os.environ, BASE_SHA=git("rev-parse", base), GITHUB_OUTPUT=str(output), **extra)
                 subprocess.run(["bash", "-e", "-c", script], cwd=repo, env=env, check=True)
                 self.assertEqual(output.read_text().strip(), expected)
 
@@ -108,6 +108,47 @@ class SecurityScanWorkflowContractTests(unittest.TestCase):
             unknown = repo / "docs/superpowers/specs/ios-unknown.md"
             unknown.write_text("unknown")
             commit("unknown document")
+            check_scope("")
+
+            research = repo / "models/manager/eval/score.py"
+            for path in (
+                research,
+                repo / "docs/research/manager/paper/report.md",
+                repo / "evals/promptfoo/judge.py",
+                repo / "products/anicca-products/apps/api/src/relay.js",
+                repo / "docs/superpowers/specs/r12-psych201-development.md",
+            ):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("new")
+            commit("manager research and product")
+            check_scope("product_only=true")
+            research.write_text("updated")
+            commit("edit evaluation")
+            check_scope("product_only=true")
+            check_scope("", base="HEAD")
+            check_scope("", GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="diff.orderFile",
+                        GIT_CONFIG_VALUE_0=str(repo / "missing-order-file"))
+            docs[1].write_text("restored")
+            research.write_text("mixed")
+            commit("progress and research")
+            check_scope("")
+            docs[1].write_text("progress")
+            research.write_text("mixed again")
+            commit("progress edits and research")
+            check_scope("")
+            research.chmod(0o755)
+            commit("make executable")
+            check_scope("")
+            research.chmod(0o644)
+            research.rename(research.with_name("other.py"))
+            commit("rename within evaluation")
+            check_scope("")
+            research.with_name("other.py").unlink()
+            commit("delete evaluation")
+            check_scope("")
+            research.write_text("added")
+            loop.write_text("native change")
+            commit("manager and loop")
             check_scope("")
 
             loop.rename(product.parent / "control.py")
