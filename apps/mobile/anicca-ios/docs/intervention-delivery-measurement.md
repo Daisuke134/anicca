@@ -27,6 +27,14 @@ It must match both `chat_attempt_started` and `chat_attempt_finished` with
 Silence, failed attempts, unseen replies and restored history produce no delivery.
 This event does not establish consent, reading or benefit.
 
+## V13 共有ボタンの表示
+
+水がめ（`jar`）、七日の祝福（`seven`）、紹介（`friend`）では、操作できる共有ボタンが前面で画面内に現れたときに `elder_share_button_shown` を記録する。表示前の画像生成、画面外の行、アプリが背面にあるときは数えない。同じ表示中の再描画や共有シートから戻っただけでは件数を増やさない。表示は利用者が読んだ証拠にはならない。
+
+水がめと着座後の固定ボタンは、長老の部屋を表示しているウィンドウ内で、ボタン全体が部屋の安全領域に収まったときに数える。領域の確定前、メニュー・時間選択・料金案内・鐘の表示中、メニューから料金案内または鐘への切替中は数えない。メニュー内の紹介行は引き続きメニュー自身の表示領域で判定する。
+
+既存の押下・共有シート表示・完了と同じ `flow`、`surface` を使い、本文・写真・送信先は収集しない。計測できる版で本番かつテスト履歴のないIDに絞り、同じ期間・面で表示を記録したIDのうち、その後に押したIDの割合を求める。分母のない版や期間は未計測。保存やコピーも含む完了から紹介先への送達やインストールを推測しない。鐘は別集計。
+
 ## V13 料金案内を閉じた操作
 
 `PaywallFlowContainer` で「無料のまま」または「×」を押した時に、閉じる直前に一度だけ既存の `onboarding_paywall_dismissed_free` を記録する。追加する項目は表示中の `stage`（`entry`、`compare`、`reminder`、`plans`）、操作 `by`（`free`、`close`）、表示イベントと同じ `flow_id` に限る。強制終了、画面の消失、購入、復元からは記録しない。操作の有無から離れた理由や契約状態は推定しない。

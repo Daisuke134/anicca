@@ -247,7 +247,7 @@ final class AnalyticsManager {
         case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
-             .elderShareTapped, .elderSharePresented, .elderShareCompleted,
+             .elderShareButtonShown, .elderShareTapped, .elderSharePresented, .elderShareCompleted,
              .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
              .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
             return true
@@ -609,6 +609,7 @@ enum AnalyticsEvent: String {
     case elderBell = "elder_bell"
     case elderBellDrawn = "elder_bell_drawn"
     case elderPlan = "elder_plan"
+    case elderShareButtonShown = "elder_share_button_shown"
     case elderShareTapped = "elder_share_tapped"
     case elderSharePresented = "elder_share_presented"
     case elderShareCompleted = "elder_share_completed"

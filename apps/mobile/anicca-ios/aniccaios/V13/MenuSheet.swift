@@ -16,6 +16,8 @@ struct V13MenuSheet: View {
     var onWork: ((String) -> Void)?
     @State private var showFeedbackSheet = false
     @State private var showDailyWords = false
+    @State private var inviteExposure = ElderShareExposure()
+    @State private var menuViewport = CGRect.zero
 
     @State private var proactive = false
     @State private var lastCall = false
@@ -247,6 +249,9 @@ struct V13MenuSheet: View {
                 if onLearned != nil { walked }
                 Section {
                     ElderFriendInviteRow()
+                        .background(ElderShareProbe(surface: .friend,
+                                                    viewport: !showDailyWords && !showFeedbackSheet ? menuViewport : .zero,
+                                                    exposure: $inviteExposure))
                 }
                 Section {
                     Button {
@@ -331,6 +336,16 @@ struct V13MenuSheet: View {
                         Spacer()
                         Text(version).foregroundStyle(Theme.grey)
                     }
+                }
+            }
+            .background {
+                GeometryReader { proxy in
+                    let safe = proxy.safeAreaInsets
+                    let frame = proxy.frame(in: .global).inset(by: UIEdgeInsets(
+                        top: safe.top, left: safe.leading, bottom: safe.bottom, right: safe.trailing))
+                    Color.clear
+                        .onAppear { menuViewport = frame }
+                        .onChange(of: frame) { menuViewport = $0 }
                 }
             }
             .task(id: scenePhase == .active && !askingForNotifications) {

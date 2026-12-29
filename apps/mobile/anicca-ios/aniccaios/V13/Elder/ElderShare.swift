@@ -74,6 +74,17 @@ struct ElderSharePicture: View {
     }
 }
 
+private struct ElderShareViewportKey: EnvironmentKey {
+    static let defaultValue = CGRect.zero
+}
+
+extension EnvironmentValues {
+    var elderShareViewport: CGRect {
+        get { self[ElderShareViewportKey.self] }
+        set { self[ElderShareViewportKey.self] = newValue }
+    }
+}
+
 /// 「友だちに見せる」と「いっしょに座ろう」。絵と、店へのリンクが入った文を、iPhoneの共有の画面へ渡す。
 struct ElderShareButton: View {
     /// 押した画面。リンクの ct と計測を、この名前で分ける。
@@ -87,6 +98,8 @@ struct ElderShareButton: View {
     var days: Int = 0
     var fill: Double = 0
     @State private var picture: UIImage?
+    @State private var exposure = ElderShareExposure()
+    @Environment(\.elderShareViewport) private var viewport
 
     static var friendHeadline: String {
         L10n.t6(ko: "같이 앉자", ja: "いっしょに座ろう", en: "Sit with me", es: "Siéntate conmigo",
@@ -138,9 +151,49 @@ struct ElderShareButton: View {
                 }
                 .buttonStyle(ElderButtonStyle(quiet: true))
                 .accessibilityIdentifier(buttonID)
+                .background(ElderShareProbe(surface: surface, viewport: viewport, exposure: $exposure))
             }
         }
         .onAppear { picture = ElderSharePicture(surface: surface, days: days, fill: fill).renderUIImage() }
+    }
+}
+
+/// List の行が再生成されても、同じ画面では面ごとに一度だけ数える。
+struct ElderShareExposure {
+    private var seen = Set<String>()
+
+    static func visible(frame: CGRect, viewport: CGRect, active: Bool) -> Bool {
+        active && !frame.isEmpty && viewport.contains(frame)
+    }
+
+    mutating func record(_ surface: String?) -> Bool {
+        guard let surface else { return false }
+        return seen.insert(surface).inserted
+    }
+}
+
+struct ElderShareProbe: View {
+    let surface: ElderShareButton.Surface
+    let viewport: CGRect
+    @Binding var exposure: ElderShareExposure
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        GeometryReader { proxy in
+            let visible = ElderShareExposure.visible(frame: proxy.frame(in: .global), viewport: viewport,
+                                                     active: scenePhase == .active && enabled)
+            let candidate = visible ? surface.rawValue : nil
+            Color.clear
+                .onAppear { record(candidate) }
+                .onChange(of: candidate) { record($0) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func record(_ candidate: String?) {
+        if exposure.record(candidate) { V13Analytics.shareButtonShown(surface.rawValue) }
     }
 }
 
