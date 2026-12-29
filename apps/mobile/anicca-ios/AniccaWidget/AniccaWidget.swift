@@ -69,13 +69,15 @@ struct ElderCountsView: View {
 
     /// はばの4割まで大きくする。
     private func face(_ side: CGFloat) -> some View {
-        Image(look.face).resizable().scaledToFit().frame(maxWidth: side, maxHeight: side).accessibilityHidden(true)
+        Image(look.face).resizable().scaledToFit().frame(minWidth: 44, maxWidth: side, maxHeight: side).accessibilityHidden(true)
     }
 
     private func amount(_ font: Font) -> some View {
-        Label("\(number)", systemImage: "drop.fill")
-            .font(font.bold().monospacedDigit())
-            .lineLimit(1)
+        HStack(spacing: AstryxTokens.space.s1) {
+            Image(systemName: "drop.fill").font(AstryxTokens.font.heading3)
+            Text("\(number)").font(font.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.5)
+        }
+            .layoutPriority(1) // 数が切れるより、顔が少し小さくなる方がいい。
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(number) \(unit)")
     }
