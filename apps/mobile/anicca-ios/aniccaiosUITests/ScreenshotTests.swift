@@ -511,13 +511,16 @@ final class OfflineScreensTests: XCTestCase {
                 // Reopen the same introduction and take the lower, untimed option.
                 openScene(scene)
                 XCTAssertTrue(element(ready).waitForExistence(timeout: 60), scene)
-                let fixed = try XCTUnwrap(position(element(ready)))
-                let until = try XCTUnwrap(position(element("elder-work-until")))
+                let fixed = try XCTUnwrap(settledPosition(element(ready)))
+                let until = try XCTUnwrap(settledPosition(element("elder-work-until")))
                 XCTAssertLessThanOrEqual(fixed.maxY, until.minY, scene)
                 tap("elder-work-until")
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), scene)
-                RunLoop.current.run(until: Date().addingTimeInterval(3))
-                XCTAssertTrue(element("elder-note").label.hasPrefix("0:"), "Expected elapsed time for \(scene)")
+                // The sound exercises have a three-second lead-in. A frozen 0:00 is not a running clock.
+                let ticking = app.staticTexts.matching(NSPredicate(
+                    format: "identifier == %@ AND label BEGINSWITH '0:' AND label != '0:00'", "elder-note"
+                )).firstMatch
+                XCTAssertTrue(ticking.waitForExistence(timeout: 12), "Expected elapsed time for \(scene)")
                 tap("elder-work-tap")
                 tap("elder-work-stop")
                 if scene == "fit" { tap("elder-drift-foggy") }
@@ -694,9 +697,7 @@ final class OfflineScreensTests: XCTestCase {
         return frame
     }
 
-    @MainActor private func tapElement(_ target: XCUIElement) {
-        guard target.waitForExistence(timeout: 20) else { return XCTFail("Expected control is missing.") }
-        guard alertsClear() else { return XCTFail("Unexpected alert before a tap.") }
+    @MainActor private func settledPosition(_ target: XCUIElement) -> CGRect? {
         var last = position(target)
         for _ in 0..<15 {   // wait until a sheet, menu or tab has stopped moving
             RunLoop.current.run(until: Date().addingTimeInterval(0.3))
@@ -704,6 +705,13 @@ final class OfflineScreensTests: XCTestCase {
             if now != nil, now == last { break }
             last = now
         }
+        return last
+    }
+
+    @MainActor private func tapElement(_ target: XCUIElement) {
+        guard target.waitForExistence(timeout: 20) else { return XCTFail("Expected control is missing.") }
+        guard alertsClear() else { return XCTFail("Unexpected alert before a tap.") }
+        let last = settledPosition(target)
         guard let last, isOnScreen(last) else { return XCTFail("Expected control is off screen.") }
         target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
