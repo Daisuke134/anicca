@@ -86,6 +86,7 @@ struct ElderShareButton: View {
     let surface: Surface
     var days: Int = 0
     var fill: Double = 0
+    var title: String?
     @State private var picture: UIImage?
 
     static var friendHeadline: String {
@@ -121,7 +122,8 @@ struct ElderShareButton: View {
     }
 
     private var buttonTitle: String {
-        surface == .friend
+        if let title { return title }
+        return surface == .friend
             ? Self.friendButtonTitle
             : L10n.t6(ko: "친구에게 보여 주기", ja: "友だちに見せる", en: "Show a friend", es: "Enseñar a un amigo", fr: "Montrer à un proche",
                       de: "Freunden zeigen", ptBR: "Mostrar a um amigo")

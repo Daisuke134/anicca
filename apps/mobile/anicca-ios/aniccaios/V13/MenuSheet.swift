@@ -120,13 +120,12 @@ struct V13MenuSheet: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("v13-menu-passes")
             }
-            ForEach(marks, id: \.self) { mark in
-                Label(name(mark), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.green)
+            if let onWork {
+                if row > 0 { destination(ElderPassesView.look, "leaf", "rest") { onWork("passes") } }
+                destination(ElderStonesView.title, "circle.grid.2x1", "stones") { onWork("stones") }
             }
-            if let next = ElderPath.nextMark(after: marks) {
-                Label(L10n.t6(ko: "다음 징표: ", ja: "次のしるし：", en: "Next: ", es: "Siguiente: ", fr: "Prochaine : ", de: "Als Nächstes: ", ptBR: "Próxima: ") + name(next), systemImage: "seal")
-                    .foregroundStyle(Theme.grey)
-                    .accessibilityIdentifier("v13-menu-next-mark")
+            ForEach(marks.filter { $0.kind != .row }, id: \.self) { mark in
+                Label(name(mark), systemImage: "checkmark.seal.fill").foregroundStyle(Theme.green)
             }
         }
         .onAppear {
@@ -157,6 +156,10 @@ struct V13MenuSheet: View {
                             destination(ElderScript.ui("t.gong"), "waveform.badge.exclamationmark", "gong") { onWork("gong") }
                         }
                         destination(OneTapBellView.title, "hand.tap", "bell") { onWork("bell") }
+                        destination(ElderScript.ui("t.walk"), "figure.walk", "walk") { onWork("walk") }
+                        destination(ElderScript.ui("t.stroll"), "shoeprints.fill", "stroll") { onWork("stroll") }
+                        destination(ElderScript.ui("bedtime"), "moon.zzz", "bedtime") { onWork("bedtime") }
+                        destination(ElderScript.ui("sevendays"), "calendar", "week") { onWork("week") }
                     }
                 }
                 if let onLearned {

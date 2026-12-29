@@ -6,7 +6,7 @@ struct ElderSitView: View {
     @ObservedObject var record: ElderRecord
     let plan: ElderPath.Sit
     let onDeep: () -> Void
-    /// もう五分。足せない長さの時は nil。
+    /// 「このまま、ずっと」。もう、やめるまで続けている時は nil。
     let onMore: (() -> Void)?
     let onDone: (_ early: Bool) -> Void
     @State private var early = false
@@ -14,7 +14,7 @@ struct ElderSitView: View {
 
     init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onMore: (() -> Void)?,
          onDone: @escaping (_ early: Bool) -> Void) {
-        _sitting = StateObject(wrappedValue: ElderSitting(kind: plan.kind, minutes: plan.minutes))
+        _sitting = StateObject(wrappedValue: ElderSitting(plan))
         self.record = record
         self.plan = plan
         self.onDeep = onDeep
@@ -23,11 +23,13 @@ struct ElderSitView: View {
     }
 
     private var scene: ElderScene { plan.kind == "walk" ? .outdoors : .now }
-    private var goesOn: Bool { !early && onMore != nil }
+    private var goesOn: Bool { !early && !open && onMore != nil }
+    /// 長さを決めずに、やめるまで続ける。
+    private var open: Bool { plan.minutes == 0 }
     private var endLine: String {
-        if early { return "sit.early" }
         if plan.kind == "walk" { return "walk.end" }
-        return goesOn && plan.minutes == 5 ? "sit.more" : "sit.end"
+        if early { return "sit.early" }
+        return "sit.end"
     }
 
     var body: some View {
@@ -38,11 +40,16 @@ struct ElderSitView: View {
                         if plan.full > plan.minutes {
                             Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
                         }
+                        // 続けたあとに、すぐやめても、はじめの一座は終えている。
+                        Button(ui("next")) { onDone(early && !plan.more) }
+                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
                         if goesOn, let onMore {
-                            Button(ui("more5"), action: onMore).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-more")
+                            Button(ui("stay")) {
+                                V13Analytics.answered("sit_length", "stay_" + plan.kind)
+                                onMore()
+                            }
+                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-stay")
                         }
-                        Button(ui(goesOn ? "enough" : "next")) { onDone(early) }
-                            .buttonStyle(ElderButtonStyle(quiet: goesOn)).accessibilityIdentifier("elder-next")
                         if !early, !goesOn, plan.full <= plan.minutes {
                             ElderShareButton(surface: .friend)
                         }
@@ -55,8 +62,8 @@ struct ElderSitView: View {
                 }
             } else {
                 ElderStage(scene: scene, face: "blink", text: sitting.lineID.map(ElderScript.text) ?? ui("t." + plan.kind),
-                           note: sitting.lineID == nil ? "\(plan.minutes) \(ui("minutes"))" : nil,
-                           deep: true, ring: sitting.elapsed / sitting.total, speaker: false,
+                           note: sitting.lineID == nil ? (open ? ui("until") : "\(plan.minutes) \(ui("minutes"))") : nil,
+                           deep: true, ring: open ? nil : sitting.elapsed / sitting.total, speaker: false,
                            joy: sitting.phase == .running ? ElderJoy(drops: false) : nil) {
                     VStack(spacing: AstryxTokens.space.s2) {
                         Text(remaining)
@@ -67,7 +74,8 @@ struct ElderSitView: View {
                             Button(ui(sitting.paused ? "goon" : "pauseit")) { sitting.paused ? sitting.resume() : sitting.pause() }
                                 .accessibilityIdentifier("elder-sit-pause")
                             Button(ui("stop")) {
-                                early = true
+                                // 「やめるまで」の人には、やめた時が終わり。
+                                early = !open || sitting.elapsed < 30
                                 count(sitting.stop())
                                 ElderVoice.shared.bell()
                             }
@@ -80,17 +88,17 @@ struct ElderSitView: View {
         }
         .task { await sitting.begin() }
         .onChange(of: sitting.phase) { phase in
-            if phase == .finished, !early { count(plan.minutes * 60) }
+            if phase == .finished, !early { count(Int(sitting.elapsed)) }
         }
         .onDisappear {
             if sitting.phase == .running { count(sitting.stop()) }
-            else if sitting.phase == .finished, !early { count(plan.minutes * 60) }
+            else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
         }
     }
 
     private var remaining: String {
-        let left = max(0, Int((sitting.total - sitting.elapsed).rounded(.up)))
+        let left = open ? Int(sitting.elapsed) : max(0, Int((sitting.total - sitting.elapsed).rounded(.up)))
         return String(format: "%d:%02d", left / 60, left % 60)
     }
 
@@ -170,7 +178,7 @@ struct ElderMirrorView: View {
             .id(reply)
         } else {
             let id = "mirror.\(name).ask"
-            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : ui("s." + name), steps: index) {
+            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : nil, steps: index) {
                 HStack(spacing: AstryxTokens.space.s2) {
                     Button(ui("kept")) { answer(kept: true) }
                         .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-mirror-kept")
@@ -201,6 +209,8 @@ struct ElderMirrorView: View {
 struct ElderJarView: View {
     @ObservedObject var record: ElderRecord
     let dropping: Bool
+    /// 今日の一滴で、石がとどいた。
+    var stone = false
     let onDone: () -> Void
     @State private var landed = false
     @Environment(\.scenePhase) private var scenePhase
@@ -293,10 +303,13 @@ struct ElderJarView: View {
                           detail: L10n.t6(ko: "물독이 가득 찼구나.", ja: "水がめが、いっぱいになったよ。", en: "Your jar is full.", es: "Tu cántaro está lleno.", fr: "Ta jarre est pleine.", de: "Dein Krug ist voll.", ptBR: "O seu jarro está cheio."), lit: true)
                     .accessibilityIdentifier("elder-jar-seven")
             }
+            if stone, landed {
+                Text(ElderStonesView.arrived).font(ElderFont.words).elderThick().multilineTextAlignment(.center)
+            }
             // 案内が出る日は、棚卸しを休む。長老の言葉が、ボタンの下に隠れないように。
-            if progress.mend == nil, rest == nil, !glad, !weekDeeds.isEmpty { shelf }
+            if progress.mend == nil, rest == nil, !glad, !stone, !weekDeeds.isEmpty { shelf }
         } footer: {
-            Button(ui("next")) {
+            Button(stone && landed ? ElderStonesView.look : ui("next")) {
                 firstDropDay = nil
                 onDone()
             }

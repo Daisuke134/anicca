@@ -466,10 +466,10 @@ final class OfflineScreensTests: XCTestCase {
             app.launch()
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
-                     ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
+                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-begin"), ("84-gong", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -489,7 +489,7 @@ final class OfflineScreensTests: XCTestCase {
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
-                tap(scene == "notice" ? "elder-work-two" : "elder-work-begin")
+                tap(["notice", "fit"].contains(scene) ? "elder-work-two" : "elder-work-begin")
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
                 RunLoop.current.run(until: Date().addingTimeInterval(3))
                 tap("elder-work-tap")
@@ -504,6 +504,12 @@ final class OfflineScreensTests: XCTestCase {
                     XCTAssertFalse(element("elder-work-stay").exists, "An early stop is not two minutes.")
                 }
                 shot(end)
+            }
+            if scene == "stroll" {
+                tap("elder-work-until")
+                XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "Walking until I stop did not start.")
+                tap("elder-work-stop")
+                XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The walk has no ending.")
             }
             if scene == "seven" {
                 XCTAssertTrue(element("elder-share").waitForExistence(timeout: 20), "The seventh day cannot be shown to a friend.")
@@ -572,6 +578,67 @@ final class OfflineScreensTests: XCTestCase {
             XCTAssertEqual(note.label, "AN 8.39", "The precept has its own source: \(scene)")
             shot(name)
         }
+    }
+
+    /// The checks before a release that need the real plans. They used to wait for a GitHub Mac with Maestro (maestro/gate/02, 05, 07).
+    /// Runs after testScreens, by name. Nothing is bought.
+    @MainActor
+    func testStoreGate() throws {
+        continueAfterFailure = false
+        executionTimeAllowance = 600
+        guard let lang = ProcessInfo.processInfo.environment["ANICCA_SCREENS_LOCALE"], let said = Self.walked[lang] else {
+            throw XCTSkip("The gate requires a fresh simulator and an explicit locale.")
+        }
+        let base = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", said.locale]
+        app = XCUIApplication()
+        app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
+
+        // The path to the plans: yearly and monthly are sold, weekly and lifetime are not, and the page can be left without paying.
+        app.launchArguments = base + ["-elderScene", "plans"]
+        app.launch()
+        XCTAssertTrue(element("paywall-entry-continue").waitForExistence(timeout: 60), "The plans did not open.")
+        tap("paywall-entry-continue")
+        tap("paywall-compare-continue")
+        let limit = Date().addingTimeInterval(60)
+        while !element("paywall-plan-annual").exists, !element("paywall-load-retry").exists, Date() < limit {
+            // The day-by-day page stands in between only when the store says the trial is still open.
+            // That page promises a notice, so it asks iOS for notifications. The gate never grants them.
+            let refuse = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Don’t Allow", "Don't Allow", "許可しない"] as NSArray)).firstMatch
+            if refuse.exists { refuse.tap() } else if element("paywall-reminder-continue").exists { tap("paywall-reminder-continue") }
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        }
+        // The walk is built without the store key, so that it can reach no real server: its plans never load.
+        // What must hold there is that the page says so, offers to try again and can still be left without paying.
+        if element("paywall-load-retry").exists {
+            XCTAssertTrue(element("paywall-load-failed").exists, "The page does not say that the plans did not load.")
+        } else {
+            XCTAssertTrue(element("paywall-plan-annual").exists, "The yearly plan did not load.")
+            XCTAssertTrue(element("paywall-plan-monthly").exists, "The monthly plan is missing.")
+            for gone in ["paywall-plan-weekly", "paywall-plan-lifetime"] {
+                XCTAssertFalse(element(gone).exists, "A plan that is not for sale is shown: \(gone)")
+            }
+            XCTAssertTrue(element("paywall-plan-cta").exists, "The plans have no button.")
+            XCTAssertTrue(element("paywall-billing-disclosure").exists, "The price is not explained.")
+        }
+        shot("gate-plans")
+        tap("paywall-close-button")
+        XCTAssertTrue(element("paywall-close-button").waitForNonExistence(timeout: 15), "The plans cannot be left without paying.")
+
+        // The elder's room. The menu reaches its last rows and leads back.
+        // testScreens runs first on the same simulator and leaves a person on their 30th day, who is met by a milestone and not by the room.
+        // "home" is no made scene: it only keeps milestones away.
+        app.terminate()
+        app.launchArguments = base + ["-elderScene", "home"]
+        app.launch()
+        if element("elder-start-voice").waitForExistence(timeout: 10) { ElderFirstMinute.pass(app) }
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 60), "The elder's room did not open.")
+        tap("elder-menu")
+        reveal(element("v13-menu-reminders"))
+        reveal(element("v13-menu-voice"))
+        XCTAssertFalse(element("v13-research-consent").exists, "A retired choice is visible.")
+        tap("v13-menu-close")
+        XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The menu did not lead back to the room.")
     }
 
     /// The black around the camera reaches a third of the way in only while something stands beside it.

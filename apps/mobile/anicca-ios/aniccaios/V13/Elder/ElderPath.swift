@@ -525,6 +525,8 @@ struct ElderBeats: Equatable {
     private static let lead = 0.45
     let spacing: Spacing
     let seed: UInt64
+    /// ばらばらの時の、拍が始まる秒。長く続けても、毎回はじめから足し直さない。
+    private let starts: [Double]
     private(set) var taps: [Int: Double] = [:]
     private var skipped: Set<Int> = []
 
@@ -534,11 +536,19 @@ struct ElderBeats: Equatable {
     init(spacing: Spacing = .fixed, seed: UInt64 = 0) {
         self.spacing = spacing
         self.seed = seed
+        var starts: [Double] = []
+        if spacing == .jitter {
+            var at = 0.0
+            for beat in 0...8192 {
+                starts.append(at)
+                at += Self.interval(beat, seed: seed)
+            }
+        }
+        self.starts = starts
     }
 
-    /// 拍の間。固定は五秒。ばらばらは、二秒から十秒を種から決める。
-    private func interval(_ beat: Int) -> Double {
-        guard spacing == .jitter else { return Self.gap }
+    /// ばらばらの時の、拍の間。二秒から十秒を種から決める。
+    private static func interval(_ beat: Int, seed: UInt64) -> Double {
         var x = seed &+ UInt64(beat &+ 1) &* 0x9E3779B97F4A7C15
         x ^= x >> 30
         x &*= 0xBF58476D1CE4E5B9
@@ -546,13 +556,13 @@ struct ElderBeats: Equatable {
         x &*= 0x94D049BB133111EB
         x ^= x >> 31
         let unit = Double(x >> 11) / Double(1 << 53)
-        return Self.jitterMin + (Self.jitterMax - Self.jitterMin) * unit
+        return jitterMin + (jitterMax - jitterMin) * unit
     }
 
     /// 拍が始まる秒。はじめの拍は零秒。
     func onset(_ beat: Int) -> Double {
         guard beat > 0 else { return 0 }
-        return (0..<beat).reduce(0.0) { $0 + interval($1) }
+        return spacing == .fixed ? Double(beat) * Self.gap : starts[min(beat, starts.count - 1)]
     }
 
     /// その秒を含む拍。
@@ -715,6 +725,8 @@ struct ElderNotices: Equatable {
     /// 声の合図には v を付ける（33+2100v）。気づかれずに過ぎた合図は 80- か 80-v。
     private(set) var log: [String] = []
     private(set) var returns: [Return] = []
+    /// 合図から押すまでの秒。
+    private(set) var replies: [Double] = []
     private var last = 0.0
     private var call: Double?
     private var voice = false
@@ -751,6 +763,7 @@ struct ElderNotices: Equatable {
         } else {
             called += 1
             if voice { byVoice += 1 }
+            replies.append(second - (call ?? second))
         }
         log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))\(voice ? "v" : "")")
         returns.append(Return(own: mine, after: second - last))
@@ -867,6 +880,12 @@ enum ElderPath {
     static let deedKinds = ["give", "keep", "grow"]
     static let sermons = ["glass", "arrows", "kurabe", "lute", "kotoba", "guest", "kuyami",
                           "rock", "isogi", "raft", "chou", "leaves", "yoru", "mother"]
+
+    /// 寝る前の説法。静かに終わる話だけを、日ごとに順番で。
+    static func bedtime(day: Int) -> String {
+        let quiet = ["yoru", "lute", "chou", "leaves", "mother"]
+        return quiet[((day % quiet.count) + quiet.count) % quiet.count]
+    }
 
     /// 途中の回答を「難しかった」に数えない。5問に答えた日の0は残す。
     static func keptIfComplete(_ answers: [Int: Bool]) -> Int? {
@@ -1066,12 +1085,22 @@ enum ElderPath {
         return usual
     }
 
+    /// よく続いたワークと、いちばん長く続けた分。二分より長く続けた物がなければ nil。
+    static func favorite(_ recent: [ElderPlan.Did]) -> (kind: String, minutes: Int)? {
+        let kinds = ["stand", "notice", "walk", "beat"]
+        var stayed: [String: Int] = [:]
+        for item in recent where kinds.contains(item.kind) { stayed[item.kind, default: 0] += max(0, item.minutes) }
+        guard let top = kinds.max(by: { (stayed[$0] ?? 0) < (stayed[$1] ?? 0) }),
+              let longest = recent.filter({ $0.kind == top }).map(\.minutes).max(), longest > 2 else { return nil }
+        return (top == "walk" ? "stroll" : top, longest)
+    }
+
     private static func varied(_ kind: String, usual: Sit) -> Sit {
         switch kind {
         case "notice": return Sit(kind: "notice", minutes: 2, full: 2)
         case "stand": return Sit(kind: "stand", minutes: 2, full: 2)
         case "beat": return Sit(kind: "beat", minutes: 5, full: 5)
-        case "walk": return Sit(kind: "walk", minutes: max(5, usual.minutes), full: max(5, usual.full))
+        case "walk": return Sit(kind: "stroll", minutes: 2, full: 2)
         default: return usual
         }
     }
@@ -1119,21 +1148,24 @@ enum ElderPath {
         return Sit(kind: base.kind, minutes: tasteMinutes, full: tasteMinutes)
     }
 
-    /// 続ける時、先ほどの二分はすでに記録済み。時計と上限にだけ含める。
+    /// 続ける時、先ほどの決まった分はすでに記録済み。時計と上限にだけ含める。
     struct WorkLength {
         let kind: String
         let minutes: Int
         let wentOn: Bool
 
-        var previous: Int { wentOn ? 120 : 0 }
+        private var listens: Bool { kind == "beat" || kind == "gong" }
+        /// 上のボタンの、決まった長さ。
+        private var usual: Int { listens ? 5 : 2 }
+        var previous: Int { wentOn ? usual * 60 : 0 }
         var seconds: Double {
             if minutes > 0 { return Double(minutes * 60) }
-            return Double((kind == "notice" ? 43_200 : 3_600) - previous)
+            return Double((listens ? 10_800 : 43_200) - previous)
         }
         var label: String { minutes == 0 ? "until_stop" : "\(minutes)min" }
 
         func canContinue(saved: Int) -> Bool {
-            kind == "notice" && minutes == 2 && !wentOn && saved == 120
+            minutes == usual && !wentOn && saved == usual * 60
         }
     }
 
@@ -1142,8 +1174,12 @@ enum ElderPath {
         let minutes: Int
         /// 深い修行に入れば座れる長さ。いまの長さと同じなら案内しない。
         let full: Int
-        /// 「もう五分」で足した一座。続けて何度も聞かない。
+        /// 「このまま、ずっと」で続けた一座。導きのことばは、もう言わない。
         var more = false
+        /// やめるまで続ける時（`minutes` は0）に、はじめの何分ぶんを導くか。そのあとは静けさだけ。
+        var guide = 0
+        /// 同じ瞑想を、やめるまで続ける形。
+        var untilStop: Sit { Sit(kind: kind, minutes: 0, full: 0, guide: minutes) }
         /// メニューから本人が選んだ。くじを引かず、選んだとおりに動かす。
         var chosen = false
 
@@ -1152,7 +1188,7 @@ enum ElderPath {
         }
 
         /// 音のワーク。
-        var isWork: Bool { ["notice", "fit", "beat", "gong"].contains(kind) }
+        var isWork: Bool { ["notice", "fit", "beat", "gong", "stroll"].contains(kind) }
     }
 
     static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool, chosenMinutes: Int? = nil) -> Sit {
@@ -1204,11 +1240,6 @@ enum ElderPath {
     static func pathStep(days: Int, level: String?) -> Int {
         let n = walked(days: days, level: level)
         return path.firstIndex { n < $0.until } ?? path.count - 1
-    }
-
-    /// 座り終えたあとに足せる分。無料の長さと一時間は越えない。歩く瞑想と横になる瞑想では聞かない。
-    static func canGoOn(_ sit: Sit, deep: Bool) -> Bool {
-        !sit.more && sit.kind != "walk" && sit.kind != "rest" && sit.minutes >= 5 && sit.minutes + 5 <= (deep ? 60 : freeMinutes)
     }
 
     /// 夜ふけにかける言葉。重いものによって、説き方を変える。
@@ -1334,8 +1365,6 @@ enum ElderPath {
             }
         }
     }
-
-    static func nextMark(after earned: [Mark]) -> Mark? { allMarks.first { !earned.contains($0) } }
 
     // MARK: 30日
 

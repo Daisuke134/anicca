@@ -179,7 +179,7 @@ final class ElderRecord: ObservableObject {
     static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil, start: Date = Date()) {
         V13Analytics.practiced(kind)
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
-        let name = sitting.map { ["rest": "lie", "just": "open"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
+        let name = sitting.map { ["rest": "lie", "just": "open", "stroll": "walk"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
         remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: minutes) }
         ReminderPlanner.scheduleNextDays()
     }

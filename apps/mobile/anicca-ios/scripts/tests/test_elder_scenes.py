@@ -41,6 +41,7 @@ class ElderScenes(unittest.TestCase):
             "room.stay", "room.joined", "room.path", "room.month", "room.times", "room.renew",
             "room.sermon", "room.sit.", "room.deed", "room.mirror", "room.jar",
             "room.learned", "room.taste", "room.taste_after",
+            "room.stones", "room.passes", "room.week", "room.bedtime", "room.length",
         })
         self.assertIn('case .sermon, .told: return "room.sermon"', block)
         self.assertIn('case .sit(let plan), .tasteSit(let plan): return "room.sit." + plan.kind', block)

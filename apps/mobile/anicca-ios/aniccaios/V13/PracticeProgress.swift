@@ -57,6 +57,8 @@ struct PracticeProgress {
     let longestStreak: Int
     let recentDays: [RecentDay]
     let streaks: [Kind: Streak]
+    /// The civil day on which the row first became this long.
+    let reachedOn: [Int: String]
     /// Days with any practice, whatever the kind. An honest "that was hard" counts too.
     let practice: Streak
     let mend: Mend?
@@ -142,6 +144,7 @@ struct PracticeProgress {
 
         func distance(_ from: Date, _ to: Date) -> Int { calendar.dateComponents([.day], from: from, to: to).day ?? .max }
 
+        var reached: [Int: String] = [:]
         func streak(_ days: Set<Date>, mending: Bool = false, on day: Date? = nil) -> Streak {
             var best = 0
             var run = 0
@@ -157,6 +160,7 @@ struct PracticeProgress {
                 if covered { passes -= rested } else if !joined { passes = Self.passLimit }
                 run = gap == 1 || covered || joined ? run + 1 : 1
                 if run % Self.passEvery == 0 { passes = min(Self.passLimit, passes + 1) }
+                if mending, day == nil, run > best { reached[run] = formatter.string(from: date) }
                 best = max(best, run)
                 previous = date
             }
@@ -172,6 +176,7 @@ struct PracticeProgress {
                           passes: mending && standing ? passes - off : 0, rested: !mending || !standing ? 0 : doneToday ? rested : off)
         }
         practice = streak(practiced, mending: true)
+        reachedOn = reached
         if let lastDay, let last = practiced.filter({ $0 < lastDay }).max() {
             let before = streak(practiced.filter { $0 <= last }, mending: true, on: last)
             let today = kinds[lastDay, default: 0]

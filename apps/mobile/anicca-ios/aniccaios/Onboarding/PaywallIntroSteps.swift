@@ -137,7 +137,7 @@ struct PaywallButtonStyle: ButtonStyle {
     func makeBody(configuration: ButtonStyleConfiguration) -> some View {
         let down = configuration.isPressed && !reduceMotion
         configuration.label
-            .font(.system(.body, design: .rounded).weight(.heavy))
+            .font(ElderFont.label)
             .multilineTextAlignment(.center)
             .foregroundStyle(ElderInk.onLamp)
             .padding(.horizontal, AstryxTokens.space.s4)
@@ -170,14 +170,14 @@ struct PaywallPage<Picture: View, Content: View, Extra: View>: View {
             VStack(spacing: AstryxTokens.space.s4) {
                 picture
                 Text(title)
-                    .font(.system(.title2, design: .rounded).weight(.heavy))
+                    .font(ElderFont.title)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 content
                 if !words.isEmpty {
                     Text(words)
-                        .font(.system(.body, design: .rounded).weight(.bold))
+                        .font(ElderFont.label)
                         .multilineTextAlignment(.center)
                         .lineSpacing(AstryxTokens.space.s1_5)
                         .fixedSize(horizontal: false, vertical: true)
@@ -239,7 +239,7 @@ struct PaywallCompareStepView: View {
     }
 
     var body: some View {
-        PaywallPage(title: ui("d.table"), words: ElderScript.text("offer.compare"), go: ui("next"), goID: "paywall-compare-continue",
+        PaywallPage(title: ui("d.table"), words: ElderScript.text("offer.compare"), go: ui("goon"), goID: "paywall-compare-continue",
                     freeID: "paywall-compare-free", onGo: next, onFree: onFree) { EmptyView() } content: {
             VStack(spacing: AstryxTokens.space.s0) {
                 ForEach(rows, id: \.0) { row in
@@ -248,7 +248,7 @@ struct PaywallCompareStepView: View {
                         Text(row.1).frame(width: 84)
                         Text(row.2).foregroundStyle(PaywallLook.glow).frame(width: 92).frame(maxHeight: .infinity).background(PaywallLook.card)
                     }
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .font(ElderFont.small)
                     .multilineTextAlignment(.center)
                     .frame(minHeight: AstryxTokens.size.touch)
                     .fixedSize(horizontal: false, vertical: true)
@@ -290,7 +290,7 @@ struct PaywallReminderStepView: View {
                          ? L10n.t6(ko: "3일 전이 좋아요", ja: "3日前がいい", en: "Make it 3 days before", es: "Mejor 3 días antes", fr: "Plutôt 3 jours avant", de: "Lieber 3 Tage vorher", ptBR: "Prefiro 3 dias antes")
                          : L10n.t6(ko: "2일 전이 좋아요", ja: "2日前がいい", en: "Make it 2 days before", es: "Mejor 2 días antes", fr: "Plutôt 2 jours avant", de: "Lieber 2 Tage vorher", ptBR: "Prefiro 2 dias antes"))
                         .underline()
-                        .font(.system(.footnote, design: .rounded).weight(.bold))
+                        .font(ElderFont.small)
                         .foregroundStyle(PaywallLook.glow)
                         .frame(minHeight: AstryxTokens.size.touch)
                         .contentShape(Rectangle())
@@ -314,7 +314,7 @@ struct PaywallDayRow: View {
             Text(day).foregroundStyle(lit ? ElderInk.onLamp : PaywallLook.glow).frame(width: 86, alignment: .leading)
             Text(detail).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(.system(.subheadline, design: .rounded).weight(lit ? .heavy : .semibold))
+        .font(ElderFont.small)
         .foregroundStyle(lit ? ElderInk.onLamp : ElderInk.words)
         .fixedSize(horizontal: false, vertical: true)
         .padding(AstryxTokens.space.s3)

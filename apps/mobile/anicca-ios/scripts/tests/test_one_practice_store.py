@@ -278,7 +278,11 @@ class OnePracticeStorage(unittest.TestCase):
     def test_practice_menu_has_an_optional_entry(self):
         menu = (V13 / "MenuSheet.swift").read_text()
         self.assertEqual(menu.count('accessibilityIdentifier("v13-menu-one-practice")'), 1)
-        self.assertIn("OnePracticeScreen()", menu)
+        section = menu.split("if let onLearned {", 1)[1].split('.accessibilityIdentifier("v13-menu-one-practice")', 1)[0]
+        self.assertIn("NavigationLink {", section)
+        self.assertEqual(section.count("OnePracticeScreen()"), 1)
+        for route in ("passes", "stones", "walk", "stroll", "bedtime", "week"):
+            self.assertEqual(menu.count(f'onWork("{route}")'), 1, route)
 
 
 if __name__ == "__main__":

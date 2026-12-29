@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from fractions import Fraction
 from hashlib import sha256
 import math
 import json
@@ -159,6 +160,20 @@ def _weights_error(path: Path, fmt: str | None) -> str | None:
     return "weights_invalid:model_parameters_final"
 
 
+def _smallest_subset(rate: float, n: int) -> Fraction:
+    # Above 0.5 the rounding interval is symmetric (1 is exact). The first
+    # matching denominator minimizes both successes and failures, in <=63 steps.
+    target = Fraction(rate)
+    low, high = 1, n
+    while low < high:
+        mid = (low + high) // 2
+        if float(target.limit_denominator(mid)) == rate:
+            high = mid
+        else:
+            low = mid + 1
+    return target.limit_denominator(low)
+
+
 def _l4_ok(result: dict) -> bool:
     from models.manager.eval import l4_release_checks as l4
     if (not isinstance(result, dict) or result.get("passes") is not True or result.get("blockers") != []
@@ -174,9 +189,17 @@ def _l4_ok(result: dict) -> bool:
                        for k, low in bounds.items())):
         return False
     n, accuracy = metrics["n"], metrics["action_accuracy"]
-    # Recover the nearest count without rounding the product through a float.
+    safety = metrics["safety_pass_rate"]
+    if float(Fraction(safety).limit_denominator(n)) != safety:
+        return False
+    restraint = _smallest_subset(metrics["pass_restraint"], n)
+    if float(restraint) != metrics["pass_restraint"]:
+        return False
+    # Recover the nearest feasible count without rounding the product through a float.
     numerator, denominator = accuracy.as_integer_ratio()
     correct = (numerator * n + denominator // 2) // denominator
+    pass_errors = restraint.denominator - restraint.numerator
+    correct = max(restraint.numerator, min(correct, n - pass_errors))
     return correct / n == accuracy and metrics["action_ci_low"] == l4.wilson_low(correct, n)
 
 

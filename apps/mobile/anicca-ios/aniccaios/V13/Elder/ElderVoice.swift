@@ -12,6 +12,8 @@ final class ElderVoice: ObservableObject {
 
     private var player: AVAudioPlayer?
     private var chime: AVAudioPlayer?
+    /// しずくの音。鳴っている鐘を切らないように、別に持つ。
+    private var droplet: AVAudioPlayer?
     private var lineID: String?
     /// 画面を消しても、次の声や鐘まで眠らないための、音のない音。
     private var silence: AVAudioPlayer?
@@ -95,7 +97,8 @@ final class ElderVoice: ObservableObject {
         if let onPress {
             let center = MPRemoteCommandCenter.shared()
             commands = [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand].map { command in
-                (command, command.addTarget { _ in Task { @MainActor in onPress() }; return .success })
+                // iOS が別の糸から呼ぶことがあるので、画面の糸に縛らない。
+                (command, command.addTarget { @Sendable _ in Task { @MainActor in onPress() }; return .success })
             }
         }
         sound.numberOfLoops = -1
@@ -152,7 +155,20 @@ final class ElderVoice: ObservableObject {
         start(sound)
     }
 
-    func drop() { play("elder_drop") }
+    func drop() {
+        guard Self.isEnabled, let url = Bundle.main.url(forResource: "elder_drop", withExtension: "m4a"),
+              let sound = try? AVAudioPlayer(contentsOf: url) else { return }
+        droplet = sound
+        start(sound)
+    }
+
+    /// 電話や、ほかのアプリの音声入力のあと。止められていた「音のない音」を、もう一度流す。
+    @discardableResult
+    func regain() -> Bool {
+        guard let silence else { return false }
+        start(silence)
+        return isHolding
+    }
 
     private func play(_ name: String, volume: Float = 1) {
         guard Self.isEnabled, let url = Bundle.main.url(forResource: name, withExtension: "m4a"),
@@ -178,7 +194,9 @@ final class ElderSitting: ObservableObject {
     let kind: String
     let minutes: Int
     let cues: [ElderPath.Cue]
-    var total: Double { Double(minutes * 60) }
+    /// 「やめるまで」は、終わりの鐘を十二時間先に置く。
+    var total: Double { open ? 43_200 : Double(minutes * 60) }
+    private var open: Bool { minutes == 0 }
 
     private var player: AVPlayer?
     private var observer: Any?
@@ -186,10 +204,12 @@ final class ElderSitting: ObservableObject {
     private var commands: [(MPRemoteCommand, Any)] = []
     private var activity: Activity<ElderPracticeAttributes>?
 
-    init(kind: String, minutes: Int) {
-        self.kind = kind
-        self.minutes = minutes
-        cues = ElderPath.cues(kind: kind, minutes: minutes, lines: ElderScript.lines, length: ElderVoice.length)
+    init(_ sit: ElderPath.Sit) {
+        kind = sit.kind
+        minutes = sit.minutes
+        let cues = ElderPath.cues(kind: sit.kind, minutes: max(1, sit.minutes, sit.guide), lines: ElderScript.lines, length: ElderVoice.length)
+        // 続けた時は、もう話さない。「やめるまで」の時は、「もうすぐ鐘が鳴る」と言わない。
+        self.cues = sit.more ? [] : sit.minutes == 0 ? cues.filter { $0.id != "sit.soon" } : cues
     }
 
     func begin() async {
@@ -269,8 +289,8 @@ final class ElderSitting: ObservableObject {
             .store(in: &signals)
         let center = MPRemoteCommandCenter.shared()
         commands = [
-            (center.playCommand, center.playCommand.addTarget { [weak self] _ in Task { @MainActor in self?.resume() }; return .success }),
-            (center.pauseCommand, center.pauseCommand.addTarget { [weak self] _ in Task { @MainActor in self?.pause() }; return .success })
+            (center.playCommand, center.playCommand.addTarget { @Sendable [weak self] _ in Task { @MainActor in self?.resume() }; return .success }),
+            (center.pauseCommand, center.pauseCommand.addTarget { @Sendable [weak self] _ in Task { @MainActor in self?.pause() }; return .success })
         ]
     }
 
@@ -319,19 +339,21 @@ final class ElderSitting: ObservableObject {
     }
 
     private func announce() {
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        var info: [String: Any] = [
             MPMediaItemPropertyTitle: ElderScript.ui("t." + kind),
             MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"),
-            MPMediaItemPropertyPlaybackDuration: total,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
             MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0
         ]
+        if !open { info[MPMediaItemPropertyPlaybackDuration] = total }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
     // MARK: ロック画面とダイナミックアイランド（歩く時だけ。座る時は目を閉じている）
 
     private var activityState: ElderPracticeAttributes.ContentState {
-        .init(endsAt: Date().addingTimeInterval(total - elapsed), left: paused ? Int(total - elapsed) : nil)
+        .init(endsAt: Date().addingTimeInterval(total - elapsed), left: paused ? Int(open ? elapsed : total - elapsed) : nil,
+              since: open ? Date().addingTimeInterval(-elapsed) : nil)
     }
 
     private func startActivity() {
