@@ -50,9 +50,10 @@ uses seeds 0 through 1,999. Each seed creates identical starting conditions
 for three independent copies of a 12-node graph. A central node connects
 to 11 others with weight 0.75. Those 11 form a ring with weight 0.25.
 Each copy takes one step at noon with the same target. The indirect arm
-selects the node with the highest total outgoing weight. Changing both
-message type and delivery route means this design cannot isolate the
-causal effect of the route alone.
+selects the node with the highest total outgoing weight. Both active arms seed the graph
+with strength 0.85. Their labels and texts differ, but the one-step
+scoring function ignores those differences. The choice of seed node
+drives the recipient score difference here.
 
 | Intervention | Recipient score | Additional credit in suite | Suite score |
 | --- | ---: | ---: | ---: |
@@ -60,7 +61,9 @@ causal effect of the route alone.
 | Direct action | 0.1515 | 0 | 0.1515 |
 | Teaching via intermediary | 0.1403 | 0.1151 | 0.2554 |
 
-The recipient score is `benefit_delta`. The indirect arm alone adds
+The recipient score is `benefit_delta`. In both active arms it equals
+`0.20 × clamp(0.55 × receptive_prior + 0.45 × signal, 0, 1)` before
+rounding. The indirect arm counts the same signal a second time by adding
 `0.15 × indirect_propagated_signal`. The signal comes from one propagation
 step at the target. The simulator never measures benefit in additional
 people in this experiment.
@@ -84,8 +87,10 @@ is undefined. The suite also lacks a human reference on the raw recipient
 scale. Treat its zero sentinel as unmeasured.
 
 The [scale-free check](../../../../models/manager/simulation/variance_audit.py)
-uses two summary values already in the experiment code from HeartSteps V1
-([study](https://doi.org/10.1093/abm/kay067)). It sets the standard deviation
+uses two constants from the repository's
+[reanalysis](https://github.com/Daisuke134/anicca/blob/57517f4fe0d17f9f9853164db78d718249829d61/products/manager/evals/heartsteps_v1_real_mrt.py#L183-L240)
+of [HeartSteps V1](https://doi.org/10.1093/abm/kay067). This replay uses
+the stored values without reprocessing study records. It sets the standard deviation
 of shared additive noise to 2.6887 using a standardized mean difference
 of 0.0489. The simulated ratio of standard deviations becomes 0.999899.
 Dividing by the reference ratio of 0.9989 gives 1.0010, inside the specified
