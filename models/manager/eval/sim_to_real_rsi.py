@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Sequence
 
@@ -83,6 +83,7 @@ class ForecastDefinition:
     scale: str
     origin: str
     window_sec: int
+    trial: object | None = field(default=None, compare=False, repr=False)
 
 
 # Add an entry only after verifying the producer records its prediction before
@@ -118,7 +119,15 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
         raise ValueError("Declare the original prediction target")
     backend = _verified_backend(surface, policy_version, prediction_target, WINDOW_SEC)
     unverified = 0
-    rows = export_journal_cases(path, include_synthetic=False)["cases"]
+    definition = REVIEWED_FORECASTS.get((surface, policy_version, backend))
+    trial = definition.trial if definition else None
+    options = {}
+    if trial is not None:
+        from .forecast_trial import verified as verify_forecast
+        options["verify_forecast"] = lambda row: (
+            row["surface"] == surface and row["policy_version"] == policy_version
+            and row["backend"] == backend and verify_forecast(trial, prediction_target, row))
+    rows = export_journal_cases(path, include_synthetic=False, **options)["cases"]
     pairs = []
     for row in rows:
         if (row.get("schema_version") != "v2" or row.get("surface") != surface
@@ -128,7 +137,8 @@ def audit_journal(path, *, surface, policy_version, prediction_target, kl_drift)
         if not _identifier(person) or not _identifier(case):
             continue
         verified = (backend is not None and row.get("backend") == backend
-                    and row.get("fallback") is False)
+                    and row.get("fallback") is False
+                    and (trial is None or row.get("forecast_verified") is True))
         unverified += int(not verified)
         chosen = row.get("chosen_action_id")
         arm = row.get("treatment_assigned")
