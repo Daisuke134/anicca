@@ -229,6 +229,7 @@ final class ElderRecord: ObservableObject {
             }
             guard let made, made.isFit else { return }
             V13Analytics.planned(made, practiceDays: practice.practiceDays)
+            NotificationCenter.default.post(name: PracticeLog.changed, object: nil)
             ReminderPlanner.scheduleNextDays()
         }
     }

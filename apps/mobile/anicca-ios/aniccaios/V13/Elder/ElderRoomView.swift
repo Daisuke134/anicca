@@ -232,7 +232,6 @@ struct ElderRoomView: View {
         }
         .onDisappear { exposure = nil; lengthExposure = nil }
         .task(id: homeLine + (opened ?? "")) {
-            exposure = nil
             // 開いた瞬間に声が出て驚かせないよう、一呼吸おく。
             try? await Task.sleep(nanoseconds: 600_000_000)
             guard !Task.isCancelled, act == nil else { return }
@@ -241,6 +240,14 @@ struct ElderRoomView: View {
                 return
             }
             let wait = ElderVoice.shared.say(homeLine)
+            guard !noticed, homeLine == nightTalk.dropLast().first(where: { $0 == homeLine }) else { return }
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            if !Task.isCancelled, act == nil { nightStep += 1 }
+        }
+        .task(id: [homeLine, opened, offeredPlanID]) {
+            exposure = nil
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            guard !Task.isCancelled, act == nil, opened == nil, !choosingLength else { return }
             if !noticed, nightStep == 0 {
                 if eligibleOffer {
                     let shown = ElderPlan.Exposure(record.memory, day: ElderRecord.dayKey(), lang: L10n.lang,
@@ -249,10 +256,13 @@ struct ElderRoomView: View {
                 }
                 V13Analytics.offered(offer.rawValue, exposure: exposure)
             }
-            guard !noticed, homeLine == nightTalk.dropLast().first(where: { $0 == homeLine }) else { return }
-            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-            if !Task.isCancelled, act == nil { nightStep += 1 }
         }
+    }
+
+    // 同じことばのまま計画が届いても、声を繰り返さずに表示だけを更新する。
+    private var offeredPlanID: String? {
+        guard offer == .sit, opened == nil, !noticed, !bites, habit == nil else { return nil }
+        return record.memory.plan?.planID
     }
 
     private var eligibleOffer: Bool {

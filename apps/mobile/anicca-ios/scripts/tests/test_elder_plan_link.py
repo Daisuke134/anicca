@@ -21,6 +21,16 @@ class PlanLink(unittest.TestCase):
         self.assertIn("respond(plan(), to: exposure)", ROOM)
         self.assertNotIn("respond(", ROOM.split("V13MenuSheet(", 1)[1].split(".sheet(", 1)[0])
 
+    def test_late_plan_refreshes_the_offer_without_repeating_audio(self):
+        record = (APP / "V13/Elder/ElderRecord.swift").read_text()
+        self.assertIn("publisher(for: PracticeLog.changed)", record)
+        self.assertIn("self?.reload(ifChanged: true)", record)
+        audio, task = ROOM.split(".task(id: [homeLine, opened, offeredPlanID])", 1)
+        self.assertIn('let wait = ElderVoice.shared.say(homeLine)', audio)
+        self.assertNotIn("ElderVoice.shared.say", task.split("private var offeredPlanID", 1)[0])
+        self.assertLess(task.index("600_000_000"), task.index("V13Analytics.offered(offer"))
+        self.assertIn("record.memory.plan?.planID", task)
+
     def test_measurement_never_changes_which_sit_opens(self):
         self.assertIn("if ElderPath.opens(minutes, deep: deep) { respond(plan(chosenMinutes: minutes), to: lengthExposure) } else { deepen() }", ROOM)
         path = (APP / "V13/Elder/ElderPath.swift").read_text()
