@@ -3,6 +3,8 @@ import json
 import re
 import tempfile
 import unittest
+import uuid
+from contextlib import closing
 from email.message import Message
 from io import BytesIO
 from pathlib import Path
@@ -12,7 +14,7 @@ from urllib.response import addinfourl
 
 from fastapi.testclient import TestClient
 
-from models.manager.product.elder_plan import (ElderDays, ElderPlanner, TEACHINGS, check, clean_known, from_env, prompt)
+from models.manager.product.elder_plan import (ElderDays, ElderPlanner, TEACHINGS, check, clean_known, from_env, issued_plan_ids, prompt)
 from models.manager.product.http_api import create_app
 
 KNOWN = dict(language='ja', worry='work', level='sometimes', place='work', day=12,
@@ -108,6 +110,27 @@ class ElderPlanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ElderPlanner(answers(bad, 'not json'), 'm')(KNOWN)
 
+    def test_prompt_describes_fields_without_prescribing_an_example(self):
+        text = prompt(clean_known(KNOWN))
+        instructions, person = text.split('\nPERSON\n')
+        for example in ('7:10', '"kind":"breath"', '"minutes":3'):
+            self.assertNotIn(example, instructions)
+        self.assertIn('23:10', person)
+        self.assertIn('20:00', person)
+        self.assertIn('8:00', instructions)  # still avoid the unanswered time
+        self.assertIn('H:MM', instructions)
+        self.assertIn('1 to 45', instructions)
+
+    def test_repeated_sermon_line_requires_a_new_plan(self):
+        asked = []
+        repeated = PLAN['sermon'][:3] + ['  ' + PLAN['sermon'][0] + '  ']
+        replies = answers(json.dumps(dict(PLAN, sermon=repeated)), json.dumps(PLAN))
+        plan = ElderPlanner(lambda text: asked.append(text) or replies(text), 'm')(KNOWN)
+        self.assertEqual(plan['sermon'], PLAN['sermon'])
+        self.assertEqual(len(asked), 2)
+        self.assertIn('repeat', asked[1][len(asked[0]):])
+        self.assertNotIn(PLAN['sermon'][0], asked[1])
+
     def test_the_teaching_already_told_is_not_offered(self):
         text = prompt(clean_known(KNOWN))
         self.assertIn('tortoise', text)
@@ -189,6 +212,35 @@ class ElderDaysTest(unittest.TestCase):
                     days(str(status), KNOWN)
                 send.assert_called_once()
 
+    def test_issued_ids_are_per_plan_and_match_only_authorized_retained_plans(self):
+        days = self.days()
+        first = days('a', KNOWN)
+        issued = first['plan_id']
+        self.assertEqual(str(uuid.UUID(issued, version=4)), issued)
+        self.assertEqual(self.days()('a', KNOWN), first)
+        other = days('b', KNOWN)['plan_id']
+        self.assertNotEqual(issued, other)
+        self.assertEqual(issued_plan_ids(days.path, 'a', [issued, other]), {issued})
+        self.assertEqual(issued_plan_ids(days.path, 'a', [other]), set())
+        days.delete('a')
+        self.assertEqual(issued_plan_ids(days.path, 'a', [issued]), set())
+
+    def test_corrupt_id_is_neither_replayed_nor_matched(self):
+        days = self.days()
+        first = days('a', KNOWN)
+        with closing(days.connect()) as db, db:
+            db.execute('UPDATE plans SET plan = ?', (json.dumps(dict(first, plan_id='invalid')),))
+        with self.assertRaises(ValueError):
+            days('a', KNOWN)
+        self.assertEqual(issued_plan_ids(days.path, 'a', ['invalid']), set())
+
+    def test_failed_reservation_is_not_issued(self):
+        days = self.days('not json')
+        token = uuid.uuid4()
+        with patch('uuid.uuid4', return_value=token), self.assertRaises(ValueError):
+            days('a', KNOWN)
+        self.assertEqual(issued_plan_ids(days.path, 'a', [str(token)]), set())
+
     def test_one_plan_a_day_and_a_limit_for_everybody(self):
         days = self.days()
         self.assertEqual(days('a', KNOWN), days('a', KNOWN))
@@ -219,6 +271,18 @@ class ElderDaysTest(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 days('a', {**KNOWN, **change})
         self.assertEqual(days('a', KNOWN), first)
+        self.assertEqual(len(self.asked), 1)
+
+    def test_stored_sermon_with_repeated_lines_is_not_retried(self):
+        days = self.days()
+        saved = days('a', KNOWN)
+        saved['sermon'][-1] = saved['sermon'][0]
+        db = days.connect()
+        self.addCleanup(db.close)
+        with db:
+            db.execute('UPDATE plans SET plan = ?', (json.dumps(saved),))
+        with self.assertRaisesRegex(ValueError, 'stored plan no longer fits'):
+            days('a', KNOWN)
         self.assertEqual(len(self.asked), 1)
 
     def test_every_time_zone_spends_the_same_utc_budget(self):

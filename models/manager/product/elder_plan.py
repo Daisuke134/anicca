@@ -120,12 +120,12 @@ Rules
 {rules}
 - The app names the source from your card ID. Do not add a citation to the message or sermon.
 - Write only in {language}. No emoji.
-- bells: 0 to 3 notifications, between 5:00 and 21:30, 60 minutes or more apart. Fewer is better. Never within 20 minutes of {', '.join(map(clock, silent(known))) or 'a time that got no answer'}. Close to the time they already practise is best.
+- bells: 0 to 3 notifications, between 5:00 and 21:30, 60 minutes or more apart. Fewer is better. Never within 20 minutes of {', '.join(map(clock, silent(known))) or 'a time that got no answer'}. Prefer times close to actual practice or answered bells. If none fits, choose no bells.
 - Each bell is one short line of at most {length} characters. Do not say what you know about them. They must not feel watched or labelled.
-- teaching: choose the one card that helps this person most now. sermon: tell that card in 4 to 6 short sentences, as a picture they can see. Use the meaning of the card. Paraphrase it in your own words. Never invent or quote dialogue. End with one small thing they can do today.
-- sit: kind is one of {', '.join(sorted(SITS))}. minutes: what they can really do, a little at a time.
+- teaching: choose the one card that helps this person most now. sermon: tell that card in 4 to 6 distinct short sentences, as a picture they can see. Never add a threat or personal experience to their record. Use the meaning of the card. Paraphrase it in your own words. Never invent or quote dialogue. End with one small thing they can do today.
+- sit: kind is one of {', '.join(sorted(SITS))}. choose the kind and minutes from their experience and practice history. Use an integer from 1 to 45 minutes.
 - No medical words, no diagnosis, no scolding, no "must" or "should", no blame for days away.
-Return JSON only: {{"teaching":"card","bells":[{{"time":"7:10","text":"..."}}],"sermon":["..."],"sit":{{"kind":"breath","minutes":3}}}}
+Return JSON only. Use these fields: teaching (card ID), bells (array of objects with time in H:MM and text), sermon (array of sentences), sit (object with kind and minutes).
 
 CARDS
 {json.dumps(cards, ensure_ascii=False)}
@@ -154,6 +154,8 @@ def check(plan, known):
             wrong.append('teaching must be one of the cards')
         if not 4 <= len(plan['sermon']) <= 6 or any(not 4 <= len(line.strip()) <= 240 for line in plan['sermon']):
             wrong.append('sermon: 4 to 6 short sentences')
+        elif len({line.strip() for line in plan['sermon']}) != len(plan['sermon']):
+            wrong.append('sermon: do not repeat a sentence')
         if plan['sit']['kind'] not in SITS or type(plan['sit']['minutes']) is not int or not 1 <= plan['sit']['minutes'] <= 45:
             wrong.append('sit: a listed kind, 1 to 45 minutes')
         lines = [b['text'] for b in plan['bells']] + plan['sermon']
@@ -242,6 +244,30 @@ def _plan_step(step):
         raise PlanRefused(step, str(error)) from error
 
 
+def _valid_id(value):
+    return isinstance(value, str) and re.fullmatch(
+        r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', value)
+
+
+def _replay(plan):
+    if 'plan_id' in plan and not _valid_id(plan['plan_id']):
+        raise ValueError('invalid stored plan ID')
+    return plan
+
+
+def issued_plan_ids(path, owner, eligible_ids):
+    """Match authorized candidates for one pseudonymous subject without returning plan content."""
+    with closing(sqlite3.connect(Path(path).absolute().as_uri() + '?mode=ro', uri=True)) as db:
+        rows = db.execute("""
+            WITH saved(payload) AS (
+                SELECT CASE WHEN plan GLOB 'week:*' THEN substr(plan, instr(plan, '{')) ELSE plan END
+                FROM plans WHERE owner = ?
+            )
+            SELECT json_extract(payload, '$.plan_id') FROM saved WHERE json_valid(payload)
+        """, (owner,))
+        return set(eligible_ids).intersection(value for value, in rows if _valid_id(value))
+
+
 class ElderDays:
     """One plan a person a day, and a limit for everybody together, so the cost is known before the day starts."""
 
@@ -291,7 +317,7 @@ class ElderDays:
                     if min(day, original_day) < first + 7:
                         if (weekly and day == original_day == first and language == locale
                                 and not answer.startswith('pending:')):
-                            return week_reply(answer, start=start, language=language)
+                            return _replay(week_reply(answer, start=start, language=language, stored=True))
                         raise OSError('week already reserved')
             if weekly:
                 # Daily reservations lack an offset. Wait until their date ends even at UTC-14.
@@ -308,23 +334,25 @@ class ElderDays:
                     bells = [dict(time=clock(b['minute']), text=b['text']) for b in plan['bells']]
                     if check({**plan, 'bells': bells}, known):
                         raise ValueError('stored plan no longer fits')
-                    return plan
+                    return _replay(plan)
             usage = db.execute('SELECT used FROM daily_usage WHERE utc_day = ?', (utc_day,)).fetchone()
             if row or (usage[0] if usage else 0) >= self.daily_limit:
                 raise OSError('no more plans today')
             # The place is taken before the model is asked: a retry or a failure cannot spend twice.
             prefix = f'week:{offset}:{language}:' if weekly else ''
-            reservation = prefix + 'pending:' + uuid.uuid4().hex
+            reservation_id = uuid.uuid4()
+            reservation = prefix + 'pending:' + reservation_id.hex
             db.execute('INSERT INTO plans VALUES (?, ?, ?)', (owner, day, reservation))
             db.execute('INSERT INTO daily_usage VALUES (?, 1) ON CONFLICT(utc_day) DO UPDATE SET used = used + 1',
                        (utc_day,))
         with _plan_step('generation'):
             if weekly:
                 plan = week_reply(self.planner.ask(question), start=start, language=language)
-                stored = prefix + json.dumps({'sermons': plan['sermons']})
             else:
                 plan = self.planner(body)
-                stored = json.dumps(plan, ensure_ascii=False)
+            plan['plan_id'] = str(reservation_id)
+            payload = dict(sermons=plan['sermons'], plan_id=plan['plan_id']) if weekly else plan
+            stored = prefix + json.dumps(payload, ensure_ascii=False)
         with closing(self.connect()) as db, db:
             if weekly:
                 db.execute('BEGIN IMMEDIATE')

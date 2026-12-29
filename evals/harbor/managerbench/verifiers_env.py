@@ -82,11 +82,15 @@ def extract_json_object(completion: Any) -> str | None:
     return json.dumps(parsed) if isinstance(parsed, dict) else None
 
 
-def grade_completion(task_dir: Path | str, completion: Any, timeout_sec: int = 30) -> float:
+def grade_completion(
+    task_dir: Path | str, completion: Any, timeout_sec: int = 30, *, strict: bool = False
+) -> float:
     """Run the Harbor task's deterministic `tests/test.sh` against `completion`."""
     tdir = Path(task_dir)
     test_script = tdir / "tests" / "test.sh"
     if not test_script.is_file():
+        if strict:
+            raise RuntimeError("Missing Harbor test script")
         return 0.0
 
     verdict_json = extract_json_object(completion)
@@ -108,9 +112,14 @@ def grade_completion(task_dir: Path | str, completion: Any, timeout_sec: int = 3
             check=False,
         )
         if proc.returncode != 0 or not reward_file.is_file():
+            if strict:
+                raise RuntimeError("Harbor verifier failed to write a reward")
             return 0.0
+        reward = reward_file.read_text(encoding="utf-8").strip()
+        if strict and reward not in {"0", "1"}:
+            raise RuntimeError("Expected a binary Harbor reward")
         try:
-            return 1.0 if float(reward_file.read_text(encoding="utf-8").strip()) >= 1.0 else 0.0
+            return 1.0 if float(reward) >= 1.0 else 0.0
         except ValueError:
             return 0.0
 

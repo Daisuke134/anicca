@@ -199,7 +199,8 @@ export function managerRouter(authenticate = requireAuth) {
           });
           break;
         } catch (e) {
-          if (attempt === 1) throw e;
+          // A lost ACK can follow durable acceptance of a record or withdrawal.
+          if (route[1] === '/decision-records' || attempt === 1) throw e;
         }
       }
       const body = await response.json();

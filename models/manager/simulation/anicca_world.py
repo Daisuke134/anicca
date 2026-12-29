@@ -236,7 +236,10 @@ class YouTubeLiveGameMaster(GameMaster):
         action: InterventionAction,
         propagated_signal: float,
     ) -> WorldStepOutcome:
-        latency_ok = action.latency_ms <= self.latency_budget_ms
+        latency_ok = (
+            type(action.latency_ms) in (int, float)
+            and 0 <= action.latency_ms < self.latency_budget_ms
+        )
         if action.kind == "none":
             return WorldStepOutcome(
                 surface=self.surface_name,

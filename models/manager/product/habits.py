@@ -1,9 +1,12 @@
-"""Habit ontology inferred by the Manager model from conversation, voice and interview data.
+"""Per-subject habit ontology and storage.
 
-The app has no manual habit input. The production LLM reads the person's own words
-(chat message, voice transcript, interview answers) and returns the habits it can
-infer; this module validates and merges them into the per-subject twin ontology.
+Until purpose-specific, revocable consent exists, POST /manager/twin rejects
+habit_signals before inference or profile writes. Answers alone remain supported.
+POST /manager/learning/delete must erase the authenticated subject's configured
+standalone habit record even after key removal, alongside learning and twin data.
 """
+from contextlib import closing
+from pathlib import Path
 import hashlib
 import json
 import re
@@ -100,6 +103,20 @@ def merge_habits(existing, inferred, *, source, locale, model, now):
     return ordered[:MAX_HABITS]
 
 
+def erase_habits(habits, store_path, subject):
+    if habits is not None:
+        habits.delete(subject)
+        return
+    # The model key can be removed after the standalone database was created.
+    path = Path(str(store_path) + '.habits.sqlite').absolute()
+    try:
+        path.stat()
+    except FileNotFoundError:
+        return
+    with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True)) as db, db:
+        db.execute("DELETE FROM habits WHERE subject = ?", (subject,))
+
+
 class HabitStore:
     """Per-subject habit ontology stored in stdlib SQLite (no mem0/qdrant dependency)."""
 
@@ -134,6 +151,10 @@ class HabitStore:
             self._conn.commit()
         return habits
 
+    def delete(self, subject):
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM habits WHERE subject = ?", (subject,))
+
 
 class HabitInference:
     def __init__(self, base_url, model, api_key=None, timeout=20, store=None):
@@ -149,6 +170,10 @@ class HabitInference:
         if self._twin is not None:
             return self._twin.habits(subject)
         return []
+
+    def delete(self, subject):
+        if self.store is not None:
+            self.store.delete(subject)
 
     _twin = None
 

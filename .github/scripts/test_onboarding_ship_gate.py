@@ -9,12 +9,24 @@ import unittest
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = (REPO / '.github/workflows/ios-onboarding-ship-gate.yml').read_text()
-CASES = ['testFreshInstallGoesToOneChatAndReceivesFirstReply',
+CASES = ['testFreshInstallOpensTheElderWithoutChat',
          'testFullOnboardingCenterTaps', 'testFullOnboardingLeadingPaddingTaps',
          'testFullOnboardingTrailingPaddingTaps']
 
 
 class TapEvidence(unittest.TestCase):
+    def test_taps_match_the_shipping_driver_and_swift_target(self):
+        app = REPO / 'apps/mobile/anicca-ios'
+        driver = (app / 'scripts/onboarding-ship-gate.sh').read_text()
+        swift = (app / 'aniccaiosUITests/OnboardingTapE2ETests.swift').read_text()
+        self.assertEqual(driver.split('for test_case in ', 1)[1].split('; do', 1)[0].split(), CASES)
+        for case in CASES:
+            self.assertIn(f'func {case}()', swift)
+
+    def test_intel_is_opt_in_and_runner_architecture_is_reported(self):
+        self.assertRegex(WORKFLOW, r'workflow_dispatch:\s+inputs:\s+use_intel:\s+[^\n]+\s+type: boolean\s+default: false')
+        self.assertIn("runs-on: ${{ inputs.use_intel && 'macos-15-intel' || 'macos-15' }}", WORKFLOW)
+
     def test_timeout_reserves_upload_and_avoids_build_products(self):
         step = WORKFLOW.split('Full onboarding with single normal taps', 1)[1]
         test, upload = step.split('Preserve results including failures', 1)
@@ -63,7 +75,7 @@ class TapEvidence(unittest.TestCase):
                     if scenario == 'symlink':
                         (bundle / 'link').symlink_to(run / 'DerivedData')
                 env = dict(os.environ, GITHUB_SHA='wrong' if scenario == 'wrong' else 'abc',
-                           GITHUB_RUN_ID='1', GITHUB_RUN_ATTEMPT='2', GATE_OUTCOME='success',
+                           GITHUB_RUN_ID='1', GITHUB_RUN_ATTEMPT='2', GATE_OUTCOME='success', RUNNER_ARCH='X64',
                            RUNNER_TEMP=tmp, GITHUB_STEP_SUMMARY=tmp+'/summary', GITHUB_OUTPUT=tmp+'/out')
                 result = subprocess.run(['bash', '-eo', 'pipefail', '-c', script],
                                         cwd=tmp, capture_output=True, text=True, env=env)
@@ -73,6 +85,7 @@ class TapEvidence(unittest.TestCase):
                 if scenario in ('wrong', 'multiple'):
                     self.assertFalse((root / 'out').exists())
                 if scenario in ('ok', 'partial'):
+                    self.assertIn('X64', summary)
                     path = Path((root / 'out').read_text().strip().split('=', 1)[1])
                     self.assertEqual(len(list(path.iterdir())), 13 if scenario == 'ok' else 10)
                     self.assertNotIn('DerivedData', [p.name for p in path.iterdir()])

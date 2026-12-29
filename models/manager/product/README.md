@@ -134,11 +134,31 @@ For a daily request, an existing LLM plans one person's day, including when to r
 The phone sends codes and numbers only (`clean_known`); free text is refused. The sermon must be one of the cards in
 `TEACHINGS`, and its source comes from the card. A plan that breaks a rule is asked for once more, then refused, and
 the phone keeps its own rules. Hard days never reach the model.
+Describe the daily JSON fields without giving a sample time, exercise or duration to copy.
+Choose the sitting and any bell from the available record. Omit bells when none fits.
+Use distinct sermon lines. Reject an exact repeat after trimming surrounding whitespace,
+including in a saved plan. The model gets at most the existing single retry for a new plan.
+Never retry a saved plan. A repeated line is a structural defect, independent of whether
+a reader considers the plan helpful.
 After account deletion, another request for that subject returns HTTP 410 before the planner is called.
 The deletion check also runs inside the transaction that admits a daily or weekly plan, before it can reserve
 a model call. If a request is interrupted before reservation and deletion finishes first, do not
 recreate that day's plan. Remove saved plans even when the model is switched off. Deletion does
 not refund model usage.
+
+Every newly committed daily or weekly response has one top-level `plan_id` (canonical
+lowercase UUIDv4). Promote the reservation UUID only on successful replacement. The
+same saved plan returns the same ID on replay. Keep older plans without an ID unlinked.
+A pending, failed, erased or superseded reservation cannot establish issuance.
+Keep the ID in the existing protected plan JSON with the same erasure and retention.
+Never send it to the model or add it to logs, cost records or a public lookup endpoint.
+
+For local reconciliation, `elder_plan.issued_plan_ids(path, owner, eligible_ids)` returns only
+the intersection of previously authorized candidate IDs with retained issued plans for the same
+server-side pseudonymous subject in
+`${MANAGER_STORE_PATH}.elder.sqlite`. Apply existing consent and purpose limits before
+calling. Missing evidence remains unknown. Issuance alone establishes neither delivery
+nor practice, benefit or permission to train.
 
 For HTTP 422, return only `no plan`. Count each refusal once in the server log as
 `manager_elder_plan status=422 kind=<daily|weekly|unknown> stage=<step>`. Use only fixed labels for
@@ -170,3 +190,29 @@ day or one per week for a weekly request, subject to `MANAGER_ELDER_DAILY_LIMIT`
 anicca-ops `team/growth/elder-agent/`.
 
     python3 -m pytest models/manager/product/tests/test_elder_plan.py
+
+## Sender decision time and handoff evidence
+
+The APNs sender waits 15 seconds for one decision. Give each item at most
+13 seconds from dispatch into the worker pool. Keep the last second for
+local selection, storage and the response. Lock acquisition, generation
+(including a repair) and optional Jev selection share the remaining time.
+Use the existing fast JSON settings only on supported OpenRouter DeepSeek
+aliases for this route. Leave app decisions, home and chat unchanged.
+
+If generation or the lock cannot finish in time, return 503 and send
+nothing. A selector timeout may use only the existing weighted draw over
+validated candidates. Keep the daily cap, deletion checks and exact replay
+under the same transaction. A late worker must not start another model
+request. After the full deadline preserve any known selector charge, but
+store no assignment. A retry of a charged push ID must not call the
+selector again. A stored decision alone provides no evidence of delivery.
+Never log the notification body or identifiers in the decision summary.
+
+Only authenticated `/push-observations` marks `notification_delivered` with
+`origin=sender`. An app observation cannot supply that provenance. The
+receipt records APNs acceptance and cannot prove device display. Keep
+legacy observations unchanged. Verify with a synthetic slow response,
+a replay and observations from both routes. Compare natural 200, 499 and
+503 counts with the same endpoints after release. A change in status
+alone does not establish an improvement in delivery or user benefit.

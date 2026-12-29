@@ -65,7 +65,7 @@ def _unique_fields(pairs):
     return fields
 
 
-def week_reply(text: str, *, start: str, language: str) -> dict:
+def week_reply(text: str, *, start: str, language: str, stored: bool = False) -> dict:
     if not isinstance(start, str) or date.fromisoformat(start).isoformat() != start:
         raise ValueError('start')
     if language not in LANGUAGES or not isinstance(text, str):
@@ -74,6 +74,9 @@ def week_reply(text: str, *, start: str, language: str) -> dict:
         reply = json.loads(text, object_pairs_hook=_unique_fields)
     except RecursionError as exc:
         raise ValueError('reply nesting') from exc
+    metadata = {}
+    if stored and isinstance(reply, dict) and 'plan_id' in reply:
+        metadata['plan_id'] = reply.pop('plan_id')
     if not isinstance(reply, dict) or set(reply) != {'sermons'}:
         raise ValueError('reply fields')
     ids = reply['sermons']
@@ -81,4 +84,4 @@ def week_reply(text: str, *, start: str, language: str) -> dict:
             or any(not isinstance(name, str) or name not in TOPICS for name in ids)
             or len(set(ids)) != 7):
         raise ValueError('sermons')
-    return dict(start=start, language=language, sermons=ids)
+    return dict(start=start, language=language, sermons=ids, **metadata)

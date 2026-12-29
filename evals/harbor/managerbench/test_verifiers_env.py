@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import tempfile
@@ -14,6 +15,18 @@ import verifiers_env as ve
 
 
 class TestVerifiersEnvAdapter(unittest.TestCase):
+    def test_broken_verifier_is_not_a_wrong_answer_in_strict_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            task = Path(tmp)
+            (task / "tests").mkdir()
+            script = task / "tests/test.sh"
+            for command in ("exit 2", "exit 0", 'echo nan > "$REWARD_FILE"'):
+                with self.subTest(command=command):
+                    script.write_text(command, encoding="utf-8")
+                    self.assertEqual(ve.grade_completion(task, "{}"), 0.0)
+                    with self.assertRaises(RuntimeError):
+                        ve.grade_completion(task, "{}", strict=True)
+
     def test_discover_and_build_dataset(self) -> None:
         tasks = ve.discover_tasks()
         self.assertGreaterEqual(len(tasks), 3)
@@ -46,6 +59,19 @@ class TestVerifiersEnvAdapter(unittest.TestCase):
                     check=True,
                 )
                 oracle_json = (Path(tmp) / "verdict.json").read_text(encoding="utf-8")
+
+            answer = json.loads(oracle_json)
+            ids = answer["evidence_ids"]
+            if task_dir.name.startswith("task-0001-"):
+                ids = ["E1", "E2"]
+            self.assertEqual(
+                ve.grade_completion(task_dir, json.dumps(dict(answer, evidence_ids=ids[::-1])), strict=True),
+                1.0,
+            )
+            for extra in ("E_no_such_record", ids[0]):
+                with self.subTest(task=task_dir.name, extra=extra):
+                    invalid = dict(answer, evidence_ids=[*ids, extra])
+                    self.assertEqual(ve.grade_completion(task_dir, json.dumps(invalid), strict=True), 0.0)
 
             fenced = f"```json\n{oracle_json}\n```"
             self.assertEqual(

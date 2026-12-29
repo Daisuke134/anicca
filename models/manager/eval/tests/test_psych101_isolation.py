@@ -128,3 +128,34 @@ def test_invalid_predictions_cannot_certify_a_win():
     arm = bench.run_psych101_benchmark(rows, {'incomplete': lambda _: next(outputs)}, n_boot=10)['arms']['incomplete']
     assert arm['paired']['first_choice_repeat']['ci95'][0] > 0
     assert not arm['beats']['first_choice_repeat']
+
+
+def test_last_choice_uses_order_including_repeated_labels_and_prevents_false_win():
+    assert bench.baseline_predictions([case('B', ('A', 'B', ' a '))])['last_choice_repeat'] == ['a']
+    rows = [replace(case('B'), experiment=f'study{i}') for i in range(2)]
+    arm = bench.run_psych101_benchmark(rows, {'fixed': lambda _: 'B'}, n_boot=10)['arms']['fixed']
+    assert arm['beats']['first_choice_repeat']
+    assert arm['paired']['last_choice_repeat']['ci95'] == [0, 0]
+    assert not arm['beats']['last_choice_repeat']
+
+
+def test_all_misses_counted_even_when_preview_is_capped():
+    rows = [replace(case(), is_synthetic=True)] + [case(participant=str(i)) for i in range(50)]
+    arm = bench.run_psych101_benchmark(rows, {'invalid': lambda _: None}, n_boot=10)['arms']['invalid']
+    assert arm['failure_count'] == arm['invalid_outputs'] == 51
+    assert len(arm['failure_traces']) == 50
+    assert arm['failure_traces'][0]['is_synthetic']
+    with pytest.raises(ValueError):
+        bench.failure_traces(rows, ['wrong'] * 50)
+
+
+def test_history_gate_requires_a_family_interval_even_when_all_references_lose():
+    from models.manager.eval.psych101_history_model import summarize
+
+    rows = [case(str(i), participant=str(i)) for i in range(2)]
+    preds = ['0', '1']
+    assert not summarize(rows, preds)['passed_history_gate']
+    rows[1] = replace(rows[1], experiment='other')
+    result = summarize(rows, preds)
+    assert result['passed_history_gate']
+    assert result['paired']['last_choice_repeat']['ci95'] == [1, 1]

@@ -21,9 +21,10 @@ with `inspect_artifacts=True` to apply the CLI checks as well.
   and a permitted license string. The required categories are `weights` and
   `eval_data`, respectively. A generic data category cannot relax either license.
 - Component paths must be nonempty regular files inside the repository.
-  Component URLs, including the dashboard URL in the current plan, remain
-  unverified offline. Use a local release snapshot for offline review and
-  verify the hosted deployment separately. Draft cards and unfinished
+  Component URLs remain unverified offline. The [dashboard snapshot](open-dashboard.md)
+  records aggregate task counts and app activity with a pinned source and
+  replay instructions. Check the [hosted dashboard](https://aniccaai.com/open/)
+  separately at publication. Draft cards and unfinished
   reports block readiness.
 - Final weights must contain tensor data readable by the declared format's
   local reader (`safetensors` or `gguf`). If the corresponding reader is

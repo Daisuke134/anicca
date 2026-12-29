@@ -34,3 +34,60 @@ is short, return `insufficient` (CLI exit 2). For every mode, report only
 `n_pass` and `n_fail` under `test` and omit the mode's `passes` verdict.
 Keep dev diagnostics and per-mode sample sufficiency available. Once all
 cells qualify, report the existing test metrics and verdicts unchanged.
+
+## Independent collection and final scoring
+
+Keep the human and model files separate inside the authorized environment.
+Run `python -m evals.promptfoo.judge_calibration_gate HUMAN --journal JOURNAL --counts-only`
+while collecting. HUMAN uses the existing human fields without `judge_pass`.
+Recheck consent, reject any model verdict, and report only counts by mode
+and split. Even when all 12 cells reach 30, this command must never run
+the scorer. Exit 2 means insufficient and 0 means ready for a separate
+evaluation, never a passed model. A missing input is not an empty batch.
+
+For the single final evaluation, replace `--counts-only` with
+`--judge-labels MODEL`. Each MODEL row contains exactly `trace_id`,
+`failure_mode`, boolean `judge_pass` and a nonempty `judge_profile_id`
+identifying the frozen model, prompt and rubric. Require one profile per
+mode and exactly one verdict per human trace and mode, independent of
+file order. Reject extra, missing or repeated verdicts without exposing
+identifiers. Never persist a joined label file. The existing joined-file
+command remains valid. Keep all input files read-only.
+
+Operators still verify independent human authorship, pre-registration of
+the profile and one-time use of the held-out split. The command validates
+the shape and consistency of the files and cannot establish those facts.
+
+## Supervised blind collection on a private terminal
+
+Research consent for decision metadata does **not** authorize text review.
+The v2 journal excludes message text. Neither an action category nor an
+engagement event reconstructs an answer. Without separately authorized,
+de-identified review material, do not run collection. In the trusted
+environment the custodian verifies the exact delivered response, current
+review permission and its expiry, independent expert identity, blind
+assignment, and the fixed rubric before preparing a private CARDS JSONL.
+A file cannot attest those facts. Do not copy journal rows into CARDS.
+
+Each card has exactly trace_id (from trace_key), failure_mode, labeler_id
+(opaque reviewer code), context, response, rubric, review_allowed (true)
+and expires_at (Unix seconds). One assignment per trace and mode. Omit
+identities, model hints, splits, outcomes and scores. Keep files outside
+the repository. Never send them to reviewers. Use an unrecorded supervised
+terminal without shell or file access for the reviewer.
+
+Run the existing gate with HUMAN --journal JOURNAL --review-cards CARDS
+--reviewer CODE to present only assigned material in random order. Require
+a live terminal and a separate confirmation for each binary decision.
+Skipping or quitting is not a failure label. Keep confirmed rows only, in
+a private resumable HUMAN file. No aggregate or verdict during collection.
+Reject unconfirmed deliveries, revoked or expired permissions, duplicate
+assignments and changed content. Context and response must agree across
+modes for each trace. Recheck before display, on resume and before save.
+Set the cards file mode to 0600. Close the private terminal after each
+session and do not retain its scrollback. Session exit 0 is never a pass.
+Use --review-cards CARDS again with --counts-only and --judge-labels MODEL
+to verify current approvals and the binding of confirmed decisions to cards.
+Exclude withdrawn rows in the trusted environment before resuming. Never
+edit source files to force acceptance. The custodian still audits independence,
+split leakage and one-time use of the held-out set.
