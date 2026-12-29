@@ -679,17 +679,45 @@
   "picture": ""
  },
  {
-  "scene": "ばらばらの音で、押す",
-  "what": "「ばらばらの音」と「5秒ごとの音」を、始める時に選べる",
-  "file": "V13/Elder/ElderWorks.swift",
-  "proof": "begin(spacing: .jitter)",
-  "picture": ""
- },
- {
   "scene": "ずっと、つづける",
   "what": "電話や、ほかのアプリの音声入力では終わらない。終わりの鐘を鳴らさず、止まって待ち、続きから進む",
   "file": "V13/Elder/ElderWorks.swift",
   "proof": "if cut == nil { cut = CACurrentMediaTime() }",
   "picture": ""
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "歩く：「2分」か「やめるまで、ずっと」。歩く間も「気づいた」が押せる",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "private var walks: Bool { plan.kind == \"stroll\" }",
+  "picture": "90-stroll"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "終わりの「○分、いっしょにいたね」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "private var together: String",
+  "picture": ""
+ },
+ {
+  "scene": "好きなワークが、多めに",
+  "what": "これからの7日の表と、多めに出す理由",
+  "file": "V13/Elder/ElderWeek.swift",
+  "proof": "struct ElderWeekView",
+  "picture": "89-week"
+ },
+ {
+  "scene": "ばらばらの音で、押す",
+  "what": "音の間は、人に選ばせず、裏のくじで決める",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "Bool.random() ? .fixed : .jitter",
+  "picture": ""
+ },
+ {
+  "scene": "寝る前の説法",
+  "what": "夜のホームとメニューから聞ける。画面を消しても最後まで話す",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderPath.bedtime(day: record.dayNumber)",
+  "picture": "91-bedtime"
  }
 ]

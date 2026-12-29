@@ -157,6 +157,9 @@ struct V13MenuSheet: View {
                         }
                         destination(OneTapBellView.title, "hand.tap", "bell") { onWork("bell") }
                         destination(ElderScript.ui("t.walk"), "figure.walk", "walk") { onWork("walk") }
+                        destination(ElderScript.ui("t.stroll"), "shoeprints.fill", "stroll") { onWork("stroll") }
+                        destination(ElderScript.ui("bedtime"), "moon.zzz", "bedtime") { onWork("bedtime") }
+                        destination(ElderScript.ui("sevendays"), "calendar", "week") { onWork("week") }
                     }
                 }
                 if let onLearned {

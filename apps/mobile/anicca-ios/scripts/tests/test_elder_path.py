@@ -365,10 +365,10 @@ func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false, 
     ElderPath.variety(plain, days: days, hour: hour, sound: sound, hard: hard, recent: recent).kind
 }
 check((0..<4).allSatisfy { handed($0) == "breath" }, "the first days are plain sitting")
-check(handed(5) == "stand" && handed(12) == "notice" && handed(19) == "beat" && handed(26) == "walk", "one new thing each week")
+check(handed(5) == "stand" && handed(12) == "notice" && handed(19) == "beat" && handed(26) == "stroll", "one new thing each week")
 check((4..<32).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
 check((4..<32).allSatisfy { handed($0, sound: false) != "beat" }, "without sound no sounding work")
-check(handed(19, sound: false) == "walk", "without sound the week's new thing moves on")
+check(handed(19, sound: false) == "stroll", "without sound the week's new thing moves on")
 check(ElderPath.variety(plain, days: 19, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
 // What one has kept at is shown more often: three times a week, never two days running.
 let keptNotice = (0..<8).map { _ in ElderPlan.Did(minute: 600, kind: "notice", minutes: 2) }
@@ -1441,7 +1441,7 @@ class ElderPathTests(unittest.TestCase):
         elder = V13 / "Elder"
         works = (elder / "ElderWorks.swift").read_text()
         record = (elder / "ElderRecord.swift").read_text()
-        start = works.split("private func begin(pick selected: Int? = nil, spacing: ElderBeats.Spacing? = nil) {", 1)[1].split("\n    }", 1)[0]
+        start = works.split("private func begin(pick selected: Int? = nil) {", 1)[1].split("\n    }", 1)[0]
         self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("pick = selected"))
         self.assertLess(start.index("pick = selected"), start.index("ElderRecord.beginSitting"))
         self.assertIn("guard let owner = ChatClient.currentOwner()", record.split("static func beginSitting(", 1)[1].split("\n    }", 1)[0])
@@ -1470,7 +1470,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("<string>audio</string>", (APP / "aniccaios/Info.plist").read_text())
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         self.assertIn("phase == .background, !speaksOn { ElderVoice.shared.hush() }", room)
-        self.assertIn("case .sermon, .told: return true", room)
+        self.assertIn("case .sermon, .told, .bedtime: return true", room)
         self.assertIn("carries: made == nil", room)
         works = (V13 / "Elder/ElderWorks.swift").read_text()
         self.assertIn('hold(title: ui("t." + plan.kind))', works)
@@ -1572,8 +1572,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn('accessibilityIdentifier("elder-hard")', home)
         self.assertIn("recent: record.memory.recent ?? []", room)
         intro = works.split("case .intro:", 1)[1].split("case .running:", 1)[0]
-        self.assertIn('begin(spacing: .jitter)', intro)
-        self.assertIn('begin(spacing: .fixed)', intro)
+        self.assertNotIn('begin(spacing', intro)  # the person is never asked how the sounds are spaced
         self.assertIn('Button(ui("twoMinutes")) { begin(pick: 2) }', intro)
         self.assertIn('Button(ui("until")) { begin(pick: 0) }', intro)
         self.assertIn('accessibilityIdentifier("elder-work-two")', intro)

@@ -54,6 +54,18 @@ struct ElderWorkView: View {
     @State private var savedGeneration: UUID?
 
     private var listens: Bool { plan.kind == "beat" || plan.kind == "gong" }
+    private var walks: Bool { plan.kind == "stroll" }
+    private var introText: String {
+        if plan.kind == "gong" { return ui("gongwork") }
+        return walks ? ui("today." + plan.kind) : ElderScript.text("work." + plan.kind)
+    }
+    /// 何分いっしょにいたか。一分より短い時は、秒で言う。
+    private var together: String {
+        let all = length.previous + Int(elapsed), n = all < 60 ? all : all / 60
+        return all < 60
+            ? L10n.t6(ko: "\(n)초 함께 있었구나", ja: "\(n)秒、いっしょにいたね", en: "\(n) seconds together", es: "\(n) segundos juntos", fr: "\(n) secondes ensemble", de: "\(n) Sekunden zusammen", ptBR: "\(n) segundos juntos")
+            : L10n.t6(ko: "\(n)분 함께 있었구나", ja: "\(n)分、いっしょにいたね", en: "\(n) min together", es: "\(n) min juntos", fr: "\(n) min ensemble", de: "\(n) Min. zusammen", ptBR: "\(n) min juntos")
+    }
     private var canGoOn: Bool {
         length.canContinue(saved: savedSeconds) && savedGeneration == AppState.shared.chatGeneration
             && savedOwner == ChatClient.currentOwner()
@@ -70,15 +82,11 @@ struct ElderWorkView: View {
     var body: some View {
         switch phase {
         case .intro:
-            ElderStage(face: "happy", text: plan.kind == "gong" ? ui("gongwork") : ElderScript.text("work." + plan.kind),
+            ElderStage(scene: walks ? .outdoors : .now, face: "happy", text: introText,
                        note: listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil) {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    if plan.kind == "gong" {
-                        Button(ui("gapRandom")) { begin(spacing: .jitter) }
-                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
-                        Button(ui("gapEven")) { begin(spacing: .fixed) }
-                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-even")
-                    } else if listens {
+                    // 音の間がばらばらか、五秒ごとかは、人に選ばせない。裏のくじで決めて、くらべる。
+                    if listens {
                         Button(ui("begin")) { begin() }
                             .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
                     } else {
@@ -90,19 +98,10 @@ struct ElderWorkView: View {
                     Button(ui("notnow")) { onDone(practised) }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-later")
                 }
             }
-            // ゴーンは音の間を選べるので、「五秒ごと」と話す声は流さない。
-            .task { if plan.kind != "gong" { ElderVoice.shared.say("work." + plan.kind) } }
+            // ゴーンは音の間が変わるので、「五秒ごと」と話す声は流さない。
+            .task { if !["gong", "stroll"].contains(plan.kind) { ElderVoice.shared.say("work." + plan.kind) } }
         case .running:
-            ElderStage(face: "happy", text: said.isEmpty ? hint : said, note: remaining,
-                       ring: open ? nil : elapsed / total, speaker: false) {
-                VStack(spacing: AstryxTokens.space.s3) {
-                    Button(action: { tap() }) {
-                        Text(ui(listens ? "tap" : "noticed")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
-                    }
-                    .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-tap")
-                    Button(ui(open ? "enough" : "stop")) { finish() }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-stop")
-                }
-            }
+            awake
             .task { await run() }
             // ほかのアプリへ移った時も、鐘を鳴らして終わらせず、止まって待つ。画面を消して続けるワークは、そのまま続ける。
             .onChange(of: scenePhase) { now in
@@ -127,7 +126,7 @@ struct ElderWorkView: View {
                 }
             }
         case .done:
-            ElderPanel(title: ui(listens ? "mindpath" : "returned"), text: endLine.map { ElderScript.text($0) } ?? "") {
+            ElderPanel(title: listens ? ui("mindpath") : together, text: endLine.map { ElderScript.text($0) } ?? "") {
                 Image("v13-happy").resizable().scaledToFit().frame(height: AstryxTokens.size.touch * 2).accessibilityHidden(true)
                 if listens { path } else {
                     HStack(alignment: .top, spacing: AstryxTokens.space.s2) {
@@ -143,7 +142,7 @@ struct ElderWorkView: View {
                 }
             } footer: {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    Button(ui("next")) { onDone(practised) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-done")
+                    Button(ui(listens ? "next" : "finish")) { onDone(practised) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-done")
                     if canGoOn {
                         Button(ui("stay")) { goOn() }
                             .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-stay")
@@ -158,9 +157,23 @@ struct ElderWorkView: View {
         }
     }
 
+    private var awake: some View {
+        ElderStage(scene: walks ? .outdoors : .now, face: "happy", text: said.isEmpty ? hint : said, note: remaining,
+                   ring: open ? nil : elapsed / total, speaker: false) {
+            VStack(spacing: AstryxTokens.space.s3) {
+                Button(action: { tap() }) {
+                    Text(ui(listens ? "tap" : "noticed")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
+                }
+                .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-tap")
+                Button(ui(listens ? "stop" : "stophere")) { finish() }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-stop")
+            }
+        }
+    }
+
     /// 始まりの数秒だけ、することを言う。
     private var hint: String {
-        ui(elapsed < (listens ? 9 : 6) ? (listens ? "tapnow" : "watch") : "t." + plan.kind)
+        if walks, elapsed < 8 { return ui("hint.stroll") }
+        return ui(elapsed < (listens ? 9 : 6) ? (listens ? "tapnow" : "watch") : "t." + plan.kind)
     }
 
     private func count(_ title: String, _ number: Int) -> some View {
@@ -226,7 +239,7 @@ struct ElderWorkView: View {
 
     private func seconds(_ value: Double) -> String { String(format: "%.2f ", value) + ui("seconds") }
 
-    private func begin(pick selected: Int? = nil, spacing: ElderBeats.Spacing? = nil) {
+    private func begin(pick selected: Int? = nil) {
         guard phase == .intro, sittingID == nil else { return }
         pick = selected
         ElderVoice.shared.hush()
@@ -236,7 +249,7 @@ struct ElderWorkView: View {
         wait = record.memory.bellWait ?? ElderNotices.firstWait
         waitBefore = wait
         if plan.kind == "gong" { gongs = ElderGongs(later: false) } else if plan.kind == "beat", !plan.chosen { gongs = ElderGongs(later: Bool.random()) }
-        if listens { beats = ElderBeats(spacing: spacing ?? (plan.chosen || Bool.random() ? .fixed : .jitter), seed: UInt64.random(in: UInt64.min...UInt64.max)) }
+        if listens { beats = ElderBeats(spacing: plan.kind == "beat" && plan.chosen || Bool.random() ? .fixed : .jitter, seed: UInt64.random(in: UInt64.min...UInt64.max)) }
         if !listens {
             group = record.memory.driftGroup ?? ElderNotices.groups.randomElement()!
             if record.memory.driftGroup == nil { record.remember { $0.driftGroup = group } }
@@ -417,7 +430,7 @@ struct ElderWorkView: View {
         }
         if seconds >= 30 {
             practised = true
-            ElderRecord.practised(.sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start)
+            ElderRecord.practised(walks ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start)
         }
         if listens {
             let marks = self.marks
