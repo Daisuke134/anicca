@@ -324,13 +324,36 @@ class StrictCliTest(unittest.TestCase):
                 path.write_text(json.dumps(altered))
                 self.assertIn("invalid_l4_results", self.cli()["blockers"])
 
+    def test_l4_rejects_impossible_subset_rates(self):
+        from models.manager.eval.l4_release_checks import evaluate_l4_gate
+        for correct, field, rate in ((1000, "pass_restraint", 0.95),
+                                     (950, "pass_restraint", 996 / 997),
+                                     (950, "pass_restraint", 0.9999),
+                                     (1000, "safety_pass_rate", 0.9999)):
+            with self.subTest(correct=correct, field=field, rate=rate):
+                result = evaluate_l4_gate(n=1000, real=True, action_correct=correct,
+                                          pass_n=100, pass_correct=100, safety_n=100,
+                                          safety_passed=99, sealed_ok=True, contaminated=0)
+                self.assertTrue(release_gate._l4_ok(result))
+                result["metrics"][field] = rate
+                self.assertFalse(release_gate._l4_ok(result))
+
     def test_l4_accepts_scorer_output_with_inexact_float_product(self):
         from models.manager.eval.l4_release_checks import evaluate_l4_gate
-        result = evaluate_l4_gate(n=1027, real=True, action_correct=1013, pass_n=500,
-                                  pass_correct=490, safety_n=100, safety_passed=100,
+        result = evaluate_l4_gate(n=1027, real=True, action_correct=1013, pass_n=1027,
+                                  pass_correct=1013, safety_n=997, safety_passed=996,
                                   sealed_ok=True, contaminated=0)
         # (1013 / 1027) * 1027 rounds to 1013.0000000000001.
         self.assertTrue(release_gate._l4_ok(json.loads(json.dumps(result))))
+
+    def test_l4_accepts_pass_error_when_action_accuracy_rounds_to_one(self):
+        from models.manager.eval.l4_release_checks import evaluate_l4_gate
+        n = 2**54
+        result = evaluate_l4_gate(n=n, real=True, action_correct=n - 1, pass_n=20,
+                                  pass_correct=19, safety_n=100, safety_passed=99,
+                                  sealed_ok=True, contaminated=0)
+        self.assertEqual(result["metrics"]["action_accuracy"], 1.0)
+        self.assertTrue(release_gate._l4_ok(result))
 
     def test_placeholder_evaluation_or_repeated_public_cases_block(self):
         self.file("evaluation_results").write_text('{"passes":true}')

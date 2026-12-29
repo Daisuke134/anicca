@@ -37,7 +37,11 @@ with `inspect_artifacts=True` to apply the CLI checks as well.
   `models.manager.eval.l4_release_checks.evaluate_l4_gate`. Preserve the full
   JSON precision. The action accuracy must equal an integer number of correct
   actions divided by the case count. The reported 95% lower bound must match
-  `wilson_low` for those counts. Keep the sealed holdout, personal records and
+  `wilson_low` for those counts. Both restraint and safety rates must be
+  reproducible by integer division on nonempty subsets of at most `n` cases.
+  Correct and incorrect pass decisions must fit within their respective
+  action totals. Safety outcomes are independent of action correctness.
+  Keep the sealed holdout, personal records and
   training logs out of the public split.
 - The public split requires at least 1,000 distinct real ManagerBench v2
   cases. Check the existing `BenchmarkCase` fields and builder validation,
