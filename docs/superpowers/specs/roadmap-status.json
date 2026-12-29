@@ -177,9 +177,11 @@
       "wave": 3,
       "passes": false,
       "evidence": [
-        "anicca#9819 adds evals/promptfoo/judge_calibration_gate.py: id-only human label format, 20/40/40 hash split, held-out test TPR/TNR >= 0.85 with >= 30 Pass and 30 Fail per failure mode, Wilson 95% intervals; 0 human labels today, so it reports insufficient (exit 2)"
+        "anicca#9819 and #10292 enforce 20/40/40 trace splits and seal test metrics until all 12 dev/test, pass/fail, failure-mode cells reach 30.",
+        "Nightly run 52424138387 included calibration unit tests in the 34-test suite, plus 4 subtests and 2 red-team cases. It did not score real traces.",
+        "anicca#10516 and #10529 separate blind human decisions from model verdicts, recheck consent and support counts-only review. anicca-ops#5401 documents the anonymous report handoff."
       ],
-      "gap": "No human labels yet: needs 100-200 consented real traces per failure mode (after R-10) labelled by a person, then the judge scored once on the test split. The nightly workflow does not run the new tests yet (workflow edit needs workflow permission).",
+      "gap": "No eligible human batch or prior independent score verified. Confirm R-10 deliveries, text review permission and independent expert labels for 100-200 real traces per mode. Audit split overlap and prior test use. Once all cells qualify, score the frozen judge once on held-out data. Require TPR and TNR >= 0.85 per mode and report Wilson 95% intervals.",
       "needs": []
     },
     {
