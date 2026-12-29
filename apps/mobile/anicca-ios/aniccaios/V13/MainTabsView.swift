@@ -116,6 +116,30 @@ struct GrowthView: View {
 
 struct PracticeLog {
     static let minuteTotals = [0, 15, 30, 60]
+    static let onePracticeSuffix = ".onePractice"
+    static let onePracticeChanged = Notification.Name("v13.practice.oneChanged")
+    /// 端末の保存欄と停止印の両方を書けない間も、本人のデータ消去から片づけられる。
+    final class StopMemory: @unchecked Sendable {
+        private let lock = NSLock()
+        private var entries: [String: Data] = [:]
+
+        subscript(key: String) -> Data? {
+            get { lock.withLock { entries[key] } }
+            set { lock.withLock { entries[key] = newValue } }
+        }
+    }
+    static let unsavedStops = StopMemory()
+
+    static func saveStop(_ data: Data, key: String, defaults: UserDefaults) {
+        defaults.set(data, forKey: key + ".stopping")
+        unsavedStops[key] = defaults.data(forKey: key + ".stopping") == data ? nil : data
+    }
+
+    /// 一括消去で残った記録だけを照合する。回答や目標は複製しない。
+    static func practiceFingerprint(_ saved: Any) -> String? {
+        guard let bytes = try? PropertyListSerialization.data(fromPropertyList: [saved], format: .binary, options: 0) else { return nil }
+        return DecisionRecordBuilder.sha256Hex(bytes.base64EncodedString())
+    }
 
     struct Day: Codable, Equatable {
         var precepts: [Int: Bool] = [:]
@@ -147,6 +171,17 @@ struct PracticeLog {
         if let key = storageKey(for: owner) {
             defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: key + ".closed")
+            let practiceKey = key + onePracticeSuffix
+            defaults.removeObject(forKey: practiceKey)
+            if let saved = defaults.object(forKey: practiceKey) {
+                if let fingerprint = practiceFingerprint(saved) {
+                    saveStop(Data(fingerprint.utf8), key: practiceKey, defaults: defaults)
+                }
+            } else {
+                unsavedStops[practiceKey] = nil
+                defaults.removeObject(forKey: practiceKey + ".stopping")
+            }
+            DispatchQueue.main.async { NotificationCenter.default.post(name: onePracticeChanged, object: nil) }
             ElderMemory.erase(for: owner, defaults: defaults)
         }
     }
