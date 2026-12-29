@@ -73,13 +73,13 @@ struct LegacyResearchWithdrawal: View {
                     Alert(
                         title: Text(title(item.member)),
                         message: Text(L10n.t6(
-                            ko: "이 작업은 취소할 수 없습니다. 서버가 요청을 받으면 철회가 적용됩니다.",
-                            ja: "この操作は取り消せません。サーバーが申請を受け取ると撤回が反映されます。",
-                            en: "This cannot be undone. Withdrawal takes effect when the server receives your request.",
-                            es: "No se puede deshacer. La retirada se hará efectiva cuando el servidor reciba tu solicitud.",
-                            fr: "Ce choix est définitif. Le retrait prend effet à la réception de ta demande par le serveur.",
-                            de: "Dies ist endgültig. Der Widerruf gilt, sobald deine Anfrage beim Server eingeht.",
-                            ptBR: "Essa ação é irreversível. A saída entra em vigor quando o servidor recebe sua solicitação.")),
+                            ko: "이 작업은 취소할 수 없습니다. 서버로 보낸 기록은 서버가 요청을 받으면 철회됩니다.",
+                            ja: "この操作は取り消せません。送信済みの記録がある場合、サーバーが申請を受け取ると撤回が反映されます。",
+                            en: "This cannot be undone. For records already sent, withdrawal takes effect when the server receives your request.",
+                            es: "No se puede deshacer. Para registros ya enviados, la retirada se hará efectiva cuando el servidor reciba tu solicitud.",
+                            fr: "Ce choix est définitif. Pour les données déjà envoyées, le retrait prend effet à la réception de ta demande par le serveur.",
+                            de: "Dies ist endgültig. Für bereits gesendete Daten gilt der Widerruf, sobald deine Anfrage beim Server eingeht.",
+                            ptBR: "Essa ação é irreversível. Para dados já enviados, a saída entra em vigor quando o servidor recebe sua solicitação.")),
                         primaryButton: .destructive(Text(title(item.member))) {
                             guard item.id == account.chatGeneration else { return }
                             if item.member {
