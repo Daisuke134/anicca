@@ -384,6 +384,9 @@ extension ElderMemory {
 
     fileprivate static func read(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory? {
         guard let key = key(owner) else { return nil }
+        if pendingErases.contains(key) || defaults.data(forKey: key + ".withdrawn") == eraseMarker {
+            guard clearMemory(key, defaults) else { return nil }
+        }
         var memory = ElderMemory()
         if let value = defaults.object(forKey: key) {
             guard let data = value as? Data,
@@ -414,6 +417,8 @@ extension ElderMemory {
         }
     }
     private static let stops = Stops()
+    private static let pendingErases = Stops()
+    private static let eraseMarker = Data([2]) // [1] は委任の取り消しだけ。
 
     /// 本人が選んだときだけ委任を変える。解除の保存が失敗しても、次の送信は止める。
     @discardableResult
@@ -439,7 +444,7 @@ extension ElderMemory {
                 return true
             }
         }
-        if !allow || weekly == false {
+        if (!allow || weekly == false) && !pendingErases.contains(key) {
             stops.set(key, true)
             defaults.set(Data([1]), forKey: marker)
         }
@@ -466,17 +471,23 @@ extension ElderMemory {
         PracticeLog.storageKey(for: owner).map { $0 + ".reachedSeven" }
     }
 
-    static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
-        if let key = key(owner) {
-            defaults.removeObject(forKey: key)
-            if defaults.object(forKey: key) == nil {
-                defaults.removeObject(forKey: key + ".withdrawn")
-                stops.set(key, false)
-            } else {
-                // 消去に失敗した本人の古い許可で再送しない。保存できなければ停止印を残す。
-                setDelegation(false, for: owner, defaults: defaults)
-            }
+    private static func clearMemory(_ key: String, _ defaults: UserDefaults) -> Bool {
+        let marker = key + ".withdrawn"
+        defaults.removeObject(forKey: key)
+        guard defaults.object(forKey: key) == nil else {
+            // 読めない記録でも古い委任を使わず、消去できるまで同じ本人の読み出し時に再試行する。
+            pendingErases.set(key, true)
+            defaults.set(eraseMarker, forKey: marker)
+            return false
         }
+        defaults.removeObject(forKey: marker)
+        pendingErases.set(key, false)
+        stops.set(key, false)
+        return defaults.object(forKey: marker) == nil
+    }
+
+    static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
+        if let key = key(owner) { _ = clearMemory(key, defaults) }
         if let key = sevenKey(for: owner) { defaults.removeObject(forKey: key) }
     }
 }

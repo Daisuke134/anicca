@@ -52,6 +52,22 @@ func collect() {
 }
 
 let file = URL(fileURLWithPath: "pause.json")
+let eraseFile = URL(fileURLWithPath: "erase.json")
+if CommandLine.arguments.last == "erase-restart" {
+    db.values = try JSONDecoder().decode([String: Data].self, from: Data(contentsOf: eraseFile))
+    let stale = try JSONDecoder().decode(ElderMemory.self, from: db.values[key]!)
+    precondition(stale.weekConsent != nil && stale.weekPractice != nil)
+    db.reject = [key]
+    checkStopped(stale.lotRevision)
+    precondition(!choose(true, a) && !choose(false, a))
+    db.reject = []
+    precondition(load(a).weekConsent == nil && load(b).lots == true)
+    precondition(db.values[key] == nil && db.values[stopped] == nil, "erase must retry after restart")
+    precondition(!stale.save(for: a))
+    precondition(choose(true, a) && load(a).weekPractice == nil)
+    print("erased")
+    exit(0)
+}
 if CommandLine.arguments.count > 1 {
     db.values = try JSONDecoder().decode([String: Data].self, from: Data(contentsOf: file))
     let stale = try JSONDecoder().decode(ElderMemory.self, from: db.values[key]!)
@@ -107,10 +123,13 @@ for rejected in [Set([key]), Set([key, stopped])] {
     ElderMemory.erase(for: a)
     checkStopped(live.lotRevision)
     precondition(load(a).weekConsent == nil && load(a).weekPractice == nil)
-    if rejected == [key] { precondition(db.values[stopped] != nil) }
+    if rejected == [key] {
+        precondition(db.values[stopped] != nil)
+        try JSONEncoder().encode(db.values).write(to: eraseFile)
+    }
     db.reject = []
     precondition(!live.save(for: a))
-    ElderMemory.erase(for: a)
+    precondition(load(a).lots == nil && load(b).lots == true)
     precondition(db.values[key] == nil && db.values[stopped] == nil)
 }
 precondition(choose(true, a))
@@ -166,7 +185,7 @@ class ElderRevoke(unittest.TestCase):
             source = [V13 / x for x in ("Elder/ElderPath.swift", "Elder/ElderRelief.swift", "OnboardingConfig.swift")]
             build = subprocess.run(["swiftc", *source, main, "-o", exe], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-2200:])
-            for args, expected in [([], "ok"), (["restart"], "restart ok")]:
+            for args, expected in [([], "ok"), (["restart"], "restart ok"), (["erase-restart"], "erased")]:
                 run = subprocess.run([exe, *args], cwd=tmp, capture_output=True, text=True)
                 self.assertEqual(run.returncode, 0, run.stderr[:900])
                 self.assertEqual(run.stdout.strip(), expected)
