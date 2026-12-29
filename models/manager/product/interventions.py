@@ -645,6 +645,10 @@ class InterventionStore:
                 db.execute('UPDATE cases SET body=? WHERE subject=? AND id=?', (json.dumps(case), subject, decision_id))
             return {'delivery_id': decision_id, 'accepted': True}
 
+    def is_deleted(self, subject):
+        with self.connect() as db:
+            return db.execute('SELECT 1 FROM deleted WHERE subject=?', (subject,)).fetchone() is not None
+
     def delete(self, subject):
         with self.connect() as db:
             db.execute('INSERT OR IGNORE INTO deleted VALUES (?)', (subject,))

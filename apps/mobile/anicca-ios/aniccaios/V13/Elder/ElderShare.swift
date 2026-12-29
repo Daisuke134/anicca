@@ -12,17 +12,17 @@ struct ElderSharePicture: View {
 
     private var label: String {
         if surface == .seven {
-            return L10n.t6(ja: "日つづけて、心を見た", en: "days of watching my mind", es: "días seguidos observando mi mente",
+            return L10n.t6(ko: "일 연속, 마음을 보았다", ja: "日つづけて、心を見た", en: "days of watching my mind", es: "días seguidos observando mi mente",
                            fr: "jours de suite à observer mon esprit", de: "Tage in Folge den Geist beobachtet", ptBR: "dias seguidos observando a mente")
         }
         let one = days == 1
-        return L10n.t6(ja: "日、心を見た", en: one ? "day of watching my mind" : "days of watching my mind",
+        return L10n.t6(ko: "일, 마음을 보았다", ja: "日、心を見た", en: one ? "day of watching my mind" : "days of watching my mind",
                        es: one ? "día observando mi mente" : "días observando mi mente", fr: one ? "jour à observer mon esprit" : "jours à observer mon esprit",
                        de: one ? "Tag den Geist beobachtet" : "Tage den Geist beobachtet", ptBR: one ? "dia observando a mente" : "dias observando a mente")
     }
 
     private var friendSubtitle: String {
-        L10n.t6(ja: "1日1分、長老と心を見る", en: "One minute a day with the elder",
+        L10n.t6(ko: "하루 1분, 노스님과 마음 들여다보기", ja: "1日1分、長老と心を見る", en: "One minute a day with the elder",
                 es: "Un minuto al día con el anciano", fr: "Une minute par jour avec l’ancien",
                 de: "Eine Minute am Tag mit dem Ältesten", ptBR: "Um minuto por dia com o ancião")
     }
@@ -43,7 +43,7 @@ struct ElderSharePicture: View {
                 Text("\(days)").font(ElderFont.huge).elderThick(1.3)
                 Text(label).font(ElderFont.title).elderThick().multilineTextAlignment(.center)
             }
-            Text(L10n.t6(ja: "アニッチャ", en: "Anicca", es: "Anicca", fr: "Anicca", de: "Anicca", ptBR: "Anicca"))
+            Text(L10n.t6(ko: "아니짜", ja: "アニッチャ", en: "Anicca", es: "Anicca", fr: "Anicca", de: "Anicca", ptBR: "Anicca"))
                 .font(ElderFont.label).elderThick().foregroundStyle(ElderInk.soft)
         }
         .foregroundStyle(ElderInk.words)
@@ -102,22 +102,22 @@ struct ElderShareButton: View {
     @Environment(\.elderShareViewport) private var viewport
 
     static var friendHeadline: String {
-        L10n.t6(ja: "いっしょに座ろう", en: "Sit with me", es: "Siéntate conmigo",
+        L10n.t6(ko: "같이 앉자", ja: "いっしょに座ろう", en: "Sit with me", es: "Siéntate conmigo",
                 fr: "Assieds-toi avec moi", de: "Sitz mit mir", ptBR: "Sente-se comigo")
     }
 
     static var friendButtonTitle: String {
-        L10n.t6(ja: "いっしょに座ろう", en: "Sit with a friend", es: "Sentarse con un amigo",
+        L10n.t6(ko: "같이 앉자", ja: "いっしょに座ろう", en: "Sit with a friend", es: "Sentarse con un amigo",
                 fr: "Méditer avec un proche", de: "Mit Freunden sitzen", ptBR: "Sentar com um amigo")
     }
 
     static var friendRowSubtitle: String {
-        L10n.t6(ja: "友だちにリンクを送る", en: "Send a link to a friend", es: "Envía un enlace a un amigo",
+        L10n.t6(ko: "친구에게 링크 보내기", ja: "友だちにリンクを送る", en: "Send a link to a friend", es: "Envía un enlace a un amigo",
                 fr: "Envoyer un lien à un proche", de: "Einen Link an Freunde senden", ptBR: "Enviar um link para um amigo")
     }
 
     static var friendPrompt: String {
-        L10n.t6(ja: "いっしょに座ろう。1日1分、長老と心を見るだけ。",
+        L10n.t6(ko: "같이 앉자. 하루 1분, 노스님과 함께 마음을 들여다보는 거야.", ja: "いっしょに座ろう。1日1分、長老と心を見るだけ。",
                 en: "Let’s sit together. Just one minute a day with the elder.",
                 es: "Sentémonos juntos. Solo un minuto al día con el anciano.",
                 fr: "Asseyons-nous ensemble. Juste une minute par jour avec l’ancien.",
@@ -128,7 +128,7 @@ struct ElderShareButton: View {
     static func message(for surface: Surface) -> String {
         let prompt = surface == .friend
             ? friendPrompt
-            : L10n.t6(ja: "いっしょに、1分だけ座らない？", en: "Want to sit with me for just one minute?", es: "¿Te sientas conmigo solo un minuto?",
+            : L10n.t6(ko: "같이 1분만 앉아 볼래?", ja: "いっしょに、1分だけ座らない？", en: "Want to sit with me for just one minute?", es: "¿Te sientas conmigo solo un minuto?",
                       fr: "Tu veux t’asseoir avec moi, juste une minute ?", de: "Magst du nur eine Minute mit mir sitzen?", ptBR: "Quer sentar comigo só por um minuto?")
         return prompt + "\n" + surface.link
     }
@@ -136,7 +136,7 @@ struct ElderShareButton: View {
     private var buttonTitle: String {
         surface == .friend
             ? Self.friendButtonTitle
-            : L10n.t6(ja: "友だちに見せる", en: "Show a friend", es: "Enseñar a un amigo", fr: "Montrer à un proche",
+            : L10n.t6(ko: "친구에게 보여 주기", ja: "友だちに見せる", en: "Show a friend", es: "Enseñar a un amigo", fr: "Montrer à un proche",
                       de: "Freunden zeigen", ptBR: "Mostrar a um amigo")
     }
 

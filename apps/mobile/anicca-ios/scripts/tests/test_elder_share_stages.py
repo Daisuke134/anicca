@@ -29,7 +29,7 @@ class ElderShareStages(unittest.TestCase):
         self.assertIn("proxy.frame(in: .global).inset(by: UIEdgeInsets(", room)
         self.assertIn(".onChange(of: frame) { roomViewport = $0 }", room)
         viewport = room.split(r".environment(\.elderShareViewport,", 1)[1].split(")", 1)[0]
-        for cover in ("showMenu", "showPlans", "plansAfterMenu", "choosingLength"):
+        for cover in ("showMenu", "showBell", "bellAfterMenu", "showPlans", "plansAfterMenu", "choosingLength"):
             self.assertIn("!" + cover, viewport)
         self.assertIn("? roomViewport : .zero", viewport)
 

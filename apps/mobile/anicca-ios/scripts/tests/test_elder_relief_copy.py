@@ -1,4 +1,4 @@
-"""Exercise the production Swift strings in all six supported languages."""
+"""Exercise the production Swift strings in all seven supported languages."""
 import shutil
 import subprocess
 import tempfile
@@ -18,7 +18,7 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     let question = Copy.prompt(worry: worry)
     let general = Copy.prompt(worry: nil)
     precondition(question.contains(worry) && !general.contains(worry), lang)
-    precondition(!general.contains(where: { "『“«„".contains($0) }), lang)
+    precondition(!general.contains(where: { "『“«„‘".contains($0) }), lang)
     for prompt in [question, general] {
         precondition(prompt.lowercased().contains(firstDay), lang)
         precondition(prompt.hasSuffix(lang == "ja" ? "？" : "?"), lang)
@@ -29,7 +29,12 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     }
     precondition(Copy.skip == skip && Copy.local == local, lang)
     precondition(Copy.share.contains("Mixpanel") && Copy.share.contains(optional), lang)
+    if lang == "ko" {
+        precondition(Copy.trialTitle.contains("질문이 표시된 사실"), lang)
+    }
     let trial = [
+        "ko": ["이 기기에서만 계속하기", "표시 기록을 공유하고 계속하기", "답하지 않아도", "세션", "앱 버전", "언어", "지역",
+               "다음 화면에서 따로", "표시 기록도 답도 보내지 않습니다"],
         "ja": ["この端末だけで続ける", "表示を共有して続ける", "回答しなくても", "セッション", "アプリの版", "言語", "地域"],
         "en": ["Continue on this device only", "Share the view and continue", "even if you skip", "session", "app version", "language", "region"],
         "es": ["Continuar solo en este dispositivo", "Compartir la visualización y continuar", "aunque no respondas", "sesión", "versión", "idioma", "región"],
@@ -44,6 +49,8 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     }
 }
 
+check("ko", "나를 탓해요", "첫날", ["가벼워졌어요", "조금 가벼워졌어요", "그대로예요", "무거워졌어요"],
+      ["가볍게", "조금 가볍게", "그대로", "무겁"], "답하지 않고 넘어가기", "선택", "답은 전송되지 않습니다.")
 check("ja", "自分を責める", "初日", ["軽くなった", "少し軽くなった", "変わらない", "重くなった"],
       ["軽く感じる", "少し軽く", "変わらない", "重い"], "答えずに進む", "任意", "回答は送信されません。")
 check("en", "Blaming myself", "first day", ["Less", "A little less", "About the same", "More"],
@@ -61,7 +68,7 @@ check("pt-BR", "Eu me culpo", "primeiro dia", ["Menos", "Um pouco menos", "O mes
 
 class ElderReliefCopyTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
-    def test_six_languages(self):
+    def test_seven_languages(self):
         with tempfile.TemporaryDirectory() as tmp:
             main = Path(tmp) / "main.swift"
             main.write_text(HARNESS, encoding="utf-8")

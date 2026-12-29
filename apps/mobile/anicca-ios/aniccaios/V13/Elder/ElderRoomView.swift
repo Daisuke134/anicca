@@ -23,6 +23,8 @@ struct ElderRoomView: View {
     @ObservedObject private var account = AppState.shared
     @State private var choosingLength = false
     @State private var showMenu = false
+    @State private var showBell = false
+    @State private var bellAfterMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
     @State private var roomViewport = CGRect.zero
@@ -36,7 +38,8 @@ struct ElderRoomView: View {
         }
         .environmentObject(record)
         .environment(\.elderShareViewport,
-                     !showMenu && !showPlans && !plansAfterMenu && !choosingLength ? roomViewport : .zero)
+                     !showMenu && !showBell && !bellAfterMenu && !showPlans && !plansAfterMenu
+                     && !choosingLength ? roomViewport : .zero)
         .background {
             GeometryReader { proxy in
                 let safe = proxy.safeAreaInsets
@@ -62,16 +65,24 @@ struct ElderRoomView: View {
         .onDisappear { ElderVoice.shared.hush() }
         .sheet(isPresented: $showMenu, onDismiss: {
             record.reload()   // メニューで選んだ日数を、水がめにも出す
-            // メニューが閉じきってから開く。重ねると、値段の画面が出ないことがある。
+            // メニューが閉じきってから開く。重ねると、次の画面が出ないことがある。
+            if bellAfterMenu {
+                bellAfterMenu = false
+                showBell = true
+            }
             guard plansAfterMenu else { return }
             plansAfterMenu = false
             plansFlowID = "v13-elder"
             showPlans = true
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
+                guard kind != "bell" else { bellAfterMenu = true; return }
                 let minutes = kind == "beat" || kind == "gong" ? 5 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
+        }
+        .sheet(isPresented: $showBell) {
+            OneTapBellView(record: record)
         }
         .fullScreenCover(isPresented: $showPlans) {
             // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
@@ -168,9 +179,9 @@ struct ElderRoomView: View {
     }
 
     private var lengthButton: some View {
-        let title = L10n.t6(ja: "長さを選ぶ", en: "Choose the length", es: "Elegir duración",
+        let title = L10n.t6(ko: "시간 고르기", ja: "長さを選ぶ", en: "Choose the length", es: "Elegir duración",
                             fr: "Choisir la durée", de: "Dauer wählen", ptBR: "Escolher a duração")
-        let question = L10n.t6(ja: "今日は、どれだけ座ろうか。短くてもいいんだよ。", en: "How long shall we sit today? Short is fine too.",
+        let question = L10n.t6(ko: "오늘은 얼마나 앉을까? 짧아도 괜찮단다.", ja: "今日は、どれだけ座ろうか。短くてもいいんだよ。", en: "How long shall we sit today? Short is fine too.",
                                es: "¿Cuánto meditamos hoy? Un ratito está bien.", fr: "Combien de temps méditer aujourd’hui ? Même un instant suffit.",
                                de: "Wie lange sitzen wir heute? Kurz ist auch gut.", ptBR: "Quanto tempo vamos meditar hoje? Pode ser só um pouquinho.")
         return Button(title) { choosingLength = true }
@@ -505,6 +516,7 @@ struct ElderRoomView: View {
             case "month": act = .month
             case "vessels": act = .vessels
             case "times": act = .times
+            case "bell": showBell = true
             case "stand", "notice": act = .sit(.init(kind: scene, minutes: 2, full: 2))
             case "fit": act = .sit(.init(kind: scene, minutes: 0, full: 0, chosen: true))
             case "beat", "gong": act = .sit(.init(kind: scene, minutes: 5, full: 5))
@@ -561,7 +573,7 @@ struct ElderRoomView: View {
         } else if day >= 10, !memory.offeredTen, memory.hardDay != ElderRecord.dayKey(),
                   memory.relief?.avoidsMoney(on: ElderRecord.dayKey()) != true, !ChatView.isEntitled() {
             act = .ten
-        } else if day >= 30, memory.monthShown != true, MonthView.rows(record).contains(where: { $0.last > 0 }) {
+        } else if day >= 30, memory.monthShown != true, MonthView.rows(record).contains(where: { $0.last.positive }) {
             act = .month
         } else {
             askIfDue(phase)
@@ -571,7 +583,7 @@ struct ElderRoomView: View {
 
 /// 「8日」のような、日の数。
 func dayCount(_ days: Int) -> String {
-    L10n.t6(ja: "\(days)日", en: days == 1 ? "1 day" : "\(days) days", es: days == 1 ? "1 día" : "\(days) días", fr: days == 1 ? "1 jour" : "\(days) jours",
+    L10n.t6(ko: "\(days)일", ja: "\(days)日", en: days == 1 ? "1 day" : "\(days) days", es: days == 1 ? "1 día" : "\(days) días", fr: days == 1 ? "1 jour" : "\(days) jours",
             de: days == 1 ? "1 Tag" : "\(days) Tage", ptBR: days == 1 ? "1 dia" : "\(days) dias")
 }
 
@@ -584,13 +596,13 @@ struct ElderTracker: View {
         let day = record.day
         let kept = day.precepts.values.filter { $0 }.count
         HStack(spacing: AstryxTokens.space.s1_5) {
-            tile("aware", L10n.t6(ja: "気づき", en: "Noticed", es: "Notado", fr: "Remarqué", de: "Bemerkt", ptBR: "Notou"),
+            tile("aware", L10n.t6(ko: "알아차림", ja: "気づき", en: "Noticed", es: "Notado", fr: "Remarqué", de: "Bemerkt", ptBR: "Notou"),
                  (day.aware ?? 0) > 0 ? "\(day.aware ?? 0)" : nil)
-            tile("sit", L10n.t6(ja: "瞑想", en: "Sit", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar"),
+            tile("sit", L10n.t6(ko: "명상", ja: "瞑想", en: "Sit", es: "Sentada", fr: "Assise", de: "Sitzen", ptBR: "Sentar"),
                  (day.minutes ?? 0) > 0 ? "\(day.minutes ?? 0)\(L10n.lang == "ja" ? "" : " ")\(ui("minutes"))" : nil)
-            tile("deed", L10n.t6(ja: "善行", en: "Good", es: "Bien", fr: "Bien", de: "Gutes", ptBR: "Bem"),
+            tile("deed", L10n.t6(ko: "선행", ja: "善行", en: "Good", es: "Bien", fr: "Bien", de: "Gutes", ptBR: "Bem"),
                  (day.deeds ?? 0) > 0 ? "\(day.deeds ?? 0)" : nil)
-            tile("precepts", L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"),
+            tile("precepts", L10n.t6(ko: "오계", ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"),
                  day.precepts.isEmpty ? nil : "\(kept)/5")
         }
     }
@@ -643,7 +655,7 @@ private struct SermonView: View {
     var body: some View {
         let said = made?.sermon ?? []
         let lines = name.map { ElderScript.ids("sermon." + $0) } ?? said.indices.map { "plan.\($0 + 1)" }
-        let precept = ElderPath.precept(for: name, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
+        let precept = ElderPath.precept(for: name, teaching: made?.teaching, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
         ElderTalk(ids: lines + ["precept." + precept], said: said, source: made?.source ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
             let key = ElderRecord.dayKey()
             if record.memory.sermonDay != key {
@@ -765,18 +777,39 @@ private struct MonthView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
 
-    struct Row: Identifiable { let id: String; let first, last: Int }
+    struct Row: Identifiable {
+        let id: String
+        let first, last: Week
+        var comparable: Bool { first.recordedDays > 0 && first.recordedDays == last.recordedDays }
+    }
+
+    struct Week {
+        let value: Int?
+        let recordedDays: Int
+        var positive: Bool { (value ?? 0) > 0 }
+
+        init(sum: Int, days: Int) {
+            value = days > 0 ? sum : nil
+            recordedDays = days
+        }
+    }
 
     @MainActor static func rows(_ record: ElderRecord) -> [Row] {
         guard let start = record.memory.firstDay else { return [] }
-        func row(_ id: String, _ value: (PracticeLog.Day) -> Int) -> Row {
-            let sums = ElderPath.month(from: start) { record.days[$0].map(value) ?? 0 }
-            return Row(id: id, first: sums.first, last: sums.last)
+        func row(_ id: String, _ value: (PracticeLog.Day) -> Int?) -> Row {
+            let sums = ElderPath.month(from: start) { record.days[$0].flatMap(value) ?? 0 }
+            let days = ElderPath.month(from: start) { record.days[$0].flatMap(value) == nil ? 0 : 1 }
+            return Row(id: id, first: Week(sum: sums.first, days: days.first),
+                       last: Week(sum: sums.last, days: days.last))
         }
-        return [row("month.sit") { $0.minutes ?? 0 },
-                row("month.kept") { day in (0..<5).allSatisfy { day.precepts[$0] == true } ? 1 : 0 },
-                row("month.deeds") { $0.deeds ?? 0 },
-                row("month.aware") { $0.aware ?? 0 }]
+        return [row("month.sit") { $0.minutes },
+                row("month.kept") { day in
+                    let answers = ElderPath.precepts.indices.compactMap { day.precepts[$0] }
+                    guard answers.count == ElderPath.precepts.count else { return nil }
+                    return answers.allSatisfy { $0 } ? 1 : 0
+                },
+                row("month.deeds") { $0.deeds },
+                row("month.aware") { $0.aware }]
     }
 
     var body: some View {
@@ -784,8 +817,8 @@ private struct MonthView: View {
             ForEach(Self.rows(record)) { row in
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                     Text(ui(row.id)).font(ElderFont.small).foregroundStyle(ElderInk.soft)
-                    bar(ui("pa.1"), row.first, of: max(row.first, row.last), lit: false)
-                    bar(ui("wk.4"), row.last, of: max(row.first, row.last), lit: true)
+                    weekLine(ui("pa.1"), row.first, in: row, lit: false)
+                    weekLine(ui("wk.4"), row.last, in: row, lit: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
@@ -796,18 +829,35 @@ private struct MonthView: View {
         .task { ElderVoice.shared.say("month.look") }
     }
 
-    private func bar(_ name: String, _ value: Int, of top: Int, lit: Bool) -> some View {
-        HStack(spacing: AstryxTokens.space.s2) {
-            Text(name).font(ElderFont.small)
-            GeometryReader { space in
-                Capsule().fill(ElderInk.veil).overlay(alignment: .leading) {
-                    Capsule().fill(lit ? ElderInk.lamp : ElderInk.soft)
-                        .frame(width: value == 0 ? 0 : max(space.size.height, space.size.width * Double(value) / Double(max(top, 1))))
+    private func weekLine(_ name: String, _ week: Week, in row: Row, lit: Bool) -> some View {
+        let precepts = row.id == "month.kept"
+        return VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+            HStack(spacing: AstryxTokens.space.s2) {
+                Text(name).font(ElderFont.small)
+                if let value = week.value {
+                    if row.comparable {
+                        let top = max(row.first.value ?? 0, row.last.value ?? 0, 1)
+                        GeometryReader { space in
+                            Capsule().fill(ElderInk.veil).overlay(alignment: .leading) {
+                                Capsule().fill(lit ? ElderInk.lamp : ElderInk.soft)
+                                    .frame(width: value == 0 ? 0 : max(space.size.height, space.size.width * Double(value) / Double(top)))
+                            }
+                        }
+                        .frame(height: AstryxTokens.space.s5)
+                        .accessibilityHidden(true)
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                    Text("\(value)").font(ElderFont.label.monospacedDigit())
+                } else {
+                    Spacer(minLength: 0)
+                    Text(ui(precepts ? "month.unanswered" : "month.none")).font(ElderFont.small)
                 }
             }
-            .frame(height: AstryxTokens.space.s5)
-            .accessibilityHidden(true)
-            Text("\(value)").font(ElderFont.label.monospacedDigit())
+            if week.recordedDays > 0 {
+                let coverage = ui(precepts ? "month.answered" : "month.logged")
+                Text("\(coverage) \(week.recordedDays)/7").font(ElderFont.small).foregroundStyle(ElderInk.soft)
+            }
         }
     }
 }

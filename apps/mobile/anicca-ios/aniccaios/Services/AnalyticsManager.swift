@@ -234,6 +234,7 @@ final class AnalyticsManager {
             launchEvents?.append((event, merged))
             return
         }
+        if event == .elderMilestone, merged["app_environment"] as? String == "unknown" { return }
         Mixpanel.mainInstance().track(event: event.rawValue, properties: merged)
         logger.debug("Tracked event: \(event.rawValue, privacy: .public)")
     }
@@ -241,6 +242,7 @@ final class AnalyticsManager {
     private static func isLaunchMeasurement(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
         if event == .interventionDelivered { return p["source"] as? String == "v13_chat" }
         guard p["flow_version"] as? String == "v13" else { return false }
+        if event == .elderMilestone { return p["app_environment"] as? String == "unknown" }
         switch event {
         case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
@@ -263,6 +265,7 @@ final class AnalyticsManager {
             properties["validation_sha"] = store["validation_sha"]
             properties["ran_test_build"] = store["ran_test_build"]
             properties["first_download_day"] = store["first_download_day"]
+            if event == .elderMilestone, store["app_environment"] as? String == "unknown" { continue }
             if event == .firstObservedOpen {
                 guard let environment = store["app_environment"] as? String, environment != "unknown" else { continue }
                 UserDefaults.standard.set(true, forKey: V13Analytics.firstObservedOpenKey)
@@ -601,6 +604,7 @@ enum AnalyticsEvent: String {
 
     // Onboarding funnel (v3 — spec-185 Bible-compliant 20-step)
     case onboardingPaywallArrived = "onboarding_paywall_arrived"
+    case elderMilestone = "elder_milestone"
     case elderOffer = "elder_offer"
     case elderBell = "elder_bell"
     case elderBellDrawn = "elder_bell_drawn"

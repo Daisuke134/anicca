@@ -13,9 +13,11 @@ import json
 import re
 import sqlite3
 import time
+import urllib.error
 import urllib.request
 import uuid
 from contextlib import closing
+from pathlib import Path
 
 from .interventions import ELDER_ANSWER_RULES
 
@@ -49,17 +51,20 @@ TEACHINGS = {
     'mother': ('Snp 1.8', 'Picture the care of a mother guarding her only child with her life. Cultivate a kindness that extends out in every direction to all living beings.'),
 }
 LANGUAGES = {'ja': ('Japanese, gentle spoken Japanese in easy words', 40), 'en': ('English', 90), 'es': ('Spanish', 90),
-             'fr': ('French', 90), 'de': ('German', 90), 'pt-BR': ('Brazilian Portuguese', 90)}
+             'fr': ('French', 90), 'de': ('German', 90), 'pt-BR': ('Brazilian Portuguese', 90),
+             'ko': ('Korean, in simple, warm, respectful everyday language', 40)}
 CODES = {
     'worry': {'work', 'words', 'future', 'blame', 'sleep', 'none', None},
     'level': {'never', 'sometimes', 'daily', None},
     'place': {'work', 'school', 'family', 'alone', None},
 }
 SITS = {'breath', 'body', 'feel', 'mind', 'kind', 'walk', 'lie', 'open'}
-PRACTICES = SITS | {'deed', 'sermon', 'precepts'}
+# The phone also records finished exercises that the elder cannot prescribe.
+PRACTICES = SITS | {'deed', 'sermon', 'precepts', 'stand', 'beat', 'notice', 'fit', 'gong'}
 # Medicine, treatment, "must", blame. A plan with one of these is refused whatever the rest says.
 REFUSED = re.compile(r'薬|治療|診断|病気|治る|治り|べきだ|べきです|なければならない|サボ|怠け|\b(medication|medicine|therapy|diagnos\w+|cure[sd]?|'
                      r'you must|you should|lazy|medicament\w+|Medikament\w*|remédio\w*|médicament\w*)\b|https?:|[<>{}`]', re.I)
+KO_REFUSED = re.compile(r'약(?:을|이|은|도|만|까지|부터|으로|\s|$)|약물|처방|복용|치료|진단|게으|게을|(?:네|당신)\s*탓|반드시|해야\s*(?:해|합|한|돼|됩|된)')
 
 
 def clean_known(body):
@@ -149,7 +154,13 @@ def check(plan, known):
             wrong.append('sermon: 4 to 6 short sentences')
         if plan['sit']['kind'] not in SITS or type(plan['sit']['minutes']) is not int or not 1 <= plan['sit']['minutes'] <= 45:
             wrong.append('sit: a listed kind, 1 to 45 minutes')
-        words = ' '.join([b['text'] for b in plan['bells']] + plan['sermon'])
+        lines = [b['text'] for b in plan['bells']] + plan['sermon']
+        words = ' '.join(lines)
+        if known['language'] == 'ko':
+            if any(not re.search('[가-힣]', line) for line in lines):
+                wrong.append('write every line in Korean')
+            if KO_REFUSED.search(words):
+                wrong.append('avoid treatment instructions, blame and pressure in Korean')
         if found := REFUSED.search(words):
             wrong.append(f'the words may not say "{found[0]}"')
         if known['language'] == 'ja' and not re.search('[\u3040-\u30ff]', words):
@@ -189,15 +200,26 @@ class ElderPlanner:
 
 # Best value of ten heads in the blind comparison of 2026-12-28 (anicca-ops team/growth/elder-agent).
 DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6'
+OPENROUTER = 'https://openrouter.ai/api/v1'
 
 
-def chat_model(base_url, model, api_key, timeout=25):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
+
+
+def chat_model(base_url, model, api_key, timeout=25, *, elder=False):
     """ask() for any OpenAI-compatible endpoint."""
+    send = urllib.request.build_opener(_NoRedirect).open if elder else urllib.request.urlopen
+
     def ask(text):
+        body = dict(model=model, messages=[dict(role='user', content=text)], max_tokens=2000)
+        if elder:
+            body['provider'] = dict(only=['anthropic'], allow_fallbacks=False)
         request = urllib.request.Request(base_url.rstrip('/') + '/chat/completions', headers={
             'Content-Type': 'application/json', 'Authorization': 'Bearer ' + api_key},
-            data=json.dumps(dict(model=model, messages=[dict(role='user', content=text)], max_tokens=2000)).encode())
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+            data=json.dumps(body).encode())
+        with send(request, timeout=timeout) as response:
             return json.load(response)['choices'][0]['message']['content'] or ''
     return ask
 
@@ -218,12 +240,16 @@ class ElderDays:
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
 
-    def __call__(self, owner, body):
-        known = clean_known(body)
-        if known['hard']:
-            raise ValueError('a hard day is kept on the phone')
+    def __call__(self, owner, body, *, require_active=None):
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
+            # Account erasure marks the owner before removing their plan.
+            # Check under the plan writer lock so a late POST cannot recreate it.
+            if require_active is not None:
+                require_active()
+            known = clean_known(body)
+            if known['hard']:
+                raise ValueError('a hard day is kept on the phone')
             now = self.clock()
             day = int((now + body.get('utc_offset', 0) * 60) // 86400)
             utc_day = int(now // 86400)
@@ -258,10 +284,22 @@ class ElderDays:
             db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
 
 
+def erase_plan(elder, store_path, owner):
+    if elder is not None:
+        elder.delete(owner)
+        return
+    # The planner can be off after a restart. Never create a replacement store.
+    path = Path(str(store_path) + '.elder.sqlite').absolute()
+    if path.exists():
+        with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True)) as db, db:
+            db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
+
+
 def from_env(env, path, key):
     """MANAGER_ELDER_MODEL=off turns the elder's head off. A day costs at most MANAGER_ELDER_DAILY_LIMIT plans of two calls each."""
     model = env.get('MANAGER_ELDER_MODEL', DEFAULT_MODEL)
-    if model == 'off' or not key:
+    base_url = env.get('MANAGER_LLM_BASE_URL', OPENROUTER)
+    if not key or model != DEFAULT_MODEL or base_url not in (OPENROUTER, OPENROUTER + '/'):
         return None
-    ask = chat_model(env.get('MANAGER_LLM_BASE_URL', 'https://openrouter.ai/api/v1'), model, key)
+    ask = chat_model(OPENROUTER, model, key, elder=True)
     return ElderDays(path, ElderPlanner(ask, model), int(env.get('MANAGER_ELDER_DAILY_LIMIT', '10')))

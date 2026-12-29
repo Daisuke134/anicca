@@ -212,7 +212,15 @@ enum ReminderPlanner {
 
     @MainActor static func setLastCall(_ on: Bool) { update { $0.lastCall = on } }
 
+    // 通常予約の再作成中に上書きされないよう、「あとで」の識別子だけを元の鐘ごとに持つ。
+    @MainActor private static var laterBySource: [String: (id: String, fire: Date)] = [:]
+
     @MainActor static func setPaused(_ paused: Bool) {
+        if paused, !laterBySource.isEmpty {
+            let ids = laterBySource.values.map { $0.id }
+            laterBySource.removeAll()
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        }
         if paused, let owner = DecisionRecorder.shared.account() {
             UserDefaults.standard.removeObject(forKey: chatReturnKey(owner))
         }
@@ -304,7 +312,7 @@ enum ReminderPlanner {
         components.timeZone = calendar.timeZone
         let morning = (components.hour ?? 0) < 12
         let content = UNMutableNotificationContent()
-        content.title = L10n.t("アニッチャ", "Anicca")
+        content.title = L10n.lang == "ko" ? "아니짜" : L10n.t("アニッチャ", "Anicca")
         content.body = word.text
         content.sound = bellSound
         content.categoryIdentifier = bellCategory
@@ -354,7 +362,7 @@ enum ReminderPlanner {
     }
 
     private static func word(_ line: ElderLine, theme: String) -> DailyWord {
-        DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR)
+        DailyWord(id: line.id, theme: theme, ref: line.ref, ja: line.ja, en: line.en, es: line.es, fr: line.fr, de: line.de, ptBR: line.ptBR, ko: line.ko)
     }
 
     /// 通知のボタン。「いま、気づいた」はアプリを開かずに記録し、「あとで」は一時間後にもう一度鳴らす。
@@ -362,9 +370,29 @@ enum ReminderPlanner {
         guard isMine(id), let owner = DecisionRecorder.shared.account() else { return }
         let calendar = Calendar.current
         if action == .later {
-            let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text)
-            let again = request(for: Date().addingTimeInterval(3600), calendar: calendar, word: words)
-            if (try? await UNUserNotificationCenter.current().add(again)) != nil { rememberChatReturn(again.identifier, owner: owner) }
+            let words = DailyWord(id: id, theme: "later", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text, ko: text)
+            let now = Date()
+            laterBySource = laterBySource.filter { $0.value.fire > now }
+            guard !Task.isCancelled, laterBySource[id] == nil else { return }
+            let fire = now.addingTimeInterval(3600)
+            let again = request(for: fire, calendar: calendar, word: words)
+            laterBySource[id] = (again.identifier, fire)
+            var kept = false
+            defer {
+                if !kept, laterBySource[id]?.id == again.identifier { laterBySource[id] = nil }
+            }
+            let center = UNUserNotificationCenter.current()
+            let generation = AppState.shared.chatGeneration, revision = ConsentStore.revision()
+            do { try await center.add(again) } catch { return }
+            // OSの追加待ちの間に休止や本人の変更があれば、新しい予約だけを取り消す。
+            guard !Task.isCancelled, generation == AppState.shared.chatGeneration,
+                  revision == ConsentStore.revision(), DecisionRecorder.shared.account() == owner,
+                  laterBySource[id]?.id == again.identifier, isMine(id) else {
+                center.removePendingNotificationRequests(withIdentifiers: [again.identifier])
+                return
+            }
+            kept = true
+            rememberChatReturn(again.identifier, owner: owner)
             return
         }
         let minute = calendar.component(.hour, from: deliveredAt) * 60 + calendar.component(.minute, from: deliveredAt)
@@ -410,6 +438,14 @@ enum ReminderPlanner {
         }
     }
 
+    /// つらい日の再予約では新たな AI 計画を求めない。許可・休止・本人の設定は通常どおり。
+    @MainActor static func replanBells(for owner: ChatClient.Owner) {
+        Task { @MainActor in
+            guard owner == ChatClient.currentOwner() else { return }
+            await replace(days: windowDays)
+        }
+    }
+
     /// 複数の呼び出しが重なっても、最後の予約処理で旧版を含む自分の予約だけを置き換える。
     @MainActor private static func replace(days: Int) async {
         requestedBatch = (days, DecisionRecorder.shared.surveyPermission)
@@ -441,9 +477,19 @@ enum ReminderPlanner {
             var memory = ElderMemory.load(for: person)
             memory.countSilent(plan.reserved, now: now) { calendar.component(.hour, from: $0) * 60 + calendar.component(.minute, from: $0) }
             memory.settle(usual: DailyWordPlan.defaults(count: 3))
-            let results = memory.takeRung(now: now)
+            let results = memory.takeRung(now: now, activeStarts: ElderRecord.activeStarts)
             memory.save(for: person)
-            for bell in results { V13Analytics.bell(bell) }
+            if !results.isEmpty {
+                let stored = ElderMemory.load(for: person)
+                for bell in results {
+                    if bell.lot != nil {
+                        guard let person, person == ChatClient.currentOwner(),
+                              stored.draws == memory.draws, stored.rung == memory.rung,
+                              stored.comparable(bell) else { continue }
+                    }
+                    V13Analytics.bell(bell)
+                }
+            }
             let words = DailyWordPlan.effective(saved: saved, memory: memory)
             let elder = saved?.own == nil ? ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)).filter { $0.why != .rest } : []
             var rung: [String: ElderMemory.Rung] = [:]
@@ -462,7 +508,8 @@ enum ReminderPlanner {
             // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
             let calls: [(Date, UNNotificationRequest)] = authorized && !plan.paused && count > 0
                 ? awayRequests(after: now, from: saved?.own == nil ? bellDays : 0, minute: words.minutes.first ?? 480, calendar: calendar) : []
-            var held: [ElderMemory.Rung] = [], fresh: Set<String> = []
+            var held: [ElderMemory.Rung] = [], initial: [ElderMemory.Rung] = [], fresh: Set<String> = []
+            var plannedLots = Set<String>()
             let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
                 guard !calls.contains(where: { $0.0 == fire }) else { return nil }
                 let minute = calendar.component(.hour, from: fire) * 60 + calendar.component(.minute, from: fire)
@@ -481,13 +528,18 @@ enum ReminderPlanner {
                 let drawn = placed == nil ? nil : memory.draw(on: date)
                 let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date) }
                 // 自分で選んだ時刻とテーマは、サーバーへ送らない約束。時刻を選んだ人の鐘は測らず、選んだテーマの文は番号を伏せる。
-                if let placed {
+                if let placed, memory.hardDay != date || lot != nil {
                     rung[notification.identifier] = .init(at: fire, kind: placed.why == .practice ? "practice" : "usual",
                                                           text: line.theme == saved?.theme.rawValue ? "theme" : line.id,
                                                           minute: minute, why: placed.why.rawValue, lot: lot)
                 }
                 if drawn?.new == true { fresh.insert(date) }
-                if fresh.contains(date), let bell = rung[notification.identifier] { V13Analytics.bellDrawn(bell) }
+                if let lot, let bell = rung[notification.identifier] {
+                    let unique = plannedLots.insert(lot.id).inserted
+                    if memory.register(bell, on: date, firstPlan: fresh.contains(date), duplicate: !unique) {
+                        initial.append(bell)
+                    }
+                }
                 // くじで休んだ鐘は予約しない。返事のない鐘としても数えない。修行したかは、鳴らした鐘と同じように見る。
                 guard lot?.sent != false else {
                     rung[notification.identifier].map { held.append($0) }
@@ -495,8 +547,19 @@ enum ReminderPlanner {
                 }
                 return (fire, notification)
             }
+            memory.excludeUnplanned(after: now, keeping: plannedLots)
             let draws = memory.draws
-            ElderRecord.remember { $0.draws = draws; $0.rung = ($0.rung ?? []) + held }
+            ElderRecord.remember {
+                $0.draws = draws
+                $0.appendRung(held, activeStarts: ElderRecord.activeStarts)
+            }
+            // 保存を確認できないときは送らない。予約の成否や端末への到達とは別。
+            if !initial.isEmpty, let person, person == ChatClient.currentOwner() {
+                let savedDraws = ElderMemory.load(for: person)
+                for bell in initial where savedDraws.comparable(bell) {
+                    V13Analytics.bellDrawn(bell)
+                }
+            }
             let practice = ElderRecord.current.practice
             let last = (authorized && !plan.paused && count > 0 && plan.lastCall != false
                 ? ElderPath.lastCall(now: now, row: practice.current, doneToday: practice.doneToday,
@@ -526,7 +589,9 @@ enum ReminderPlanner {
                     UserDefaults.standard.set(notification.identifier, forKey: lastCallKey)
                 } else {
                     plan.reserved.append(fire)
-                    if let bell = rung[notification.identifier] { ElderRecord.remember { $0.rung = ($0.rung ?? []) + [bell] } }
+                    if let bell = rung[notification.identifier] {
+                        ElderRecord.remember { $0.appendRung([bell], activeStarts: ElderRecord.activeStarts) }
+                    }
                 }
                 plan.save(for: owner)
                 rememberChatReturn(notification.identifier, owner: owner)

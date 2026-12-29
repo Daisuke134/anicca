@@ -1,0 +1,280 @@
+name: Daily Dhamma Build, Verify & Capture
+
+# Automates Daily Dhamma (products/anicca-products/web-apps/daily-dhamma-app):
+# 1. PR fast Ubuntu gate: Jest suite + widget/metadata/verse authenticity check + shot compositor self-test.
+# 2. Manual workflow_dispatch on free macOS runner:
+#    - Optional iOS Simulator build + Maestro walkthrough recording + real Light (#1) and Dark (#3) 1290x2796 App Store PNGs.
+#    - Optional signed Release IPA build + TestFlight upload (defaults to false; fails closed unless strict 50-verse gate passes).
+
+on:
+  pull_request:
+    paths:
+      - 'products/anicca-products/web-apps/daily-dhamma-app/**'
+      - '.github/workflows/daily-dhamma-build-verify.yml'
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: 'CFBundleShortVersionString for iOS archive (e.g. 1.2.3)'
+        default: '1.2.3'
+        type: string
+      build_number:
+        description: 'CFBundleVersion (leave empty for YYYYMMDDHHMM JST, must be > 42)'
+        default: ''
+        type: string
+      capture_simulator:
+        description: 'Build iOS Simulator app, record Maestro walkthrough, and generate real 1290x2796 screenshots #1 & #3'
+        default: true
+        type: boolean
+      upload_testflight:
+        description: 'Archive Release IPA and upload to TestFlight (requires strict 50-verse gate)'
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-dhamma-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Daily Dhamma tests & verse/widget guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: products/anicca-products/web-apps/daily-dhamma-app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            products/anicca-products/web-apps/daily-dhamma-app
+            .github/workflows/daily-dhamma-build-verify.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Run Jest suite
+        run: npx jest --ci
+      - name: Verify widget Swift strings, metadata, and verses
+        run: node scripts/verify-widget-and-metadata.mjs
+      - name: Verify App Store screenshot compositor
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 scripts/compose-appstore-shots.py --self-test
+
+  simulator_capture:
+    name: Simulator capture (Light #1, Dark #3, recording)
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.capture_simulator == true
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: products/anicca-products/web-apps/daily-dhamma-app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            products/anicca-products/web-apps/daily-dhamma-app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Select Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1); fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Strict 50-verse & widget verification
+        run: node scripts/verify-widget-and-metadata.mjs --strict-verses
+      - name: Install Maestro CLI
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Install JS deps and prebuild iOS project
+        env:
+          NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
+        run: |
+          npm ci --legacy-peer-deps
+          npx expo prebuild --platform ios --clean --non-interactive
+          cd ios && pod install --repo-update
+      - name: Build Simulator app and capture real screenshots + video
+        run: |
+          set -euo pipefail
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          preferred = ["iPhone 16 Pro Max", "iPhone 16 Plus", "iPhone 15 Pro Max", "iPhone 16 Pro"]
+          for name in preferred:
+              for rt, devs in data.items():
+                  if "iOS" not in rt: continue
+                  for d in devs:
+                      if d.get("isAvailable") and d.get("name") == name:
+                          print(d["udid"]); sys.exit(0)
+          for rt, devs in data.items():
+              if "iOS" not in rt: continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      print(d["udid"]); sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "Using simulator UDID: $SIM_UDID"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee sim-build.log | tail -50
+
+          APP_PATH=$(find build/sim/Build/Products/Release-iphonesimulator -maxdepth 2 -name "*.app" | head -1)
+          test -n "$APP_PATH"
+          mkdir -p artifacts/raw artifacts/appstore
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+
+          # Record simulator walkthrough
+          xcrun simctl io "$SIM_UDID" recordVideo --codec=h264 artifacts/daily-dhamma-sim.mp4 &
+          REC_PID=$!
+          sleep 2
+
+          # Light mode capture via Maestro (skips onboarding/paywall and asserts Verse 5 & 277)
+          xcrun simctl ui "$SIM_UDID" appearance light
+          maestro --device "$SIM_UDID" test maestro/screenshots/01-real-verses-capture.yaml \
+            --debug-output artifacts/maestro-light
+          SHOT1=$(find . artifacts/maestro-light -maxdepth 4 -name "01-light-raw.png" 2>/dev/null | head -1 || true)
+          if [ -n "$SHOT1" ]; then
+            cp -f "$SHOT1" artifacts/raw/01-light-raw.png
+          else
+            xcrun simctl io "$SIM_UDID" screenshot artifacts/raw/01-light-raw.png
+          fi
+
+          # Switch simulator to Dark Mode while already on Verse 277 and capture Shot #3
+          xcrun simctl ui "$SIM_UDID" appearance dark
+          sleep 3
+          xcrun simctl io "$SIM_UDID" screenshot artifacts/raw/03-dark-raw.png
+
+          kill -INT "$REC_PID" || true
+          wait "$REC_PID" || true
+
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 scripts/compose-appstore-shots.py \
+            --light-raw artifacts/raw/01-light-raw.png \
+            --dark-raw artifacts/raw/03-dark-raw.png \
+            --out-dir artifacts/appstore
+          ls -lh artifacts/ artifacts/raw/ artifacts/appstore/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-dhamma-simulator-proof
+          path: |
+            products/anicca-products/web-apps/daily-dhamma-app/artifacts/
+            products/anicca-products/web-apps/daily-dhamma-app/sim-build.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  testflight_upload:
+    name: Build Release IPA & upload to TestFlight
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight == true
+    runs-on: macos-15
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: products/anicca-products/web-apps/daily-dhamma-app
+    env:
+      MARKETING_VERSION: ${{ inputs.marketing_version }}
+      INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID || secrets.CHERIE_ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID || secrets.CHERIE_ASC_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.CHERIE_ASC_PRIVATE_KEY }}
+      NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            products/anicca-products/web-apps/daily-dhamma-app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Strict 50-verse & widget verification (fail-closed)
+        run: node scripts/verify-widget-and-metadata.mjs --strict-verses
+      - name: Load public production env from eas.json (no server secrets in client bundle)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const eas = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+            const env = eas.build.production.env || {};
+            const lines = Object.entries(env)
+              .filter(([k]) => k.startsWith("EXPO_PUBLIC_"))
+              .map(([k, v]) => `${k}=${v}`);
+            fs.appendFileSync(process.env.GITHUB_ENV, lines.join("\n") + "\n");
+            console.log("Loaded public env keys:", Object.keys(env).filter(k => k.startsWith("EXPO_PUBLIC_")).join(", "));
+          '
+      - name: Select Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1); fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Install App Store Connect API key
+        run: |
+          set -euo pipefail
+          test -n "$ASC_KEY_ID" && test -n "$ASC_ISSUER_ID" && test -n "$ASC_PRIVATE_KEY"
+          mkdir -p ~/.appstoreconnect/private_keys
+          KEY=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$KEY"
+          chmod 600 "$KEY"
+          openssl pkey -in "$KEY" -noout && echo "ASC key parses OK"
+      - name: Install JS deps and prebuild iOS project
+        run: |
+          npm ci --legacy-peer-deps
+          npx expo prebuild --platform ios --clean --non-interactive
+          cd ios && pod install --repo-update
+      - name: Archive Release IPA
+        run: |
+          set -euo pipefail
+          BUILD_NUMBER="${INPUT_BUILD_NUMBER:-$(TZ=Asia/Tokyo date +%Y%m%d%H%M)}"
+          echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
+          echo "Archiving Daily Dhamma ${MARKETING_VERSION} (${BUILD_NUMBER})"
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild archive \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/DailyDhamma.xcarchive" \
+            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM=S5U8UH3JLJ \
+            MARKETING_VERSION="${MARKETING_VERSION}" \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
+            2>&1 | tee archive.log | tail -50
+      - name: Export signed IPA
+        run: |
+          set -euo pipefail
+          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          xcodebuild -exportArchive \
+            -archivePath "$PWD/build/DailyDhamma.xcarchive" \
+            -exportOptionsPlist "$PWD/ExportOptions.CI.plist" \
+            -exportPath "$PWD/build/ipa" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee export.log | tail -50
+          ls -lh build/ipa
+      - name: Upload to TestFlight
+        run: |
+          set -euo pipefail
+          IPA=$(ls build/ipa/*.ipa | head -1)
+          xcrun altool --upload-app -f "$IPA" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"

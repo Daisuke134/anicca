@@ -1,0 +1,32 @@
+appId: com.dailydhamma.app
+tags:
+  - screenshots
+  - verses
+---
+# Dismiss onboarding & paywall, verify genuine Dhammapada Verse 5 is rendered,
+# capture real Light Mode (#1), swipe to Verse 277 for verification, then
+# return so the caller captures Dark Mode (#3).
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Skip|スキップ"
+    optional: true
+- tapOn:
+    text: "Don't Allow|許可しない"
+    optional: true
+- tapOn:
+    text: "Close|閉じる"
+    optional: true
+- assertVisible:
+    text: ".*hatred does not cease by hatred.*"
+- assertVisible:
+    text: ".*Chapter 1.*Verse 5.*"
+- takeScreenshot: "01-light-raw"
+- swipe:
+    direction: UP
+    duration: 500
+- assertVisible:
+    text: ".*All created things perish.*"
+- assertVisible:
+    text: ".*Chapter 20.*Verse 277.*"
+- takeScreenshot: "03-verse277-raw"
