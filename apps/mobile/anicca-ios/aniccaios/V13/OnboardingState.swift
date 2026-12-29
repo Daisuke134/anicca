@@ -552,21 +552,24 @@ enum ReminderPlanner {
                 ? awayRequests(after: now, from: saved?.own == nil ? bellDays : 0, minute: words.minutes.first ?? 480, calendar: calendar) : []
             var held: [ElderMemory.Rung] = [], initial: [ElderMemory.Rung] = [], fresh: Set<String> = []
             var plannedLots = Set<String>()
-            let bells: [(Date, UNNotificationRequest)] = dates.compactMap { fire in
+            let bells = dates.compactMap { (fire: Date) -> (Date, UNNotificationRequest)? in
                 guard !calls.contains(where: { $0.0 == fire }) else { return nil }
                 let minute = calendar.component(.hour, from: fire) * 60 + calendar.component(.minute, from: fire)
                 let noon = saved?.own == nil && minute != words.minutes.first && minute != words.minutes.last
                 let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
                 // 火曜の昼は、ひと口目。ほかの日の昼は、気づきの問いと、その日の話につながる文を、一日おきに。
                 let bites = ElderPath.bites(weekday: calendar.component(.weekday, from: fire))
-                let bell = noon ? (bites ? "bell.taste" : ElderPath.noonBell(day: day, place: memory.place)).flatMap { ElderScript.notice($0) } : nil
+                let bellID: String? = noon ? (bites ? "bell.taste" : ElderPath.noonBell(day: day, place: memory.place)) : nil
+                let bell: ElderLine? = bellID.flatMap { ElderScript.notice($0) }
                 let made = planned(fire)
                 let today = saved?.own == nil ? menu(on: fire, memory: memory, last: words.minutes.last) : nil
                 let hook = today?.id.contains("sermon.") == true ? today : nil
                 let placed = (made.map { ElderPath.bells(memory, usual: [], plan: $0) } ?? elder).first { $0.minute == minute }
-                guard let line = made?.bells.first(where: { $0.minute == minute }).map({ DailyWord.planned($0.text) })
-                    ?? (hook?.id.hasPrefix("recall.") == true ? hook : nil) ?? seat(for: placed, on: fire, memory: memory) ?? hook ?? bell.map({ word($0, theme: "bell") }) ?? today
-                    ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
+                let plannedWord: DailyWord? = made?.bells.first(where: { $0.minute == minute }).map { DailyWord.planned($0.text) }
+                let recall: DailyWord? = hook?.id.hasPrefix("recall.") == true ? hook : nil
+                let preferred: DailyWord? = plannedWord ?? recall ?? seat(for: placed, on: fire, memory: memory)
+                let chosen: DailyWord? = preferred ?? hook ?? bell.map { word($0, theme: "bell") }
+                guard let line = chosen ?? today ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
                 let notification = request(for: fire, calendar: calendar, word: line)
                 let date = ElderRecord.dayKey(fire)
                 let drawn = placed == nil ? nil : memory.draw(on: date)
