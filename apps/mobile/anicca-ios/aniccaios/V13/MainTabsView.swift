@@ -153,6 +153,7 @@ struct PracticeLog {
 
     /// 未記録と読めない記録を区別する。後者を空の日誌で上書きしない。
     private static func read(_ key: String, from defaults: UserDefaults) -> [String: Day]? {
+        guard ElderMemory.finishPendingErase(key, defaults: defaults) else { return nil }
         guard let value = defaults.object(forKey: key) else { return [:] }
         guard let data = value as? Data else { return nil }
         return try? JSONDecoder().decode([String: Day].self, from: data)

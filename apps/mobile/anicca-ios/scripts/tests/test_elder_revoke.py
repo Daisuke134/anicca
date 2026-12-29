@@ -18,9 +18,6 @@ enum V13Analytics {
     static var reports = 0
     static func bell(_ value: ElderMemory.Rung) { reports += 1 }
 }
-enum PracticeLog {
-    static func storageKey(for owner: String?) -> String? { owner }
-}
 final class TestDefaults {
     static let standard = TestDefaults()
     var values = [String: Data]()
@@ -53,6 +50,22 @@ func collect() {
 
 let file = URL(fileURLWithPath: "pause.json")
 let eraseFile = URL(fileURLWithPath: "erase.json")
+let journalFile = URL(fileURLWithPath: "journal.json")
+let generation = UUID()
+func journal(_ person: String) -> PracticeLog? {
+    PracticeLog(owner: person, generation: generation, defaults: db)
+}
+if CommandLine.arguments.last == "journal-restart" {
+    db.values = try JSONDecoder().decode([String: Data].self, from: Data(contentsOf: journalFile))
+    db.reject = [a]
+    precondition(journal(a) == nil && !choose(true, a))
+    precondition(journal(b)?.days[day]?.deeds == 3 && load(b).lots == true)
+    db.reject = []
+    precondition(journal(a)?.days.isEmpty == true && db.values[a] == nil)
+    precondition(db.values[stopped] == nil && load(a).lots == nil)
+    print("journal erased")
+    exit(0)
+}
 if CommandLine.arguments.last == "erase-restart" {
     db.values = try JSONDecoder().decode([String: Data].self, from: Data(contentsOf: eraseFile))
     let stale = try JSONDecoder().decode(ElderMemory.self, from: db.values[key]!)
@@ -113,6 +126,26 @@ for failure in [Set([key]), Set([key, stopped]), Set<String>()] {
     precondition(!stale.save(for: a))
     precondition(load(a).lotRevision == new.lotRevision)
 }
+// A different key can fail even if deleting the AI consent succeeds.
+let other = try JSONEncoder().encode([day: PracticeLog.Day(deeds: 3)])
+db.values[b] = other
+let journalKeys = [a, a + ".closed", a + ".reachedSeven"]
+for blocked in journalKeys {
+    for k in journalKeys { db.values[k] = other }
+    precondition(choose(false, a) && journal(a)?.days[day]?.deeds == 3)
+    precondition(choose(true, a))
+    var stale = journal(a)!
+    db.reject = [blocked]
+    PracticeLog.erase(for: a, defaults: db)
+    precondition(journal(a) == nil, "failed partial erase exposed the journal")
+    precondition(!stale.save(.init(deeds: 2), for: day, current: generation))
+    precondition(!choose(true, a) && load(a).lots != true)
+    precondition(journal(b)?.days[day]?.deeds == 3 && load(b).lots == true)
+    if blocked == a { try JSONEncoder().encode(db.values).write(to: journalFile) }
+    db.reject = []
+    precondition(load(a).lots == nil && journal(a)?.days.isEmpty == true)
+    precondition(journalKeys.allSatisfy { db.values[$0] == nil } && db.values[stopped] == nil)
+}
 // Simulate a partial erase after the practice log was already removed.
 for rejected in [Set([key]), Set([key, stopped])] {
     precondition(ElderMemory.setDelegation(true, for: a, weekly: true, day: day))
@@ -172,7 +205,11 @@ class ElderRevoke(unittest.TestCase):
     @unittest.skipUnless(shutil.which("swiftc"), "Swift compiler unavailable")
     def test_persistence_failure_never_restores_the_previous_permission(self):
         record = (V13 / "Elder/ElderRecord.swift").read_text()
-        storage = record[record.index("extension ElderMemory {"):].replace("UserDefaults", "TestDefaults")
+        tabs = (V13 / "MainTabsView.swift").read_text()
+        journal = (tabs[tabs.index("struct PracticeLog {"):tabs.index("    static func storageKey(for owner:")]
+                   + "    static func storageKey(for owner: String?) -> String? { owner }\n"
+                   + tabs[tabs.index("    static func erase(for owner:"):tabs.index("    func isClosed(")] + "}\n")
+        storage = (journal + record[record.index("extension ElderMemory {"):]).replace("UserDefaults", "TestDefaults")
         planner = (V13 / "OnboardingState.swift").read_text()
         start = planner.index("            let results = memory.takeRung(now: now")
         collect = planner[start:planner.index("            let words = DailyWordPlan.effective(", start)]
@@ -185,7 +222,8 @@ class ElderRevoke(unittest.TestCase):
             source = [V13 / x for x in ("Elder/ElderPath.swift", "Elder/ElderRelief.swift", "OnboardingConfig.swift")]
             build = subprocess.run(["swiftc", *source, main, "-o", exe], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-2200:])
-            for args, expected in [([], "ok"), (["restart"], "restart ok"), (["erase-restart"], "erased")]:
+            for args, expected in [([], "ok"), (["restart"], "restart ok"), (["erase-restart"], "erased"),
+                                   (["journal-restart"], "journal erased")]:
                 run = subprocess.run([exe, *args], cwd=tmp, capture_output=True, text=True)
                 self.assertEqual(run.returncode, 0, run.stderr[:900])
                 self.assertEqual(run.stdout.strip(), expected)

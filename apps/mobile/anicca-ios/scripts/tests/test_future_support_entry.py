@@ -40,12 +40,15 @@ class FutureSupportEntryTests(unittest.TestCase):
     def test_daily_practice_is_optional_editable_and_private(self):
         tabs = (V13 / "MainTabsView.swift").read_text()
         store = tabs[tabs.index("struct PracticeLog {"):tabs.index("struct PracticeView: View")]
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        erase = (record[record.index("    private final class Stops:"):record.index("    @discardableResult\n    static func setDelegation(")]
+                 + record[record.index("    static func finishPendingErase("):])
         probe = """
 import Foundation
 enum ChatClient { enum Owner { case guest(String), member(String) } }
 enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
-enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) {} }
-""" + store + """
+enum ElderMemory {
+""" + erase + store + """
 let suite = UUID().uuidString
 let defaults = UserDefaults(suiteName: suite)!
 defer { defaults.removePersistentDomain(forName: suite) }
