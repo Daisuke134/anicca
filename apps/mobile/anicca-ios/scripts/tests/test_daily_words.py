@@ -111,7 +111,6 @@ precondition(words.allSatisfy { $0.text == $0.ja })
         # Today's menu: a sermon's first line in the morning, a question about it in the evening.
         sermons = {key.split(".")[1] for key in rows if key.startswith("sermon.")}
         ids.update([f"sermon.{name}.1" for name in sermons] + [f"recall.{name}" for name in sermons])
-        ids.update(key for key in rows if key.startswith("ui.reply."))   # the silent answer to the bell's button
         for key in ids:
             row = rows.get("ui.push." + key) or rows[key]
             for locale in LOCALES:
@@ -120,7 +119,7 @@ precondition(words.allSatisfy { $0.text == $0.ja })
         for path in ("V13/OnboardingState.swift", "Onboarding/PaywallIntroSteps.swift"):
             source = (APP / "aniccaios" / path).read_text()
             for body in re.findall(r"content\.body = (.+)", source):
-                self.assertTrue("ElderScript.notice(" in body or body in ("word.text", "ElderScript.text(reply)"), body)
+                self.assertTrue("ElderScript.notice(" in body or body == "word.text", body)
         self.assertNotIn("ElderScript.lines[", (V13 / "OnboardingState.swift").read_text())
 
     def test_the_last_call_neither_hurries_nor_speaks_of_losing(self):

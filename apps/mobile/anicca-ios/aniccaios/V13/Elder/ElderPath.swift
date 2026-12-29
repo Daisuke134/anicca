@@ -801,8 +801,8 @@ struct ElderNotices: Equatable {
         return mine
     }
 
-    /// 次の合図までの秒。15〜35秒のどこか。夜は、間を長く。
-    static func wait(roll: Double, night: Bool = false) -> Double { (15 + 20 * roll) * (night ? 2 : 1) }
+    /// 次の合図までの秒。20〜60秒のどこか。夜は、間を長く。
+    static func wait(roll: Double, night: Bool = false) -> Double { (20 + 40 * roll) * (night ? 2 : 1) }
 
     /// それていた時のことを、どう聞くか。感じを聞く組、考えを聞く組、聞かない組をくらべる。
     static let groups = ["feel", "think", "none"]

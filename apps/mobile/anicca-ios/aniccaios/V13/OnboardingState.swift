@@ -440,12 +440,6 @@ enum ReminderPlanner {
         guard action == .noticed else { return }
         if ElderRecord.practice({ $0.aware = min(999, ($0.aware ?? 0) + 1) }) { ElderRecord.rememberMoment(own: false) }
         V13Analytics.practiced(.aware, by: "bell")
-        // アプリを開かない人にも、返事を音なしの知らせですぐ返す。
-        if let reply = ElderScript.reply(to: ElderScript.pushed(text)) {
-            let content = UNMutableNotificationContent()
-            content.body = ElderScript.text(reply)
-            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "v13.reply", content: content, trigger: nil))
-        }
         // 開かずに答える人の鐘が、二日で止まらないように作り直す。
         scheduleNextDays()
     }
