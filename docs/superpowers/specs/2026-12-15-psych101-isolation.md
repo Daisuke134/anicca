@@ -49,3 +49,23 @@ reference calculations and replay the fixed scores. This adds no new L3 cases.
    Retain its row interval for description. A pass requires valid predictions
    and positive lower bounds against every reference. Report version drift
    separately from the archived receipt. Never replace its scores.
+
+## Reproduce the archived history comparison
+
+Use the pinned source revision from the blind sequence scorer. Report archive
+agreement separately from the family comparison. Match training size, ordered
+miss hashes, all experiment counts, history score and last-choice score. The
+other historical references use different definitions and are excluded.
+A different fitted model must never silently stand in for the archived one.
+
+Run `bash models/manager/eval/replay_psych101_history.sh` on Apple Silicon with
+Clang, Python 3.12, Cython 3.1.6, NumPy 2.6.0, SciPy 1.18.1 and scikit-learn
+1.8.0. Compile only the tree criterion from the installed wheel in a temporary
+copy with floating-point contraction disabled, leaving the installation intact.
+Exit nonzero on disagreement. Use `on` for the sensitivity check. Report both
+outcomes. These development results cannot select a promotion setting.
+
+With identical inputs and seed, contraction off reproduces 310/500 and all
+190 archived misses. Contraction on matches the native wheel at 306/500.
+The paired lower bound against repeating the last visible choice changes from
++0.59 to −0.88 percentage points. Superiority is sensitive to this setting.
