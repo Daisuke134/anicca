@@ -51,4 +51,4 @@ for test_case in testFreshInstallOpensTheElderWithoutChat testFullOnboardingCent
   cleanup
   sim_id=""
 done
-printf 'PASS: first real chat reply and historical intake tap diagnostics. Evidence: %s\n' "$run_dir"
+printf 'PASS: first visit to the elder room without chat and historical intake tap diagnostics. Evidence: %s\n' "$run_dir"
