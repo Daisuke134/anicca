@@ -97,7 +97,8 @@ def test_none_and_measured_outcomes_export_without_invented_negatives(tmp_path):
     assert rows[0]['response'] == {}
     store.observe('person', key, 'app_opened', result['decision_point_at'] + 2)
     store.observe('person', key, 'saved', result['outcome_window_end'] + 1)
-    row = list(export_cases(path))[0]
+    assert list(export_cases(path, result['decision_point_at']))[0]['response'] == {}
+    row = list(export_cases(path, result['decision_point_at'] + 2))[0]
     assert row['response']['app_opened'] is True
     assert 'saved' not in row['response']
 
