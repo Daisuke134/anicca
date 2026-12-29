@@ -63,6 +63,7 @@ struct ElderRoomView: View {
         }) {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
                 guard kind != "bell" else { bellAfterMenu = true; return }
+                guard kind != "walk" else { act = .sit(walk); return }
                 let minutes = kind == "beat" || kind == "gong" ? 5 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
@@ -109,7 +110,7 @@ struct ElderRoomView: View {
     }
 
     private var homeLine: String {
-        if noticed { return "home.aware.done" }
+        if noticed { return (record.day.aware ?? 0) > 1 ? "bell.count" : "home.aware.done" }
         switch offer {
         case .sermon: return "home.morning"
         case .mirror: return "home.evening"
@@ -211,7 +212,7 @@ struct ElderRoomView: View {
         if opened != nil {
             main(ui("aware")) { notice() }
         } else if noticed {
-            main(ui("next")) { if celebrates { afterPractice() } else { noticed = false } }
+            main(ui("next")) { if celebrates || !dropped { afterPractice() } else { noticed = false } }
         } else {
             switch offer {
             case .sermon: main(ui("listen")) { act = sermon }
@@ -262,10 +263,10 @@ struct ElderRoomView: View {
             ElderTalk(ids: ElderScript.ids("hundred"), button: ui("next"), onDone: {
                 record.remember { $0.greetedHundred = true }
                 self.act = .vessels
-            }, joy: ElderJoy())
+            }, flows: true, joy: ElderJoy())
             .onAppear { ElderVoice.shared.bell() }
         case .vessels:
-            VesselsView(days: record.progress.practice.current, onDone: finish)
+            VesselsView(days: record.progress.practiceDays, onDone: finish)
         case .stay:
             ElderTalk(ids: ["offer.stay"], button: ui("next"), onDone: finish)
         case .joined:
@@ -374,17 +375,18 @@ struct ElderRoomView: View {
         hour = Calendar.current.component(.hour, from: Date())
     }
 
+    private static let droppedKey = "v13.elder.dropped"
+    /// 今日の一滴は、もう落ちた。
+    private var dropped: Bool { UserDefaults.standard.string(forKey: Self.droppedKey) == ElderRecord.dayKey() }
+
     private var celebrates: Bool {
         ElderPath.celebrates(record.memory, row: record.progress.practice.current, today: record.progress.practice.doneToday)
     }
 
     /// 修行のあとは水がめ。落ちるしずくは、その日の最初の一滴と、七日になった一滴だけ。
     private func afterPractice() {
-        let key = "v13.elder.dropped"
-        let today = ElderRecord.dayKey()
-        let practised = record.progress.practice.doneToday
-        let first = practised && UserDefaults.standard.string(forKey: key) != today
-        if first { UserDefaults.standard.set(today, forKey: key) }
+        let first = record.progress.practice.doneToday && !dropped
+        if first { UserDefaults.standard.set(ElderRecord.dayKey(), forKey: Self.droppedKey) }
         act = .jar(dropping: first || celebrates)
     }
 
@@ -540,7 +542,7 @@ struct ElderRoomView: View {
             openSevenDrops()
         } else if celebrates, memory.hardDay != ElderRecord.dayKey() {
             afterPractice() // 通知の「気づいた」で七日になった人は、開いた時に祝う
-        } else if record.progress.practice.current >= 100, !memory.greetedHundred {
+        } else if record.progress.practiceDays >= 100, !memory.greetedHundred {
             act = .hundred
         } else if day >= 2, memory.place == nil, memory.level != nil {
             act = .place
@@ -584,7 +586,7 @@ struct ElderTracker: View {
             tile("deed", L10n.t6(ko: "선행", ja: "善行", en: "Good", es: "Bien", fr: "Bien", de: "Gutes", ptBR: "Bem"),
                  (day.deeds ?? 0) > 0 ? "\(day.deeds ?? 0)" : nil)
             tile("precepts", L10n.t6(ko: "오계", ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Vorsätze", ptBR: "Preceitos"),
-                 day.precepts.isEmpty ? nil : "\(kept)/5")
+                 day.precepts.count < ElderPath.precepts.count ? nil : "\(kept)/5")
         }
     }
 
@@ -740,15 +742,25 @@ private struct VesselsView: View {
     let days: Int
     let onDone: () -> Void
 
+    private var title: String {
+        L10n.t6(ko: "수행한 날, 모두 \(days)일", ja: "修行した日、合計\(days)日", en: "\(days) days of practice in all", es: "\(days) días de práctica en total",
+                fr: "\(days) jours de pratique en tout", de: "Insgesamt \(days) Tage geübt", ptBR: "\(days) dias de prática no total")
+    }
+    private var walkOn: String {
+        L10n.t6(ko: "내일도 걷기", ja: "明日も歩く", en: "Walk on tomorrow", es: "Mañana, seguir andando",
+                fr: "Continuer demain", de: "Morgen weitergehen", ptBR: "Seguir amanhã")
+    }
+
     var body: some View {
-        ElderPanel(title: ui("vessels"), text: ElderScript.text("hundred.sea")) {
+        ElderPanel(title: title, text: ElderScript.text("hundred.sea")) {
             ForEach(Array(["7", "100", "300", "1000", ui("nocount")].enumerated()), id: \.offset) { index, size in
                 let here = index == ElderPath.vessel(days: days)
                 ElderCard(title: ui("v.\(index + 1)"), detail: (Int(size).map(dayCount) ?? size) + (here ? "  " + ui("here") : ""), lit: here)
             }
         } footer: {
-            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+            Button(walkOn, action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
         }
+        .overlay { ElderJoy() }
         .task { ElderVoice.shared.say("hundred.sea") }
     }
 }
@@ -893,7 +905,7 @@ private struct RenewView: View {
                     ElderCard(title: ui("d.tenmin"), detail: "\(record.progress.totalMinutes ?? 0)")
                 }
             } footer: {
-                Button(ui("goon")) { answer(true) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-renew-on")
+                Button(ui("next")) { answer(true) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-renew-on")
                 Button(ui("renew.stop")) { answer(false) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-renew-stop")
             }
             .task { ElderVoice.shared.say(line) }

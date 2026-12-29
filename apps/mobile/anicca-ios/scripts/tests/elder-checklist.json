@@ -481,5 +481,54 @@
   "file": "",
   "proof": "",
   "picture": ""
+ },
+ {
+  "scene": "水がめ",
+  "what": "ホームで「いま、気づいた」を押した日も、最初の一滴が水がめに落ちる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "if celebrates || !dropped { afterPractice() }",
+  "picture": ""
+ },
+ {
+  "scene": "歩く",
+  "what": "メニューから、いつでも歩く瞑想を始められる",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"walk\")",
+  "picture": ""
+ },
+ {
+  "scene": "気づきの鐘",
+  "what": "2回目から「帰ってきた数だけ、強くなる」と言う",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "\"bell.count\"",
+  "picture": ""
+ },
+ {
+  "scene": "その先",
+  "what": "つづいた日ではなく、修行した日の合計が百日で始まる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "progress.practiceDays >= 100",
+  "picture": ""
+ },
+ {
+  "scene": "その先",
+  "what": "器の表の題は「修行した日、合計○日」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "修行した日、合計",
+  "picture": ""
+ },
+ {
+  "scene": "その先",
+  "what": "器の表のボタンは「明日も歩く」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "Button(walkOn, action: onDone)",
+  "picture": ""
+ },
+ {
+  "scene": "五戒",
+  "what": "上の数は、五問を終えるまで変わらない",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "day.precepts.count < ElderPath.precepts.count ? nil",
+  "picture": ""
  }
 ]

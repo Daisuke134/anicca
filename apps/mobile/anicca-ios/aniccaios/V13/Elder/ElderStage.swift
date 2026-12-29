@@ -391,6 +391,7 @@ struct ElderSteps: View {
                         .overlay {
                             if step == next { Circle().strokeBorder(ElderInk.lamp, lineWidth: AstryxTokens.size.selectedBorderWidth) }
                         }
+                        .modifier(ElderPop(value: lit))
                 } else {
                     Capsule().fill(lit ? ElderInk.lamp : ElderInk.words.opacity(0.3)).frame(height: AstryxTokens.space.s2)
                 }

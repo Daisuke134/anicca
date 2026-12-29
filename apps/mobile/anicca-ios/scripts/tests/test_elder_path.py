@@ -1376,7 +1376,7 @@ class ElderPathTests(unittest.TestCase):
         after = room.split("private func afterPractice()", 1)[1].split("\n    }", 1)[0]
         self.assertIn("dropping: first || celebrates", after)
         # Noticing never opens the jar by itself: the next button does, and so does coming back after a tap on the bell.
-        self.assertIn("if celebrates { afterPractice() } else { noticed = false }", room)
+        self.assertIn("if celebrates || !dropped { afterPractice() } else { noticed = false }", room)
         arrive = room.split("private func arrive(", 1)[1]
         self.assertIn("} else if celebrates, memory.hardDay != ElderRecord.dayKey() {\n            afterPractice()", arrive)
 

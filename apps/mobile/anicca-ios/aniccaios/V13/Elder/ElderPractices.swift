@@ -25,8 +25,8 @@ struct ElderSitView: View {
     private var scene: ElderScene { plan.kind == "walk" ? .outdoors : .now }
     private var goesOn: Bool { !early && onMore != nil }
     private var endLine: String {
-        if early { return "sit.early" }
         if plan.kind == "walk" { return "walk.end" }
+        if early { return "sit.early" }
         return goesOn && plan.minutes == 5 ? "sit.more" : "sit.end"
     }
 
@@ -170,7 +170,7 @@ struct ElderMirrorView: View {
             .id(reply)
         } else {
             let id = "mirror.\(name).ask"
-            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : ui("s." + name), steps: index) {
+            ElderStage(face: "happy", text: ElderScript.text(id), note: name == "cloud" ? ui("medicine") : nil, steps: index) {
                 HStack(spacing: AstryxTokens.space.s2) {
                     Button(ui("kept")) { answer(kept: true) }
                         .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-mirror-kept")
