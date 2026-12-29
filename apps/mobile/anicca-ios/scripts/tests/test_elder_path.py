@@ -1434,7 +1434,7 @@ class ElderPathTests(unittest.TestCase):
                 if path.name == "OneTapBellView.swift":
                     self.assertEqual(call, '.aware, by: "self"')
                 else:
-                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind", "kind, early: early"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))

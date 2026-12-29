@@ -75,8 +75,9 @@ struct ElderSitView: View {
                                 .accessibilityIdentifier("elder-sit-pause")
                             Button(ui("stop")) {
                                 // 「やめるまで」の人には、やめた時が終わり。
-                                early = !open || sitting.elapsed < 30
-                                count(sitting.stop())
+                                let stopped = !open || sitting.elapsed < 30
+                                early = stopped
+                                count(sitting.stop(), early: stopped)
                                 ElderVoice.shared.bell()
                             }
                             .accessibilityIdentifier("elder-sit-stop")
@@ -88,11 +89,15 @@ struct ElderSitView: View {
         }
         .task { await sitting.begin() }
         .onChange(of: sitting.phase) { phase in
-            if phase == .finished, !early { count(Int(sitting.elapsed)) }
+            if phase == .finished, !early { count(Int(sitting.elapsed), early: false) }
         }
         .onDisappear {
-            if sitting.phase == .running { count(sitting.stop()) }
-            else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
+            if sitting.phase == .running {
+                let seconds = sitting.stop()
+                early = !open || seconds < 30
+                count(seconds, early: early)
+            }
+            else if sitting.phase == .finished, !early { count(Int(sitting.elapsed), early: false) }
             ElderVoice.shared.hush()
         }
     }
@@ -102,12 +107,12 @@ struct ElderSitView: View {
         return String(format: "%d:%02d", left / 60, left % 60)
     }
 
-    private func count(_ seconds: Int) {
+    private func count(_ seconds: Int, early stoppedEarly: Bool) {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
         let minutes = record.sat(seconds: seconds)
-        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start) }
+        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: stoppedEarly) }
     }
 }
 
