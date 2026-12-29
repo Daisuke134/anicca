@@ -89,7 +89,7 @@ struct ElderRoomView: View {
                 guard kind != "bedtime" else { act = .bedtime; return }
                 guard kind != "heard" else { act = .heard; return }
                 guard kind != "kind" else { act = .length(kindness); return }
-                let minutes = ["beat", "gong", "stroll"].contains(kind) ? 2 : 0
+                let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
         }
@@ -746,7 +746,7 @@ struct ElderRoomView: View {
             case "bell": showBell = true
             case "stand", "notice", "stroll": act = .sit(.init(kind: scene, minutes: 2, full: 2))
             case "fit": act = .sit(.init(kind: scene, minutes: 0, full: 0, chosen: true))
-            case "beat", "gong": act = .sit(.init(kind: scene, minutes: 2, full: 2))
+            case "beat", "gong": act = .sit(.init(kind: scene, minutes: 5, full: 5))
             case "told": act = .told(.shown)
             case "broken", "mend", "rest": act = .jar(dropping: false)
             case "seven": act = .jar(dropping: true)

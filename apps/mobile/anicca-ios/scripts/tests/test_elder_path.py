@@ -360,10 +360,10 @@ for preset in [0, 2] {
     check(continued.previous == 120 && continued.seconds + Double(continued.previous) == long.seconds, "keep elapsed time once")
     check(!continued.canContinue(saved: 120) && continued.label == "until_stop", "no second continuation")
 }
-let soundWork = ElderPath.Sit(kind: "beat", minutes: 2, full: 2).workLength(pick: nil, wentOn: false)
-check(soundWork.seconds == 120 && !soundWork.canContinue(saved: 60) && soundWork.canContinue(saved: 120), "two finished minutes of sound can go on")
-let soundOn = ElderPath.Sit(kind: "gong", minutes: 2, full: 2).workLength(pick: 0, wentOn: true)
-check(soundOn.seconds == 10680 && soundOn.previous == 120 && !soundOn.canContinue(saved: 120), "sound goes on for up to three hours")
+let soundWork = ElderPath.Sit(kind: "beat", minutes: 5, full: 5).workLength(pick: nil, wentOn: false)
+check(soundWork.seconds == 300 && !soundWork.canContinue(saved: 120) && soundWork.canContinue(saved: 300), "five finished minutes of sound can go on")
+let soundOn = ElderPath.Sit(kind: "gong", minutes: 5, full: 5).workLength(pick: 0, wentOn: true)
+check(soundOn.seconds == 10500 && soundOn.previous == 300 && !soundOn.canContinue(saved: 300), "sound goes on for up to three hours")
 let longBeats = ElderBeats(spacing: .jitter, seed: 7)
 let manyBeats = longBeats.count(total: 10800)
 check(manyBeats > 1500 && manyBeats < 4096, "three hours of sounds")
@@ -378,7 +378,7 @@ check((11..<18).map { handed($0) } == ["beat", "breath", "breath", "breath", "st
 check(handed(18) == "breath" && handed(25) == "beat", "the sounding work comes every other Sunday")
 check((4..<32).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
 check((4..<32).allSatisfy { handed($0, sound: false) != "beat" }, "without sound no sounding work")
-check(ElderPath.variety(plain, days: 11, weekday: 1, hour: 9, sound: true, hard: false).minutes == 2, "two minutes with the sound")
+check(ElderPath.variety(plain, days: 11, weekday: 1, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
 check((1...7).filter { ElderPath.bites(weekday: $0) } == [3], "Tuesday is the first bite")
 // What one has kept at is shown more often: three times a week, never two days running.
 for (kept, shown) in [("notice", "notice"), ("stand", "stand"), ("walk", "stroll"), ("beat", "beat")] {

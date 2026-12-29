@@ -1659,13 +1659,13 @@
   "id": "walk.end",
   "face": "laughing",
   "ref": "",
-  "ja": "歩いて、帰ってきたね。足のうらは、いつでも、いまにある。",
-  "en": "You walked, and you came back. The soles of your feet are always in the now.",
-  "es": "Caminaste, y volviste. Las plantas de tus pies siempre están en el ahora.",
-  "fr": "Tu as marché, et tu es de retour. La plante de tes pieds est toujours dans l’instant.",
-  "de": "Du bist gegangen und zurückgekommen. Deine Fußsohlen sind immer im Jetzt.",
-  "pt-BR": "Você caminhou, e voltou. As solas dos seus pés estão sempre no agora.",
-  "ko": "걸어서, 돌아왔구나. 발바닥은 언제나 지금에 있단다."
+  "ja": "着いたね。歩いた一歩ずつに、あなたはいた。",
+  "en": "You have arrived. You were there, in each step.",
+  "es": "Has llegado. En cada paso, ahí estabas.",
+  "fr": "Voilà l’arrivée. À chaque pas, tu étais là.",
+  "de": "Du bist angekommen. In jedem Schritt warst du da.",
+  "pt-BR": "Você chegou. Em cada passo, você esteve ali.",
+  "ko": "도착했구나. 걸어온 한 걸음 한 걸음에, 네가 있었단다."
  },
  {
   "id": "sit.length",
