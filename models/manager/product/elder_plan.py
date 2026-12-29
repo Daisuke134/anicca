@@ -1,8 +1,8 @@
-"""One person's day from the elder: when to ring and with which words, one sermon, one sitting.
+"""The elder plans a day of practice or selects seven recorded sermons for a week.
 
 The elder chooses a card and adapts it to the person. The model only gets our practice notes made from the
 Pali sources below. Never send a translator's text. The app shows the canonical reference from the card.
-Nothing the person wrote is sent, only the codes in clean_known. On a hard day the phone's
+Nothing the person wrote is sent, only validated codes and counts. On a hard day the phone's
 own fixed words are used, not a model. When anything here fails, the phone keeps its rules.
 A new or cached plan must still respect today's unanswered times and previously heard teachings.
 A person gets at most one plan per local day. The shared limit counts reservations by UTC day,
@@ -13,10 +13,14 @@ import json
 import re
 import sqlite3
 import time
+import urllib.error
 import urllib.request
 import uuid
-from contextlib import closing
+from contextlib import closing, contextmanager
+from datetime import date, timedelta
+from pathlib import Path
 
+from .elder_week import week_prompt, week_reply
 from .interventions import ELDER_ANSWER_RULES
 
 # Original summaries, not quotations. Source numbers below refer to the Pali text at
@@ -49,7 +53,8 @@ TEACHINGS = {
     'mother': ('Snp 1.8', 'Picture the care of a mother guarding her only child with her life. Cultivate a kindness that extends out in every direction to all living beings.'),
 }
 LANGUAGES = {'ja': ('Japanese, gentle spoken Japanese in easy words', 40), 'en': ('English', 90), 'es': ('Spanish', 90),
-             'fr': ('French', 90), 'de': ('German', 90), 'pt-BR': ('Brazilian Portuguese', 90)}
+             'fr': ('French', 90), 'de': ('German', 90), 'pt-BR': ('Brazilian Portuguese', 90),
+             'ko': ('Korean, in simple, warm, respectful everyday language', 40)}
 CODES = {
     'worry': {'work', 'words', 'future', 'blame', 'sleep', 'none', None},
     'level': {'never', 'sometimes', 'daily', None},
@@ -61,6 +66,7 @@ PRACTICES = SITS | {'deed', 'sermon', 'precepts', 'stand', 'beat', 'notice', 'fi
 # Medicine, treatment, "must", blame. A plan with one of these is refused whatever the rest says.
 REFUSED = re.compile(r'薬|治療|診断|病気|治る|治り|べきだ|べきです|なければならない|サボ|怠け|\b(medication|medicine|therapy|diagnos\w+|cure[sd]?|'
                      r'you must|you should|lazy|medicament\w+|Medikament\w*|remédio\w*|médicament\w*)\b|https?:|[<>{}`]', re.I)
+KO_REFUSED = re.compile(r'약(?:을|이|은|도|만|까지|부터|으로|\s|$)|약물|처방|복용|치료|진단|게으|게을|(?:네|당신)\s*탓|반드시|해야\s*(?:해|합|한|돼|됩|된)')
 
 
 def clean_known(body):
@@ -150,7 +156,13 @@ def check(plan, known):
             wrong.append('sermon: 4 to 6 short sentences')
         if plan['sit']['kind'] not in SITS or type(plan['sit']['minutes']) is not int or not 1 <= plan['sit']['minutes'] <= 45:
             wrong.append('sit: a listed kind, 1 to 45 minutes')
-        words = ' '.join([b['text'] for b in plan['bells']] + plan['sermon'])
+        lines = [b['text'] for b in plan['bells']] + plan['sermon']
+        words = ' '.join(lines)
+        if known['language'] == 'ko':
+            if any(not re.search('[가-힣]', line) for line in lines):
+                wrong.append('write every line in Korean')
+            if KO_REFUSED.search(words):
+                wrong.append('avoid treatment instructions, blame and pressure in Korean')
         if found := REFUSED.search(words):
             wrong.append(f'the words may not say "{found[0]}"')
         if known['language'] == 'ja' and not re.search('[\u3040-\u30ff]', words):
@@ -190,17 +202,44 @@ class ElderPlanner:
 
 # Best value of ten heads in the blind comparison of 2026-12-28 (anicca-ops team/growth/elder-agent).
 DEFAULT_MODEL = 'anthropic/claude-sonnet-5.6'
+OPENROUTER = 'https://openrouter.ai/api/v1'
 
 
-def chat_model(base_url, model, api_key, timeout=25):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, msg, headers, fp)
+
+
+def chat_model(base_url, model, api_key, timeout=25, *, elder=False):
     """ask() for any OpenAI-compatible endpoint."""
+    send = urllib.request.build_opener(_NoRedirect).open if elder else urllib.request.urlopen
+
     def ask(text):
+        body = dict(model=model, messages=[dict(role='user', content=text)], max_tokens=2000)
+        if elder:
+            body['provider'] = dict(only=['anthropic'], allow_fallbacks=False)
         request = urllib.request.Request(base_url.rstrip('/') + '/chat/completions', headers={
             'Content-Type': 'application/json', 'Authorization': 'Bearer ' + api_key},
-            data=json.dumps(dict(model=model, messages=[dict(role='user', content=text)], max_tokens=2000)).encode())
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+            data=json.dumps(body).encode())
+        with send(request, timeout=timeout) as response:
             return json.load(response)['choices'][0]['message']['content'] or ''
     return ask
+
+
+class PlanRefused(ValueError):
+    """Only the fixed step may enter the server log."""
+
+    def __init__(self, step, reason):
+        super().__init__(reason)
+        self.step = step
+
+
+@contextmanager
+def _plan_step(step):
+    try:
+        yield
+    except (ValueError, KeyError, TypeError) as error:
+        raise PlanRefused(step, str(error)) from error
 
 
 class ElderDays:
@@ -219,38 +258,85 @@ class ElderDays:
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
 
-    def __call__(self, owner, body):
-        known = clean_known(body)
-        if known['hard']:
-            raise ValueError('a hard day is kept on the phone')
+    def __call__(self, owner, body, *, require_active=None):
         with closing(self.connect()) as db, db:
             db.execute('BEGIN IMMEDIATE')
+            # Account erasure marks the owner before removing their plan.
+            # Check under the plan writer lock so a late POST cannot recreate it.
+            if require_active is not None:
+                require_active()
+            weekly = isinstance(body, dict) and 'week' in body
+            with _plan_step('request'):
+                if weekly:
+                    question = week_prompt(body)
+                else:
+                    known = clean_known(body)
+                    if known['hard']:
+                        raise ValueError('a hard day is kept on the phone')
             now = self.clock()
-            day = int((now + body.get('utc_offset', 0) * 60) // 86400)
+            offset = body.get('utc_offset', 0)
+            day = int((now + offset * 60) // 86400)
             utc_day = int(now // 86400)
-            row = db.execute('SELECT plan FROM plans WHERE owner = ? AND day = ?', (owner, day)).fetchone()
-            if row and row[0] and not row[0].startswith('pending:'):
-                plan = json.loads(row[0])
-                # Stored bells use minutes. Reapply the same checks as new proposals, without paying twice.
-                bells = [dict(time=clock(b['minute']), text=b['text']) for b in plan['bells']]
-                if check({**plan, 'bells': bells}, known):
-                    raise ValueError('stored plan no longer fits')
-                return plan
+            if weekly:
+                start = (date(1970, 1, 1) + timedelta(days=day)).isoformat()
+                language = body['language']
+            # A week holds the slot until both the original and current local calendars have advanced.
+            week = db.execute("SELECT day, plan FROM plans WHERE owner = ? AND plan GLOB 'week:*' "
+                              "ORDER BY day DESC LIMIT 1", (owner,)).fetchone()
+            with _plan_step('stored'):
+                if week:
+                    first, stored = week
+                    _, original_offset, locale, answer = stored.split(':', 3)
+                    original_day = int((now + int(original_offset) * 60) // 86400)
+                    if min(day, original_day) < first + 7:
+                        if (weekly and day == original_day == first and language == locale
+                                and not answer.startswith('pending:')):
+                            return week_reply(answer, start=start, language=language)
+                        raise OSError('week already reserved')
+            if weekly:
+                # Daily reservations lack an offset. Wait until their date ends even at UTC-14.
+                earliest_day = int((now - 840 * 60) // 86400)
+                row = db.execute("SELECT 1 FROM plans WHERE owner = ? AND day >= ? "
+                                 "AND (plan IS NULL OR plan NOT GLOB 'week:*') LIMIT 1",
+                                 (owner, earliest_day)).fetchone()
+            else:
+                row = db.execute('SELECT plan FROM plans WHERE owner = ? AND day = ?', (owner, day)).fetchone()
+            if not weekly and row and row[0] and not row[0].startswith('pending:'):
+                with _plan_step('stored'):
+                    plan = json.loads(row[0])
+                    # Stored bells use minutes. Reapply the same checks as new proposals, without paying twice.
+                    bells = [dict(time=clock(b['minute']), text=b['text']) for b in plan['bells']]
+                    if check({**plan, 'bells': bells}, known):
+                        raise ValueError('stored plan no longer fits')
+                    return plan
             usage = db.execute('SELECT used FROM daily_usage WHERE utc_day = ?', (utc_day,)).fetchone()
             if row or (usage[0] if usage else 0) >= self.daily_limit:
                 raise OSError('no more plans today')
             # The place is taken before the model is asked: a retry or a failure cannot spend twice.
-            reservation = 'pending:' + uuid.uuid4().hex
+            prefix = f'week:{offset}:{language}:' if weekly else ''
+            reservation = prefix + 'pending:' + uuid.uuid4().hex
             db.execute('INSERT INTO plans VALUES (?, ?, ?)', (owner, day, reservation))
             db.execute('INSERT INTO daily_usage VALUES (?, 1) ON CONFLICT(utc_day) DO UPDATE SET used = used + 1',
                        (utc_day,))
-        plan = self.planner(body)
+        with _plan_step('generation'):
+            if weekly:
+                plan = week_reply(self.planner.ask(question), start=start, language=language)
+                stored = prefix + json.dumps({'sermons': plan['sermons']})
+            else:
+                plan = self.planner(body)
+                stored = json.dumps(plan, ensure_ascii=False)
         with closing(self.connect()) as db, db:
+            if weekly:
+                db.execute('BEGIN IMMEDIATE')
+                if require_active is not None:
+                    require_active()
+                if int((self.clock() + offset * 60) // 86400) != day:
+                    raise PlanRefused('local_day', 'local day changed')
             # Erasure can be followed by a new reservation for the same person and day.
             saved = db.execute('UPDATE plans SET plan = ? WHERE owner = ? AND day = ? AND plan = ?',
-                               (json.dumps(plan, ensure_ascii=False), owner, day, reservation))
+                               (stored, owner, day, reservation))
             if saved.rowcount != 1:
-                raise ValueError('reservation no longer active')
+                raise PlanRefused('reservation', 'reservation no longer active')
             db.execute('DELETE FROM plans WHERE day < ?', (day - 30,))
         return plan
 
@@ -259,10 +345,22 @@ class ElderDays:
             db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
 
 
+def erase_plan(elder, store_path, owner):
+    if elder is not None:
+        elder.delete(owner)
+        return
+    # The planner can be off after a restart. Never create a replacement store.
+    path = Path(str(store_path) + '.elder.sqlite').absolute()
+    if path.exists():
+        with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True)) as db, db:
+            db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
+
+
 def from_env(env, path, key):
     """MANAGER_ELDER_MODEL=off turns the elder's head off. A day costs at most MANAGER_ELDER_DAILY_LIMIT plans of two calls each."""
     model = env.get('MANAGER_ELDER_MODEL', DEFAULT_MODEL)
-    if model == 'off' or not key:
+    base_url = env.get('MANAGER_LLM_BASE_URL', OPENROUTER)
+    if not key or model != DEFAULT_MODEL or base_url not in (OPENROUTER, OPENROUTER + '/'):
         return None
-    ask = chat_model(env.get('MANAGER_LLM_BASE_URL', 'https://openrouter.ai/api/v1'), model, key)
+    ask = chat_model(OPENROUTER, model, key, elder=True)
     return ElderDays(path, ElderPlanner(ask, model), int(env.get('MANAGER_ELDER_DAILY_LIMIT', '10')))

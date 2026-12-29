@@ -20,6 +20,12 @@ class Measurement(unittest.TestCase):
         flush = MANAGER.split("private func flushLaunchEvents()")[1].split("Mixpanel.mainInstance().track")[0]
         self.assertIn('if event == .elderMilestone, store["app_environment"] as? String == "unknown" { continue }', flush)
 
+    def test_work_and_scene_measurements_wait_for_the_store(self):
+        launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("private func flushLaunchEvents")[0]
+        cases = launch.split("switch event")[1].split("return true")[0]
+        for event in ("elderScene", "elderWork", "elderLastCall", "elderLastCallDrawn"):
+            self.assertRegex(cases, rf"\.{event}\b")
+
     def test_milestone_uses_saved_progress_and_only_the_milestone_name(self):
         self.assertIn('case elderMilestone = "elder_milestone"', MANAGER)
         launch = MANAGER.split("private static func isLaunchMeasurement")[1].split("default:")[0]
@@ -165,12 +171,25 @@ class Measurement(unittest.TestCase):
         self.assertEqual(set(re.findall(r'"(\w+)":', lot)), {"lot", "sent", "chance"})
         self.assertIn('case elderBellDrawn = "elder_bell_drawn"', MANAGER)
 
+    def test_last_call_records_the_line_the_chance_and_practice(self):
+        self.assertIn('case elderLastCall = "elder_last_call"', MANAGER)
+        self.assertIn('case elderLastCallDrawn = "elder_last_call_drawn"', MANAGER)
+        drawn = V13.split("static func lastCallDrawn(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', drawn)), {"flow", "kind", "text", "minute", "why"})
+        self.assertIn("lot(call.lot)", drawn)
+        outcome = V13.split("static func lastCall(")[1].split("\n    }")[0]
+        self.assertEqual(set(re.findall(r'"(\w+)":', outcome)), {"flow", "kind", "text", "minute", "why", "practised"})
+        self.assertIn("lot(call.lot)", outcome)
+        plan = (APP / "V13/OnboardingState.swift").read_text()
+        for call in ("memory.takeLastCalls(", "memory.lastCallDraw(", "V13Analytics.lastCallDrawn(", "V13Analytics.lastCall("):
+            self.assertIn(call, plan)
+
     def test_a_work_sends_only_counts_and_how_it_was_called(self):
         self.assertIn('case elderWork = "elder_work"', MANAGER)
         payload = V13.split("static func worked(")[1].split("\n    }")[0]
         self.assertEqual(set(re.findall(r'"(\w+)":', payload)), {"flow", "kind", "seconds"})
         works = (APP / "V13/Elder/ElderWorks.swift").read_text()
-        self.assertEqual(set(re.findall(r'"(\w+)":', works)), {"own", "called", "passed", "ear", "returns", "open", "went_on", "timing", "sign", "now", "late", "missed", "usual_ms", "sway_ms", "speeds_ms", "gongs", "chosen", "wait_first", "wait_last", "asked", "gong_beats"})
+        self.assertEqual(set(re.findall(r'"(\w+)":', works)), {"own", "called", "passed", "ear", "returns", "open", "timing", "sign", "now", "late", "missed", "usual_ms", "sway_ms", "speeds_ms", "gongs", "chosen", "wait_first", "wait_last", "asked", "gong_beats", "length", "went_on", "spacing"})
 
     def test_sharing_counts_the_tap_and_the_screen_only(self):
         """iOS does not say where a picture went, so nothing may claim it was sent."""

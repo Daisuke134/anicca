@@ -130,13 +130,43 @@ and cannot establish causation or sustained benefit.
 
 ## The elder's plan (`POST /manager/elder-plan`)
 
-An existing LLM plans one person's day: when to ring and with which words, one sermon, one sitting (`elder_plan.py`).
+For a daily request, an existing LLM plans one person's day, including when to ring and with which words, one sermon, one sitting (`elder_plan.py`).
 The phone sends codes and numbers only (`clean_known`); free text is refused. The sermon must be one of the cards in
 `TEACHINGS`, and its source comes from the card. A plan that breaks a rule is asked for once more, then refused, and
 the phone keeps its own rules. Hard days never reach the model.
+After account deletion, another request for that subject returns HTTP 410 before the planner is called.
+The deletion check also runs inside the transaction that admits a daily or weekly plan, before it can reserve
+a model call. If a request is interrupted before reservation and deletion finishes first, do not
+recreate that day's plan. Remove saved plans even when the model is switched off. Deletion does
+not refund model usage.
 
-On with the model in `DEFAULT_MODEL`; `MANAGER_ELDER_MODEL` picks another, `off` stops it. It uses `MANAGER_LLM_BASE_URL` and that endpoint's key. One plan a person a
-day; `MANAGER_ELDER_DAILY_LIMIT` (10) for everybody together. The comparison that chose the model is in
+For HTTP 422, return only `no plan`. Count each refusal once in the server log as
+`manager_elder_plan status=422 kind=<daily|weekly|unknown> stage=<step>`. Use only fixed labels for
+the request, stored answer, generation, local date change, lost reservation or an unclassified step
+(`request`, `stored`, `generation`, `local_day`, `reservation`, `other`). Never log a subject,
+request field value, answer, error text or identifier. These are counts of requests, not people.
+Keep authentication, erasure, quota, retry and fallback behavior unchanged.
+
+With `week`, validate the seven previous days with [the weekly contract](../../../docs/superpowers/specs/elder-week.md).
+One call selects seven distinct recorded sermon IDs. The phone controls reminders and meditation length.
+Use the same subject, erasure check, reservation table and daily UTC quota. Accept a cached weekly
+answer only on its first local day, in the same language. Even after failure, neither a weekly nor a
+daily request can buy another plan during that week. Changing the offset cannot shorten the original
+seven local days. A daily reservation takes precedence
+until its local date has ended in every supported offset because daily rows omit the original offset.
+While the phone waits, it keeps its own selections. Do not send dates,
+identifiers, diary text or individual precept answers to the model.
+
+For Korean (`ko`), use Korean text for each bell and sermon line. Check for Hangul on every line and
+reject medical instructions, blame and pressure covered by the Korean wording rules. The app keeps its
+local plan when generation fails. This setting supplies text only.
+
+Both plans use only `DEFAULT_MODEL` via OpenRouter with Anthropic as the only provider.
+Fallbacks and redirects are disabled. The planner stays off when the key is missing,
+`MANAGER_ELDER_MODEL` differs from `DEFAULT_MODEL` (including `off`), or
+`MANAGER_LLM_BASE_URL` differs from `https://openrouter.ai/api/v1` (one trailing slash is allowed).
+At most one daily reservation per person per local
+day or one per week for a weekly request, subject to `MANAGER_ELDER_DAILY_LIMIT` (10) for everybody together. The comparison that chose the model is in
 anicca-ops `team/growth/elder-agent/`.
 
     python3 -m pytest models/manager/product/tests/test_elder_plan.py

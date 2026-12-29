@@ -370,6 +370,9 @@ final class OfflineScreensTests: XCTestCase {
         reveal(element("v13-daily-close"))
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
+        reveal(element("v13-menu-write-review"))
+        XCTAssertTrue(element("v13-menu-write-review").exists, "The App Store review link is missing from the menu.")
+        shot("42-write-review")
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
@@ -412,26 +415,19 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
         tap("elder-close")
 
-        // The noticing work starts from the menu at any time.
+        // The noticing work starts from the menu at any time: two minutes, or until I stop.
         tap("elder-menu")
         reveal(element("v13-menu-notice"))
         tap("v13-menu-notice")
-        XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
-        // Until I stop: it runs with no end set, and a short one does not offer to go on.
-        tap("elder-work-open")
-        XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work without an end did not start.")
+        XCTAssertTrue(element("elder-work-two").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
+        XCTAssertTrue(element("elder-work-until").exists, "The noticing work cannot be kept going until I stop.")
+        tap("elder-work-until")
+        XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "Until I stop did not start.")
         tap("elder-work-stop")
-        // The question about drifting comes only after a tap, so the ending is next.
-        XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work without an end has no ending.")
-        XCTAssertFalse(element("elder-work-go-on").exists, "Going on was offered after a work that already had no end.")
+        XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "A manual stop needs an ending.")
+        XCTAssertFalse(element("elder-work-stay").exists, "An open exercise can't offer an extension.")
         tap("elder-work-done")
-        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The work did not lead home.")
-        tap("elder-menu")
-        reveal(element("v13-menu-notice"))
-        tap("v13-menu-notice")
-        XCTAssertTrue(element("elder-work-begin").waitForExistence(timeout: 10), "The menu did not open the noticing work again.")
-        tap("elder-work-later")
-        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Finishing the menu exercise did not lead home.")
 
         // The bell to strike by hand opens after the menu has closed. The first strike of a day offers one minute.
         tap("elder-menu")
@@ -473,7 +469,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-begin"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-begin"), ("84-gong", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -493,7 +489,7 @@ final class OfflineScreensTests: XCTestCase {
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
-                tap("elder-work-begin")
+                tap(scene == "notice" ? "elder-work-two" : "elder-work-begin")
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
                 RunLoop.current.run(until: Date().addingTimeInterval(3))
                 tap("elder-work-tap")
@@ -504,6 +500,9 @@ final class OfflineScreensTests: XCTestCase {
                     tap("elder-drift-foggy")
                 }
                 XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
+                if scene == "notice" {
+                    XCTAssertFalse(element("elder-work-stay").exists, "An early stop is not two minutes.")
+                }
                 shot(end)
             }
             if scene == "seven" {
@@ -529,7 +528,7 @@ final class OfflineScreensTests: XCTestCase {
             if scene == "times" {
                 XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
                 tap("elder-times-later")
-                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Saying not now did not lead home.")
+                XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Finishing the menu exercise did not lead home.")
             }
             if scene == "reliefskip" {
                 tap("elder-relief-skip")
@@ -595,20 +594,26 @@ final class OfflineScreensTests: XCTestCase {
         tap("paywall-entry-continue")
         tap("paywall-compare-continue")
         let limit = Date().addingTimeInterval(60)
-        while !element("paywall-plan-annual").exists, Date() < limit {
+        while !element("paywall-plan-annual").exists, !element("paywall-load-retry").exists, Date() < limit {
             // The day-by-day page stands in between only when the store says the trial is still open.
             // That page promises a notice, so it asks iOS for notifications. The gate never grants them.
             let refuse = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Don’t Allow", "Don't Allow", "許可しない"] as NSArray)).firstMatch
             if refuse.exists { refuse.tap() } else if element("paywall-reminder-continue").exists { tap("paywall-reminder-continue") }
             RunLoop.current.run(until: Date().addingTimeInterval(1))
         }
-        XCTAssertTrue(element("paywall-plan-annual").exists, "The yearly plan did not load.")
-        XCTAssertTrue(element("paywall-plan-monthly").exists, "The monthly plan is missing.")
-        for gone in ["paywall-plan-weekly", "paywall-plan-lifetime"] {
-            XCTAssertFalse(element(gone).exists, "A plan that is not for sale is shown: \(gone)")
+        // The walk is built without the store key, so that it can reach no real server: its plans never load.
+        // What must hold there is that the page says so, offers to try again and can still be left without paying.
+        if element("paywall-load-retry").exists {
+            XCTAssertTrue(element("paywall-load-failed").exists, "The page does not say that the plans did not load.")
+        } else {
+            XCTAssertTrue(element("paywall-plan-annual").exists, "The yearly plan did not load.")
+            XCTAssertTrue(element("paywall-plan-monthly").exists, "The monthly plan is missing.")
+            for gone in ["paywall-plan-weekly", "paywall-plan-lifetime"] {
+                XCTAssertFalse(element(gone).exists, "A plan that is not for sale is shown: \(gone)")
+            }
+            XCTAssertTrue(element("paywall-plan-cta").exists, "The plans have no button.")
+            XCTAssertTrue(element("paywall-billing-disclosure").exists, "The price is not explained.")
         }
-        XCTAssertTrue(element("paywall-plan-cta").exists, "The plans have no button.")
-        XCTAssertTrue(element("paywall-billing-disclosure").exists, "The price is not explained.")
         shot("gate-plans")
         tap("paywall-close-button")
         XCTAssertTrue(element("paywall-close-button").waitForNonExistence(timeout: 15), "The plans cannot be left without paying.")

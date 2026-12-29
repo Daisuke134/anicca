@@ -60,6 +60,34 @@ enum ElderScript {
     }
 }
 
+/// 夜10時のひとこと。文は last-call.json の6つ。
+struct LastCallLine: Codable, Equatable, Identifiable {
+    let id: String
+    let ja, en, es, fr, de, ptBR: String
+    let ko: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, ja, en, es, fr, de, ko
+        case ptBR = "pt-BR"
+    }
+
+    var text: String { L10n.t6(ko: ko, ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
+}
+
+enum ElderLastCall {
+    static let lines: [LastCallLine] = {
+        guard let url = Bundle.main.url(forResource: "last-call", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return decode(data)
+    }()
+
+    static func decode(_ data: Data) -> [LastCallLine] {
+        (try? JSONDecoder().decode([LastCallLine].self, from: data)) ?? []
+    }
+
+    static func line(_ id: String) -> LastCallLine? { lines.first { $0.id == id } }
+}
+
 /// 本人の反応から覚えたこと。この端末に、本人ごとに置く。押した答えは V13Analytics.answered でも送る。
 struct ElderMemory: Codable, Equatable {
     var worry: String?
@@ -125,6 +153,12 @@ struct ElderMemory: Codable, Equatable {
     var lots: Bool? {
         didSet {
             guard lots != true || oldValue != true else { return }
+            // 同意をはずした時と、入れ直した時に、前の記録が戻らないようにする。
+            lastCalls = nil
+            // 同じ文を残すが、再同意後は確定済みの文として新しいIDで扱う。
+            lastDraws = lastDraws?.mapValues { draw in
+                LastDraw(id: UUID().uuidString, line: draw.line, chance: 1, previousShown: draw.previousShown)
+            }
             // 同じ日のくじを引き直さない。古い draws だけが戻っても前回の比較は復活させない。
             lotRevision = UUID()
             for day in (draws ?? [:]).keys { draws?[day]?.assignments = nil }
@@ -148,6 +182,27 @@ struct ElderMemory: Codable, Equatable {
     var bellWait: Double?
     /// 気づきのワークのあと、何を聞く組か。一度だけくじで決めて、変えない。
     var driftGroup: String?
+    /// 夜10時のひとことを、最後に見せた日。文の id → 日付。いちばん古い文から出す。
+    var lastShown: [String: String]?
+    /// 夜10時のひとことを、はじめに見せる順。人ごとに一度だけくじで決める。
+    var lastOrder: [String]?
+    /// 日ごとに引いた夜10時のひとことのくじ。直近七日分。
+    var lastDraws: [String: LastDraw]?
+    /// 予約した夜10時のひとこと。二時間たったら、練習したかを一度だけ送って消す。
+    var lastCalls: [Rung]?
+
+    /// 夜10時のひとことのくじ。一日に一度だけ引き、予約を作り直しても同じ文にする。
+    struct LastDraw: Codable, Equatable {
+        let id: String
+        /// 文の id（call.teeth など）。
+        let line: String
+        /// その文が選ばれる割合。はじめのくじで、まだ見せていない文が減るごとに上がる。
+        let chance: Double
+        /// この日の選定より前に、その文を見せた日。つらい日へ切り替えた時に戻すため。
+        var previousShown: String? = nil
+        /// 同意のもとで `elder_last_call_drawn` を送ったか。
+        var lotRecorded: Bool? = nil
+    }
 
     /// 一日に一度だけ引く。予約を何度作り直しても、その日の結果は変わらない。
     struct Draw: Codable, Equatable {
@@ -181,6 +236,39 @@ struct ElderMemory: Codable, Equatable {
         all[day] = drawn
         for old in all.keys.sorted().dropLast(7) { all[old] = nil }
         draws = all
+        return (drawn, true)
+    }
+
+    /// 夜10時のひとことのくじを引く。はじめの順は人ごとのくじで決め、最後に見せてからいちばん長くたった文を出す。
+    mutating func lastCallDraw(on day: String, hard: Bool, ids: [String] = ElderPath.callLines,
+                               shuffle: ([String]) -> [String] = { $0.shuffled() }) -> (draw: LastDraw, new: Bool) {
+        if let known = lastDraws?[day] {
+            if !hard || known.line == "call.heavy" { return (known, false) }
+            // つらいと言った日は、先に引いた文があっても重い文だけにする。見せていない旧文の既出印は戻す。
+            var seen = lastShown ?? [:]
+            if seen[known.line] == day { seen[known.line] = known.previousShown }
+            let heavy = LastDraw(id: UUID().uuidString, line: "call.heavy", chance: 1, previousShown: seen["call.heavy"])
+            var all = lastDraws ?? [:]
+            all[day] = heavy
+            lastDraws = all
+            seen["call.heavy"] = day
+            lastShown = seen
+            return (heavy, true)
+        }
+        if lastOrder == nil { lastOrder = shuffle(ids) }
+        let order = lastOrder ?? ids
+        let shown = lastShown ?? [:]
+        let line = ElderPath.lastCallLine(hard: hard, order: order, shown: shown, ids: ids)
+        let unseen = ids.filter { shown[$0] == nil }.count
+        let drawn = LastDraw(id: UUID().uuidString, line: line, chance: hard || unseen == 0 ? 1 : 1 / Double(unseen),
+                             previousShown: shown[line])
+        var all = lastDraws ?? [:]
+        all[day] = drawn
+        for old in all.keys.sorted().dropLast(7) { all[old] = nil }
+        lastDraws = all
+        var seen = shown
+        seen[line] = day
+        lastShown = seen
         return (drawn, true)
     }
 
@@ -281,29 +369,33 @@ struct ElderMemory: Codable, Equatable {
 
     mutating func beginSitting(at start: Date) {
         adjustReplacement(at: start, by: 1)
-        rung = rung?.map { bell in
+        func update(_ bell: Rung) -> Rung {
             guard !bell.practised, bell.includes(start) else { return bell }
             var bell = bell
             bell.unfinished = (bell.unfinished ?? 0) + 1
             return bell
         }
+        rung = rung?.map(update)
+        lastCalls = lastCalls?.map(update)
     }
 
     /// 三十秒に満たない停止が確かめられた分だけを取り消す。強制終了した前の一座は未確認のまま。
     mutating func cancelSitting(at start: Date) {
         adjustReplacement(at: start, by: -1)
-        rung = rung?.map { bell in
+        func update(_ bell: Rung) -> Rung {
             guard let n = bell.unfinished, bell.includes(start) else { return bell }
             var bell = bell
             bell.unfinished = n > 1 ? n - 1 : nil
             return bell
         }
+        rung = rung?.map(update)
+        lastCalls = lastCalls?.map(update)
     }
 
     mutating func practise(at date: Date, day: String, minute: Int, sat: Bool, kind: String? = nil, minutes: Int = 0) {
         if practised?.day != day { practised = Practised(day: day, minute: minute, sat: sat) }
         if let kind { recent = Array(((recent ?? []) + [.init(minute: minute, kind: kind, minutes: minutes)]).suffix(14)) }
-        rung = rung?.map { bell in
+        func update(_ bell: Rung) -> Rung {
             var bell = bell
             if bell.includes(date) {
                 bell.practised = true
@@ -311,6 +403,8 @@ struct ElderMemory: Codable, Equatable {
             }
             return bell
         }
+        rung = rung?.map(update)
+        lastCalls = lastCalls?.map(update)
     }
 
     /// 二時間たった鐘を取り出す。まだ鳴っていない鐘は、予約を作り直すのでここで捨てる。
@@ -346,6 +440,22 @@ struct ElderMemory: Codable, Equatable {
             guard let id = bell.lot?.id else { return true }
             return byID[id]?.count == 1 && !taken.contains(id)
         }
+    }
+
+    /// 二時間たった夜10時のひとことを取り出す。結果は一度だけ送って消す。
+    /// 期限内に始めた一座が終わるまでは、実践の有無を確定しない。判定の二時間は延ばさない。
+    mutating func takeLastCalls(now: Date, activeStarts: [Date] = []) -> [Rung] {
+        guard lots == true else {
+            lastCalls = nil
+            return []
+        }
+        func ready(_ call: Rung) -> Bool {
+            now.timeIntervalSince(call.at) >= 7200 &&
+                !activeStarts.contains(where: call.includes)
+        }
+        let past = (lastCalls ?? []).filter { $0.at <= now }
+        lastCalls = past.filter { !ready($0) }
+        return past.filter { ready($0) && $0.unfinished == nil }
     }
 
     /// ずらした先でも五回続けて返事のない鐘を、休みにする。修行の時刻を知らない人には、鐘を一つは残す。
@@ -405,22 +515,74 @@ struct ElderMemory: Codable, Equatable {
     }
 }
 
-/// 音に合わせて押すワーク。五秒ごとの音に、どれだけおくれて押したか。
+/// 音に合わせて押すワーク。音の間を、五秒固定（物差し）と、二秒から十秒のばらばらに分ける。
 struct ElderBeats: Equatable {
     enum Mark: Equatable { case now, late, missed }
+    enum Spacing: String, Equatable { case fixed, jitter }
     static let gap = 5.0
+    static let jitterMin = 2.0
+    static let jitterMax = 10.0
     private static let lead = 0.45
+    let spacing: Spacing
+    let seed: UInt64
     private(set) var taps: [Int: Double] = [:]
     private var skipped: Set<Int> = []
 
     private var requested: [Int: Double] = [:]
     private var pending: [Int: [Double]] = [:]
 
-    /// 五秒の間隔を保つ。先押し幅以上に遅れた音を追いかけて鳴らすと、次の音の反応と混ざる。
+    init(spacing: Spacing = .fixed, seed: UInt64 = 0) {
+        self.spacing = spacing
+        self.seed = seed
+    }
+
+    /// 拍の間。固定は五秒。ばらばらは、二秒から十秒を種から決める。
+    private func interval(_ beat: Int) -> Double {
+        guard spacing == .jitter else { return Self.gap }
+        var x = seed &+ UInt64(beat &+ 1) &* 0x9E3779B97F4A7C15
+        x ^= x >> 30
+        x &*= 0xBF58476D1CE4E5B9
+        x ^= x >> 27
+        x &*= 0x94D049BB133111EB
+        x ^= x >> 31
+        let unit = Double(x >> 11) / Double(1 << 53)
+        return Self.jitterMin + (Self.jitterMax - Self.jitterMin) * unit
+    }
+
+    /// 拍が始まる秒。はじめの拍は零秒。
+    func onset(_ beat: Int) -> Double {
+        guard beat > 0 else { return 0 }
+        return (0..<beat).reduce(0.0) { $0 + interval($1) }
+    }
+
+    /// その秒を含む拍。
+    private func beatIndex(at second: Double) -> Int? {
+        guard second >= 0 else { return nil }
+        var low = 0, high = 1
+        while onset(high) <= second {
+            low = high
+            high *= 2
+            if high > 8192 { return nil }
+        }
+        while low + 1 < high {
+            let mid = (low + high) / 2
+            if onset(mid) <= second { low = mid } else { high = mid }
+        }
+        return low
+    }
+
+    /// この長さの中で始まる拍の数。
+    func count(total: Double) -> Int {
+        var n = 0
+        while n < 4096, onset(n) < total { n += 1 }
+        return n
+    }
+
+    /// 間隔を保つ。先押し幅以上に遅れた音を追いかけて鳴らすと、次の音の反応と混ざる。
     mutating func shouldPlay(_ beat: Int, at second: Double) -> Bool {
         guard requested[beat] == nil, !skipped.contains(beat) else { return false }
         let early = pending.removeValue(forKey: beat) ?? []
-        guard second < Double(beat) * Self.gap + Self.lead else {
+        guard second < onset(beat) + Self.lead else {
             skipped.insert(beat)
             taps[beat] = nil
             return false
@@ -438,18 +600,18 @@ struct ElderBeats: Equatable {
     /// 実際に出した音から、次の音の先押しが始まるまで。
     fileprivate func contains(_ beat: Int, at second: Double) -> Bool {
         guard let start = requested[beat] else { return false }
-        return start <= second && second < Double(beat + 1) * Self.gap - Self.lead
+        return start <= second && second < onset(beat + 1) - Self.lead
     }
 
     /// 速さは音を頼んだ時刻から測る。先押しは実際に音を頼んでから範囲内の最初の一回を確定する。
     @discardableResult
     mutating func tap(at second: Double) -> Int? {
         guard second >= -Self.lead else { return nil }
-        let beat = Int(((second + Self.lead) / Self.gap).rounded(.down))
+        guard let beat = beatIndex(at: second + Self.lead) else { return nil }
         guard !skipped.contains(beat) else { return nil }
         if requested[beat] == nil { pending[beat, default: []].append(second) }
         guard taps[beat] == nil else { return nil }
-        let start = requested[beat] ?? Double(beat) * Self.gap
+        let start = requested[beat] ?? onset(beat)
         guard second >= start - Self.lead else { return nil }
         taps[beat] = second - start
         return beat
@@ -464,7 +626,7 @@ struct ElderBeats: Equatable {
     /// まだ押せる最後の音だけを未判定にする。時刻は tap と同じく音の遅れを引いた値。
     mutating func finish(played: Int, at second: Double) -> Int {
         var issued = (0..<played).filter { !skipped.contains($0) }
-        if let last = issued.last, taps[last] == nil, second < Double(last + 1) * Self.gap - Self.lead {
+        if let last = issued.last, taps[last] == nil, second < onset(last + 1) - Self.lead {
             issued.removeLast()
         }
         var answers: [Int: Double] = [:]
@@ -600,8 +762,8 @@ struct ElderNotices: Equatable {
         return mine
     }
 
-    /// 次の合図までの秒。15〜35秒のどこか。
-    static func wait(roll: Double) -> Double { 15 + 20 * roll }
+    /// 次の合図までの秒。15〜35秒のどこか。夜は、間を長く。
+    static func wait(roll: Double, night: Bool = false) -> Double { (15 + 20 * roll) * (night ? 2 : 1) }
 
     /// それていた時のことを、どう聞くか。感じを聞く組、考えを聞く組、聞かない組をくらべる。
     static let groups = ["feel", "think", "none"]
@@ -871,13 +1033,48 @@ enum ElderPath {
     static let freeMinutes = 15
     static let sitLengths = [5, 10, 15, 20, 30, 45, 60]
 
-    /// 日替わり。ふだんは座る。ときどき、立つ瞑想と、音のワークを長老が渡す。音に合わせて押すワークは、音のない人には出さない。
-    static func variety(_ usual: Sit, days: Int, hour: Int, sound: Bool, hard: Bool) -> Sit {
+    /// 日替わり。続けた時間で重みを決める。よく続く物は週三回まで、同じ物は二日続けない。新しい物は週に一つ。
+    /// 音に合わせて押すワークは、音のない人には出さない。夜と、つらい日は、いつものまま。
+    static func variety(_ usual: Sit, days: Int, hour: Int, sound: Bool, hard: Bool,
+                        recent: [ElderPlan.Did] = []) -> Sit {
         guard days >= 4, (4..<21).contains(hour), !hard else { return usual }
-        switch days % 7 {
-        case 4: return Sit(kind: "stand", minutes: 2, full: 2)
-        case 6: return Sit(kind: "notice", minutes: 2, full: 2)
-        case 1 where sound: return Sit(kind: "beat", minutes: 5, full: 5)
+        let kinds = ["stand", "notice", "walk"] + (sound ? ["beat"] : [])
+        var stayed: [String: Int] = [:]
+        for item in recent where kinds.contains(item.kind) {
+            stayed[item.kind] = (stayed[item.kind] ?? 0) + max(0, item.minutes)
+        }
+        var favorite: String?
+        var best = 0
+        for kind in kinds {
+            let minutes = stayed[kind] ?? 0
+            if minutes > best {
+                best = minutes
+                favorite = kind
+            }
+        }
+        let week = max(0, days - 4) / 7
+        let freshPool = ["stand", "notice"] + (sound ? ["beat", "walk"] : ["walk"])
+        var fresh: String?
+        if week < freshPool.count {
+            let chosen = freshPool[week]
+            fresh = chosen == favorite ? freshPool.first { $0 != favorite && $0 != usual.kind } : chosen
+        }
+        let day = days % 7
+        if day == 5, let fresh, fresh != favorite, fresh != usual.kind {
+            return varied(fresh, usual: usual)
+        }
+        if [0, 2, 4].contains(day), let favorite {
+            return varied(favorite, usual: usual)
+        }
+        return usual
+    }
+
+    private static func varied(_ kind: String, usual: Sit) -> Sit {
+        switch kind {
+        case "notice": return Sit(kind: "notice", minutes: 2, full: 2)
+        case "stand": return Sit(kind: "stand", minutes: 2, full: 2)
+        case "beat": return Sit(kind: "beat", minutes: 5, full: 5)
+        case "walk": return Sit(kind: "walk", minutes: max(5, usual.minutes), full: max(5, usual.full))
         default: return usual
         }
     }
@@ -925,6 +1122,24 @@ enum ElderPath {
         return Sit(kind: base.kind, minutes: tasteMinutes, full: tasteMinutes)
     }
 
+    /// 続ける時、先ほどの二分はすでに記録済み。時計と上限にだけ含める。
+    struct WorkLength {
+        let kind: String
+        let minutes: Int
+        let wentOn: Bool
+
+        var previous: Int { wentOn ? 120 : 0 }
+        var seconds: Double {
+            if minutes > 0 { return Double(minutes * 60) }
+            return Double((["notice", "fit"].contains(kind) ? 43_200 : 3_600) - previous)
+        }
+        var label: String { minutes == 0 ? "until_stop" : "\(minutes)min" }
+
+        func canContinue(saved: Int) -> Bool {
+            ["notice", "fit"].contains(kind) && minutes == 2 && !wentOn && saved == 120
+        }
+    }
+
     struct Sit: Equatable {
         let kind: String
         let minutes: Int
@@ -934,6 +1149,10 @@ enum ElderPath {
         var more = false
         /// メニューから本人が選んだ。くじを引かず、選んだとおりに動かす。
         var chosen = false
+
+        func workLength(pick: Int?, wentOn: Bool) -> WorkLength {
+            WorkLength(kind: kind, minutes: pick ?? minutes, wentOn: wentOn)
+        }
 
         /// 音のワーク。
         var isWork: Bool { ["notice", "fit", "beat", "gong"].contains(kind) }
@@ -1236,6 +1455,21 @@ enum ElderPath {
               let fire = calendar.date(bySettingHour: 22, minute: 0, second: 0, of: day), fire > now,
               !quiet.contains(where: { fire.timeIntervalSince($0) < 3600 }) else { return nil }
         return fire
+    }
+
+    /// 夜10時のひとことの6つの文。last-call.json と同じ順。
+    static let callLines = ["call.teeth", "call.bed", "call.heavy", "call.sleepy", "call.drop", "call.good"]
+
+    /// 最後に見せてからいちばん長くたった文を返す。はじめの順は人ごとのくじ（order）。
+    /// つらいと言った日は、重い文だけにする。
+    static func lastCallLine(hard: Bool, order: [String], shown: [String: String], ids: [String] = callLines) -> String {
+        if hard { return "call.heavy" }
+        let full = order.filter { ids.contains($0) } + ids.filter { !order.contains($0) }
+        if let never = full.first(where: { shown[$0] == nil }) { return never }
+        return full.min { a, b in
+            let (da, db) = (shown[a] ?? "", shown[b] ?? "")
+            return da != db ? da < db : (full.firstIndex(of: a) ?? 0) < (full.firstIndex(of: b) ?? 0)
+        } ?? ids[0]
     }
 
     /// 最初の日に押した重さを、朝の言葉の題に変える。

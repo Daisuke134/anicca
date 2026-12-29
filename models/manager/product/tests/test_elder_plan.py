@@ -3,7 +3,12 @@ import json
 import re
 import tempfile
 import unittest
+from email.message import Message
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.response import addinfourl
 
 from fastapi.testclient import TestClient
 
@@ -19,12 +24,37 @@ PLAN = dict(teaching='tortoise', bells=[dict(time='20:00', text='亀は、夜ど
             sit=dict(kind='body', minutes=5))
 
 
+def provider_response(content, status=200, usage=None):
+    headers = Message()
+    if status != 200:
+        headers['Location'] = 'https://other.invalid/redirected'
+    data = json.dumps(dict(choices=[dict(message=dict(content=content))], usage=usage)).encode()
+    response = addinfourl(BytesIO(data), headers, 'https://openrouter.ai/api/v1/chat/completions', status)
+    response.msg = 'test'
+    return response
+
+
 def answers(*texts):
     left = list(texts)
     return lambda _prompt: left.pop(0)
 
 
 class ElderPlanTest(unittest.TestCase):
+    def test_korean_plans_use_korean_on_each_line_and_avoid_blame(self):
+        known = dict(KNOWN, language='ko')
+        plan = dict(PLAN, bells=[dict(time='20:00', text='오늘은 잠시 쉬어 볼까요?')],
+                    sermon=['강가에 거북이가 살았어요.', '자칼이 다가오자 팔다리를 숨겼어요.',
+                            '마음도 잠시 멈출 수 있어요.', '숨 한 번을 가만히 느껴 봐요.'])
+        seen = []
+        made = ElderPlanner(lambda p: seen.append(p) or json.dumps(plan), 'm')(known)
+        self.assertIn('Korean', seen[0])
+        self.assertEqual(made['sermon'], plan['sermon'])
+        self.assertEqual(made['bells'][0]['text'], plan['bells'][0]['text'])
+        for line in ('Breathe slowly.', '약을 끊으세요.', '약만 끊으세요.', '당신 탓이에요.', '반드시 해야 해요.'):
+            with self.subTest(line=line):
+                self.assertTrue(check(dict(plan, sermon=[line] + plan['sermon'][1:]), known))
+                self.assertTrue(check(dict(plan, bells=[dict(time='20:00', text=line)]), known))
+
     def test_a_good_plan_comes_back_with_the_source_from_our_card(self):
         plan = ElderPlanner(answers(json.dumps({**PLAN, 'source': 'made up'}, ensure_ascii=False)), 'm')(KNOWN)
         self.assertEqual(plan['source'], 'SN 35.240')
@@ -123,6 +153,42 @@ class ElderDaysTest(unittest.TestCase):
     def days(self, answer=json.dumps(PLAN, ensure_ascii=False), limit=2):
         return ElderDays(self.path / 'elder.sqlite', ElderPlanner(lambda p: self.asked.append(p) or answer, 'm'), limit, lambda: self.now)
 
+    def test_undisclosed_route_disables_planner_before_reservation(self):
+        path = self.path / 'disabled.sqlite'
+        for setting, values in (
+            ('MANAGER_LLM_BASE_URL', ('http://127.0.0.1:9000', 'https://openrouter.ai.invalid/api/v1',
+                                      'https://openrouter.ai/api/v1//', 'https://openrouter.ai/api/v1?x')),
+            ('MANAGER_ELDER_MODEL', ('openrouter/auto', 'anthropic/claude-sonnet-5.6:fast',
+                                     'anthropic/claude-sonnet-5.6,other', 'anthropic/other')),
+        ):
+            for value in values:
+                with self.subTest(value=value):
+                    self.assertIsNone(from_env({setting: value}, path, 'key'))
+                    self.assertFalse(path.exists())
+
+    @patch('urllib.request.HTTPSHandler.https_open')
+    def test_only_disclosed_provider_receives_the_request(self, send):
+        send.return_value = provider_response(json.dumps(PLAN))
+        days = from_env({'MANAGER_LLM_BASE_URL': 'https://openrouter.ai/api/v1/'}, self.path / 'x', 'key')
+        self.assertEqual(days('a', KNOWN)['teaching'], 'tortoise')
+        send.assert_called_once()
+        request = send.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://openrouter.ai/api/v1/chat/completions')
+        body = json.loads(request.data)
+        self.assertEqual(body['model'], 'anthropic/claude-sonnet-5.6')
+        self.assertEqual(body['provider'], dict(only=['anthropic'], allow_fallbacks=False))
+
+    @patch('urllib.request.HTTPSHandler.https_open')
+    def test_redirects_never_forward_credentials_or_practice_data(self, send):
+        days = from_env({}, self.path / 'x', 'key')
+        for status in (301, 302, 303, 307, 308):
+            with self.subTest(status=status):
+                send.reset_mock()
+                send.side_effect = [provider_response('', status), provider_response(json.dumps(PLAN))]
+                with self.assertRaises(HTTPError):
+                    days(str(status), KNOWN)
+                send.assert_called_once()
+
     def test_one_plan_a_day_and_a_limit_for_everybody(self):
         days = self.days()
         self.assertEqual(days('a', KNOWN), days('a', KNOWN))
@@ -207,22 +273,76 @@ class ElderDaysTest(unittest.TestCase):
             days('a', KNOWN)
         self.assertEqual(len(self.asked), 2)
 
+    def test_erased_before_daily_reservation_cannot_recreate_plan(self):
+        days = self.days()
+        phone = self.local_phone(days)
+        connect = days.connect
+
+        def after_deletion():
+            days.connect = connect
+            self.assertEqual(phone.delete('/manager/evidence').status_code, 200)
+            return connect()
+
+        days.connect = after_deletion
+        self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).status_code, 410)
+        self.assertEqual(phone.post('/manager/elder-plan', json={**KNOWN, 'hard': True}).status_code, 410)
+        self.assertFalse(self.asked)
+        with connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM plans').fetchone()[0], 0)
+
+    def local_phone(self, elder):
+        app = create_app(self.path / 'store.sqlite', b'k' * 32, 'token', elder=elder)
+        return TestClient(app, headers={'Authorization': 'Bearer token', 'X-Manager-Subject': 'someone'})
+
+    def test_422_records_only_the_kind_and_step_once_per_request(self):
+        days = self.days()
+        phone = self.local_phone(days)
+        route = '/manager/elder-plan'
+
+        def refused(kind, step, **kwargs):
+            with self.assertLogs('uvicorn.error', 'INFO') as seen:
+                result = phone.post(route, **kwargs)
+            self.assertEqual((result.status_code, result.json()), (422, {'detail': 'no plan'}))
+            self.assertEqual([r.getMessage() for r in seen.records],
+                             [f'manager_elder_plan status=422 kind={kind} stage={step}'])
+
+        refused('unknown', 'request', content=b'private input')
+        refused('weekly', 'request', json={'week': 'private input'})
+        refused('daily', 'request', json={**KNOWN, 'hard': True})
+        self.assertFalse(self.asked)
+        self.assertEqual(phone.post(route, json=KNOWN).status_code, 200)
+        refused('daily', 'stored', json={**KNOWN, 'told': ['tortoise']})
+        self.assertEqual(len(self.asked), 1)
+        self.now += 86400
+        with patch.object(days.planner, 'ask', side_effect=KeyError('private generation')):
+            refused('daily', 'generation', json=KNOWN)
+        with self.assertNoLogs('uvicorn.error', 'INFO'):
+            self.assertEqual(phone.post(route, json=KNOWN).status_code, 503)
+
+    def test_account_deletion_also_clears_the_disabled_planner(self):
+        days = ElderDays(self.path / 'store.sqlite.elder.sqlite',
+                         ElderPlanner(answers(json.dumps(PLAN)), 'm'))
+        self.assertEqual(self.local_phone(days).post('/manager/elder-plan', json=KNOWN).status_code, 200)
+        self.assertEqual(self.local_phone(None).delete('/manager/evidence').status_code, 200)
+        with days.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM plans').fetchone()[0], 0)
+            self.assertEqual(db.execute('SELECT sum(used) FROM daily_usage').fetchone()[0], 1)
+
     def test_the_route_answers_deletes_and_can_be_turned_off(self):
-        def client(elder):
-            app = create_app(self.path / 'store.sqlite', b'k' * 32, 'token', elder=elder)
-            return TestClient(app, headers={'Authorization': 'Bearer token', 'X-Manager-Subject': 'someone'})
-        self.assertEqual(client(None).post('/manager/elder-plan', json=KNOWN).status_code, 503)
+        self.assertEqual(self.local_phone(None).post('/manager/elder-plan', json=KNOWN).status_code, 503)
         self.assertIsNone(from_env({'MANAGER_ELDER_MODEL': 'off'}, self.path / 'x', 'key'))
         self.assertIsNone(from_env({}, self.path / 'x', None))
         self.assertEqual(from_env({}, self.path / 'x', 'key').daily_limit, 10)
         days = self.days()
-        phone = client(days)
+        phone = self.local_phone(days)
         self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).json()['source'], 'SN 35.240')
         self.assertEqual(phone.post('/manager/elder-plan', json={**KNOWN, 'diary': 'x'}).status_code, 422)
         self.assertEqual(phone.post('/manager/elder-plan', json={**KNOWN, 'hard': True}).status_code, 422)
         self.assertEqual(phone.delete('/manager/evidence').status_code, 200)
         with days.connect() as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM plans').fetchone()[0], 0)
+        self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).status_code, 410)
+        self.assertEqual(len(self.asked), 1)
 
 
 if __name__ == '__main__':

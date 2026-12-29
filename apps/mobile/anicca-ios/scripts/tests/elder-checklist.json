@@ -77,6 +77,13 @@
   "picture": "41-friend"
  },
  {
+  "scene": "メニュー",
+  "what": "メニューの下からApp Storeの感想を書く画面を開ける",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-write-review",
+  "picture": "42-write-review"
+ },
+ {
   "scene": "はじめて開く",
   "what": "「明日の朝も来ていいかい」と聞いてから、通知の許可",
   "file": "V13/Elder/ElderFirstMinuteView.swift",
@@ -220,21 +227,21 @@
   "scene": "ずっと、つづける",
   "what": "始める時のボタン「2分」",
   "file": "V13/Elder/ElderWorks.swift",
-  "proof": "ui(\"two\")) { begin(endless: false) }",
+  "proof": "ui(\"twoMinutes\")) { begin(pick: 2) }",
   "picture": "78-notice"
  },
  {
   "scene": "ずっと、つづける",
   "what": "始める時のボタン「やめるまで、ずっと」",
   "file": "V13/Elder/ElderWorks.swift",
-  "proof": "ui(\"untilstop\")) { begin(endless: true) }",
+  "proof": "ui(\"until\")) { begin(pick: 0) }",
   "picture": "78-notice"
  },
  {
   "scene": "ずっと、つづける",
   "what": "2分を終えた時のボタン「このまま、ずっと」",
   "file": "V13/Elder/ElderWorks.swift",
-  "proof": "ui(\"stayon\")) { goOn() }",
+  "proof": "ui(\"stay\")) { goOn() }",
   "picture": ""
  },
  {
@@ -669,6 +676,20 @@
   "what": "上に「電波がなくても、修行はぜんぶできます」",
   "file": "V13/Elder/ElderRoomView.swift",
   "proof": "ElderSignal.words",
+  "picture": ""
+ },
+ {
+  "scene": "ばらばらの音で、押す",
+  "what": "「ばらばらの音」と「5秒ごとの音」を、始める時に選べる",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "begin(spacing: .jitter)",
+  "picture": ""
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "電話や、ほかのアプリの音声入力では終わらない。終わりの鐘を鳴らさず、止まって待ち、続きから進む",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "if cut == nil { cut = CACurrentMediaTime() }",
   "picture": ""
  }
 ]

@@ -9,6 +9,7 @@ from . import legacy_forecast
 import hashlib
 import json
 import logging
+import sqlite3
 import time
 import hmac
 from datetime import datetime, timezone
@@ -340,13 +341,28 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
     @api.post('/elder-plan')
     async def elder_plan(request: Request):
         owner = await subject(request)
-        if elder is None:
+        if elder is None or store is None:
             raise HTTPException(503, 'elder unavailable')
+
+        def require_active():
+            if store.is_deleted(owner):
+                raise HTTPException(410, 'subject deleted')
+
+        from .elder_plan import PlanRefused
+        kind, step = 'unknown', 'request'
         try:
-            return await run_in_threadpool(elder, owner, await request.json())
-        except (ValueError, KeyError, TypeError):
+            body = await request.json()
+            if isinstance(body, dict):
+                kind = 'weekly' if 'week' in body else 'daily'
+            step = 'other'
+            return await run_in_threadpool(elder, owner, body, require_active=require_active)
+        except (ValueError, KeyError, TypeError) as error:
+            if isinstance(error, PlanRefused) and error.step in (
+                    'request', 'stored', 'generation', 'local_day', 'reservation'):
+                step = error.step
+            logging.getLogger('uvicorn.error').info('manager_elder_plan status=422 kind=%s stage=%s', kind, step)
             raise HTTPException(422, 'no plan')
-        except OSError:
+        except (OSError, sqlite3.Error):
             raise HTTPException(503, 'elder unavailable')
 
     @api.post('/observations')
@@ -394,9 +410,9 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
     @api.delete('/evidence')
     async def delete(request: Request):
         owner = await subject(request)
-        store.delete(owner)
-        if elder is not None:
-            await run_in_threadpool(elder.delete, owner)
+        from .elder_plan import erase_plan
+        await run_in_threadpool(store.delete, owner)
+        await run_in_threadpool(erase_plan, elder, store.path, owner)
         return {'deleted': True}
 
     return api

@@ -113,7 +113,7 @@ by the tapped notification.
 
 ## Xcode Cloud release builds
 
-Use the existing Anicca product with repository `Daisuke134/life-manager`,
+Use the existing Anicca product with repository `Daisuke134/anicca`,
 container `apps/mobile/anicca-ios/aniccaios.xcodeproj`, and scheme `aniccaios`.
 Set the secret product environment variable `ANICCA_PRODUCTION_XCCONFIG_B64`
 to the Base64 encoding of the verified private production configuration from
