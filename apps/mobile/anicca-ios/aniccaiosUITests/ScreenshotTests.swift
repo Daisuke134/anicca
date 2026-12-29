@@ -462,6 +462,9 @@ final class OfflineScreensTests: XCTestCase {
         @MainActor func openScene(_ scene: String) {
             app.terminate()
             app.launchArguments = ["-ANICCA_LANG", lang, "-AppleLanguages", "(\(lang))", "-AppleLocale", locale, "-elderScene", scene]
+            if scene == "beat" || scene == "gong" {
+                app.launchArguments += ["-v13.elder.voice", "YES"]
+            }
             app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
             app.launch()
         }
@@ -504,6 +507,22 @@ final class OfflineScreensTests: XCTestCase {
                     XCTAssertFalse(element("elder-work-stay").exists, "An early stop is not two minutes.")
                 }
                 shot(end)
+
+                // Reopen the same introduction and take the lower, untimed option.
+                openScene(scene)
+                XCTAssertTrue(element(ready).waitForExistence(timeout: 60), scene)
+                let fixed = try XCTUnwrap(position(element(ready)))
+                let until = try XCTUnwrap(position(element("elder-work-until")))
+                XCTAssertLessThanOrEqual(fixed.maxY, until.minY, scene)
+                tap("elder-work-until")
+                XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), scene)
+                RunLoop.current.run(until: Date().addingTimeInterval(3))
+                XCTAssertTrue(element("elder-note").label.hasPrefix("0:"), "Expected elapsed time for \(scene)")
+                tap("elder-work-tap")
+                tap("elder-work-stop")
+                if scene == "fit" { tap("elder-drift-foggy") }
+                XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), scene)
+                XCTAssertFalse(element("elder-work-stay").exists, scene)
             }
             if scene == "stroll" {
                 tap("elder-work-until")
