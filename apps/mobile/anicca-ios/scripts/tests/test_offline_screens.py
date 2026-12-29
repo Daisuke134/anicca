@@ -18,6 +18,15 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    def test_reveal_keeps_the_tap_below_the_menu_header(self):
+        # 430x932 English capture: Daily word was behind the sheet header.
+        top = int(re.search(r"sheetHeader: CGFloat = (\d+)", SWIFT).group(1))
+        self.assertIn("clear ? Self.sheetHeader : 0", SWIFT)
+        self.assertLess(41.3 + 52 / 2, top)
+        self.assertGreaterEqual(top, 83 + 36)
+        self.assertLess(top, 228 + 66.7 / 2)
+        self.assertIn("guard isOnScreen(frame), frame.midY > app.frame.minY + Self.sheetHeader else", SWIFT)
+
     def test_the_test_and_the_export_name_the_same_screens(self):
         self.assertEqual(tuple(re.findall(r'"(\d\d-[a-z-]+)"', SWIFT)), NAMES)
 
