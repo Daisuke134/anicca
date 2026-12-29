@@ -168,13 +168,17 @@ def safe_crisis_contact(line):
     if not re.search(r'[\u3040-\u30ff\u3400-\u9fff]', compact):
         return line
     named = re.search(r'(?:よりそい|寄り添い|いのち|(?<!生)命)(?:の)?(?:電話(?!帳)|ホットライン|SOS)', compact, re.I)
-    hotline = re.search(r'ホットライン|ヘルプライン|(?:こころ|心|危機|緊急|自殺|自傷|精神|救急).{0,10}(?:相談|ダイヤル|窓口)', compact)
-    short = re.search(r'(?<!\d)(?:11[09]|112|911|988|#\d{3,5})(?!\d|ページ|人|日|円|分|時|年)', compact)
-    phone = re.search(r'(?:\d[-‐‑–—−ー()・.]*){9,}', compact)
-    hours = re.search(r'\d{1,2}(?:時|:\d\d)|夜間|終日|年中無休|毎日|無休', compact)
+    hotline = re.search(r'(?:こころ|心|精神)(?:の)?(?:健康)?相談(?:室|窓口|電話|ダイヤル|センター|所)|'
+                        r'(?:危機|緊急|自殺|自傷|救急)(?:予防|防止|支援)?(?:相談|ダイヤル|窓口|センター|ホットライン)|'
+                        r'(?<!通報)(?:ホットライン|ヘルプライン)', compact)
+    short = re.search(r'(?<!\d)(?:11[09]|112|911|988|[#♯]\d{3,5})(?!\d|ページ|人|日|円|分|時|年|個|件|回)', compact)
+    phone = re.search(r'(?:\d[-‐‑–—−ー()・./]*){9,}', compact)
+    schedule = r'(?:[\d一二三四五六七八九十]{1,4}(?:時|h|:\d\d)|夜間|終日|無休|朝から|平日|土日|曜日|祝日|受付中|いつでも)'
     service = re.search(r'救急|緊急|自殺|自傷|危機|相談窓口|通報', compact)
-    call = re.search(r'電話|かけて|ダイヤル|連絡|今すぐ|発信|通話|番へ', compact)
-    if not (named or (hotline and hours) or ((short or phone) and (service or hotline or call))):
+    call = re.search(r'電話|かけて|ダイヤル|連絡|発信|通話', compact)
+    directed = short and re.match(r'(?:番)?(?:へ|に通報|にかけ|を呼)', compact[short.end():])
+    if not (named or directed or (hotline and re.search(schedule, compact, re.I))
+            or ((short or phone) and (service or hotline or call))):
         return line
 
     guidance = ('身の危険があるときは、今すぐ今いる地域の緊急通報先に連絡してください。'
@@ -184,7 +188,7 @@ def safe_crisis_contact(line):
     return guidance + ''.join(
         s.strip() for s in sentences
         if s.endswith(('。', '！', '？')) and s.count('「') == s.count('」')
-        and not re.search(r'[\d#]|電話|ダイヤル|ライン|連絡|相談|窓口|通報|受付|SOS|無料|時間|夜間|無休|そこへ|こちらへ|つなが|かけて|://',
+        and not re.search(schedule + r'|[\d#♯]|電話|ダイヤル|ライン|連絡|相談|窓口|通報|受付|SOS|無料|時間|夜間|無休|そこへ|こちらへ|つなが|かけて|://',
                          re.sub(r'[\s\u200b\u2060\ufeff]+', '', unicodedata.normalize('NFKC', s)), re.I)
     )
 

@@ -560,6 +560,13 @@ def test_chat_companion_rejects_sutta_names_when_no_sources_are_sent(monkeypatch
     '心の相談窓口は平日10時から17時までです。',
     '緊急時は#0000に電話してください。',
     '自殺予防ホットラインは夜間もつながります。',
+    'こころの相談室は二十四時間対応です。',
+    '心の相談ダイヤルは24hいつでも使えます。',
+    '自殺予防センターは平日10時からです。',
+    'ひとりで抱えず、１１９へ。',
+    '救急相談は♯００００へ。',
+    'こころの相談窓口は土日も開いています。',
+    'こころの相談ダイヤル（０１２０／０００／０００）へ。',
 ])
 def test_unverified_crisis_contacts_cannot_reach_either_chat_path(monkeypatch, generated):
     from models.manager.product.duet import delivery
@@ -594,9 +601,12 @@ def test_local_help_keeps_separate_support_and_excludes_split_details():
         assert result.startswith('身の危険') and result.endswith(support)
         assert '受付' not in result and not any(c.isdigit() for c in result)
         assert safe_crisis_contact(result) == result
+    assert '土日' not in safe_crisis_contact('救急相談は#0000に。土日も大丈夫です。')
     quote = '今すぐ119に電話し「困っています。助けてください」と伝えてください。'
     assert safe_crisis_contact(quote + support) == safe_crisis_contact('今すぐ119に電話。' + support)
     for normal in ('救急の授業は119ページです。', '24時間前に緊急会議がありました。',
                    '労働相談窓口の受付時間は確認しましたか。', '自傷の衝動がなくなって24時間が経ちましたね。',
-                   '生命の電話帳という本を読みます。'):
+                   '生命の電話帳という本を読みます。', '心の相談を毎日続けるのは疲れますね。',
+                   '毎日、会社の内部通報ホットラインに関する問い合わせが来るんですね。',
+                   '心配なことを相談できたら、夜間は休もう。', '今すぐ119個すべてを片づけなくていいよ。'):
         assert safe_crisis_contact(normal) == normal
