@@ -199,7 +199,12 @@ enum DecisionRecordBuilder {
 
 /// 送信待ちの列 (端末に保存) と送信。失敗しても画面には何も出さない。
 @MainActor final class DecisionRecorder: ObservableObject {
-    static let shared = DecisionRecorder()
+    static let shared = DecisionRecorder(withdrawalsOnly: true)
+    private let withdrawalsOnly: Bool
+
+    init(withdrawalsOnly: Bool = false) {
+        self.withdrawalsOnly = withdrawalsOnly
+    }
     fileprivate static let deviceKey = "anicca.device.v1"
 
     private let maxQueue = 500
@@ -320,7 +325,7 @@ enum DecisionRecordBuilder {
 
     private var current: State? { scope.flatMap { state($0) } }
     var researchWithdrawn: Bool { current?.withdrawn == true }
-    var hasConsent: Bool { current?.consent == true }
+    var hasConsent: Bool { !withdrawalsOnly && current?.consent == true }
     var pending: [Data] { current?.queue.map(\.data) ?? [] }
     // Keep rejected IDs for withdrawal, never for attribution or ratings.
     private var knownCases: [KnownCase] { current?.cases.filter { $0.decisionRejected != true } ?? [] }
@@ -338,7 +343,7 @@ enum DecisionRecordBuilder {
 
     @Published private var consentRevision = UUID()
     var surveyPermission: SurveyPermission? {
-        guard let key = scope, state(key)?.consent == true else { return nil }
+        guard !withdrawalsOnly, let key = scope, state(key)?.consent == true else { return nil }
         return SurveyPermission(owner: key, revision: consentRevision)
     }
 
@@ -348,12 +353,24 @@ enum DecisionRecordBuilder {
         return key
     }
 
+    var guestWithdrawalScope: String? {
+        guard let key = scope, lastIdentifiedScope?.isMember == false,
+              state(key)?.consent == true else { return nil }
+        return key
+    }
+
+    func withdrawGuestResearch(for owner: String, at: Date = Date()) {
+        guard guestWithdrawalScope == owner else { return }
+        updateConsent(false, key: owner, withdraw: true, at: at)
+    }
+
     func withdrawResearch(for owner: String, at: Date = Date()) {
         guard memberWithdrawalScope == owner else { return }
         updateConsent(false, key: owner, withdraw: true, at: at)
     }
 
     func setConsent(_ on: Bool, at: Date = Date()) {
+        guard !withdrawalsOnly else { return }
         // A member switch controls this device. Preserve guest case withdrawals.
         let currentKey = scope
         guard let key = currentKey ?? (on ? nil : lastIdentifiedScope?.key) else { return }
@@ -396,7 +413,7 @@ enum DecisionRecordBuilder {
     /// together. Removing a single old row could strand all its callbacks.
     private func enqueueDecision(_ decision: [String: Any], caseId: String, at: Date,
                                  delivery: String?, reaction: [String: Any]? = nil) {
-        guard let key = scope, var value = state(key), value.consent else { return }
+        guard !withdrawalsOnly, let key = scope, var value = state(key), value.consent else { return }
         var batch = [decision]
         if let delivery {
             guard let receipt = DecisionRecordBuilder.event(delivery, caseId: caseId, at: at) else { return }
@@ -539,7 +556,7 @@ enum DecisionRecordBuilder {
     }
 
     func record(_ event: String, caseId: String, at: Date = Date()) {
-        guard event != "consent_revoked", let key = scope, var value = state(key),
+        guard !withdrawalsOnly, event != "consent_revoked", let key = scope, var value = state(key),
               value.consent, value.cases.contains(where: {
                   $0.id == caseId && $0.decisionRejected != true && $0.at <= at.timeIntervalSince1970
               }),
@@ -591,7 +608,11 @@ enum DecisionRecordBuilder {
         defer { flushingScopes.remove(key) }
         var refreshGuest = false
         while account() == owner, let value = state(key), let head = value.queue.first,
-              head.withdrawal || value.consent {
+              head.withdrawal || (!withdrawalsOnly && value.consent) {
+            if withdrawalsOnly {
+                guard let record = try? JSONDecoder().decode(Envelope.self, from: head.data).record,
+                      record.event == "consent_revoked", record.surface == nil else { return }
+            }
             guard let token = await credential(base, refreshGuest), account() == owner,
                   Self.subject(token) == owner else { return }
             // 認証の待機中に撤回されていたら、古い本文を送らない。
