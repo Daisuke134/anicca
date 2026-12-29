@@ -328,7 +328,6 @@ struct ElderRoomView: View {
 
     /// 「やめるまで、ずっと」で始める。
     private func sit(_ plan: ElderPath.Sit) {
-        V13Analytics.answered("sit_length", "until_" + plan.kind)
         act = .sit(plan)
     }
 
