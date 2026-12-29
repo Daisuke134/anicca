@@ -140,6 +140,13 @@ a model call. If a request is interrupted before reservation and deletion finish
 recreate that day's plan. Remove saved plans even when the model is switched off. Deletion does
 not refund model usage.
 
+For HTTP 422, return only `no plan`. Count each refusal once in the server log as
+`manager_elder_plan status=422 kind=<daily|weekly|unknown> stage=<step>`. Use only fixed labels for
+the request, stored answer, generation, local date change, lost reservation or an unclassified step
+(`request`, `stored`, `generation`, `local_day`, `reservation`, `other`). Never log a subject,
+request field value, answer, error text or identifier. These are counts of requests, not people.
+Keep authentication, erasure, quota, retry and fallback behavior unchanged.
+
 With `week`, validate the seven previous days with [the weekly contract](../../../docs/superpowers/specs/elder-week.md).
 One call selects seven distinct recorded sermon IDs. The phone controls reminders and meditation length.
 Use the same subject, erasure check, reservation table and daily UTC quota. Accept a cached weekly

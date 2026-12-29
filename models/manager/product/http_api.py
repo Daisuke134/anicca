@@ -348,9 +348,19 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             if store.is_deleted(owner):
                 raise HTTPException(410, 'subject deleted')
 
+        from .elder_plan import PlanRefused
+        kind, step = 'unknown', 'request'
         try:
-            return await run_in_threadpool(elder, owner, await request.json(), require_active=require_active)
-        except (ValueError, KeyError, TypeError):
+            body = await request.json()
+            if isinstance(body, dict):
+                kind = 'weekly' if 'week' in body else 'daily'
+            step = 'other'
+            return await run_in_threadpool(elder, owner, body, require_active=require_active)
+        except (ValueError, KeyError, TypeError) as error:
+            if isinstance(error, PlanRefused) and error.step in (
+                    'request', 'stored', 'generation', 'local_day', 'reservation'):
+                step = error.step
+            logging.getLogger('uvicorn.error').info('manager_elder_plan status=422 kind=%s stage=%s', kind, step)
             raise HTTPException(422, 'no plan')
         except (OSError, sqlite3.Error):
             raise HTTPException(503, 'elder unavailable')
