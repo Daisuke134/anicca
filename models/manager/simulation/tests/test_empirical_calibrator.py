@@ -120,6 +120,21 @@ class TestEmpiricalSurfaceCalibrator(unittest.TestCase):
             files['social-interventions.jsonl'].append(action)
         return files
 
+    def test_x_window_starts_at_publication_but_history_stops_at_decision(self):
+        files = self.inputs()
+        rows, actions = files.values()
+        for i in range(3):
+            rows[i]['surface'] = actions[i]['source_surface'] = 'x_messaging'
+            rows[i]['horizon'] = '24h'
+            rows[i]['ts_utc'] = rows[i]['read_at_utc'] = '2026-12-21T00:05:00Z'
+        actions[0]['real_outcome'] = dict(published_at_utc='2026-12-20T00:05:00Z')
+        actions[1]['real_outcome'] = dict(published_at_utc='2026-12-20T00:06:00Z')
+        with patch.object(Path, 'open', lambda p, *a, **k: StringIO(
+                '\n'.join(map(json.dumps, files[p.name])))):
+            result = load_sns_calibration_ledger('team/twin/calibration-log.jsonl', horizon='24h')
+        self.assertEqual([(r.record_id, r.decision_at) for r in result],
+                         [('i0', '2026-12-20T00:00:00+00:00')])
+
     def test_mismatched_or_duplicate_reads_are_not_calibration(self):
         files = self.inputs()
         rows, actions = files.values()

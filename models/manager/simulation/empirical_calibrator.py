@@ -154,11 +154,15 @@ def load_sns_calibration_ledger(path: str | Path, *, horizon='1h') -> list[Calib
             continue
         try:
             decision = _utc(action['intervention']['timestamp_utc'])
+            published = decision
+            if row['surface'] == 'x_messaging':
+                published = _utc((action.get('real_outcome') or {})['published_at_utc'])
             read = _utc(row['read_at_utc'])
             logged = _utc(row['ts_utc'])
         except (AttributeError, KeyError, ValueError):
             continue
-        if read > logged or not timedelta(hours=start) <= read - decision < timedelta(hours=end):
+        if (published < decision or read > logged
+                or not timedelta(hours=start) <= read - published < timedelta(hours=end)):
             continue
         observations.append(CalibrationObservation(
             row['surface'], p, y, logged.isoformat(), 'sns_calibration_log', uid, decision.isoformat()))
