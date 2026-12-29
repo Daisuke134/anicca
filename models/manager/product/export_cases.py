@@ -84,18 +84,18 @@ def _v2_outcome(decision, events, now, window_sec):
 
     # Preserve the assignment-based endpoint for both arms, even if delivery
     # failed. If the latest score predates delivery, all earlier ones do too.
-    latest = max(
-        (e for e in in_window if e['event'] == 'benefit_check'
-         and type(e.get('benefit_score')) in (int, float) and 0 <= e['benefit_score'] <= 1),
-        key=lambda e: e['observed_at'], default=None,
-    )
-    score = float(latest['benefit_score']) if latest else None
-    exposed = delivered_at is not None and latest is not None and latest['observed_at'] >= delivered_at
+    ratings = [e for e in in_window if e['event'] == 'benefit_check'
+               and type(e.get('benefit_score')) in (int, float) and 0 <= e['benefit_score'] <= 1]
+    latest_at = max((e['observed_at'] for e in ratings), default=None)
+    scores = {float(e['benefit_score']) for e in ratings if e['observed_at'] == latest_at}
+    score = next(iter(scores)) if len(scores) == 1 else None
+    exposed = delivered_at is not None and latest_at is not None and latest_at >= delivered_at
     engagement, status = _v2_engagement(in_window, treated, delivered_at, now < end)
     return {
         'proximal_engagement': engagement,
         'outcome_status': status,
         'participant_benefit': score,
+        'benefit_conflict': len(scores) > 1,
         'delivery_confirmed': delivered_at is not None,
         'post_exposure_benefit': score if exposed else None,
     }
@@ -112,7 +112,9 @@ def _v2_engagement(in_window, treated, delivered_at, window_open):
             return 1.0, 'control_observed'
         if in_window_names & ENGAGED:
             return 0.5, 'control_observed'
-        return 0.0, 'control_observed'
+        if in_window_names & NEGATIVE_EVENTS:
+            return 0.0, 'control_observed'
+        return None, 'control_unobserved'
 
     reactions = {e['event'] for e in in_window if e['observed_at'] >= delivered_at}
     if reactions & POSITIVE_EVENTS:

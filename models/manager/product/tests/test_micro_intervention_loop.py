@@ -152,7 +152,7 @@ class Gate2Chapter20IntakeTest(unittest.TestCase):
             by_id = {c['case_id']: c for c in synth_result['cases']}
             self.assertEqual(by_id['ch20-1']['proximal_engagement'], 1.0)
             self.assertEqual(by_id['ch20-2']['proximal_engagement'], 0.0)
-            self.assertEqual(by_id['ch20-3']['outcome_status'], 'control_observed')
+            self.assertEqual(by_id['ch20-3']['outcome_status'], 'control_unobserved')
             self.assertEqual(by_id['ch20-3']['assigned_probability'], 0.3)
             self.assertIn('cand_a', by_id['ch20-1']['sim_predictions'])
 
@@ -231,8 +231,8 @@ class Gate4ProxyVsBenefitAndControlTest(unittest.TestCase):
             self.assertEqual(by_id['c-open']['proximal_engagement'], 0.5)
             self.assertIsNone(by_id['c-open']['participant_benefit'])
             self.assertEqual(by_id['c-ben']['participant_benefit'], 0.8)
-            self.assertEqual(by_id['c-ctrl']['outcome_status'], 'control_observed')
-            self.assertEqual(by_id['c-ctrl']['proximal_engagement'], 0.0)
+            self.assertEqual(by_id['c-ctrl']['outcome_status'], 'control_unobserved')
+            self.assertIsNone(by_id['c-ctrl']['proximal_engagement'])
 
 
 if __name__ == '__main__':
