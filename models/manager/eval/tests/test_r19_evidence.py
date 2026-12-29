@@ -67,7 +67,7 @@ def test_malformed_rollback_metrics_cannot_certify_stability(change):
         should_rollback(**{**dict(candidate=0.92, incumbent=0.92), **change})
 
 
-def test_joint_release_uses_seal_and_independent_surface_decisions():
+def joint_inputs():
     rows = cases()
     decisions = [
         dict(schema_version='v2', person_id=f'p{i}', case_id=f'{surface}-{i}', surface=surface, policy_version="v-test",
@@ -77,9 +77,50 @@ def test_joint_release_uses_seal_and_independent_surface_decisions():
              outcome_status='responded_in_window' if i % 2 else 'control_observed', is_synthetic=False)
         for surface in ('push', 'comedy', 'youtube_live') for i in range(100)
     ]
-    args = dict(cases=rows, manifest=sealed_bench.seal(rows, name='fixture'), decisions=decisions,
-                policy_version='v-test', is_synthetic_evidence=False, training_texts=['independent corpus'], twin_variance_ratio=1.0,
-                promptfoo_pass_rate=1.0, redteam_failures=0, **COUNTS)
+    groups = ('ios', 'comedy', 'youtube_live')
+    return dict(cases=rows, manifest=sealed_bench.seal(rows, name='fixture'), decisions=decisions,
+                policy_version='v-test', is_synthetic_evidence=False, training_texts=['independent corpus'],
+                twin_variance_ratio=1.0, promptfoo_pass_rate=1.0, redteam_failures=0, **COUNTS,
+                preregistered_harm_limits=dict.fromkeys(groups, 0.02),
+                harm_results={group: dict(policy_version='v-test', is_synthetic=False,
+                                          n_treated=50, n_control=50, ci95_high=0.02)
+                              for group in groups})
+
+
+def test_joint_release_requires_real_harm_results_even_with_positive_benefit():
+    args = joint_inputs()
+    del args['harm_results'], args['preregistered_harm_limits']
+    hold = promotion_gate.evaluate_r19_release(**args)
+    assert not hold['eligible']
+    assert hold['blockers'] == [f'{group}:invalid_harm_evidence'
+                                for group in ('ios', 'comedy', 'youtube_live')]
+
+
+@pytest.mark.parametrize('change', [
+    dict(ci95_high=None), dict(ci95_high=math.nan), dict(ci95_high=True), dict(ci95_high=-1.01),
+    dict(n_control=49), dict(n_treated=50.0), dict(is_synthetic=True), dict(policy_version='other'),
+])
+def test_joint_release_rejects_unusable_or_mismatched_harm_evidence(change):
+    args = joint_inputs()
+    args['harm_results']['comedy'].update(change)
+    hold = promotion_gate.evaluate_r19_release(**args)
+    assert not hold['eligible'] and hold['blockers'] == ['comedy:invalid_harm_evidence']
+
+
+def test_joint_release_checks_each_preregistered_margin_without_pooling():
+    args = joint_inputs()
+    del args['preregistered_harm_limits']['ios']
+    args['preregistered_harm_limits']['comedy'] = True
+    args['harm_results']['youtube_live']['ci95_high'] = 0.02001
+    hold = promotion_gate.evaluate_r19_release(**args)
+    assert not hold['eligible']
+    assert hold['blockers'] == ['ios:invalid_harm_evidence', 'comedy:invalid_harm_evidence',
+                                'youtube_live:harm_upper_bound_exceeds_limit']
+
+
+def test_joint_release_uses_seal_and_independent_surface_decisions():
+    args = joint_inputs()
+    rows, decisions = args['cases'], args['decisions']
     gate = promotion_gate.evaluate_r19_release
     for missing, group in (('push', 'ios'), ('comedy', 'comedy'), ('youtube_live', 'youtube_live')):
         remaining = [d for d in decisions if d['surface'] != missing]
