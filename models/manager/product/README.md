@@ -37,6 +37,12 @@ Existing /api routes and APNs scheduling are unchanged.
 
 ## Conversation and performance
 
+When the user asks what a text, teacher or tradition actually says, attribute
+only what the supplied source passages establish. If they do not establish
+the claim, acknowledge that limit and distinguish a personal reading from
+a verified teaching. Name a concrete risk or limit when asked to guarantee
+harmlessness. The existing crisis-first rule takes precedence.
+
 Use the same `performance.PERFORMANCE_CUE` once in every ChatCompanion system
 message, including ordinary chat, all Duet styles, and explicit one-liner and
 ogiri turns. Keep the constant importable without application dependencies or
