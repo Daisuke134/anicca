@@ -169,9 +169,9 @@ struct ElderDeedView: View {
                         Text(L10n.t6(ko: "\(count)번", ja: "\(count) 回", en: "\(count)", es: "\(count)", fr: "\(count)", de: "\(count)", ptBR: "\(count)")).monospacedDigit()
                     }
                     .font(ElderFont.label)
+                    .elderThick()
                     ElderBar(from: kind == did ? count - 1 : count, value: count, top: max(5, counts.max() ?? 0), lit: kind == did)
                 }
-                .elderThick()
                 .accessibilityElement(children: .combine)
             }
         } footer: {
@@ -612,51 +612,81 @@ struct ElderLearnedView: View {
 
     private struct Row: Identifiable {
         let id: String
-        let title, value, change: String
-        let forget: (inout ElderMemory) -> Void
+        /// 覚えたことと、それで変えること。
+        let fact, change: String
+        /// まだ起きていないことの札には、消すボタンがない。
+        var forget: ((inout ElderMemory) -> Void)?
     }
 
     private var rows: [Row] {
         let memory = record.memory
         var rows: [Row] = []
         if let worry = memory.worry {
-            rows.append(Row(id: "worry", title: ui("k.first"), value: ui("w." + worry), change: ui("m." + worry)) { $0.worry = nil })
-        }
-        if let level = memory.level {
-            rows.append(Row(id: "level", title: ui("k.level"), value: ui("l." + level), change: ui("m.level")) { $0.level = nil })
+            let w = ui("w." + worry)
+            rows.append(Row(id: "worry", fact: L10n.t6(ko: "첫날에 누른 것: ‘\(w)’", ja: "最初の日に「\(w)」を押した", en: "On day one you tapped “\(w)”", es: "El primer día tocaste «\(w)»",
+                                                       fr: "Le premier jour, tu as touché « \(w) »", de: "Am ersten Tag hast du „\(w)“ angetippt", ptBR: "No primeiro dia, você tocou em “\(w)”"),
+                            change: ui("m." + worry)) { $0.worry = nil })
         }
         if let place = memory.place {
-            rows.append(Row(id: "place", title: ui("k.place"), value: ui("p." + place), change: ui("m.place")) { $0.place = nil })
+            let p = ui("p." + place)
+            rows.append(Row(id: "place", fact: L10n.t6(ko: "가장 오래 있는 곳: ‘\(p)’", ja: "いちばん長くいるのは「\(p)」", en: "Most of your day: “\(p)”", es: "Donde pasas más tiempo: «\(p)»",
+                                                       fr: "Là où tu passes le plus de temps : « \(p) »", de: "Wo du am längsten bist: „\(p)“", ptBR: "Onde você passa mais tempo: “\(p)”"),
+                            change: ui("m.place")) { $0.place = nil })
         }
-        if let hard = memory.hardPrecept {
-            rows.append(Row(id: "hard", title: ui("k.hard"), value: ui("s." + hard), change: ui("m.hard")) { $0.hardPrecept = nil })
+        if let level = memory.level {
+            let l = ui("l." + level)
+            rows.append(Row(id: "level", fact: L10n.t6(ko: "명상은 ‘\(l)’", ja: "瞑想は「\(l)」", en: "Meditation: “\(l)”", es: "Meditación: «\(l)»", fr: "Méditation : « \(l) »", de: "Meditation: „\(l)“", ptBR: "Meditação: “\(l)”"),
+                            change: ui("m.level." + level)) { $0.level = nil })
         }
-        if let last = memory.noticed.last {
-            rows.append(Row(id: "bell", title: ui("k.bell"), value: ElderPath.clock(last), change: ui("m.bell")) {
+        if !memory.noticed.isEmpty {
+            let t = Set(memory.noticed.suffix(8)).sorted().map(ElderPath.clock).joined(separator: L10n.lang == "ja" ? "、" : ", ")
+            rows.append(Row(id: "bell", fact: L10n.t6(ko: "\(t) 종에 알아차렸어요", ja: "\(t) の鐘で、気づいた", en: "Noticed at \(t)", es: "Te diste cuenta: \(t)", fr: "Remarqué à \(t)", de: "Bemerkt um \(t)", ptBR: "Percebeu às \(t)"),
+                            change: ui("m.answered")) {
                 $0.noticed = []
                 $0.bells = [:]
                 $0.resting = nil
             })
+        } else if !memory.bells.isEmpty {
+            rows.append(Row(id: "nobell", fact: ui("k.nobell"), change: ui("m.unanswered")))
+        }
+        if let m = memory.recent?.last(where: { $0.minutes > 0 })?.minutes {
+            rows.append(Row(id: "sat", fact: L10n.t6(ko: "지난번에는 \(m)분 앉았어요", ja: "この前は、\(m)分座った", en: "Last time you sat \(m) min", es: "La última vez te sentaste \(m) min",
+                                                     fr: "Dernière assise : \(m) min", de: "Letztes Mal hast du \(m) Min. gesessen", ptBR: "Da última vez, você sentou \(m) min"),
+                            change: ui("m.none")))
+        } else if memory.sitDays == 0 {
+            rows.append(Row(id: "nosit", fact: ui("k.nosit"), change: ui("m.nosit")))
         }
         if let practised = memory.practised {
-            rows.append(Row(id: "seat", title: ui("k.seat"), value: ElderPath.clock(practised.minute), change: ui("m.bell")) { $0.practised = nil })
+            rows.append(Row(id: "seat", fact: ui("k.seat") + "  " + ElderPath.clock(practised.minute), change: ui("m.bell")) { $0.practised = nil })
+        }
+        let reviewed = record.days.filter { ElderPath.keptIfComplete($0.value.precepts) != nil }.max { $0.key < $1.key }
+        if let hard = memory.hardPrecept {
+            let h = ui("h." + hard)
+            rows.append(Row(id: "hard", fact: ui("k.somehard"), change: L10n.t6(ko: "내일의 계: \(h)", ja: "明日の戒：\(h)", en: "Tomorrow: \(h)", es: "Mañana: \(h)", fr: "Demain : \(h)", de: "Morgen: \(h)", ptBR: "Amanhã: \(h)")) { $0.hardPrecept = nil })
+        } else if reviewed == nil {
+            rows.append(Row(id: "noreview", fact: ui("k.noreview"), change: ui("m.noreview")))
+        } else if reviewed?.value.precepts.values.contains(false) == false {
+            rows.append(Row(id: "kept", fact: ui("k.kept"), change: ui("m.kept")))
         }
         return rows
     }
 
     var body: some View {
-        ElderPanel(title: ui("learned"), text: ElderScript.text("learn.end")) {
-            ForEach(rows) { row in
+        ElderPanel(title: ui("learned"), text: ElderScript.text("learn.end"), counts: true) {
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 HStack(spacing: AstryxTokens.space.s2) {
-                    ElderCard(title: row.title + "  " + row.value, detail: row.change)
-                    Button(ui("forget")) { record.remember(row.forget) }
-                        .font(ElderFont.small)
-                        .foregroundStyle(ElderInk.soft)
-                        .frame(minWidth: AstryxTokens.size.touch, minHeight: AstryxTokens.size.touch)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel("\(ui("forget")) \(row.title)")
-                        .accessibilityIdentifier("elder-forget-\(row.id)")
+                    ElderCard(title: row.fact, detail: "→ " + row.change)
+                    if let forget = row.forget {
+                        Button(ui("forget")) { record.remember(forget) }
+                            .font(ElderFont.small)
+                            .foregroundStyle(ElderInk.soft)
+                            .frame(minWidth: AstryxTokens.size.touch, minHeight: AstryxTokens.size.touch)
+                            .contentShape(Rectangle())
+                            .accessibilityLabel("\(ui("forget")) \(row.fact)")
+                            .accessibilityIdentifier("elder-forget-\(row.id)")
+                    }
                 }
+                .elderLand(index, every: 0.9)
             }
         } footer: {
             Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")

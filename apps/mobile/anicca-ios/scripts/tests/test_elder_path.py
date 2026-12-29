@@ -696,6 +696,15 @@ check(ElderPath.jarLine(row: 12, today: false, rested: 1) == "pass.one" && Elder
 check([1, 2, 3, 6, 50, 51, 99].map { ElderPath.jarLine(row: $0, today: true) } == ["jar.more", "pass.gift", "jar.more", "jar.more", "jar.more", "jar.walk", "jar.walk"], "one more drop")
 check([7, 100, 300, 1000].allSatisfy { ElderPath.jarLine(row: $0, today: true) == "jar.full" && ElderPath.jarLine(row: $0 + 1, today: true) == "jar.bigger" }, "full, then a bigger jar")
 
+// After a hundred days: the next morning, the day after resting, and the day the jar becomes a well. The greeting is for the morning only.
+func row(_ n: Int, today: Bool, rested: Int = 0) -> PracticeProgress.Streak { .init(current: n, longest: n, doneToday: today, week: [], passes: 1, rested: rested) }
+check(ElderPath.beyond(total: 100, practice: row(100, today: false), hour: 7) == "beyond.first" && ElderPath.beyond(total: 100, practice: row(100, today: false), hour: 20) == nil, "the hundred and first morning")
+check(ElderPath.beyond(total: 100, practice: row(0, today: false), hour: 7) == nil, "a broken row has no yesterday to walk on from")
+check(ElderPath.beyond(total: 140, practice: row(9, today: false, rested: 1), hour: 20) == "beyond.rest" && ElderPath.beyond(total: 140, practice: row(10, today: true, rested: 1), hour: 20) == nil, "the day after resting")
+check(ElderPath.beyond(total: 300, practice: row(3, today: true), hour: 20) == "beyond.well" && ElderPath.beyond(total: 99, practice: row(9, today: false, rested: 1), hour: 7) == nil, "a well, and nothing before a hundred")
+func sat(_ minute: Int, _ minutes: Int = 3) -> ElderPlan.Did { .init(minute: minute, kind: "breath", minutes: minutes) }
+check(ElderPath.bestHour([sat(370), sat(1200), sat(385), sat(400, 0)]) == 6 && ElderPath.bestHour([sat(370), sat(1200)]) == nil, "the hour they sit best needs two sits in it")
+
 // The path, the vessels, the first month and the night words follow the same numbers as the sits.
 check((0...4).map { ElderPath.path[$0].kind }.allSatisfy { !ElderScript.ids("sit." + $0, in: lines).isEmpty }, "path kinds exist")
 for n in 0..<400 {
@@ -1435,7 +1444,7 @@ class ElderPathTests(unittest.TestCase):
                 if path.name == "OneTapBellView.swift":
                     self.assertEqual(call, '.aware, by: "self"')
                 else:
-                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: "self"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))

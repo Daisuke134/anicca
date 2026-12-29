@@ -543,7 +543,7 @@ final class OfflineScreensTests: XCTestCase {
             if scene == "ten" {
                 tap("elder-next")
                 XCTAssertTrue(element("elder-ten-plan").waitForExistence(timeout: 10), "The ten days did not open.")
-                shot("94-ten-days")
+                shot("97-ten-days")
                 tap("elder-ten-plan")
                 XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")
                 shot("56-thirty-days")
