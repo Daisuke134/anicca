@@ -97,10 +97,11 @@ def predict(model, context: str) -> str:
 
 
 def summarize(cases: list[ChoiceCase], preds: list[str]) -> dict:
-    last = [CHOICE_RE.findall(c.context)[-1].strip() for c in cases]
+    references = baseline_predictions(cases)
+    last = references.pop("last_choice_repeat")
     baseline = score_predictions(cases, last)
     other = {k: score_predictions(cases, v)["accuracy"]
-             for k, v in baseline_predictions(cases).items()}
+             for k, v in references.items()}
     score = score_predictions(cases, preds)
     misses, tasks = [], {}
     for c, pred, repeat in zip(cases, preds, last):
