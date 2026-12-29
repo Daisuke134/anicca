@@ -93,6 +93,8 @@ extension View {
 struct ElderButtonStyle: ButtonStyle {
     var quiet = false
     var faint = false
+    /// もう終えたもの。水の色で、影がない。
+    var done = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
@@ -106,9 +108,9 @@ struct ElderButtonStyle: ButtonStyle {
             .padding(.horizontal, AstryxTokens.space.s4)
             .padding(.vertical, AstryxTokens.space.s2)
             .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
-            .background(shape.fill(faint ? ElderInk.veil : quiet ? ElderInk.words : ElderInk.lamp))
+            .background(shape.fill(done ? ElderInk.water : faint ? ElderInk.veil : quiet ? ElderInk.words : ElderInk.lamp))
             .offset(y: down && !faint ? 4 : 0)
-            .background { if !faint { shape.fill(quiet ? ElderInk.snowEdge : ElderInk.lampEdge).offset(y: 5) } }
+            .background { if !faint, !done { shape.fill(quiet ? ElderInk.snowEdge : ElderInk.lampEdge).offset(y: 5) } }
             .opacity(configuration.isPressed && faint ? 0.6 : 1)
             .contentShape(shape)
             .animation(reduceMotion ? nil : .easeOut(duration: AstryxTokens.duration.fast), value: configuration.isPressed)

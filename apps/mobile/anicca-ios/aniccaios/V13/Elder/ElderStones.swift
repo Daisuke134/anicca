@@ -157,33 +157,38 @@ struct ElderPassesView: View {
         L10n.t6(ko: "쉼표 보기", ja: "休みの札を見る", en: "See your rest passes", es: "Ver tus pases de descanso", fr: "Voir tes pauses", de: "Ruhekarten ansehen", ptBR: "Ver seus passes de descanso")
     }
 
-    private var title: String {
-        let n = practice.passes
-        return L10n.t6(ko: "쉼표 \(n)장 남음", ja: "休みの札　あと\(n)枚", en: "Rest passes left: \(n)", es: "Pases de descanso: \(n)", fr: "Pauses restantes : \(n)", de: "Ruhekarten übrig: \(n)", ptBR: "Passes de descanso: \(n)")
-    }
-    private var words: String {
-        if practice.passes == 0, practice.current > 0 {
-            return L10n.t6(ko: "다음에 쉬면 이어 온 날이 끊어진단다.", ja: "次に休むと、つづく日は切れる。", en: "The next day off will break the row.", es: "El próximo descanso romperá la racha.",
+    /// 残りの枚数と、札の決まり。最後の一枚を使ったあとは、次に休むと切れることを言う。
+    static func card(_ practice: PracticeProgress.Streak) -> ElderCard {
+        // つづく日が切れた人は、また二枚から始まる。
+        let n = practice.current == 0 ? PracticeProgress.passLimit : practice.passes
+        let title = L10n.t6(ko: "쉼표 \(n)장 남음", ja: "休みの札　あと\(n)枚", en: "Rest passes left: \(n)", es: "Pases de descanso: \(n)", fr: "Pauses restantes : \(n)", de: "Ruhekarten übrig: \(n)", ptBR: "Passes de descanso: \(n)")
+        let last = L10n.t6(ko: "다음에 쉬면 이어 온 날이 끊어진단다.", ja: "次に休むと、つづく日は切れる。", en: "The next day off will break the row.", es: "El próximo descanso romperá la racha.",
                            fr: "Le prochain jour de repos coupera la suite.", de: "Der nächste Ruhetag bricht die Reihe.", ptBR: "O próximo descanso vai quebrar a sequência.")
-        }
-        return L10n.t6(ko: "쉰 날을 한 장이 지켜 준단다. 이레를 이어 가면 다시 한 장. 돈으로는 살 수 없어.", ja: "休んだ日を、一枚が守る。七日つづくと、また一枚。お金では買えない。",
-                       en: "One pass covers a day off. Seven days in a row bring one more. Money cannot buy it.", es: "Un pase cubre un día de descanso. Siete días seguidos traen otro. No se compra con dinero.",
-                       fr: "Une pause couvre un jour de repos. Sept jours de suite en apportent une autre. Elle ne s’achète pas.", de: "Eine Karte trägt einen Ruhetag. Sieben Tage in Folge bringen eine neue. Kaufen kann man sie nicht.",
-                       ptBR: "Um passe cobre um dia de descanso. Sete dias seguidos trazem outro. Dinheiro não compra.")
+        let rule = L10n.t6(ko: "쉰 날을 한 장이 지켜 준단다. 이레를 이어 가면 다시 한 장. 돈으로는 살 수 없어.", ja: "休んだ日を、一枚が守る。七日つづくと、また一枚。お金では買えない。",
+                           en: "One pass covers a day off. Seven days in a row bring one more. Money cannot buy it.", es: "Un pase cubre un día de descanso. Siete días seguidos traen otro. No se compra con dinero.",
+                           fr: "Une pause couvre un jour de repos. Sept jours de suite en apportent une autre. Elle ne s’achète pas.", de: "Eine Karte trägt einen Ruhetag. Sieben Tage in Folge bringen eine neue. Kaufen kann man sie nicht.",
+                           ptBR: "Um passe cobre um dia de descanso. Sete dias seguidos trazem outro. Dinheiro não compra.")
+        return ElderCard(title: title, detail: n == 0 ? last : rule, lit: n == 0)
+    }
+
+    private var rested: Int { practice.doneToday ? 0 : practice.rested }
+    private var week: Int { practice.current == 0 ? 0 : (practice.current - 1) % 7 + 1 }
+    /// 休んだ次の日は、札が守ったこと。二枚そろっている時は、札を渡す言葉。
+    private var line: String? {
+        rested > 0 ? "pass.one" : practice.current == 0 || practice.passes == PracticeProgress.passLimit ? "pass.gift" : nil
     }
 
     var body: some View {
-        ElderPanel(title: title, text: words) {
-            Image("v13-happy").resizable().scaledToFit().frame(height: 132).accessibilityHidden(true)
-            VStack(spacing: AstryxTokens.space.s0) {
-                Text("\(practice.current)").font(ElderFont.huge).elderThick(1.3)
-                Text(ElderScript.ui(practice.current == 1 ? "inrow.one" : "inrow")).font(ElderFont.count).elderThick()
-            }
-            .accessibilityElement(children: .combine)
-            ElderSteps(done: practice.current == 0 ? 0 : (practice.current - 1) % 7 + 1, all: 7, numbers: true)
+        ElderPanel(title: "", text: ElderScript.text(line)) {
+            ElderPicture(face: rested > 0 ? "sleepy" : "happy", width: 117)
+            ElderRowCount(row: practice.current)
+            ElderSteps(done: week, all: 7, numbers: true, rests: Set((0..<rested).map { week + 1 + $0 }))
+            Self.card(practice)
         } footer: {
             Button(ElderScript.ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-passes-done")
         }
+        .task { if let line { ElderVoice.shared.say(line) } }
+        .onDisappear { ElderVoice.shared.hush() }
     }
 }
 

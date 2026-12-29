@@ -1,4 +1,5 @@
 """Offline checks for the production URL handler and water jar."""
+import json
 import plistlib
 import shutil
 import subprocess
@@ -122,8 +123,10 @@ for trial in [true, false] {
         self.assertIn("progress.practice.current", jar)
         self.assertIn("(row - 1) % 7 + 1", jar)
         self.assertIn("all: 7, numbers: true", jar)
+        self.assertIn('glad ? "jar.seven"', jar)
+        seven = next(r for r in json.loads((ELDER / "elder-script.json").read_text()) if r["id"] == "jar.seven")
         for goal in ("七日", "Seven days", "Siete días", "Sept jours", "Sieben Tage", "Sete dias"):
-            self.assertIn(goal, jar)
+            self.assertTrue(any(goal in text for text in seven.values()), goal)
 
 
 if __name__ == "__main__":

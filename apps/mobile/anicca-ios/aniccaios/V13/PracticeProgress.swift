@@ -62,6 +62,8 @@ struct PracticeProgress {
     /// Days with any practice, whatever the kind. An honest "that was hard" counts too.
     let practice: Streak
     let mend: Mend?
+    /// Today's three kinds of practice joined a row that the passes could not hold.
+    let joined: Bool
     /// Today holds the very first practice. Resting afterwards does not make another day the first.
     var firstDropToday: Bool { practiceDays == 1 && practice.doneToday }
 
@@ -181,10 +183,12 @@ struct PracticeProgress {
             let before = streak(practiced.filter { $0 <= last }, mending: true, on: last)
             let today = kinds[lastDay, default: 0]
             let off = distance(last, lastDay) - 1
-            mend = off > before.passes && off <= Self.mendGap && before.current > 1 && today < Self.mendKinds
-                ? Mend(days: before.current, done: today) : nil
+            let open = off > before.passes && off <= Self.mendGap && before.current > 1
+            mend = open && today < Self.mendKinds ? Mend(days: before.current, done: today) : nil
+            joined = open && today >= Self.mendKinds
         } else {
             mend = nil
+            joined = false
         }
         streaks = Dictionary(uniqueKeysWithValues: Kind.allCases.map { ($0, streak(done[$0] ?? [])) })
         let meditation = streak(done[.meditation] ?? [])

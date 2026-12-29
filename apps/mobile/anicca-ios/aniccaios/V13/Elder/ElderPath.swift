@@ -1334,14 +1334,22 @@ enum ElderPath {
     // MARK: 水がめ
 
     /// つづいた日が水になる。休みの札で守れないほどあくと、空に戻る。つづいて、いっぱいになったら、器だけが大きくなる。
-    static func jarLine(row: Int, today: Bool) -> String {
-        guard today else { return row == 0 ? "jar.empty" : "jar.none" }
-        return row > 1 && jar(days: row).size > jar(days: row - 1).size ? "jar.full" : "jar.more"
+    /// `rested` は札が守った日数。`mend` は、つなぎ直せる日に、三つのうちいくつしたか。一つでもしたら、今日することの案内だけを出す。
+    static func jarLine(row: Int, today: Bool, rested: Int = 0, mend: Int? = nil) -> String? {
+        if let mend { return mend == 0 ? "jar.empty" : nil }
+        guard today else { return rested > 0 ? "pass.one" : row == 0 ? "jar.room" : "jar.yet" }
+        if row > 0, jar(days: row).fill == 1 { return "jar.full" }
+        if row > 1, jar(days: row - 1).fill == 1 { return "jar.bigger" }
+        if rested > 0 { return "pass.one" }
+        return row == 2 ? "pass.gift" : row > 50 ? "jar.walk" : "jar.more"
     }
 
-    /// つなぎ直せる間は、今日することの案内だけを出す。
-    static func jarLine(row: Int, today: Bool, mending: Bool) -> String? {
-        mending ? nil : jarLine(row: row, today: today)
+    /// 百日のあとの声かけ。101日目の朝、休んだ次の朝、井戸になった日。`total` は修行した日の合計。
+    static func beyond(total: Int, practice: PracticeProgress.Streak, hour: Int) -> String? {
+        guard total >= 100 else { return nil }
+        if !practice.doneToday, practice.rested > 0 { return "beyond.rest" }
+        if total == 100, !practice.doneToday, practice.current > 0, (4..<11).contains(hour) { return "beyond.first" }
+        return total == 300 ? "beyond.well" : nil
     }
 
     static func jar(days: Int) -> (size: Int, holds: Int, fill: Double) {
@@ -1408,6 +1416,12 @@ enum ElderPath {
             range.compactMap { civil.date(byAdding: .day, value: $0, to: start).map(key) }.reduce(0) { $0 + value($1) }
         }
         return (sum(0..<7), sum(21..<28))
+    }
+
+    /// いちばんよく座った時刻の、時。同じ時に二度座るまでは、決めつけない。
+    static func bestHour(_ recent: [ElderPlan.Did]) -> Int? {
+        Dictionary(grouping: recent.filter { $0.minutes > 0 }, by: { $0.minute / 60 })
+            .filter { $0.value.count >= 2 }.max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key
     }
 
     // MARK: 来ない日

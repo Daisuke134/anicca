@@ -470,7 +470,7 @@ final class OfflineScreensTests: XCTestCase {
             app.launchEnvironment["V13_MANAGER_BASE_URL"] = "offline-screens"
             app.launch()
         }
-        let later = [("50-path", "elder-next"), ("51-ten", "elder-ten-plan"), ("52-month", "elder-next"),
+        let later = [("50-path", "elder-next"), ("51-ten", "elder-next"), ("52-month", "elder-next"),
                      ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("94-day", "elder-day-next"), ("95-lastbreath", "elder-last-breath"), ("96-heard", "elder-heard-done"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
@@ -546,6 +546,9 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
             }
             if scene == "ten" {
+                tap("elder-next")
+                XCTAssertTrue(element("elder-ten-plan").waitForExistence(timeout: 10), "The ten days did not open.")
+                shot("97-ten-days")
                 tap("elder-ten-plan")
                 XCTAssertTrue(element("elder-ten-try").waitForExistence(timeout: 10), "The thirty days did not open.")
                 shot("56-thirty-days")
