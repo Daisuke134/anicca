@@ -424,7 +424,7 @@ struct ElderRoomView: View {
         case .back:
             ElderTalk(ids: ElderScript.returnLines(worry: record.memory.worry, streak: record.progress.practice.current),
                       button: ui("next")) { finish() }
-                .overlay(alignment: .top) { ElderMoonOpens().padding(.top, 120) }
+                .overlay(alignment: .top) { ElderMoonOpens().padding(.top, AstryxTokens.space.s10 * 3) }
                 .onAppear { ElderVoice.shared.bell() }
         case .hundred where record.memory.greetedHundred: BeyondView(record: record) { finish(); if $0 { self.act = .vessels } }
         case .hundred:
