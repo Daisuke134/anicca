@@ -15,10 +15,9 @@ available, so the GPU run is one command once compute exists:
    quantization, bf16 compute, LoRA on all linear layers, paged AdamW) and the
    TRL SFTTrainer docs (adapter learning rate around 1e-4..2e-4,
    ``quantization_config`` + ``peft_config``).
-4. ``dr_weighted_coro_targets``: Stage 2 sample weights = CORO/GRPO group
+4. ``dr_weighted_coro_targets``: ratio diagnostics only = CORO/GRPO group
    advantage (``intervention_gym.compute_coro_group_advantages``) times a
-   clipped importance weight pi_new/pi_logged, so logged real decisions are
-   reweighted off-policy without exploding variance.
+   clipped importance weight pi_new/pi_logged. This alone is not AIPW.
 5. ``PreGpuDiagnostics`` & ``preflight``: refuses to start a GPU run when the
    data-rights lane, the plan, the real-data count, or pre-GPU v6 diagnostics
    (order flip, choice NLL collapse, OOD class coverage, router non-zero rate)
@@ -253,24 +252,28 @@ def dr_weighted_coro_targets(
     clip: float = 5.0,
     min_logged: float = 0.05,
 ) -> list[float]:
-    """Stage 2 per-trajectory weights: CORO group advantage x clipped importance weight.
+    """Diagnostic only: CORO group advantage x clipped importance weight.
 
     ``pi_logged`` is the logged propensity of the action actually taken; the
-    Spec 3 selector keeps it in [0.05, 0.95], so values below ``min_logged``
+    Spec 3 selector keeps it in [0.05, 0.95], so values too close to either endpoint
     mean a broken log and are refused instead of silently exploding.
     """
     n = len(rewards)
     if not (n == len(pi_new) == len(pi_logged)):
         raise ValueError('rewards, pi_new and pi_logged must have the same length')
-    if clip <= 1.0:
+    if not 0.05 <= min_logged <= 0.5:
+        raise ValueError('both arms require probability >= 0.05')
+    if any(type(r) not in (int, float) or not math.isfinite(r) for r in rewards):
+        raise ValueError('invalid rewards')
+    if not math.isfinite(clip) or clip <= 1.0:
         raise ValueError('clip must be > 1')
     adv = compute_coro_group_advantages(list(rewards))
     out: list[float] = []
     for a, p, q in zip(adv, pi_new, pi_logged):
-        if not (0.0 <= p <= 1.0) or not math.isfinite(p):
+        if type(p) not in (int, float) or not 0.0 <= p <= 1.0:
             raise ValueError(f'pi_new out of range: {p}')
-        if not (min_logged <= q <= 1.0):
-            raise ValueError(f'logged propensity {q} below {min_logged}; refuse broken log')
+        if type(q) not in (int, float) or not min_logged <= q <= 1 - min_logged:
+            raise ValueError(f'logged propensity {q} lacks overlap; refuse broken log')
         w = min(p / q, clip)
         out.append(a * w)
     return out
@@ -302,10 +305,12 @@ def preflight(
     if base.hub_id != plan.base_model:
         blockers.append(f'plan base {plan.base_model} is not the rights-checked base {base.hub_id}')
     real = next((s for s in sources if s.kind == 'first_party_logs'), None)
-    real_rows = (real.rows_available or 0) if real else 0
-    if real_rows < min_real_cases_for_stage2:
+    min_real_cases_for_stage2 = max(100, min_real_cases_for_stage2)
+    real_rows = real.rows_available if real else None
+    if type(real_rows) is not int or real_rows < min_real_cases_for_stage2:
+        count = real_rows if type(real_rows) is int and real_rows >= 0 else 'unmeasured'
         blockers.append(
-            f'Stage 2 DR-weighted RL needs >= {min_real_cases_for_stage2} consented real cases; have {real_rows} (R-10)'
+            f'Stage 2 DR-weighted RL needs >= {min_real_cases_for_stage2} consented real cases; have {count} (R-10)'
         )
     if v6_diagnostics is not None:
         blockers.extend(v6_diagnostics.validate())
