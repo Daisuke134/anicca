@@ -435,6 +435,10 @@ def test_elder_answer_rules_cover_source_harm_conditions_karma_and_crisis_first(
     assert 'Karma is intention; keep it separate from its result' in system
     assert 'For any mention of suicide or self-harm, before any precepts, karma, or teaching' in system
     assert 'immediate local emergency help or a crisis line' in system
+    assert system.index('immediate local emergency help') < system.index('Keep it to 1-3')
+    assert 'start with the urgent action' in system
+    assert 'Do not repeat an unsupported attribution' in system
+    assert 'reasonable chance to check' in system
 
 
 @pytest.mark.parametrize('message,reply,source,problem', [
