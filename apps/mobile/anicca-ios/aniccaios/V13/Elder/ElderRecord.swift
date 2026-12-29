@@ -175,9 +175,16 @@ final class ElderRecord: ObservableObject {
         return session.at
     }
 
+    static func permits(_ exposure: ElderPlan.Exposure) -> Bool {
+        guard let owner = ChatClient.currentOwner() else { return false }
+        return exposure.valid(ElderMemory.load(for: owner), day: dayKey(), lang: L10n.lang,
+                              generation: AppState.shared.chatGeneration, manual: DailyWordPlan.current?.own != nil)
+    }
+
     /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。座る・歩くときは実際に始めた時刻を渡す。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil, start: Date = Date()) {
-        V13Analytics.practiced(kind)
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil,
+                          start: Date = Date(), result: V13Analytics.SitResult? = nil) {
+        V13Analytics.practiced(kind, result: result)
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open", "stroll": "walk"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
         remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: minutes) }

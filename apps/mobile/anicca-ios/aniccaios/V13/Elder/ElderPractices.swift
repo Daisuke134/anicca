@@ -11,6 +11,7 @@ struct ElderSitView: View {
     let onDone: (_ early: Bool) -> Void
     @State private var early = false
     @State private var counted = false
+    @State private var practiceID: UUID?
 
     init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onMore: (() -> Void)?,
          onDone: @escaping (_ early: Bool) -> Void) {
@@ -85,7 +86,17 @@ struct ElderSitView: View {
                 }
             }
         }
-        .task { await sitting.begin() }
+        .task {
+            guard sitting.phase == .preparing else { return }
+            await sitting.begin()
+            guard let shown = plan.exposure else { return }
+            guard !Task.isCancelled, sitting.phase == .running, sitting.sittingID != nil,
+                  ElderRecord.permits(shown) else {
+                V13Analytics.scene("room.sit." + plan.kind)
+                return
+            }
+            practiceID = V13Analytics.started(plan, exposure: shown)
+        }
         // ダイナミックアイランドの「おわる」。
         .onReceive(NotificationCenter.default.publisher(for: ElderPracticeAttributes.stopAsked)) { _ in
             if plan.kind == "walk", sitting.phase == .running { halt() }
@@ -94,7 +105,7 @@ struct ElderSitView: View {
             if phase == .finished, !early { count(Int(sitting.elapsed)) }
         }
         .onDisappear {
-            if sitting.phase == .running { count(sitting.stop()) }
+            if sitting.phase == .running { count(sitting.stop(), interrupted: true) }
             else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
         }
@@ -103,7 +114,7 @@ struct ElderSitView: View {
     private func halt() {
         // 「やめるまで」の人には、やめた時が終わり。
         early = !open || sitting.elapsed < 30
-        count(sitting.stop())
+        count(sitting.stop(), interrupted: early)
         ElderVoice.shared.bell()
     }
 
@@ -112,12 +123,19 @@ struct ElderSitView: View {
         return String(format: "%d:%02d", left / 60, left % 60)
     }
 
-    private func count(_ seconds: Int) {
+    private func count(_ seconds: Int, interrupted: Bool = false) {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
         let minutes = record.sat(seconds: seconds, finished: !early || plan.more)
-        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start) }
+        if seconds >= 30 {
+            var result: V13Analytics.SitResult?
+            if let shown = plan.exposure, let practiceID, ElderRecord.permits(shown) {
+                result = (shown, practiceID, interrupted)
+            }
+            ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start,
+                                  result: result)
+        }
     }
 }
 

@@ -226,7 +226,9 @@ final class AnalyticsManager {
             (merged["flow_id"] as? String)?.hasPrefix("v13-") == true {
             merged["flow_version"] = "v13"
         }
-        merged["event_id"] = UUID().uuidString
+        // Linked offers and starts reuse their own event ID. Results refer to a different event.
+        let link = event == .elderOffer ? "exposure_id" : event == .elderScene ? "practice_id" : nil
+        merged["event_id"] = link.flatMap { merged[$0] as? String } ?? UUID().uuidString
         merged["event_timestamp"] = Int(Date().timeIntervalSince1970 * 1_000)
         if let count = launchEvents?.count, count < 32, Self.isLaunchMeasurement(event, merged) {
             // The SDK otherwise records the time of the flush, which can be seconds later.

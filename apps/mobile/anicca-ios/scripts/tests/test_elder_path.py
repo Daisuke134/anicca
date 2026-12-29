@@ -873,6 +873,43 @@ check(asked.asksPlan(on: "2026-12-28"), "asked once a day after a yes")
 var made = ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 420, text: "Morning."), .init(minute: 1200, text: "Evening.")],
                      sermon: ["a", "b", "c", "d"], sit: .init(kind: "lie", minutes: 30), model: "m")
 check(made.isFit, "a good plan is fit")
+do {
+    let id = "b1fb9a7a-fba5-4f6d-bbb3-d5973691ce53"
+    func decoded(_ value: Any?) throws -> ElderPlan {
+        var raw = try JSONSerialization.jsonObject(with: JSONEncoder().encode(made)) as! [String: Any]
+        raw["plan_id"] = value
+        return try JSONDecoder().decode(ElderPlan.self, from: JSONSerialization.data(withJSONObject: raw))
+    }
+    for bad: Any? in [nil, 13, NSNull(), ["id": id], id.uppercased(), "bad", id + " ",
+                     "00000000-0000-0000-0000-000000000000", "b1fb9a7a-fba5-1f6d-bbb3-d5973691ce53",
+                     "b1fb9a7a-fba5-4f6d-0bb3-d5973691ce53"] {
+        let old = try decoded(bad)
+        check(old.isFit && old.planID == nil, "bad ID never loses a usable plan or gets repaired")
+    }
+    var plan = try decoded(id)
+    plan.day = "2026-12-28"; plan.lang = "ja"
+    var state = ElderMemory()
+    state.plan = try JSONDecoder().decode(ElderPlan.self, from: JSONEncoder().encode(plan))
+    let generation = UUID()
+    let shown = ElderPath.Sit(kind: "rest", minutes: 30, full: 30)
+    func exposure(_ sit: ElderPath.Sit, manual: Bool = false, day: String = "2026-12-28") -> ElderPlan.Exposure? {
+        ElderPlan.Exposure(state, day: day, lang: "ja", generation: generation, manual: manual, shown: sit)
+    }
+    check(exposure(shown) == nil, "before consent")
+    state.lots = true
+    state.plan = plan
+    let first = exposure(shown)!
+    check(first.planID == id && first.id != exposure(shown)?.id, "each presentation stands alone")
+    check(exposure(shown, manual: true) == nil && exposure(shown, day: "2026-12-29") == nil, "manual or yesterday")
+    check(exposure(.init(kind: "rest", minutes: 15, full: 30)) == nil && exposure(.init(kind: "stand", minutes: 30, full: 30)) == nil, "device substitutions")
+    check(first.choice(shown) == "accepted" && first.choice(shown.untilStop) == "changed", "explicit choice")
+    check(!first.valid(state, day: "2026-12-28", lang: "ja", generation: UUID(), manual: false), "other owner")
+    state.lots = false
+    state.lots = true
+    check(exposure(shown) == nil, "a renewed grant cannot revive the old server ID")
+    state.plan = plan
+    check(!first.valid(state, day: "2026-12-28", lang: "ja", generation: generation, manual: false), "a renewed grant cannot revive the old exposure")
+} catch { check(false, "plan ID decoding: " + String(describing: error)) }
 check(!ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 420, text: "x"), .init(minute: 450, text: "y")], sermon: ["a", "b", "c", "d"], sit: made.sit, model: "m").isFit
       && !ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 1380, text: "x")], sermon: ["a", "b", "c", "d"], sit: made.sit, model: "m").isFit
       && !ElderPlan(teaching: "raft", source: "MN 22", bells: [], sermon: ["a"], sit: made.sit, model: "m").isFit, "bad plans are not shown")
@@ -1480,7 +1517,7 @@ class ElderPathTests(unittest.TestCase):
                 if path.name == "OneTapBellView.swift":
                     self.assertEqual(call, '.aware, by: "self"')
                 else:
-                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: "self"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: "self"', '.aware, by: opened == nil ? "self" : "bell"', "kind, result: result"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
