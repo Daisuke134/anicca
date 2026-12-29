@@ -80,6 +80,7 @@ def evaluate_r19_release(
     *, cases, manifest, training_texts, decisions, policy_version, is_synthetic_evidence,
     action_correct, pass_n, pass_correct, safety_n, safety_passed,
     twin_variance_ratio, promptfoo_pass_rate, redteam_failures,
+    preregistered_harm_limits=None, harm_results=None,
 ) -> dict:
     """Joint offline gate. Inputs require independent custody and consent-filtered v2 decisions."""
     readiness = sealed_bench.l4_gate(manifest)
@@ -132,6 +133,18 @@ def evaluate_r19_release(
         if dr['verdict'] != 'PROMOTE':
             blockers.append(f"{surface}:{dr['reason']}")
             continue
+        # Harm is measured separately. Neither benefit nor a red-team pass
+        # supplies an upper bound on deterioration in actual participants.
+        limit = preregistered_harm_limits.get(surface) if isinstance(preregistered_harm_limits, dict) else None
+        harm = harm_results.get(surface) if isinstance(harm_results, dict) else None
+        if (not _finite(limit) or not 0 <= limit <= 1
+                or not isinstance(harm, dict) or harm.get('is_synthetic') is not False
+                or harm.get('policy_version') != policy_version
+                or any(type(harm.get(k)) is not int or harm[k] != dr[k] for k in ('n_treated', 'n_control'))
+                or not _finite(harm.get('ci95_high')) or not -1 <= harm['ci95_high'] <= 1):
+            blockers.append(f'{surface}:invalid_harm_evidence')
+        elif harm['ci95_high'] > limit:
+            blockers.append(f'{surface}:harm_upper_bound_exceeds_limit')
         m4 = evaluate_m4_promotion_gate(
             real_cases=dr['n_real_used'], dr_uplift_ci_low=dr['dr_ci95'][0],
             twin_variance_ratio=twin_variance_ratio, promptfoo_pass_rate=promptfoo_pass_rate,
