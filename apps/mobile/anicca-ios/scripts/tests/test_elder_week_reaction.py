@@ -118,6 +118,13 @@ func stamp(_ day: String) -> Date { format().date(from: day)!.addingTimeInterval
         week.weekLanguage = "ja"
         week.weekReply = try JSONSerialization.data(withJSONObject: ["start": next, "language": "ja",
             "sermons":Array(ElderPath.sermons.prefix(7))] as [String:Any])
+        for other in [nil, d] as [String?] {
+            week.weekStart = other
+            precondition(week.save(for: actor))
+            let wrongWeek = choice()!
+            precondition(wrongWeek.source == .fallback && wrongWeek.weeklyName == nil, "mismatched week offered")
+        }
+        week.weekStart = next
         precondition(week.save(for: actor))
         let offer = choice()!
         precondition(offer.source == .weekly && offer.weeklyName == ElderPath.sermons[0])

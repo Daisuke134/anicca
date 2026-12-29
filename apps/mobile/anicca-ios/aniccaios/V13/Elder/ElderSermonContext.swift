@@ -40,8 +40,8 @@ struct ElderSermonContext: Equatable {
                 && ElderVoice.url("precept." + precept) != nil
         }
         if day == joined { return visit(recorded(ElderPath.sermon(memory)) ? .device : .fallback) }
-        guard let reply = memory.weekReply, memory.weekLanguage == language,
-              let name = week.sermon(in: reply, sermons: ElderPath.sermons, hasAllAudio: recorded)
+        guard let reply = memory.weekReply, let start = memory.weekStart, memory.weekLanguage == language,
+              let name = week.sermon(in: reply, expectedStart: start, sermons: ElderPath.sermons, hasAllAudio: recorded)
         else { return visit(.fallback) }
         return visit(.weekly, name)
     }

@@ -63,12 +63,13 @@ struct ElderWeek {
     }
 
     /// Pass the original JSON on every read. Check both the sermon and its closing precept.
-    func sermon(in reply: Data, sermons: [String], hasAllAudio: (String) -> Bool) -> String? {
-        guard let id = selection(reply, sermons)?.id, hasAllAudio(id) else { return nil }
-        return id
+    func sermon(in reply: Data, expectedStart: String, sermons: [String], hasAllAudio: (String) -> Bool) -> String? {
+        guard let choice = selection(reply, sermons), choice.start == expectedStart,
+              hasAllAudio(choice.id) else { return nil }
+        return choice.id
     }
 
-    private func selection(_ data: Data, _ sermons: [String]) -> (index: Int, id: String)? {
+    private func selection(_ data: Data, _ sermons: [String]) -> (index: Int, id: String, start: String)? {
         // Foundation collapses duplicate keys. No valid date, language or sermon ID contains a colon.
         guard data.lazy.filter({ $0 == UInt8(ascii: ":") }).count == 3,
               let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -78,6 +79,6 @@ struct ElderWeek {
               ids.allSatisfy(sermons.contains),
               let index = Self.calendar.dateComponents([.day], from: date, to: today).day,
               ids.indices.contains(index) else { return nil }
-        return (index, ids[index])
+        return (index, ids[index], start)
     }
 }

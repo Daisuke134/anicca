@@ -80,16 +80,16 @@ if CommandLine.arguments.count == 3 {
     precondition(!now.accepts(reply, requested: changed, sermons: ids))
     for (index, day) in dates.enumerated() {
         let current = context(day)!
-        precondition(current.sermon(in: reply, sermons: ids) { $0 == expected[index] } == expected[index])
-        precondition(current.sermon(in: reply, sermons: ids) { _ in false } == nil)
+        precondition(current.sermon(in: reply, expectedStart: first, sermons: ids) { $0 == expected[index] } == expected[index])
+        precondition(current.sermon(in: reply, expectedStart: first, sermons: ids) { _ in false } == nil)
     }
     for other in [context("2026-12-28")!, context("2027-01-05")!, changed] {
-        precondition(other.sermon(in: reply, sermons: ids) { _ in true } == nil)
+        precondition(other.sermon(in: reply, expectedStart: first, sermons: ids) { _ in true } == nil)
     }
     for text in CommandLine.arguments.dropFirst(4) {
         let bad = Data(text.utf8)
         precondition(!now.accepts(bad, requested: now, sermons: ids))
-        precondition(now.sermon(in: bad, sermons: ids) { _ in true } == nil)
+        precondition(now.sermon(in: bad, expectedStart: first, sermons: ids) { _ in true } == nil)
     }
 }
 '''
