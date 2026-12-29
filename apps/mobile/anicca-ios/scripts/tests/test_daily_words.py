@@ -89,6 +89,29 @@ precondition(words.allSatisfy { $0.text == $0.ja })
 """, text=True, capture_output=True)
         self.assertEqual(run.returncode, 0, run.stderr[:1200])
 
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_heard_sermon_recall_precedes_yesterdays_seat(self):
+        state = (V13 / "OnboardingState.swift").read_text()
+        priority = "\n".join(line for line in state.splitlines()
+                             if line.strip().startswith(("let hook = today", "let recall: DailyWord?", "let preferred: DailyWord?")))
+        rows = json.loads((V13 / "Elder/elder-script.json").read_text())
+        ids = [r["id"] for r in rows if r["id"].startswith("ui.push.recall.")]
+        self.assertTrue(ids)
+        run = subprocess.run(["swift", "-", *ids, "recall.guest", "bell.forgot", "ui.push.seat.am"],
+                             input="""struct DailyWord { let id: String }
+let placed = 0, fire = 0, memory = 0
+func seat(for: Int, on: Int, memory: Int) -> DailyWord? { DailyWord(id: "seat") }
+for plannedWord in [nil, DailyWord(id: "plan")] {
+for id in CommandLine.arguments.dropFirst() {
+    let today: DailyWord? = DailyWord(id: id)
+""" + priority + """
+    print(preferred?.id ?? "none")
+}
+}
+""", text=True, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr[:500])
+        self.assertEqual(run.stdout.splitlines(), ids + ["recall.guest", "seat", "seat"] + ["plan"] * (len(ids) + 3))
+
     def test_every_word_is_complete_and_short_in_each_language(self):
         for locale in LOCALES:
             texts = [word[locale] for word in self.words]

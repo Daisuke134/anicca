@@ -566,7 +566,7 @@ enum ReminderPlanner {
                 let hook = today?.id.contains("sermon.") == true ? today : nil
                 let placed = (made.map { ElderPath.bells(memory, usual: [], plan: $0) } ?? elder).first { $0.minute == minute }
                 let plannedWord: DailyWord? = made?.bells.first(where: { $0.minute == minute }).map { DailyWord.planned($0.text) }
-                let recall: DailyWord? = hook?.id.hasPrefix("recall.") == true ? hook : nil
+                let recall: DailyWord? = today.flatMap { $0.id.hasPrefix("ui.push.recall.") || $0.id.hasPrefix("recall.") ? $0 : nil }
                 let preferred: DailyWord? = plannedWord ?? recall ?? seat(for: placed, on: fire, memory: memory)
                 let chosen: DailyWord? = preferred ?? hook ?? bell.map { word($0, theme: "bell") }
                 guard let line = chosen ?? today ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
