@@ -362,6 +362,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.check:
         busy = False
         for path in args.check:
+            path = Path(path).as_posix()
             d = check_path(snapshot, path, active_since=active_since)
             busy = busy or d.tool == "pass"
             stale = stale_owners(snapshot, path, active_since=active_since)

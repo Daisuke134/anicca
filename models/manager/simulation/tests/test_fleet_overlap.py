@@ -66,6 +66,7 @@ def test_cli_check_exits_3_when_someone_already_owns_the_file(tmp_path, capsys):
     args = ["--snapshot", str(p), "--active-since", "2026-12-04"]
     assert main(args + ["--check", "z.py"]) == 3
     assert capsys.readouterr().out.startswith("pass\tz.py")
+    assert main(args + ["--check", "./z.py"]) == 3
     assert main(args + ["--check", "new.py"]) == 0
 
 
