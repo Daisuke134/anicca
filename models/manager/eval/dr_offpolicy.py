@@ -88,7 +88,6 @@ def estimate_binary_ate(
         e1 = _clip(e1, min_propensity, 1.0 - min_propensity)
         e0 = 1.0 - e1
 
-
         if treated:
             n_treated += 1
             w = 1.0 / e1

@@ -115,6 +115,10 @@ def _check_leakage_or_pii(text: str) -> str | None:
 
 
 AIPW_LANE = "synthetic-v2-aipw"
+DEFAULT_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
+DECISION_KEYS = {"schema_version", "assigned_probability", "treatment_assigned", "case_id",
+                 "person_id", "sim_predictions", "candidate_probabilities", "participant_benefit",
+                 "outcome_status", "chosen_action_id", "candidate_ids", "policy_mode", "benefit_conflict"}
 
 
 def _synthetic_preference(row, seen):
@@ -123,6 +127,7 @@ def _synthetic_preference(row, seen):
     if (row.get("is_synthetic") is not True or not isinstance(case, dict)
             or case.get("is_synthetic") is not True
             or row.keys() - {"prompt", "decision", "is_synthetic"}
+            or {"chosen", "rejected", "dr_weight"} & case.keys()
             or not _supported_assignment(case, .05)):
         raise ValueError("Expected one supported synthetic v2 decision without supplied labels")
     key = case["person_id"], case["case_id"]
@@ -138,7 +143,7 @@ def _synthetic_preference(row, seen):
             or set(case.get("sim_predictions") or {}) != {"no_send", *case["candidate_ids"]}):
         raise ValueError("Missing forecasts or unresolved participant benefit")
     delta = binary_aipw_contrast(case, y, treated, case["assigned_probability"])
-    if not delta:
+    if math.isclose(delta, 0., abs_tol=1e-12):
         raise ValueError("A zero contrast cannot choose an action")
     chosen, rejected = ("send_message", "pass") if delta > 0 else ("pass", "send_message")
     return dict(prompt=row.get("prompt"), chosen=chosen, rejected=rejected, is_synthetic=True,
@@ -159,7 +164,8 @@ def load_and_validate_coro_jsonl(path: Path) -> list[CoroExample]:
             raise ValueError(f"Line {idx}: expected an object")
         if "decision" in row:
             row = _synthetic_preference(row, seen)
-        elif row.get("source_lane") in (AIPW_LANE, "anicca-consented-v2"):
+        elif (row.get("source_lane") in (AIPW_LANE, "anicca-consented-v2")
+              or DECISION_KEYS & row.keys()):
             raise ValueError(f"Line {idx}: reserved decision lane")
         prompt, chosen, rejected = (row.get(k) for k in ("prompt", "chosen", "rejected"))
         if not all(isinstance(t, str) and t.strip() for t in (prompt, chosen, rejected)):
@@ -420,7 +426,7 @@ def summarize_coro_plan(
 def _main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Train Anicca Manager with CORO off-policy RL.")
     parser.add_argument("--dataset-jsonl", required=True)
-    parser.add_argument("--base-model", default="Qwen/Qwen3-4B-Instruct-2507")
+    parser.add_argument("--base-model", default=DEFAULT_MODEL)
     parser.add_argument("--output-dir", default="artifacts/coro-manager-lora-v1")
     parser.add_argument("--beta", type=float, default=0.1)
     parser.add_argument("--beta-kl", type=float, default=0.05)
@@ -430,11 +436,13 @@ def _main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     examples = load_and_validate_coro_jsonl(Path(args.dataset_jsonl))
-    osim = "osim" in args.base_model.casefold()
-    if not args.dry_run and (osim or any(e.source_lane == AIPW_LANE for e in examples)):
-        raise ValueError("Only --dry-run is available for OSim or synthetic v2 decisions")
-    if osim and any(not e.is_synthetic for e in examples):
-        raise ValueError("OSim real decisions require independently verified training consent")
+    # Only the known upstream pair model may train here. An arbitrary path
+    # cannot establish the model identity, including a shadowing directory.
+    trusted_base = args.base_model == DEFAULT_MODEL and not Path(DEFAULT_MODEL).exists()
+    if not args.dry_run and (not trusted_base or any(e.source_lane == AIPW_LANE for e in examples)):
+        raise ValueError("Only --dry-run is available for unverified bases or synthetic v2 decisions")
+    if not trusted_base and any(not e.is_synthetic for e in examples):
+        raise ValueError("Real decisions require independently verified training consent")
     preflight = run_rl_preflight_audits(min_margin=2.0, max_flip_rate=0.0)
     plan = summarize_coro_plan(
         examples,

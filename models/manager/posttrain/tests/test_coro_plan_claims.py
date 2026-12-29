@@ -76,6 +76,27 @@ class PlanClaimTests(unittest.TestCase):
                 with self.subTest(model=model), self.assertRaisesRegex(ValueError, "dry-run"):
                     train_coro_rl._main(["--dataset-jsonl", str(path), "--base-model", model])
 
+    def test_flattened_v2_and_nested_labels_do_not_become_plain_pairs(self):
+        flat = {**ROW, **self.decision()["decision"], "is_synthetic": False}
+        for bad in (flat, self.decision(chosen="pass"), self.decision(dr_weight=.25),
+                    self.decision(rejected="send_message")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.run_plan(bad, base="Qwen/Qwen3-4B-Instruct-2507")
+
+    def test_unknown_alias_cannot_load_weights(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "pairs.jsonl"
+            path.write_text(json.dumps(ROW))
+            with self.assertRaisesRegex(ValueError, "dry-run"):
+                train_coro_rl._main(["--dataset-jsonl", str(path), "--base-model", root])
+
+    def test_near_ties_are_not_assigned_the_minimum_weight(self):
+        row = self.decision(treatment_assigned=False, chosen_action_id="no_send",
+                            outcome_status="control_observed", participant_benefit=.2,
+                            sim_predictions={"a": .3, "b": .3, "no_send": .1})
+        with self.assertRaisesRegex(ValueError, "zero contrast"):
+            self.run_plan(row)
+
     def test_probe_only_guards_are_not_reported_as_wired(self):
         plan = self.run_plan(ROW)
         for key in ("grpo_guards_wired", "dr_grpo_and_verifier_wired", "sampler_trainer_parity_wired"):
