@@ -6,6 +6,18 @@ import requireAuth from './middleware/requireAuth.js';
 import { managerRouter, voiceRouter } from './routes/manager.js';
 import { createManagerChat, scopedUser, verifyApiMember } from './managerChat.js';
 
+const withdrawal = z.object({
+  record_id: z.string().regex(/^[a-f0-9]{64}$/),
+  record: z.object({
+    schema_version: z.literal('v2'),
+    event: z.literal('consent_revoked'),
+    case_id: z.string().min(1),
+    delivery_id: z.string().optional(),
+    observed_at: z.number().finite().positive(),
+  }).strict().refine(row => row.case_id === 'account-withdrawal'
+    ? row.delivery_id === undefined : row.delivery_id === row.case_id),
+}).strict();
+
 const dailyHome = z.object({
   delivery_id: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i),
   context: z.object({
@@ -32,7 +44,9 @@ export function createMinimalRelay() {
     }
     if (req.path === '/elder-plan') return scopedUser(req, res, process.env.ANICCA_CHAT_MEMBER_JWT_SECRET);
     if (req.method !== 'POST' || req.path !== '/decision-records') return requireAuth(req, res);
-    const user = await scopedUser(req, res, process.env.ANICCA_RECORD_MEMBER_JWT_SECRET);
+    const secret = process.env.ANICCA_RECORD_MEMBER_JWT_SECRET
+      || (withdrawal.safeParse(req.body).success ? process.env.ANICCA_WITHDRAWAL_MEMBER_JWT_SECRET : undefined);
+    const user = await scopedUser(req, res, secret);
     // A legacy device-wide queue can contain another account's withdrawal.
     if (user?.tokenType === 'member' && req.get('X-Anicca-Record-Scope') !== 'account-v2') {
       res.status(401).json({ error: 'Account-scoped queue required' });
