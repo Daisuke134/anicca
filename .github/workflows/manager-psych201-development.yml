@@ -30,5 +30,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -B -m unittest -q models.manager.eval.tests.test_psych201_development
-      - run: python -m pip install --no-cache-dir --only-binary=:all: pyarrow==26.0.1 tokenizers==0.23.3
+      - run: >-
+          python -m pip install --no-cache-dir --only-binary=:all: pyarrow==26.0.1 tokenizers==0.23.3
       - run: python -B models/manager/eval/psych201_development.py

@@ -31,3 +31,7 @@ class PublicHistory(unittest.TestCase):
             list(dev.probabilities([0, 1], [True]))
         with self.assertRaises(ValueError):
             list(dev.probabilities([3, 4], [True, True], 4))
+
+    def test_partial_sample_cannot_report_a_full_comparison(self):
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            dev.score(None, [["x"]], 0)

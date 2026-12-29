@@ -102,6 +102,8 @@ def selection():
 
 
 def score(tokenizer, samples, offset):
+    if len(samples) != 57 or offset not in (0, 3) or any(len(g) != 6 for g in samples):
+        raise ValueError("incomplete study coverage")
     digest = hashlib.sha256()
     data = []
     index = 0
@@ -122,6 +124,8 @@ def score(tokenizer, samples, offset):
             index += 1
         data.append([len(pairs), *[math.fsum(-math.log(p) for p in ps) / len(pairs)
                                    for ps in zip(*pairs, strict=True)]])
+    if sum(entry[0] for entry in data) != {0: 4194, 3: 4080}[offset]:
+        raise ValueError("unexpected number of scored choices")
     return dict(rows=index, sha256=digest.hexdigest(), columns=["tokens", "repeat", "frequency"],
                 by_study=data)
 
