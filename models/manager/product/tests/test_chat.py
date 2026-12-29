@@ -567,6 +567,7 @@ def test_chat_companion_rejects_sutta_names_when_no_sources_are_sent(monkeypatch
     '救急相談は♯００００へ。',
     'こころの相談窓口は土日も開いています。',
     'こころの相談ダイヤル（０１２０／０００／０００）へ。',
+    'こころの健康相談統一ダイヤルは0570-000-000です。',
 ])
 def test_unverified_crisis_contacts_cannot_reach_either_chat_path(monkeypatch, generated):
     from models.manager.product.duet import delivery
@@ -613,7 +614,11 @@ def test_local_help_keeps_separate_support_and_excludes_split_details():
                    '引越し業者のフリーダイヤルは0120-000-000です。',
                    '注文番号123456789を伝えて、販売店に連絡してみて。',
                    '次は教室112へ移動しましょう。', '修理の電話は03-119-0000です。',
-                   'The term 「いのちの電話」 means “Lifeline”.', 'いのちの電話という名前について話したい。'):
+                   'The term 「いのちの電話」 means “Lifeline”.', 'いのちの電話という名前について話したい。',
+                   'ホテルの119号室に忘れ物をしたとフロントに連絡してね。', '内線110に電話してみて。',
+                   '次の授業は教室112へ。', '社内ヘルプラインの受付は平日だけだよ。',
+                   '受付番号は110。呼ばれたら電話を置いてね。', '通話中は#1234を押してね。',
+                   'In Japan, call 119 for 救急 (an ambulance).'):
         assert safe_crisis_contact(normal) == normal
 
 
