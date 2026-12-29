@@ -58,7 +58,7 @@ struct ElderRoomView: View {
             if awaitingBuild { askIfDue(scenePhase) }
         }
         .onDisappear { ElderVoice.shared.hush() }
-        .sheet(isPresented: $showMenu, onDismiss: {
+        .fullScreenCover(isPresented: $showMenu, onDismiss: {
             record.reload()   // メニューで選んだ日数を、水がめにも出す
             // メニューが閉じきってから開く。重ねると、次の画面が出ないことがある。
             if bellAfterMenu {
@@ -77,7 +77,7 @@ struct ElderRoomView: View {
                 guard kind != "passes" else { act = .passes; return }
                 guard kind != "week" else { act = .week; return }
                 guard kind != "bedtime" else { act = .bedtime; return }
-                let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : 0
+                let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : kind == "breath" ? 1 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
         }

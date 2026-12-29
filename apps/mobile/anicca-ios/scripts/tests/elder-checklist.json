@@ -330,7 +330,7 @@
  },
  {
   "scene": "水がめ",
-  "what": "休みの札の残りと、ウィジェットの置き方がメニューにある",
+  "what": "休みの札の残りと、ウィジェットの置き方の画面への入口がメニューにある",
   "file": "V13/MenuSheet.swift",
   "proof": "v13-menu-passes",
   "picture": "40-menu"

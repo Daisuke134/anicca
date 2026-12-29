@@ -74,19 +74,22 @@ class ChatEntryPolicyTests(unittest.TestCase):
     def test_notification_status_reads_without_prompt_and_refreshes_after_settings(self):
         menu = (APP / "aniccaios/V13/MenuSheet.swift").read_text()
         self.assertIn(".task(id: scenePhase == .active && !askingForNotifications)", menu)
-        task = menu.split(".task(id:", 1)[1].split("\n            }", 1)[0]
+        task = menu.split(".task(id:", 1)[1].split("\n        }", 1)[0]
         self.assertIn("await UNUserNotificationCenter.current().notificationSettings()", task)
         self.assertIn("guard !Task.isCancelled", task)
         self.assertIn("authorization = settings.authorizationStatus", task)
         self.assertNotRegex(task, r"requestAuthorization|scheduleNextDays|UIApplication|await notificationSettings\(")
         self.assertEqual(menu.count('accessibilityIdentifier("v13-menu-reminders")'), 1)
-        self.assertIn("Text(permissionText(authorization))", menu)
+        self.assertIn("value: authorization.map(permissionText)", menu)
         mapping = menu.split("func permissionText(", 1)[1].split("\n    }", 1)[0]
-        for status in ("authorized", "denied", "notDetermined", "provisional", "ephemeral"):
-            self.assertIn(f"case .{status}:", mapping)
+        # On only where iOS really lets a bell through. Refused, not asked and unknown all read Off.
+        self.assertIn("case .authorized, .provisional, .ephemeral:", mapping)
+        self.assertEqual(mapping.count("case ."), 1)
+        self.assertLess(mapping.index('en: "On"'), mapping.index("default:"))
+        self.assertLess(mapping.index("default:"), mapping.index('en: "Off"'))
         for locale in ("ja", "en", "es", "fr", "de", "ptBR"):
             labels = re.findall(f'{locale}: "([^"]+)"', mapping)
-            self.assertEqual(len(set(labels)), 6)
+            self.assertEqual(len(set(labels)), 2)
             if locale != "ja":
                 self.assertNotRegex("".join(labels), r"[ぁ-んァ-ヶ一-龯]")
 
