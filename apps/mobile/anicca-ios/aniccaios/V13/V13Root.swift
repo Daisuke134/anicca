@@ -24,10 +24,10 @@ struct V13Root: View {
             if url.absoluteString == "anicca://elder/seven-drops", !state.showingOnboardingPaywall {
                 state.sevenDropsRequested = true
             } else if url.host == "elder", url.pathComponents.dropFirst().first == "widget", !state.showingOnboardingPaywall,
-                      ["morning", "day", "night", "done"].contains(url.lastPathComponent) {
+                      ["morning", "day", "night", "done", "aware"].contains(url.lastPathComponent) {
                 // ウィジェットの一言を、開いた部屋の長老も言う。文はリンクから読まない。
                 ReminderPlanner.openedID = nil
-                ReminderPlanner.openedWord = ElderScript.ui("widget." + url.lastPathComponent)
+                ReminderPlanner.openedWord = url.lastPathComponent == "aware" ? ElderScript.text("home.aware") : ElderScript.ui("widget." + url.lastPathComponent)
                 NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
             } else if url.host == "quote" {
                 let qid = url.lastPathComponent

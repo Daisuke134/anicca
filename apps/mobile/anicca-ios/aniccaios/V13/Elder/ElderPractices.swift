@@ -71,7 +71,7 @@ struct ElderSitView: View {
                 ElderStage(scene: scene, face: plan.kind == "walk" ? "happy" : "blink", text: words,
                            note: ui("t." + plan.kind) + "  " + (open ? ui("until") : "\(plan.minutes) \(ui("minutes"))"),
                            deep: true, ring: open ? nil : sitting.elapsed / sitting.total, speaker: false,
-                           joy: sitting.phase == .running ? ElderJoy(drops: false) : nil) {
+                           joy: sitting.phase == .running ? ElderJoy(drops: false) : nil, plain: plan.kind != "walk") {
                     VStack(spacing: AstryxTokens.space.s2) {
                         Text(remaining)
                             .font(ElderFont.label.monospacedDigit())
@@ -80,12 +80,7 @@ struct ElderSitView: View {
                         HStack(spacing: AstryxTokens.space.s2) {
                             Button(ui(sitting.paused ? "goon" : "pauseit")) { sitting.paused ? sitting.resume() : sitting.pause() }
                                 .accessibilityIdentifier("elder-sit-pause")
-                            Button(ui("stop")) {
-                                // 「やめるまで」の人には、やめた時が終わり。
-                                early = !open || sitting.elapsed < 30
-                                count(sitting.stop())
-                                ElderVoice.shared.bell()
-                            }
+                            Button(ui("stop"), action: halt)
                             .accessibilityIdentifier("elder-sit-stop")
                         }
                         .buttonStyle(ElderButtonStyle(quiet: true))
@@ -94,6 +89,10 @@ struct ElderSitView: View {
             }
         }
         .task { await sitting.begin() }
+        // ダイナミックアイランドの「おわる」。
+        .onReceive(NotificationCenter.default.publisher(for: ElderPracticeAttributes.stopAsked)) { _ in
+            if plan.kind == "walk", sitting.phase == .running { halt() }
+        }
         .onChange(of: sitting.phase) { phase in
             if phase == .finished, !early { count(Int(sitting.elapsed)) }
         }
@@ -102,6 +101,13 @@ struct ElderSitView: View {
             else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
         }
+    }
+
+    private func halt() {
+        // 「やめるまで」の人には、やめた時が終わり。
+        early = !open || sitting.elapsed < 30
+        count(sitting.stop())
+        ElderVoice.shared.bell()
     }
 
     private var remaining: String {
@@ -113,7 +119,7 @@ struct ElderSitView: View {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
-        let minutes = record.sat(seconds: seconds)
+        let minutes = record.sat(seconds: seconds, finished: !early || plan.more)
         if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start) }
     }
 }
@@ -135,7 +141,7 @@ struct ElderDeedView: View {
         } else if let did {
             grown(did)
         } else if let deed = ElderPath.deed(record.memory, week: week, skip: skip, lines: ElderScript.lines) {
-            ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), tag: ui("g." + deed.kind)) {
+            ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), tag: ui("g." + deed.kind), hopsIn: true) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     HStack(spacing: AstryxTokens.space.s2) {
                         Button(ui("done")) {
@@ -599,7 +605,7 @@ struct ElderHardView: View {
                 }
                 .task { ElderVoice.shared.say("hard.safe") }
             case false?:
-                ElderPanel(title: ElderScript.text("hard.help")) {
+                ElderPanel(title: ui("thanks"), text: ElderScript.text("hard.help"), face: "sad") {
                     CrisisSupportCard()
                 } footer: {
                     Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")

@@ -358,7 +358,7 @@ enum ReminderPlanner {
         if let next { center.removePendingNotificationRequests(withIdentifiers: [next.id]) }
     }
 
-    /// 開かない日が続いた人への声かけ。離れるほど間をあけ、九十日で終わる。開けば予約は作り直される。
+    /// 開かない日が続いた人への声かけ。離れるほど間をあけ、月に一度を、一年つづける。開けば予約は作り直される。
     static func awayRequests(after now: Date, from firstDay: Int, minute: Int, calendar: Calendar) -> [(Date, UNNotificationRequest)] {
         ElderPath.away.compactMap { away in
             guard away.day >= firstDay, let line = ElderScript.notice(away.id),
@@ -440,6 +440,12 @@ enum ReminderPlanner {
         guard action == .noticed else { return }
         if ElderRecord.practice({ $0.aware = min(999, ($0.aware ?? 0) + 1) }) { ElderRecord.rememberMoment(own: false) }
         V13Analytics.practiced(.aware, by: "bell")
+        // アプリを開かない人にも、返事を音なしの知らせですぐ返す。
+        if let reply = ElderScript.reply(to: ElderScript.pushed(text)) {
+            let content = UNMutableNotificationContent()
+            content.body = ElderScript.text(reply)
+            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "v13.reply", content: content, trigger: nil))
+        }
         // 開かずに答える人の鐘が、二日で止まらないように作り直す。
         scheduleNextDays()
     }
@@ -565,7 +571,7 @@ enum ReminderPlanner {
                 let hook = today?.id.contains("sermon.") == true ? today : nil
                 let placed = (made.map { ElderPath.bells(memory, usual: [], plan: $0) } ?? elder).first { $0.minute == minute }
                 guard let line = made?.bells.first(where: { $0.minute == minute }).map({ DailyWord.planned($0.text) })
-                    ?? hook ?? seat(for: placed, on: fire, memory: memory) ?? bell.map({ word($0, theme: "bell") }) ?? today
+                    ?? (hook?.id.hasPrefix("recall.") == true ? hook : nil) ?? seat(for: placed, on: fire, memory: memory) ?? hook ?? bell.map({ word($0, theme: "bell") }) ?? today
                     ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
                 let notification = request(for: fire, calendar: calendar, word: line)
                 let date = ElderRecord.dayKey(fire)

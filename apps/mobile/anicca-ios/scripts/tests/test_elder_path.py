@@ -97,6 +97,7 @@ final class ElderRecord {
     // BELL_RECORD
 }
 let record = ElderRecord()
+var count = 0
 var showingFirst = false
 var pulse = false
 func tapBell() {
@@ -359,10 +360,10 @@ for preset in [0, 2] {
     check(continued.previous == 120 && continued.seconds + Double(continued.previous) == long.seconds, "keep elapsed time once")
     check(!continued.canContinue(saved: 120) && continued.label == "until_stop", "no second continuation")
 }
-let soundWork = ElderPath.Sit(kind: "beat", minutes: 5, full: 5).workLength(pick: nil, wentOn: false)
-check(soundWork.seconds == 300 && !soundWork.canContinue(saved: 120) && soundWork.canContinue(saved: 300), "five finished minutes of sound can go on")
-let soundOn = ElderPath.Sit(kind: "gong", minutes: 5, full: 5).workLength(pick: 0, wentOn: true)
-check(soundOn.seconds == 10500 && soundOn.previous == 300 && !soundOn.canContinue(saved: 300), "sound goes on for up to three hours")
+let soundWork = ElderPath.Sit(kind: "beat", minutes: 2, full: 2).workLength(pick: nil, wentOn: false)
+check(soundWork.seconds == 120 && !soundWork.canContinue(saved: 60) && soundWork.canContinue(saved: 120), "two finished minutes of sound can go on")
+let soundOn = ElderPath.Sit(kind: "gong", minutes: 2, full: 2).workLength(pick: 0, wentOn: true)
+check(soundOn.seconds == 10680 && soundOn.previous == 120 && !soundOn.canContinue(saved: 120), "sound goes on for up to three hours")
 let longBeats = ElderBeats(spacing: .jitter, seed: 7)
 let manyBeats = longBeats.count(total: 10800)
 check(manyBeats > 1500 && manyBeats < 4096, "three hours of sounds")
@@ -377,7 +378,7 @@ check((11..<18).map { handed($0) } == ["beat", "breath", "breath", "breath", "st
 check(handed(18) == "breath" && handed(25) == "beat", "the sounding work comes every other Sunday")
 check((4..<32).allSatisfy { handed($0, hour: 22) == "breath" && handed($0, hard: true) == "breath" }, "nothing new at night or on a hard day")
 check((4..<32).allSatisfy { handed($0, sound: false) != "beat" }, "without sound no sounding work")
-check(ElderPath.variety(plain, days: 11, weekday: 1, hour: 9, sound: true, hard: false).minutes == 5, "five minutes with the sound")
+check(ElderPath.variety(plain, days: 11, weekday: 1, hour: 9, sound: true, hard: false).minutes == 2, "two minutes with the sound")
 check((1...7).filter { ElderPath.bites(weekday: $0) } == [3], "Tuesday is the first bite")
 // What one has kept at is shown more often: three times a week, never two days running.
 for (kept, shown) in [("notice", "notice"), ("stand", "stand"), ("walk", "stroll"), ("beat", "beat")] {
@@ -655,6 +656,11 @@ var memory = ElderMemory()
 check(memory.addSit(seconds: 40, on: "2026-12-25").journal == 0 && memory.spareSeconds == 40, "forty seconds kept")
 check(memory.addSit(seconds: 30, on: "2026-12-25").journal == 1 && memory.spareSeconds == 10, "and added up")
 check(memory.sitDays == 1, "one day")
+var quit = ElderMemory()
+_ = quit.addSit(seconds: 60, on: "2026-12-25", finished: false)
+check(quit.sitDays == 0 && quit.lastSitDay == nil, "stopping early never lengthens the next sitting")
+_ = quit.addSit(seconds: 60, on: "2026-12-25")
+check(quit.sitDays == 1, "a finished one on the same day does")
 var fragments = ElderMemory()
 check(fragments.addSit(seconds: 30, on: "2026-12-25").journal == 0, "a short practice is not a full minute")
 check(fragments.addSit(seconds: 30, on: "2026-12-26").journal == 0, "yesterday's seconds stay on yesterday")
@@ -876,9 +882,10 @@ asked.hardDay = "2026-12-29"
 check(ElderPath.planned(asked, on: "2026-12-29", lang: "ja") == nil && !asked.asksPlan(on: "2026-12-29"), "a hard day keeps the elder's fixed words")
 asked.hardDay = nil
 let usualSit = ElderPath.Sit(kind: "breath", minutes: 10, full: 20)
-check(ElderPath.sit(usualSit, planned: made.sit, hour: 9) == .init(kind: "rest", minutes: 10, full: 20), "never longer than the usual sitting")
+check(ElderPath.sit(usualSit, planned: made.sit, hour: 9) == .init(kind: "rest", minutes: min(made.sit.minutes, 15), full: 20), "the elder may lengthen it, up to the free fifteen minutes")
+check(ElderPath.sit(usualSit, planned: .init(kind: "breath", minutes: 40), hour: 9, deep: true) == .init(kind: "breath", minutes: 40, full: 40), "and further with deep practice")
 check(ElderPath.sit(usualSit, planned: .init(kind: "walk", minutes: 3), hour: 9) == .init(kind: "breath", minutes: 3, full: 20), "an unknown kind keeps the usual one")
-check(ElderPath.sit(usualSit, planned: made.sit, hour: 22) == usualSit, "nights keep their rule")
+check(ElderPath.sit(usualSit, planned: made.sit, hour: 2) == usualSit, "deep night keeps its rule")
 check(ElderPath.plannedSermon(asked, on: "2026-12-28", lang: "ja") == made, "the planned sermon is told")
 asked.heard(nil, made, on: "2026-12-28")
 check(asked.told == ["raft"] && asked.sermonsHeard == 1 && asked.lastPlan == made, "and remembered")
@@ -1483,7 +1490,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("session.generation == AppState.shared.chatGeneration", record)
         for path in ("ElderWorks.swift", "ElderPractices.swift"):
             source = (elder / path).read_text()
-            self.assertLess(source.index("ElderRecord.endSitting("), source.index("record.sat(seconds: seconds)"))
+            self.assertLess(source.index("ElderRecord.endSitting("), source.index("record.sat(seconds: seconds"))
             self.assertIn("as: plan.kind, start: start", source)
 
     def test_plan_history_counts_only_eligible_practice_minutes(self):
@@ -1491,13 +1498,13 @@ class ElderPathTests(unittest.TestCase):
         sat = record.split("func sat(seconds:", 1)[1].split("\n    }", 1)[0]
         self.assertIn("return minutes.history", sat)
         self.assertIn("adding(minutes.journal,", sat)
-        self.assertIn("addSit(seconds: seconds, on: key)", sat)
+        self.assertIn("addSit(seconds: seconds, on: key, finished: finished)", sat)
         self.assertIn("practice(on: key)", sat)
         self.assertIn("Self.practice(on: key, change)", record)
         self.assertIn("let key = date ?? dateKey ?? dayKey()", record)
         for view in ("ElderPractices", "ElderWorks"):
             source = (V13 / f"Elder/{view}.swift").read_text()
-            self.assertIn("let minutes = record.sat(seconds: seconds)", source)
+            self.assertIn("let minutes = record.sat(seconds: seconds", source)
             self.assertRegex(source, r"ElderRecord\.practised\([^\n]+minutes: minutes, as: plan.kind")
         self.assertIn("kind: name, minutes: minutes)", record)
 

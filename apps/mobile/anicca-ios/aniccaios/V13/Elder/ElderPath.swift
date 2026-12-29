@@ -44,6 +44,14 @@ enum ElderScript {
     /// 通知で出す文。声で話す文が長い時は、枠におさまる短い文を使う。
     static func notice(_ id: String) -> ElderLine? { lines["ui.push." + id] ?? lines[id] }
     /// 届いた通知の文から、台本の番号へもどる。
+    /// 知らせの問いに「気づいた」と押した時の、返事の番号。
+    static func reply(to key: String?) -> String? {
+        guard let key else { return nil }
+        if key.hasPrefix("recall.") { return "ui.reply.night" }
+        let id = "ui.reply." + (key.split(separator: ".").last.map(String.init) ?? "")
+        return lines[id] == nil ? nil : id
+    }
+
     static func pushed(_ text: String) -> String? {
         lines.values.first { $0.id.hasPrefix("ui.push.") && $0.text == text }.map { String($0.id.dropFirst(8)) }
             ?? lines.values.first { !$0.id.hasPrefix("ui.") && $0.text == text }?.id
@@ -502,7 +510,7 @@ struct ElderMemory: Codable, Equatable {
     /// 一分に足りなくても、座ったことは見せる。
     func satBriefly(on day: String) -> Bool { spareDay == day && spareSeconds > 0 }
 
-    mutating func addSit(seconds: Int, on day: String) -> (journal: Int, history: Int) {
+    mutating func addSit(seconds: Int, on day: String, finished: Bool = true) -> (journal: Int, history: Int) {
         guard seconds > 0 else { return (0, 0) }
         let sameDay = spareDay == day
         let total = (sameDay ? spareSeconds : 0) + seconds
@@ -511,7 +519,8 @@ struct ElderMemory: Codable, Equatable {
         spareDay = day
         spareSeconds = total % 60
         historySpareSeconds = eligible % 60
-        if seconds >= 30, lastSitDay != day { sitDays += 1; lastSitDay = day }
+        // 途中でやめた日は、長さをのばさない。
+        if finished, seconds >= 30, lastSitDay != day { sitDays += 1; lastSitDay = day }
         return (total / 60, eligible / 60)
     }
 
@@ -1131,7 +1140,7 @@ enum ElderPath {
         switch kind {
         case "notice": return Sit(kind: "notice", minutes: 2, full: 2)
         case "stand": return Sit(kind: "stand", minutes: 2, full: 2)
-        case "beat": return Sit(kind: "beat", minutes: 5, full: 5)
+        case "beat": return Sit(kind: "beat", minutes: 2, full: 2)
         case "walk": return Sit(kind: "stroll", minutes: 2, full: 2)
         default: return usual
         }
@@ -1168,11 +1177,12 @@ enum ElderPath {
         return true
     }
 
-    /// AIの長老が選んだ種類と長さ。夜は、いつもの決まりのまま。いつもの長さは越えない。
-    static func sit(_ usual: Sit, planned: ElderPlan.Sit?, hour: Int) -> Sit {
-        guard let planned, (4..<21).contains(hour) else { return usual }
+    /// AIの長老が選んだ種類と長さ。夜ふけは、いつもの決まりのまま。無料の人は15分まで。
+    static func sit(_ usual: Sit, planned: ElderPlan.Sit?, hour: Int, deep: Bool = false) -> Sit {
+        guard let planned, hour >= 4 else { return usual }
         let kinds = ["breath": "breath", "body": "body", "feel": "feel", "mind": "mind", "kind": "kind", "lie": "rest", "open": "just"]
-        return Sit(kind: kinds[planned.kind] ?? usual.kind, minutes: max(1, min(planned.minutes, usual.minutes)), full: usual.full)
+        let minutes = max(1, min(planned.minutes, deep ? 60 : freeMinutes))
+        return Sit(kind: kinds[planned.kind] ?? usual.kind, minutes: minutes, full: max(minutes, usual.full))
     }
 
     /// 日が変わっても同じ長さで、夜でも横にならずに座れる二十の一座。
@@ -1189,7 +1199,7 @@ enum ElderPath {
 
         private var listens: Bool { kind == "beat" || kind == "gong" }
         /// 上のボタンの、決まった長さ。
-        private var usual: Int { listens ? 5 : 2 }
+        private var usual: Int { 2 }
         var previous: Int { wentOn ? usual * 60 : 0 }
         var seconds: Double {
             if minutes > 0 { return Double(minutes * 60) }
@@ -1278,8 +1288,12 @@ enum ElderPath {
     }
 
     /// 夜ふけにかける言葉。重いものによって、説き方を変える。
-    static func nightLine(_ worry: String?) -> String {
-        ["words": "night.anger", "blame": "night.blame", "future": "worry.future.1", "work": "worry.future.1"][worry ?? ""] ?? "home.night"
+    static func nightLine(_ worry: String?) -> String { nightLines(worry)[0] }
+
+    /// 押さなくても、順に進む。
+    static func nightLines(_ worry: String?) -> [String] {
+        ["words": ["night.anger", "sit.kind.1", "night.turn"], "blame": ["night.fought", "night.blame", "worry.sleep.1"],
+         "future": ["worry.future.1", "night.count"], "work": ["worry.future.1", "night.count"]][worry ?? ""] ?? ["home.night"]
     }
 
     struct Cue: Equatable {
@@ -1316,6 +1330,7 @@ enum ElderPath {
             result.append(Cue(second: at, id: id))
             at = end + quiet
             turn += 1
+            if minutes <= 1 { break }   // 一分の間は、一度だけ。
         }
         if minutes >= 3, kind != "rest", lines["sit.soon"] != nil { result.append(Cue(second: closing, id: "sit.soon")) }
         return result
@@ -1433,7 +1448,8 @@ enum ElderPath {
 
     /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
     /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
-    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit"), (121, "home.aware"), (151, "home.sit")]
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit"), (121, "home.aware"), (151, "home.sit"),
+                                                 (181, "home.aware"), (211, "home.sit"), (241, "home.aware"), (271, "home.sit"), (301, "home.aware"), (331, "home.sit"), (361, "home.aware")]
     static let bellDays = 2
 
     static func missed(from last: String?, to today: String) -> Int {

@@ -270,10 +270,10 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 日誌を更新し、長老の履歴に加算する分を返す。
-    func sat(seconds: Int) -> Int {
+    func sat(seconds: Int, finished: Bool = true) -> Int {
         var minutes = (journal: 0, history: 0)
         let key = Self.dayKey()
-        remember { minutes = $0.addSit(seconds: seconds, on: key) }
+        remember { minutes = $0.addSit(seconds: seconds, on: key, finished: finished) }
         if minutes.journal > 0 {
             practice(on: key) { $0.minutes = PracticeCheckIn.adding(minutes.journal, to: $0.minutes) }
         }

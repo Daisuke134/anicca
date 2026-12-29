@@ -30,6 +30,14 @@ class QuoteNavigationCoordinator {
     static let shared = QuoteNavigationCoordinator()
     func request(quoteID: String, alertBody: String?) { print(quoteID) }
 }
+enum ReminderPlanner {
+    static var openedID: String?, openedWord: String?
+    static let openChat = Notification.Name("test.openChat")
+}
+enum ElderScript {
+    static func ui(_ id: String) -> String { "ui." + id }
+    static func text(_ id: String) -> String { id }
+}
 enum Kind { case welcome, paywall(index: Int) }
 struct Step { let kind: Kind }
 enum OnboardingConfig { static var steps = [Step(kind: .welcome)] }

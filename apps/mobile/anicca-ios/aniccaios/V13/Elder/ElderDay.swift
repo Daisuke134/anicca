@@ -15,6 +15,7 @@ struct ElderDayView: View {
     private var moments: [ElderMemory.Moment] { Self.today(memory) }
 
     private var text: String {
+        if moments.isEmpty { return ui("day.zero") }
         if ElderPath.noticesAlone(memory) { return ui("day.few") }
         let n = moments.count
         return L10n.t6(ko: "오늘은 \(n)번 돌아왔구나. 앉으면 더 깊어진단다.", ja: "今日は、\(n)回もどれたね。すわると、もっと深まるよ。", en: "You came back \(n)× today. Sitting takes it deeper.",
@@ -78,6 +79,9 @@ struct ElderDayView: View {
 /// 夜10時の知らせを開いた人へ。息をひとつして、今日を終える。
 struct ElderLastBreathView: View {
     private enum Step { case come, breathing, done }
+    /// 水がめの水と、つづく日。
+    let fill: Double
+    let row: Int
     let onBreath: () -> Void
     let onStop: () -> Void
     let onDone: () -> Void
@@ -104,6 +108,13 @@ struct ElderLastBreathView: View {
             }
         case .done:
             ElderStage(face: "sleepy", text: ui("last.done"), joy: ElderJoy(tile: 0)) {
+                VStack(spacing: AstryxTokens.space.s1) {
+                    ElderJarArt(fill: fill, falling: true).frame(width: 110, height: 105)
+                    Text("\(row)").font(ElderFont.title.monospacedDigit()).foregroundStyle(ElderInk.glow)
+                }
+                .padding(.top, AstryxTokens.space.s12)
+                .accessibilityElement(children: .combine)
+            } footer: {
                 Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-last-done")
             }
         }

@@ -18,7 +18,8 @@ struct OneTapBellView: View {
                 fr: "remarqué +1", de: "bemerkt +1", ptBR: "notado +1")
     }
 
-    private var count: Int { record.day.aware ?? 0 }
+    /// この画面で、たたいた数。
+    @State private var count = 0
 
     private var oneMinute: ElderPath.Sit { ElderPath.Sit(kind: "breath", minutes: 1, full: 1) }
 
@@ -139,6 +140,7 @@ struct OneTapBellView: View {
 
     private func tap() {
         let today = ElderRecord.dayKey()
+        count += 1
         if record.notice(on: today) {
             V13Analytics.practiced(.aware, by: "self")
             if record.memory.manualBellDay != today {

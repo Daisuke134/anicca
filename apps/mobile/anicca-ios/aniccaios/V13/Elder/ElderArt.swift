@@ -376,3 +376,31 @@ struct ElderRing: View {
         .accessibilityHidden(true)
     }
 }
+
+/// 久しぶりに開いた人へ。夜空で、雲が左右に開いて、満月が出る。
+struct ElderMoonOpens: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var open = false
+
+    var body: some View {
+        ZStack {
+            Circle().fill(ElderInk.glow).frame(width: 96, height: 96).shadow(color: ElderInk.glow, radius: open ? 28 : 0)
+            cloud.offset(x: open ? -130 : -26)
+            cloud.offset(x: open ? 130 : 26, y: 12)
+        }
+        .opacity(open || reduceMotion ? 1 : 0.8)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+        .onAppear { withAnimation(reduceMotion ? nil : .easeInOut(duration: 3).delay(0.4)) { open = true } }
+    }
+
+    private var cloud: some View {
+        ZStack {
+            Capsule().frame(width: 120, height: 40)
+            Circle().frame(width: 56, height: 56).offset(x: -14, y: -16)
+            Circle().frame(width: 44, height: 44).offset(x: 22, y: -12)
+        }
+        .foregroundStyle(ElderScene.night.ground)
+    }
+}

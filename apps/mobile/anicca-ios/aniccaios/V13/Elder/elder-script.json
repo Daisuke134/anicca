@@ -1659,13 +1659,13 @@
   "id": "walk.end",
   "face": "laughing",
   "ref": "",
-  "ja": "着いたね。歩いた一歩ずつに、あなたはいた。",
-  "en": "You have arrived. You were there, in each step.",
-  "es": "Has llegado. En cada paso, ahí estabas.",
-  "fr": "Voilà l’arrivée. À chaque pas, tu étais là.",
-  "de": "Du bist angekommen. In jedem Schritt warst du da.",
-  "pt-BR": "Você chegou. Em cada passo, você esteve ali.",
-  "ko": "도착했구나. 걸어온 한 걸음 한 걸음에, 네가 있었단다."
+  "ja": "歩いて、帰ってきたね。足のうらは、いつでも、いまにある。",
+  "en": "You walked, and you came back. The soles of your feet are always in the now.",
+  "es": "Caminaste, y volviste. Las plantas de tus pies siempre están en el ahora.",
+  "fr": "Tu as marché, et tu es de retour. La plante de tes pieds est toujours dans l’instant.",
+  "de": "Du bist gegangen und zurückgekommen. Deine Fußsohlen sind immer im Jetzt.",
+  "pt-BR": "Você caminhou, e voltou. As solas dos seus pés estão sempre no agora.",
+  "ko": "걸어서, 돌아왔구나. 발바닥은 언제나 지금에 있단다."
  },
  {
   "id": "sit.length",
@@ -2955,13 +2955,13 @@
   "id": "ui.path",
   "face": "",
   "ref": "",
-  "ja": "瞑想の道",
-  "en": "The path of sitting",
-  "es": "El camino sentado",
-  "fr": "La voie de l’assise",
-  "de": "Der Weg des Sitzens",
-  "pt-BR": "O caminho de sentar",
-  "ko": "명상의 길"
+  "ja": "長老が組む瞑想の道",
+  "en": "The path of sitting the elder lays out",
+  "es": "El camino sentado que traza el anciano",
+  "fr": "La voie de l’assise que trace l’ancien",
+  "de": "Der Weg des Sitzens, den der Älteste legt",
+  "pt-BR": "O caminho de sentar que o ancião traça",
+  "ko": "노스님이 짜는 명상의 길"
  },
  {
   "id": "ui.w.words",
@@ -6466,5 +6466,101 @@
   "de": "Zurück",
   "pt-BR": "Voltar",
   "ko": "돌아가기"
+ },
+ {
+  "id": "ui.walk.island",
+  "face": "",
+  "ref": "",
+  "ja": "右足。左足。足のうらが、地面に触れるのを知りなさい。",
+  "en": "Right. Left. Know the sole of your foot touching the ground.",
+  "es": "Derecha. Izquierda. Siente la planta del pie tocar el suelo.",
+  "fr": "Droite. Gauche. Sens la plante du pied toucher le sol.",
+  "de": "Rechts. Links. Spüre, wie die Fußsohle den Boden berührt.",
+  "pt-BR": "Direita. Esquerda. Sinta a sola do pé tocar o chão.",
+  "ko": "오른발. 왼발. 발바닥이 땅에 닿는 것을 알아차리렴."
+ },
+ {
+  "id": "ui.walk.stop",
+  "face": "",
+  "ref": "",
+  "ja": "おわる",
+  "en": "End",
+  "es": "Terminar",
+  "fr": "Terminer",
+  "de": "Beenden",
+  "pt-BR": "Terminar",
+  "ko": "끝내기"
+ },
+ {
+  "id": "ui.thanks",
+  "face": "",
+  "ref": "",
+  "ja": "話してくれて、ありがとう",
+  "en": "Thank you for telling me",
+  "es": "Gracias por contármelo",
+  "fr": "Merci de me l’avoir dit",
+  "de": "Danke, dass du es mir gesagt hast",
+  "pt-BR": "Obrigado por me contar",
+  "ko": "말해 줘서 고맙구나"
+ },
+ {
+  "id": "ui.liedown",
+  "face": "",
+  "ref": "",
+  "ja": "横になる",
+  "en": "Lie down",
+  "es": "Acostarme",
+  "fr": "M’allonger",
+  "de": "Hinlegen",
+  "pt-BR": "Deitar",
+  "ko": "눕기"
+ },
+ {
+  "id": "ui.day.zero",
+  "face": "",
+  "ref": "",
+  "ja": "気づけない日もある。「気づけなかった」と知ったね。それが、ひとつ目の気づきだよ。",
+  "en": "Some days you do not notice. Now you know you did not. That is the first noticing.",
+  "es": "Hay días en que no te das cuenta. Ahora lo sabes. Esa es la primera atención.",
+  "fr": "Il y a des jours où l’on ne remarque rien. Maintenant, tu le sais. C’est la première attention.",
+  "de": "An manchen Tagen bemerkt man nichts. Jetzt weißt du es. Das ist das erste Bemerken.",
+  "pt-BR": "Há dias em que não se nota nada. Agora você sabe. Essa é a primeira atenção.",
+  "ko": "알아차리지 못하는 날도 있단다. ‘알아차리지 못했구나’ 하고 알았지. 그것이 첫 알아차림이란다."
+ },
+ {
+  "id": "night.count",
+  "face": "blink",
+  "ref": "",
+  "ja": "息を十まで数えなさい。途中で忘れたら、一に戻る。それだけだ。",
+  "en": "Count ten breaths. If you lose the count, go back to one. That is all.",
+  "es": "Cuenta diez respiraciones. Si pierdes la cuenta, vuelve a uno. Nada más.",
+  "fr": "Compte dix souffles. Si tu perds le compte, reviens à un. C’est tout.",
+  "de": "Zähle zehn Atemzüge. Verlierst du den Faden, beginne wieder bei eins. Mehr nicht.",
+  "pt-BR": "Conte dez respirações. Se perder a conta, volte ao um. É só isso.",
+  "ko": "숨을 열까지 세어 보렴. 도중에 잊으면 하나로 돌아오면 된단다. 그것뿐이란다."
+ },
+ {
+  "id": "night.turn",
+  "face": "happy",
+  "ref": "",
+  "ja": "あの人の番は、まだ来なくていい。",
+  "en": "That person’s turn does not have to come yet.",
+  "es": "El turno de esa persona aún no tiene que llegar.",
+  "fr": "Le tour de cette personne n’a pas encore à venir.",
+  "de": "Dieser Mensch muss noch nicht an der Reihe sein.",
+  "pt-BR": "A vez dessa pessoa ainda não precisa chegar.",
+  "ko": "그 사람 차례는 아직 오지 않아도 된단다."
+ },
+ {
+  "id": "night.fought",
+  "face": "happy",
+  "ref": "",
+  "ja": "今日は、もう十分たたかったね。どんな一日だった？",
+  "en": "You have fought enough today. How was your day?",
+  "es": "Hoy ya has luchado bastante. ¿Cómo fue tu día?",
+  "fr": "Tu t’es assez battu aujourd’hui. Comment était ta journée ?",
+  "de": "Du hast heute genug gekämpft. Wie war dein Tag?",
+  "pt-BR": "Você já lutou o bastante hoje. Como foi o seu dia?",
+  "ko": "오늘은 이미 충분히 싸웠구나. 어떤 하루였니?"
  }
 ]
