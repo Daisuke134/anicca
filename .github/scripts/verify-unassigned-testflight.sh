@@ -1,7 +1,7 @@
 #!/bin/bash
 # A retry may only recover one unassigned internal job. An absent field is not proof.
 set -euo pipefail
-[[ "$BUILD_NUMBER" == 202612232045 && "$GITHUB_RUN_ATTEMPT" == 2 ]] || exit 1
+[[ "$BUILD_NUMBER" == 202612292330 && "$GITHUB_RUN_ATTEMPT" == 2 ]] || exit 1
 repo="repos/$GITHUB_REPOSITORY"
 previous=$(gh api "$repo/actions/runs/$GITHUB_RUN_ID/attempts/1/jobs" |
   jq -er --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" --arg tag "${GITHUB_REF#refs/tags/}" \
