@@ -86,14 +86,21 @@ class TestEmpiricalSurfaceCalibrator(unittest.TestCase):
     def test_replay_blocks_regression_or_excess_drift_even_with_enough_rows(self):
         from datetime import datetime, timedelta, timezone
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
-        def play(base):
+        def play(base, endpoint=False):
             rows = [CalibrationObservation('x', min(base + .25 * (i % 20 == 0), 1),
                                            int(i % 20 == 0), (start + timedelta(minutes=i)).isoformat())
                     for i in range(100)]
+            if endpoint:
+                from dataclasses import replace
+                rows[-1] = replace(rows[-1], p_raw=0)
             return evaluate_walk_forward(rows)
         self.assertFalse(play(.03)['use_calibration'])
         self.assertTrue(play(.12)['use_calibration'])
         self.assertFalse(play(.9)['use_calibration'])
+        infinite = play(.12, endpoint=True)
+        self.assertFalse(infinite['use_calibration'])
+        self.assertIsNone(infinite['comparison']['kl_nats'])
+        self.assertTrue(infinite['comparison']['kl_infinite'])
 
     def inputs(self):
         files = {'calibration-log.jsonl': [], 'social-interventions.jsonl': []}
@@ -127,11 +134,13 @@ class TestEmpiricalSurfaceCalibrator(unittest.TestCase):
         rows[8]['horizon'] = '24h'
         rows[9]['metrics']['reply_back'] = True
         rows[10]['is_synthetic'] = True
+        actions[12]['stimulus']['withdrawn'] = True
+        actions[13]['object_id'] = rows[13]['object_id'] = rows[14]['object_id']
         rows[11]['read_at_utc'] = '2026-12-20T05:00:00Z'
         with patch.object(Path, 'open', lambda p, *a, **k: StringIO(
                 '\n'.join(map(json.dumps, files[p.name])))):
             result = load_sns_calibration_ledger('team/twin/calibration-log.jsonl')
-        self.assertEqual(len(result), 8)
+        self.assertEqual(len(result), 5)
 
     def test_loaders_and_grounded_society_simulation_end_to_end(self):
         files = {name: '\n'.join(map(json.dumps, values)) for name, values in self.inputs().items()}
@@ -139,19 +148,20 @@ class TestEmpiricalSurfaceCalibrator(unittest.TestCase):
         for i in range(12):
             plat = 'NEAR' if i % 2 == 0 else 'NEAR AI Agent Market'
             cw_lines.append(f'f{i},2026-12-20 00:{i:02d}:00,{plat},0.20,N,2026-12-22 00:{i:02d}:00')
+        cw_lines.append('bad,2026-12-20 00:00:00,bluesky_messaging,0.1,N,2026-12-22 00:00:00')
         files['client.csv'] = '\n'.join(cw_lines)
         sns_path = Path('team/twin/calibration-log.jsonl')
         cw_path = Path('client.csv')
         with patch.object(Path, 'open', lambda p, *a, **k: StringIO(files[p.name])):
             self.assertEqual(len(load_sns_calibration_ledger(sns_path)), 20)
             cw_obs = load_clientwork_forecast_ledger(cw_path)
-            self.assertEqual(len(cw_obs), 12)
-            self.assertTrue(all(o.surface == 'near_agent_market' for o in cw_obs))
+            self.assertEqual(len(cw_obs), 13)
+            self.assertTrue(all(o.surface == 'near_agent_market' for o in cw_obs[:-1]))
             report = run_grounded_society_simulation(
                 sns_ledger_path=sns_path, clientwork_ledger_path=cw_path,
                 target_surface='bluesky_messaging', n_seeds=8, n_events=60)
         self.assertEqual(report['walk_forward']['sns']['n'], 20)
-        self.assertEqual(report['walk_forward']['clientwork']['calibrated_brier'], .04)
+        self.assertEqual(report['target_replay']['n'], 20)
         self.assertIsNone(report['walk_forward']['clientwork']['climatology_brier'])
         self.assertFalse(report['calibrated_society_simulation']['calibration_applied'])
         self.assertNotIn('combined', report['walk_forward'])

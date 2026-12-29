@@ -16,7 +16,7 @@ Connects real-world observation ledgers (SNS `calibration-log.jsonl` and ClientW
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 from datetime import datetime, timedelta, timezone
 from dataclasses import dataclass
@@ -126,6 +126,7 @@ def load_sns_calibration_ledger(path: str | Path, *, horizon='1h') -> list[Calib
     actions = _unique(_jsonl(source), lambda r: (r.get('intervention') or {}).get('intervention_id'))
     reads = _unique((r for r in _jsonl(path) if r.get('horizon') == horizon),
                     lambda r: r.get('intervention_id'))
+    object_counts = Counter(r.get('object_id') for r in actions.values() if r)
     observations = []
     for uid, row in reads.items():
         action = actions.get(uid)
@@ -135,7 +136,9 @@ def load_sns_calibration_ledger(path: str | Path, *, horizon='1h') -> list[Calib
         metrics = row.get('metrics') or {}
         p, y = row.get('p_event'), row.get('y')
         likes, reply = metrics.get('likes'), metrics.get('reply_back')
-        if (any(r.get('withdrawn') or r.get('is_synthetic') for r in (row, action, action['intervention']))
+        if (any(r.get('withdrawn') or r.get('is_synthetic')
+                for r in (row, action, action['intervention'], action.get('stimulus') or {}, pred))
+                or object_counts[row.get('object_id')] != 1
                 or (action.get('stimulus') or {}).get('consent_scope') != 'public_timeline_reply'
                 or not row.get('object_id') or row['object_id'] != action.get('object_id')
                 or row.get('surface') not in ('x_messaging', 'bluesky_messaging')
@@ -328,7 +331,7 @@ def evaluate_walk_forward(
     rows = sorted((_utc(o.decision_at or o.timestamp), _utc(o.timestamp), i)
                   for i, o in enumerate(observations))
     resolved = sorted((end, i) for _, end, i in rows)
-    prior = defaultdict(list)
+    totals, counts = Counter(), Counter()
     cursor = 0
     raw_probs, cal_probs, outcomes = [], [], []
     comparisons = []
@@ -340,15 +343,15 @@ def evaluate_walk_forward(
         while cursor < len(resolved) and resolved[cursor][0] < start:
             past = observations[resolved[cursor][1]]
             cal.update(past.surface, past.p_raw, past.y)
-            prior[past.surface].append(past.y)
+            totals[past.surface] += past.y
+            counts[past.surface] += 1
             cursor += 1
         p_cal = cal.calibrate(obs.surface, obs.p_raw)
         raw_probs.append(obs.p_raw)
         cal_probs.append(p_cal)
         outcomes.append(obs.y)
-        history = prior[obs.surface]
-        if history:
-            comparisons.append((obs.p_raw, p_cal, sum(history) / len(history), obs.y))
+        if counts[obs.surface]:
+            comparisons.append((obs.p_raw, p_cal, totals[obs.surface] / counts[obs.surface], obs.y))
     for _, i in resolved[cursor:]:
         past = observations[i]
         cal.update(past.surface, past.p_raw, past.y)
@@ -358,18 +361,28 @@ def evaluate_walk_forward(
         return math.fsum(values) / k if k else None
 
     raw, adjusted, prior_mean = [average(abs(r[j] - r[3]) for r in comparisons) for j in range(3)]
-    kl = average(q * math.log(q / _clip_prob(p)) + (1 - q) * math.log((1 - q) / (1 - _clip_prob(p)))
-                 for p, q, _, _ in comparisons)
-    use = (k >= 50 and kl <= .08 and adjusted <= .15 and adjusted < min(raw, prior_mean))
+    infinite = any(p in (0, 1) and q != p for p, q, _, _ in comparisons)
+    kl = None if infinite else average(
+        q * (math.log(q) - math.log(p)) + (1 - q) * (math.log1p(-q) - math.log1p(-p))
+        for p, q, _, _ in comparisons)
+    blockers = []
+    if k < 50:
+        blockers.append('insufficient_history')
+    if infinite or (kl is not None and kl > .08):
+        blockers.append('drift_exceeded')
+    if k and adjusted > .15:
+        blockers.append('mae_exceeded')
+    if k and adjusted >= min(raw, prior_mean):
+        blockers.append('no_improvement')
     raw_brier = brier_score(raw_probs, outcomes) if n else None
     cal_brier = brier_score(cal_probs, outcomes) if n else None
     def rounded(value):
         return round(value, 6) if value is not None else None
 
     return {
-        'n': n, 'no_history': n - k, 'use_calibration': use,
+        'n': n, 'no_history': n - k, 'use_calibration': not blockers, 'blockers': blockers,
         'comparison': {'n': k, 'raw_mae': rounded(raw), 'calibrated_mae': rounded(adjusted),
-                       'prior_mae': rounded(prior_mean), 'kl_nats': rounded(kl)},
+                       'prior_mae': rounded(prior_mean), 'kl_nats': rounded(kl), 'kl_infinite': infinite},
         'observed_rate': rounded(sum(outcomes) / n) if n else None,
         'raw_mean_p': rounded(sum(raw_probs) / n) if n else None,
         'calibrated_mean_p': rounded(sum(cal_probs) / n) if n else None,
@@ -451,6 +464,9 @@ def run_grounded_society_simulation(
     applied = False
     for source, records in inputs.items():
         report['walk_forward'][source] = evaluate_walk_forward(records)
+        social = target_surface in ('x_messaging', 'bluesky_messaging')
+        if (source == 'sns') != social:
+            continue
         target = [row for row in records if row.surface == target_surface]
         if target:
             decision = evaluate_walk_forward(target)
