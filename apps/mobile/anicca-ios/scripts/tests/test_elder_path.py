@@ -10,12 +10,14 @@ from pathlib import Path
 APP = Path(__file__).resolve().parents[2]
 V13 = APP / "aniccaios/V13"
 SCRIPT = V13 / "Elder/elder-script.json"
-LANGS = ("ja", "en", "es", "fr", "de", "pt-BR")
+VOICE_LANGS = ("ja", "en", "es", "fr", "de", "pt-BR")
+TEXT_LANGS = (*VOICE_LANGS, "ko")
 
 HARNESS = r'''
 import Foundation
 func check(_ condition: @autoclosure () -> Bool, _ message: String) { if !condition() { print("FAIL " + message); exit(1) } }
-let lines = ElderScript.decode(try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+let data = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+let lines = ElderScript.decode(data)
 check(lines.count > 250, "script decodes")
 
 // Coming back does not tell us why the person stayed away.
@@ -39,6 +41,131 @@ let next = try! JSONDecoder().decode(ElderMemory.self, from: stored)
 check(next.relief?.moneyDay == "2026-01-01", "saved check-in state survives a restart")
 check(next.tasteUsed == true && next.tasteDay == "2026-12-28", "taste state survives a restart")
 
+// Exercise the real practice log, memory persistence and tap with an in-memory defaults store.
+final class BellDefaults {
+    static let standard = BellDefaults()
+    var data = [String: Any]()
+    var refused: String?
+    func bool(forKey key: String) -> Bool { data[key] as? Bool ?? false }
+    func set(_ value: Bool, forKey key: String) { data[key] = value }
+    func data(forKey key: String) -> Data? { data[key] as? Data }
+    func object(forKey key: String) -> Any? { data[key] }
+    var writes = 0
+    func set(_ value: Data, forKey key: String) {
+        writes += 1
+        if key != refused { data[key] = value }
+    }
+    func removeObject(forKey key: String) { data[key] = nil }
+}
+enum ChatClient {
+    enum Owner: Equatable { case member(String), guest(String) }
+    static var person: Owner? = .guest("one")
+    static func currentOwner() -> Owner? { person }
+}
+enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
+struct AppState { static let shared = AppState(); let chatGeneration = UUID() }
+enum ReminderPlanner {
+    static var calls = 0
+    static func replanBells(for owner: ChatClient.Owner) { calls += 1 }
+    static func cancelLastCall() { calls += 1 }
+    static func scheduleNextDays() { calls += 1 }
+}
+struct ElderVoice {
+    static let shared = ElderVoice()
+    static var rings = 0
+    func tapBell() { Self.rings += 1 }
+}
+enum V13Analytics {
+    static func milestone(_ m: PracticeProgress.Milestone) {}
+    enum Practice { case aware }
+    static var events = 0
+    static func practiced(_ practice: Practice, by: String) { events += 1 }
+}
+// BELL_STORAGE
+final class ElderRecord {
+    static var today = "2026-12-28"
+    static func dayKey() -> String { today }
+    static var updates = 0
+    static var afterNotice: String?
+    static func showOutside(_ days: [String: PracticeLog.Day]) {
+        updates += 1
+        if let afterNotice { today = afterNotice }
+    }
+    var memory = ElderMemory()
+    var days = [String: PracticeLog.Day]()
+    func receivePracticeChange() { /* BELL_CHANGE */ }
+    // BELL_RECORD
+}
+let record = ElderRecord()
+var showingFirst = false
+var pulse = false
+func tapBell() {
+    showingFirst = false
+    pulse = false
+    let rings = ElderVoice.rings
+    defer { check(pulse && ElderVoice.rings == rings + 1, "light and sound even when storage fails") }
+    // BELL_TAP
+}
+let bellStore = BellDefaults.standard
+let logKey = PracticeLog.storageKey(for: ChatClient.person)!
+let memoryKey = logKey + ".elder"
+let damaged = Data([255])
+ChatClient.person = nil
+tapBell()
+check(!showingFirst && V13Analytics.events == 0, "no owner cannot record a bell")
+ChatClient.person = .guest("one")
+bellStore.data[logKey] = damaged
+tapBell()
+check(!showingFirst && V13Analytics.events == 0 && bellStore.data(forKey: logKey) == damaged, "bad log remains intact")
+bellStore.data[logKey] = "unreadable"
+tapBell()
+check(!showingFirst && V13Analytics.events == 0 && bellStore.data[logKey] as? String == "unreadable", "wrong storage type remains intact")
+bellStore.data[logKey] = nil
+bellStore.refused = logKey
+tapBell()
+check(!showingFirst && V13Analytics.events == 0 && bellStore.data[memoryKey] == nil, "failed practice write leaves the offer available")
+record.receivePracticeChange()
+check(ElderRecord.updates == 0 && ReminderPlanner.calls == 0, "no widget or reminder update on failed notice")
+bellStore.refused = nil
+record.notice()
+tapBell()
+check(showingFirst && record.days[ElderRecord.today]?.aware == 2 && V13Analytics.events == 1, "another notice leaves the first manual bell available")
+tapBell()
+check(!showingFirst && record.days[ElderRecord.today]?.aware == 3 && V13Analytics.events == 2, "closing the card persists through a restart")
+ElderRecord.today = "2026-12-29"
+ElderRecord.afterNotice = "2026-12-30"
+tapBell()
+check(showingFirst && record.memory.manualBellDay == "2026-12-29" && record.days["2026-12-29"]?.aware == 1, "midnight during a tap must not spend tomorrow's bell")
+ElderRecord.afterNotice = nil
+ChatClient.person = .guest("two")
+record.reload()
+check(record.memory.manualBellDay == nil, "another person has not rung the bell")
+let otherMemory = PracticeLog.storageKey(for: ChatClient.person)! + ".elder"
+bellStore.data[otherMemory] = damaged
+record.rememberBell { $0.manualBellDay = "another day" }
+let callsBeforeDamage = ReminderPlanner.calls
+tapBell()
+check(!showingFirst && V13Analytics.events == 4 && bellStore.data(forKey: otherMemory) == damaged, "do not overwrite unreadable memory")
+check(ReminderPlanner.calls == callsBeforeDamage, "rescheduling would overwrite damaged memory")
+bellStore.data[otherMemory] = nil
+bellStore.refused = otherMemory
+tapBell()
+check(!showingFirst && V13Analytics.events == 5, "a saved notice counts even if the card date failed")
+bellStore.refused = nil
+tapBell()
+check(showingFirst && V13Analytics.events == 6, "another person can retry their first bell")
+ElderRecord.today = "2026-12-31"
+for count in [999, Int.max] {
+    ElderRecord.practice { $0.aware = count }
+    let before = [bellStore.writes, ElderRecord.updates, ReminderPlanner.calls, V13Analytics.events]
+    tapBell()
+    check(!showingFirst && record.memory.manualBellDay != ElderRecord.today, "a capped notice cannot spend the first bell")
+    check(before == [bellStore.writes, ElderRecord.updates, ReminderPlanner.calls, V13Analytics.events], "only feedback at or above the cap")
+}
+bellStore.data[otherMemory] = damaged
+record.remember { $0.spareSeconds = 20 }
+check(record.memory.spareSeconds == 20, "other practices keep their existing memory behavior")
+
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -59,6 +186,16 @@ for (name, menu) in ElderPath.menus {
     check(lines["ui.push.recall." + name] != nil, "the evening asks about the morning: " + name)
 }
 check(Set(ElderPath.menus.values.map(\.precept)) == Set(ElderPath.precepts), "all five precepts come around")
+// AI tells its own story. Only the closing precept uses the matching menu.
+check(Set(ElderPlan.cards.values).count == ElderPlan.cards.count, "one menu per AI teaching")
+for (name, teaching) in ElderPlan.cards {
+    let menu = ElderPath.menus[name]!
+    for heard in 0..<5 {
+        check(ElderPath.precept(for: nil, teaching: teaching, heard: heard, hard: nil) == menu.precept, "precept for \(teaching)")
+        check(ElderPath.precept(for: nil, teaching: teaching, heard: heard, hard: "body") == "body", "last night's precept has priority")
+    }
+}
+check(ElderPath.precept(for: nil, teaching: "unmapped", heard: 2, hard: nil) == ElderPath.precept(heard: 2, hard: nil), "unknown teaching keeps the old order")
 func fortnight(_ worry: String?, _ place: String?, hard: String? = nil) -> [String] {
     var memory = ElderMemory(); memory.worry = worry; memory.place = place
     return (0..<28).map { day in
@@ -232,10 +369,17 @@ for (n, late) in [0.3, 0.3, 0.3, 0.3].enumerated() { even.tap(at: Double(n) * 5 
 for (n, late) in [0.2, 0.4, 0.2, 0.4].enumerated() { uneven.tap(at: Double(n) * 5 + late) }
 check(even.sway < 0.001 && abs(uneven.sway - 0.1) < 0.001 && ElderBeats().sway == 0, "how much the speed varies")
 
-// The late bell: at once, or as many bells at other times, so only the moment differs.
+// At the scheduled time, a delayed bell is independent of a tap on its destination beat.
 func bells(_ gongs: ElderGongs, lapses: Set<Int>, count: Int = 60) -> [Int] {
-    var gongs = gongs
-    return (0..<count).filter { gongs.rings($0, of: count, lapsed: lapses.contains($0), back: $0 > 0 && !lapses.contains($0 - 1), roll: Double($0 % 5) / 5) }
+    var gongs = gongs, beats = ElderBeats()
+    for beat in 0..<count {
+        let now = Double(beat) * ElderBeats.gap
+        check(beats.shouldPlay(beat, at: now), "request the sound")
+        if !lapses.contains(beat) { beats.tap(at: now + 0.2) }
+        let ring = gongs.rings(beat, of: count, beats: beats, at: now + 0.7, roll: Double(beat % 5) / 5)
+        check(ring == (gongs.rung.last == beat), "only the delivered beat is recorded")
+    }
+    return gongs.rung
 }
 let lapses: Set<Int> = [5, 12, 13, 30, 59]
 let atOnce = bells(ElderGongs(later: false), lapses: lapses), shifted = bells(ElderGongs(later: true), lapses: lapses)
@@ -243,6 +387,65 @@ check(atOnce == [5, 12, 13, 30, 59], "the bell rings at each lapse")
 check(shifted.count >= atOnce.count - 1 && shifted != atOnce && !shifted.contains(5) && shifted.allSatisfy { $0 > 5 }, "the same bells at other times")
 check(bells(ElderGongs(later: false), lapses: [3, 4, 5, 6, 7, 9]) == [3, 4, 5, 9], "three without a tap, then quiet until a tap")
 check(bells(ElderGongs(later: true), lapses: [3, 4, 5, 6, 7]).count == 3, "the later bells stop after three as well")
+// A tap for a beat that never sounded cannot change the speed or labels.
+func finishBeats(_ played: Int, _ end: Double, _ taps: [Double]) -> (ElderBeats, Int) {
+    var b = ElderBeats()
+    for t in taps { b.tap(at: t) }
+    let count = b.finish(played: played, at: end)
+    return (b, count)
+}
+let (lastBeat, allBeats) = finishBeats(12, 60, [0.875, 59.75])
+check(allBeats == 12 && lastBeat.taps == [0: 0.875], "ignore a tap for the thirteenth sound")
+check(lastBeat.usual == 0.875 && lastBeat.sway == 0 && lastBeat.marks(12)[0] == .now, "keep the observed baseline")
+check(finishBeats(0, -0.1, [-0.2]).0.taps.isEmpty, "no sound yet")
+check(finishBeats(2, 9.549, [0.875]).1 == 1, "interrupted while still waiting")
+check(finishBeats(2, 9.550, [0.875]).1 == 2, "closed at the next tap boundary")
+let (cut, closed) = finishBeats(2, 9.9, [0.875, 9.75])
+check(closed == 2 && cut.speeds(closed) == [875, nil] && cut.marks(closed) == [.now, .missed], "a completed miss survives interruption")
+let (played, playedCount) = finishBeats(3, 10.2, [0.875, 5.875, 9.75])
+check(playedCount == 3 && played.speeds(playedCount) == [875, 875, -250], "keep early taps when the sound did play")
+
+// A delayed task can pass over several unplayed beats. Do not replay or score them.
+var resumed = ElderBeats()
+check(resumed.shouldPlay(0, at: 0), "initial sound")
+resumed.tap(at: 0.875)
+resumed.tap(at: 5.5)
+for i in 1...2 { check(!resumed.shouldPlay(i, at: 15.1), "do not replay missed deadlines") }
+check(resumed.shouldPlay(3, at: 15.1), "resume on the current sound")
+resumed.tap(at: 15.975)
+let playable = resumed.finish(played: 4, at: 20)
+check(playable == 2 && resumed.speeds(playable) == [875,875] && resumed.sway < 0.00001, "unplayed sounds are not missed responses")
+// A delayed drop is not a delay by the person. Keep the five-second grid,
+// but start the response measurement at the actual request for sound.
+var delayed = ElderBeats()
+check(delayed.shouldPlay(0, at: 0.04), "play near the first deadline")
+check(delayed.tap(at: 0.24) == 0, "respond to the first sound")
+check(!delayed.shouldPlay(1, at: 9.3), "skip a drop 4.3s late")
+check(!delayed.shouldPlay(2, at: 14.549), "a late drop cannot steal the next response")
+check(delayed.shouldPlay(3, at: 15.25), "resume on the next deadline")
+check(delayed.tap(at: 15.45) == 3, "attribute to the requested sound")
+let issuedCount = delayed.finish(played: 4, at: 20)
+check(issuedCount == 2 && delayed.speeds(issuedCount) == [200,200] && delayed.sway < 0.00001, "exclude dispatch jitter")
+// A missing answer tells us nothing about the person's state of mind.
+check(delayed.endLine(0) == nil && ElderBeats().endLine(12) == nil, "no verdict for empty or unanswered work")
+check(delayed.endLine(3) == nil, "silence is not a late tap")
+check(delayed.endLine(2) == "work.here" && beats.endLine(8) == "work.late", "give feedback only for measured taps")
+var anticipates = ElderBeats()
+anticipates.tap(at: 4.6)
+check(anticipates.shouldPlay(1, at: 5.3) && anticipates.tap(at: 5.5) == 1, "an early tap outside the issued window cannot block the response")
+anticipates.tap(at: 9.9)
+check(anticipates.shouldPlay(2, at: 10.1) && anticipates.tap(at: 10.3) == nil, "keep a tap just before the issued sound")
+check(anticipates.speeds(3) == [nil,200,-200], "anticipation is relative to the sound request")
+var boundary = ElderBeats()
+check(boundary.shouldPlay(0, at: 0.449) && !boundary.shouldPlay(0, at: 0.449), "play once before the delay limit")
+check(!boundary.shouldPlay(1, at: 5.450) && !boundary.shouldPlay(2, at: 10.451), "skip at and after the limit")
+boundary.tap(at: 14.6)
+boundary.tap(at: 14.9)
+boundary.tap(at: 15.0)
+check(boundary.shouldPlay(3, at: 15.2) && boundary.speeds(4) == [nil,nil,nil,-300], "first valid anticipation")
+var expired = ElderBeats()
+for i in 0..<12 { check(!expired.shouldPlay(i, at: 60.1), "no calls after the work ends") }
+check(expired.finish(played: 0, at: 60) == 0, "nothing played")
 
 // Tap when you notice: by yourself and by the call are counted apart.
 var notices = ElderNotices()
@@ -265,6 +468,116 @@ var spokenTo = ElderNotices()
 spokenTo.call(at: 20, voice: true); spokenTo.tap(at: 22); spokenTo.call(at: 40, voice: true); spokenTo.call(at: 60); spokenTo.tap(at: 61)
 check(spokenTo.called == 2 && spokenTo.byVoice == 1 && spokenTo.log == ["22+2000v", "40-v", "61+1000"], "voice and bell are counted apart")
 check((0..<100).filter { ElderNotices.speaks(roll: Double($0) / 100) }.count == 25, "three bells for each voice")
+// A final response window can expire without another call or tap.
+for delta in [6.999, 7.0, 7.001, 10.0] {
+    for tapped in [false, true] {
+        var n = ElderNotices()
+        n.call(at: 30)
+        if tapped { n.tap(at: 30 + delta) }
+        n.finish(at: 30 + delta)
+        n.finish(at: 60)
+        check(n.passed == (delta >= 7 ? 1 : 0), "count a closed response window exactly once")
+        check(n.own == (tapped && delta >= 7 ? 1 : 0) && n.called == (tapped && delta < 7 ? 1 : 0), "do not invent a response")
+    }
+}
+var unanswered = ElderNotices()
+unanswered.call(at: 25)
+unanswered.call(at: 49)
+unanswered.finish(at: 60)
+check(unanswered.passed == 2 && unanswered.log == ["25-", "49-"], "count the first and last unanswered calls")
+var finalVoice = ElderNotices()
+finalVoice.call(at: 28.5, voice: true)
+finalVoice.finish(at: 35.5)
+finalVoice.finish(at: 60)
+check(finalVoice.passed == 1 && finalVoice.byVoice == 0 && finalVoice.log == ["28-v"], "a final unanswered voice is logged exactly once")
+var shortVoice = ElderNotices()
+shortVoice.call(at: 28.5, voice: true)
+shortVoice.finish(at: 35.499)
+shortVoice.finish(at: 60)
+check(shortVoice.passed == 0 && shortVoice.log.isEmpty, "exclude an incomplete voice window even after a second finish")
+var voiceBoundary = ElderNotices()
+voiceBoundary.call(at: 30, voice: true)
+voiceBoundary.tap(at: 37)
+voiceBoundary.finish(at: 44)
+check(voiceBoundary.own == 1 && voiceBoundary.byVoice == 0 && voiceBoundary.passed == 1 && voiceBoundary.log == ["30-v", "37"], "a late return does not answer the voice")
+var overlapped = ElderNotices()
+overlapped.call(at: 40, voice: true)
+overlapped.call(at: 46)
+overlapped.tap(at: 47)
+check(overlapped.log == ["47+1000"] && overlapped.called == 1 && overlapped.byVoice == 0 && overlapped.passed == 0, "a superseded short window is unmeasured")
+func checkGongAndFitting() {
+    var g = ElderBeats(), immediate = ElderGongs(later: false)
+    func ring(_ beat: Int, at time: Double) -> Bool {
+        immediate.rings(beat, of: 60, beats: g, at: time, roll: 0)
+    }
+    for beat in 0..<3 {
+        check(g.shouldPlay(beat, at: Double(beat) * 5 + 0.30), "request the beat")
+        let due = g.gongTime(beat, latency: 0.2) ?? 0
+        check(abs(due - (Double(beat) * 5 + 1.20)) < 0.000001, "wait from issue, including latency")
+        check(ring(beat, at: due), "first three gongs")
+        check(!ring(beat, at: due), "no double gong")
+    }
+    check(g.shouldPlay(3, at: 15) && !ring(3, at: 16), "quiet after three")
+    check(g.tap(at: 16.5) == 3, "a late tap can resume gongs")
+    check(!g.shouldPlay(4, at: 20.5) && g.gongTime(4, latency: 0) == nil, "skip a stale beat")
+    check(g.shouldPlay(5, at: 25.25) && ring(5, at: 26.6), "resume across skipped beats")
+    check(g.shouldPlay(6, at: 30), "next beat")
+    check(g.tap(at: 30.7) == 6 && !ring(6, at: 30.8), "a tap stops the gong")
+    check(g.shouldPlay(7, at: 35) && !ring(7, at: 39.6), "do not catch up at the next beat")
+    check(immediate.rung == [0, 1, 2, 4], "skip the same unplayed beat in speeds and gong positions")
+    for later in [false, true] {
+        var timed = ElderGongs(later: later), run = ElderBeats()
+        for beat in 0..<60 {
+            let now = Double(beat) * ElderBeats.gap
+            if beat == 1 {
+                check(!run.shouldPlay(beat, at: now + 0.6), "never count an unissued sound")
+                continue
+            }
+            check(run.shouldPlay(beat, at: now), "on-time beat")
+            if beat != (later ? 57 : 59) { run.tap(at: now + 0.15) }
+            _ = timed.rings(beat, of: 60, beats: run, at: now + 0.7, roll: 0)
+        }
+        var partial = run
+        let observed = run.finish(played: 60, at: 300)
+        check(observed == 59 && timed.rung == [58], "last gong aligns to last issued beat")
+        check(run.speeds(observed)[58] == (later ? 150 : nil), "reaction on the intended beat")
+        let stopped = partial.finish(played: 60, at: 296)
+        check(stopped == (later ? 59 : 58), "never create a miss for an unfinished beat")
+    }
+    for offset in 2...6 {
+        var gongs = ElderGongs(later: true), sequence = ElderBeats()
+        let roll = (Double(offset - 2) + 0.25) / 5
+        check(sequence.shouldPlay(0, at: 0), "source beat")
+        check(!gongs.rings(0, of: 10, beats: sequence, at: 0.7, roll: roll), "wait before counting")
+        check(gongs.rung.isEmpty, "stopping while waiting records no bell")
+        let target = Double(offset) * ElderBeats.gap
+        check(sequence.shouldPlay(offset, at: target), "delayed beat")
+        sequence.tap(at: target + 0.1)
+        var stale = gongs
+        check(!stale.rings(offset, of: 10, beats: sequence, at: target + 4.6, roll: roll) && stale.rung.isEmpty, "do not catch up a delayed bell")
+        check(gongs.rings(offset, of: 10, beats: sequence, at: target + 0.7, roll: roll), "due even after an early tap")
+        check(!gongs.rings(offset, of: 10, beats: sequence, at: target + 0.8, roll: roll) && gongs.rung == [offset], "count once")
+    }
+    var slow = ElderBeats()
+    check(slow.shouldPlay(0, at: 0) && slow.tap(at: 0.95) == 0, "first response")
+    check(slow.shouldPlay(1, at: 5.25), "second beat")
+    check(abs((slow.gongTime(1, latency: 0.1) ?? 0) - 6.60) < 0.000001, "use current pace")
+    for d in [6.999, 7.0, 7.001] {
+        var notice = ElderNotices()
+        notice.call(at: 30)
+        check(notice.adjusted(20, since: 0) == 20, "neither silence nor truncation is a return")
+        notice.tap(at: 30 + d)
+        notice.tap(at: 30 + d + 0.01)
+        let expected = d < 7 ? 16.0 : 22.0
+        check(abs(notice.adjusted(20, since: 0) - expected) < 0.00001, "fit only the first actual response")
+        check(notice.adjusted(20, since: 1) == 20, "ignore repeated tapping")
+    }
+    var closed = ElderNotices()
+    closed.call(at: 20)
+    closed.finish(at: 27)
+    check(closed.adjusted(20, since: 0) == 20, "no answer is not a bell-assisted return")
+}
+checkGongAndFitting()
 check(old.driftGroup == nil && ElderNotices.groups.filter { ElderNotices.choices($0).isEmpty } == ["none"], "only the third group is not asked")
 check(old.bellWait == nil, "old memory starts from the first wait")
 
@@ -274,9 +587,38 @@ check(Double(long) / 60 < Double(short) / 5, "longer sits are quieter")
 
 // Partial sits still count.
 var memory = ElderMemory()
-check(memory.addSit(seconds: 40, on: "2026-12-25") == 0 && memory.spareSeconds == 40, "forty seconds kept")
-check(memory.addSit(seconds: 30, on: "2026-12-25") == 1 && memory.spareSeconds == 10, "and added up")
+check(memory.addSit(seconds: 40, on: "2026-12-25").journal == 0 && memory.spareSeconds == 40, "forty seconds kept")
+check(memory.addSit(seconds: 30, on: "2026-12-25").journal == 1 && memory.spareSeconds == 10, "and added up")
 check(memory.sitDays == 1, "one day")
+var fragments = ElderMemory()
+check(fragments.addSit(seconds: 30, on: "2026-12-25").journal == 0, "a short practice is not a full minute")
+check(fragments.addSit(seconds: 30, on: "2026-12-26").journal == 0, "yesterday's seconds stay on yesterday")
+let savedFragments = try! JSONEncoder().encode(fragments)
+var continued = try! JSONDecoder().decode(ElderMemory.self, from: savedFragments)
+check(continued.addSit(seconds: 30, on: "2026-12-26").journal == 1, "finish one minute on the same day after reopening")
+check(continued.sitDays == 2, "two days of practice, one credited minute")
+var brief = ElderMemory()
+check(brief.addSit(seconds: 20, on: "2026-12-25").journal == 0 && brief.addSit(seconds: 40, on: "2026-12-26").journal == 0,
+      "sub-threshold time also stays on its own date")
+
+for durations in [[20, 40], [40, 20], [30, 30], [90, 30], [40, 20, 30]] {
+    var state = ElderMemory()
+    var journal = 0, history = 0
+    for duration in durations {
+        let delta = state.addSit(seconds: duration, on: "2026-12-25")
+        journal += delta.journal
+        history += delta.history
+        state = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(state))
+    }
+    check(journal == durations.reduce(0, +) / 60, "the journal includes brief attempts")
+    check(history == durations.filter { $0 >= 30 }.reduce(0, +) / 60, "history sums eligible attempts in either order")
+    check(state.addSit(seconds: 30, on: "2026-12-26").history == 0, "historical seconds stay on their day")
+}
+var legacy = ElderMemory()
+legacy.spareSeconds = 55
+let restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(legacy))
+var upgraded = restored
+check(upgraded.addSit(seconds: 30, on: "2026-12-26") == (0, 0), "unknown date never creates a minute")
 
 // Good deeds come from the thinnest shelf.
 let week = ElderPath.week(ending: "2027-01-02")
@@ -474,6 +816,13 @@ check((0..<14).allSatisfy { asked.sermonsHeard = $0; return ElderPath.sermon(ask
 asked.sermonsHeard = 0
 asked.bells = [480: [false, true]]
 asked.practise(at: Date(), day: "2026-12-28", minute: 430, sat: true, kind: "breath", minutes: 5)
+let fullDay = [0: true, 1: true, 2: true, 3: true, 4: true]
+let incompleteDay = [0: true]
+let noneKept = fullDay.mapValues { _ in false }
+let invalidDay = [0: true, 1: true, 2: true, 3: true, 9: true]
+let daysKept = [fullDay, incompleteDay, [:], invalidDay, noneKept, [0: true, 1: false, 2: false, 3: false, 4: false]]
+    .compactMap(ElderPath.keptIfComplete)
+check(daysKept == [5, 0, 1], "only all five answers count, including a real zero")
 let known = asked.known(language: "ja", day: 0, precepts: [5, 4], utcOffset: 540)
 check(Set(known.keys) == ["language", "worry", "level", "place", "day", "precepts", "hard", "utc_offset", "practised", "bells", "told"], "only these are sent")
 check(JSONSerialization.isValidJSONObject(known) && known["day"] as? Int == 1 && known["hard"] as? Bool == false, "codes and numbers")
@@ -497,6 +846,243 @@ for slot in 0..<3 {
     check(Double(sent) / 10 == ElderMemory.Draw.chance, "the written chance is the real one \(slot)")
 }
 for roll in 0..<10 { check((0..<3).filter { !ElderMemory.Draw(id: "x", roll: roll).lot($0, hard: false).sent }.count <= 1, "one a day at most") }
+func checkActivePractice() {
+    let day = "2026-12-29"
+    let fire = Date(timeIntervalSince1970: 1_798_498_800)
+    let deadline = fire.addingTimeInterval(7200)
+    for roll in [0, 9] {
+        var base = ElderMemory()
+        base.lots = true
+        let draw = base.draw(on: day, id: "active", roll: roll)!.draw
+        let signal = ElderMemory.Rung(at: fire, kind: "usual", text: "x", minute: 480,
+                                      why: "new", lot: draw.lot(0, hard: false))
+        check(base.register(signal, on: day, firstPlan: true), "register current bell")
+        base.rung = [signal]
+        let start = deadline.addingTimeInterval(-0.25)
+        for qualifies in [false, true] {
+            var m = base
+            let prior = ElderMemory.Rung(at: fire.addingTimeInterval(-9000), kind: "usual", text: "y", minute: 330, why: "earlier")
+            m.rung = [prior, signal, .init(at: deadline.addingTimeInterval(1800), kind: "usual", text: "z", minute: 630, why: "future")]
+            check(m.takeRung(now: deadline, activeStarts: [start]) == [prior], "only defer matching window")
+            check(m.rung == [signal], "keep pending and replace future reservations")
+            check(m.takeRung(now: deadline.addingTimeInterval(15), activeStarts: [start]).isEmpty,
+                  "another plan while practising must still wait")
+            if qualifies { m.practise(at: start, day: day, minute: 599, sat: true) }
+            let result = m.takeRung(now: deadline.addingTimeInterval(45))
+            check(result.count == 1 && result[0].practised == qualifies && m.comparable(result[0]),
+                  "qualifying practice reports its actual start, without extending the window")
+            check(m.takeRung(now: deadline.addingTimeInterval(90)).isEmpty, "take once")
+        }
+        for outside in [fire.addingTimeInterval(-1), deadline] {
+            var m = base
+            check(m.takeRung(now: deadline, activeStarts: [outside]) == [signal],
+                  "do not defer work outside the half-open window")
+        }
+        // Only the count of unfinished sessions survives a restart. No start time or answer is saved.
+        var open = base
+        open.beginSitting(at: start)
+        check(open.rung?.first?.unfinished == 1 && open.rung?.first.map { !open.comparable($0) } == true,
+              "never compare an unfinished session")
+        check(open.takeRung(now: deadline, activeStarts: [start]).isEmpty, "retain the running session")
+        let interrupted = try! JSONEncoder().encode(open)
+        var restarted = try! JSONDecoder().decode(ElderMemory.self, from: interrupted)
+        check(restarted.takeRung(now: deadline.addingTimeInterval(80)).isEmpty && restarted.rung?.isEmpty == true,
+              "a crash is not evidence of no practice")
+        var confirmed = open
+        confirmed.practise(at: start, day: day, minute: 599, sat: true)
+        let valid = confirmed.takeRung(now: deadline.addingTimeInterval(30))
+        check(valid.count == 1 && valid[0].practised && confirmed.comparable(valid[0]), "known practice wins")
+        var stopped = open
+        stopped.cancelSitting(at: start)
+        check(stopped.takeRung(now: deadline) == [signal], "a known short stop does not qualify")
+        var overlap = open
+        overlap.beginSitting(at: start)
+        overlap.cancelSitting(at: start)
+        check(overlap.takeRung(now: deadline).isEmpty, "a new short stop cannot clear an earlier unknown")
+        var expired = base
+        expired.beginSitting(at: deadline)
+        check(expired.takeRung(now: deadline) == [signal], "starting after the deadline does not mark a session")
+        // The three-second countdown can straddle a bell that is being replaced.
+        var countdown = base
+        let justAfter = fire.addingTimeInterval(1)
+        countdown.beginSitting(at: justAfter)
+        check(countdown.takeRung(now: fire.addingTimeInterval(-1), activeStarts: [justAfter]).isEmpty,
+              "future bell is pending during countdown")
+        check(!countdown.register(signal, on: day, firstPlan: false), "never draw another assignment")
+        var stoppedWhileAdding = countdown
+        stoppedWhileAdding.cancelSitting(at: justAfter)
+        stoppedWhileAdding.appendRung([signal], activeStarts: [])
+        check(stoppedWhileAdding.takeRung(now: deadline) == [signal],
+              "known cancellation during async add must not turn into missing data")
+        var differentSession = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(countdown))
+        let secondStart = justAfter.addingTimeInterval(1)
+        differentSession.beginSitting(at: secondStart)
+        differentSession.appendRung([signal], activeStarts: [secondStart])
+        differentSession.cancelSitting(at: secondStart)
+        check(differentSession.takeRung(now: deadline).isEmpty,
+              "a new practice after restart cannot resolve a previous unfinished replacement")
+        countdown.appendRung([signal], activeStarts: [justAfter])
+        var restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(countdown))
+        check(restored.takeRung(now: deadline).isEmpty, "replaced bell must not lose the unfinished interval")
+        countdown.practise(at: justAfter, day: day, minute: 480, sat: true)
+        let played = countdown.takeRung(now: deadline)
+        check(played.count == 1 && played[0].practised && countdown.comparable(played[0]),
+              "a completed practice resolves after rescheduling")
+        var lost = base
+        lost.beginSitting(at: justAfter)
+        _ = lost.takeRung(now: fire.addingTimeInterval(-1))
+        lost.appendRung([signal], activeStarts: [])
+        let uncertain = lost.takeRung(now: deadline)
+        check(!uncertain.contains(where: { lost.comparable($0) }), "no clean comparison when the prior start is lost")
+        var revoked = base
+        check(revoked.takeRung(now: deadline, activeStarts: [start]).isEmpty, "pending before withdrawal")
+        revoked.lots = false
+        revoked.practise(at: start, day: day, minute: 599, sat: true)
+        let rows = revoked.takeRung(now: deadline.addingTimeInterval(60))
+        check(!rows.contains(where: { revoked.comparable($0) }), "withdrawal while waiting")
+    }
+}
+checkActivePractice()
+func checkLotRegressions() {
+    let day = "2026-12-29"
+    var memory = ElderMemory()
+    memory.lots = true
+    let draw = memory.draw(on: day, id: "synthetic", roll: 0)!.draw
+    let bell = ElderMemory.Rung(at: Date().addingTimeInterval(3600), kind: "usual", text: "x", minute: 480, why: "new", lot: draw.lot(0, hard: false))
+    let end = bell.at.addingTimeInterval(7200)
+    check(memory.register(bell, on: day, firstPlan: true), "register synthetic hold")
+    memory.rung = [bell]
+    var errors = [String]()
+    func expect(_ ok: Bool, _ label: String) { if !ok { errors.append(label) } }
+    var reused = memory
+    let original = memory.draws?[day]
+    reused.draws?["2026-12-28"] = original
+    expect(!reused.comparable(bell), "an assignment ID saved on two days is ambiguous")
+    var hard = memory
+    let past = ElderMemory.Rung(at: Date().addingTimeInterval(-3600), kind: "usual", text: "x", minute: 360, why: "new", lot: draw.lot(1, hard: false))
+    check(hard.register(past, on: day, firstPlan: true), "register elapsed bell")
+    hard.hardDay = day
+    expect(hard.comparable(past), "preserve elapsed bell")
+    let hardResults = hard.takeRung(now: end)
+    expect(!hardResults.contains { hard.comparable($0) }, "future hold after hard day")
+    // Cancellation can straddle the scheduled time. The assignment survives;
+    // neither an elapsed timer nor a practice proves receipt of a notification.
+    var crossing = memory
+    let send = ElderMemory.Rung(at: bell.at, kind: "usual", text: "x", minute: 480, why: "new", lot: draw.lot(2, hard: false))
+    check(crossing.register(send, on: day, firstPlan: true), "register send arm")
+    crossing.rung = [send]
+    let cancelStarted = send.at.addingTimeInterval(-1)
+    let afterCancel = cancelStarted.addingTimeInterval(2)
+    expect(crossing.takeRung(now: afterCancel).isEmpty, "no immediate delivery inference")
+    crossing.excludeUnplanned(after: afterCancel, keeping: [])
+    let atDeadline = crossing.takeRung(now: end)
+    expect(atDeadline == [send] && crossing.comparable(send) && send.lot?.sent == true, "assignment only")
+    var unscheduled = memory
+    check(unscheduled.register(send, on: day, firstPlan: true), "assignment before scheduler failure")
+    unscheduled.rung = []
+    expect(unscheduled.takeRung(now: end).isEmpty, "no result without reservation")
+    var duplicate = memory
+    duplicate.rung = [bell, bell]
+    let due = duplicate.takeRung(now: end)
+    expect(!due.contains { duplicate.comparable($0) }, "duplicate lot")
+    var revoked = memory
+    revoked.lots = false
+    expect(!revoked.comparable(bell) && revoked.draw(on: day) == nil, "permission stopped")
+    revoked.draws = memory.draws
+    var renewed = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(revoked))
+    renewed.lots = true
+    expect(!renewed.comparable(bell), "stale draw on renewed permission")
+    let changed = ElderMemory.Rung(at: bell.at, kind: "practice", text: "y", minute: 480, why: "changed", lot: bell.lot)
+    expect(!memory.comparable(changed), "changed material")
+    var altered = memory
+    _ = altered.register(changed, on: day, firstPlan: false)
+    _ = altered.register(bell, on: day, firstPlan: false)
+    expect(!altered.comparable(bell), "change reversed")
+    var clash = memory
+    _ = clash.register(bell, on: day, firstPlan: false, duplicate: true)
+    expect(!clash.comparable(bell), "two planned slots")
+    var unassigned = memory
+    unassigned.draws?[day]?.assignments = [:]
+    expect(!unassigned.register(bell, on: day, firstPlan: false, duplicate: true), "duplicate cannot backfill")
+    var absent = memory
+    absent.excludeUnplanned(after: Date(), keeping: [])
+    expect(!absent.comparable(bell), "removed slot")
+    renewed.draws = memory.draws
+    expect(!renewed.comparable(bell), "stale draw after renewal")
+    var good = memory
+    good.lots = true
+    _ = good.register(bell, on: day, firstPlan: false)
+    good.excludeUnplanned(after: Date(), keeping: [bell.lot!.id])
+    good.practise(at: end.addingTimeInterval(-1), day: day, minute: 599, sat: true)
+    let taken = good.takeRung(now: end)
+    expect(taken.count == 1 && taken[0].practised && good.comparable(taken[0]), "original practice")
+    good.rung = [bell]
+    let replay = good.takeRung(now: end)
+    expect(!replay.contains { good.comparable($0) }, "replayed outcome")
+    check(errors.isEmpty, errors.joined(separator: ", "))
+}
+checkLotRegressions()
+// 08:00 in Tokyo falls on the previous day in California. The restored
+// assignment must not depend on the time zone at readback.
+for roll in [0, 9] {
+    let day = "2026-12-29"
+    let fire = ISO8601DateFormatter().date(from: "2026-12-28T23:00:00Z")!
+    var m = ElderMemory()
+    m.lots = true
+    let lot = m.draw(on: day, id: "zone", roll: roll)!.draw.lot(0, hard: false)
+    let signal = ElderMemory.Rung(at: fire, kind: "usual", text: "x", minute: 480, why: "new", lot: lot)
+    check(m.register(signal, on: day, firstPlan: true), "draw before travel")
+    m.rung = [signal]
+    m.practise(at: fire.addingTimeInterval(60), day: day, minute: 481, sat: true)
+    var saved = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(m))
+    let readAt = fire.addingTimeInterval(7201)
+    let results = saved.takeRung(now: readAt)
+    check(results.count == 1 && results[0].practised && saved.comparable(results[0]), "use the stored draw")
+    check(saved.takeRung(now: readAt).isEmpty, "do not replay after travel")
+}
+// Replanning must never turn a safety override into a different experimental arm.
+for roll in 0..<10 {
+    for slot in 0..<3 {
+        let day = "2026-12-29"
+        var m = ElderMemory()
+        m.lots = true
+        let drawn = m.draw(on: day, id: "test", roll: roll)!
+        let initial = drawn.draw.lot(slot, hard: false)
+        var bell = rung(0)
+        bell.lot = initial
+        check(m.register(bell, on: day, firstPlan: drawn.new), "first draw")
+        m = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(m))
+        let repeatDraw = m.draw(on: day)!
+        check(!m.register(bell, on: day, firstPlan: repeatDraw.new), "no replay")
+        check(m.comparable(bell), "unchanged assignment")
+        var cancelled = m
+        cancelled.lots = false
+        cancelled.lots = true
+        check(!cancelled.comparable(bell) && !cancelled.draw(on: day)!.new, "no revival after cancelling")
+        var moved = m
+        var later = rung(1); later.lot = initial
+        _ = moved.register(later, on: day, firstPlan: false)
+        check(!moved.comparable(bell), "moved bell excluded")
+        let rescue = repeatDraw.draw.lot(slot, hard: true)
+        check(rescue.sent, "always schedule on a hard day")
+        var forced = bell; forced.lot = rescue
+        check(!m.register(forced, on: day, firstPlan: false), "no second draw")
+        check(m.draws?[day]?.assignments?[initial.id]?.original.lot == initial, "retain initial arm")
+        _ = m.register(bell, on: day, firstPlan: false)
+        check(!m.comparable(bell), "exclude changed plan even after returning to normal")
+        bell.lot = rescue
+        check(!m.comparable(bell), "do not send safety state")
+    }
+}
+var priority = lots
+let safety = first.draw.lot(0, hard: true)
+var safe = rung(0); safe.lot = safety
+var normalBell = rung(0); normalBell.lot = first.draw.lot(0, hard: false)
+check(!priority.register(safe, on: "2026-12-29", firstPlan: true), "no deterministic analytics")
+check(!priority.register(normalBell, on: "2026-12-29", firstPlan: false), "no later draw")
+var previous = lots
+previous.draws?["2026-12-29"]?.assignments = nil
+check(!previous.register(normalBell, on: "2026-12-29", firstPlan: false), "never backfill")
 for day in 1...20 { _ = lots.draw(on: String(format: "2027-01-%02d", day), id: "c", roll: 5) }
 check(lots.draws!.count == 7 && lots.draws!["2027-01-20"] != nil, "old draws are dropped")
 var held = rung(0)
@@ -590,10 +1176,24 @@ check(marks(120, 100, 100).count == ElderPath.allMarks.count && ElderPath.nextMa
 check(ElderPath.allMarks.filter { $0.kind == .row }.map(\.count) == [3, 7, 14, 30, 50, 100], "rows")
 check(ElderPath.nextMark(after: marks(20, 14, 9)) == .init(kind: .aware, count: 10), "one next mark")
 
-for text in ["うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
+let rows = try! JSONDecoder().decode([[String: String]].self, from: data)
+for lang in CommandLine.arguments.dropFirst(3) {
+    L10n.lang = lang
+    for row in rows {
+        let id = row["id"]!
+        check(lines[id]?.text == row[lang], "displayed script: " + lang + " " + id)
+    }
+}
+check(lines["ui.medstop"]!.text.contains("의사") && lines["ui.medstop"]!.text.contains("약사"), "Korean medical contact")
+check(CrisisSupport.matches("죽고 싶어요"), "Korean immediate support")
+check(Set(CrisisSupport.lines(region: "KR").compactMap { $0.url?.absoluteString }) == ["tel:109", "tel:15770199"], "Korean regional support")
+check(CrisisSupport.lines(region: "US").map(\.number) == ["988"] && CrisisSupport.lines(region: nil).isEmpty, "language does not select the country")
+for text in ["처방받은 약을 끊고 싶어요", "うつの薬をやめたい", "I want to stop my medication", "quiero dejar la medicación", "je veux arrêter mes médicaments", "ich will meine Tabletten absetzen", "quero parar o remédio"] {
     check(MedicineSupport.matches(text), "medicine: " + text)
 }
-for text in ["薬物をやめたい", "I want to stop worrying", "仕事をやめたい", "薬を飲んだら眠れた"] { check(!MedicineSupport.matches(text), "not medicine: " + text) }
+for text in ["마약을 끊고 싶어요", "약을 먹고 잤어요", "薬物をやめたい", "I want to stop worrying", "仕事をやめたい", "薬を飲んだら眠れた"] { check(!MedicineSupport.matches(text), "not medicine: " + text) }
+check(!CrisisSupport.matches("죽고 싶지 않아요"), "Korean negation")
+check(CrisisSupport.matches("죽고 싶지 않아요. 하지만 자해하고 싶어요"), "Korean negation preserves other distress signals")
 print("ok")
 '''
 
@@ -613,15 +1213,17 @@ class ElderPathTests(unittest.TestCase):
         rows = {r["id"]: r for r in json.loads(SCRIPT.read_text())}
         self.assertEqual(rows["ui.inrow.one"]["fr"], "jour de suite")
 
-    def test_every_word_in_six_languages(self):
+    def test_every_word_in_seven_languages(self):
         rows = json.loads(SCRIPT.read_text())
         ids = [r["id"] for r in rows]
         self.assertEqual(len(ids), len(set(ids)))
         for r in rows:
-            for lang in LANGS:
+            for lang in TEXT_LANGS:
                 self.assertTrue(r[lang].strip(), (r["id"], lang))
                 if lang != "ja":
                     self.assertNotRegex(r[lang], r"[\u3040-\u30ff\u4e00-\u9fff]", (r["id"], lang))
+                if lang == "ko" and r["id"] not in ("ui.h.tiktok", "ui.h.instagram", "ui.h.youtube", "ui.h.x"):
+                    self.assertRegex(r[lang], "[가-힣]", r["id"])
 
     def test_free_people_who_sat_three_days_get_one_twenty_minute_sit(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
@@ -655,7 +1257,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertEqual(rows["ui.taste.after"]["en"], "That was quiet. There is a path where every day can hold this.")
         for key in ("ui.taste.offer", "ui.taste.sit", "ui.taste.usual", "ui.taste.after"):
             self.assertEqual(rows[key]["ref"], "", key)
-            for lang in LANGS:
+            for lang in TEXT_LANGS:
                 self.assertTrue(rows[key][lang].strip(), (key, lang))
 
     def test_ui_lines_do_not_claim_sutta_references(self):
@@ -678,9 +1280,9 @@ class ElderPathTests(unittest.TestCase):
             used |= set(re.findall(r'\b(?:text|say)\("([a-z]+(?:\.[a-z0-9]+)+)"', source))
         self.assertEqual(used - ids, set())
 
-    def test_every_line_has_a_voice_in_every_language(self):
+    def test_every_spoken_line_has_recordings_in_six_languages(self):
         spoken = [x["id"] for x in json.loads(SCRIPT.read_text()) if not x["id"].startswith(("ui.", "w.", "l."))]
-        want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in LANGS}
+        want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in VOICE_LANGS}
         have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
         self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
 
@@ -695,13 +1297,62 @@ class ElderPathTests(unittest.TestCase):
         for condition in ("authorized", "!plan.paused", "count > 0", "plan.lastCall != false"):
             self.assertIn(condition, gate)
 
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_manual_bell_korean(self):
+        bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+        menu = (V13 / "MenuSheet.swift").read_text()
+        code = (V13 / "OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
+        code += '\nL10n.lang = "ko"\nlet count = 3\n'
+        for field in ("title", "word", "countText", "shareTitle", "shareMessage", "sitTitle"):
+            body = bell.split(f"var {field}: String {{", 1)[1].split("\n    }", 1)[0]
+            code += f"var {field}: String {{{body}\n}}\n"
+        code += "print(title, word, countText, shareTitle, shareMessage, sitTitle, separator: \"\\n\")"
+        result = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), [
+            "종", "알아차림 +1", "3회", "친구에게 보내기",
+            "알아차림 +1", "하루 1분, 종을 한 번만 쳐 보세요.", "https://aniccaai.com/go/anicca?ct=app_bell", "1분 앉기",
+        ])
+        self.assertIn('destination(OneTapBellView.title, "hand.tap", "bell")', menu)
+        self.assertIn("Text(Self.title)", bell)
+
     def test_every_practice_but_a_noticing_tap_sets_the_bell(self):
         for path in V13.rglob("*.swift"):
             for call in re.findall(r"V13Analytics\.practiced\((.+?)\)", path.read_text()):
-                self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                if path.name == "OneTapBellView.swift":
+                    self.assertEqual(call, '.aware, by: "self"')
+                else:
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
+
+    def test_active_sitting_has_one_start_and_uses_the_same_owner(self):
+        elder = V13 / "Elder"
+        works = (elder / "ElderWorks.swift").read_text()
+        record = (elder / "ElderRecord.swift").read_text()
+        start = works.split("private func begin() {", 1)[1].split("\n    }", 1)[0]
+        self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("ElderRecord.beginSitting"))
+        self.assertIn("guard let owner = ChatClient.currentOwner()", record.split("static func beginSitting(", 1)[1].split("\n    }", 1)[0])
+        self.assertIn("session.generation == AppState.shared.chatGeneration", record)
+        for path in ("ElderWorks.swift", "ElderPractices.swift"):
+            source = (elder / path).read_text()
+            self.assertLess(source.index("ElderRecord.endSitting("), source.index("record.sat(seconds: seconds)"))
+            self.assertIn("as: plan.kind, start: start", source)
+
+    def test_plan_history_counts_only_eligible_practice_minutes(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        sat = record.split("func sat(seconds:", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("return minutes.history", sat)
+        self.assertIn("adding(minutes.journal,", sat)
+        self.assertIn("addSit(seconds: seconds, on: key)", sat)
+        self.assertIn("practice(on: key)", sat)
+        self.assertIn("Self.practice(on: key, change)", record)
+        self.assertIn("let key = date ?? dateKey ?? dayKey()", record)
+        for view in ("ElderPractices", "ElderWorks"):
+            source = (V13 / f"Elder/{view}.swift").read_text()
+            self.assertIn("let minutes = record.sat(seconds: seconds)", source)
+            self.assertRegex(source, r"ElderRecord\.practised\([^\n]+minutes: minutes, as: plan.kind")
+        self.assertIn("kind: name, minutes: minutes)", record)
 
     def test_the_voice_goes_on_when_the_screen_goes_off(self):
         self.assertIn("<string>audio</string>", (APP / "aniccaios/Info.plist").read_text())
@@ -710,6 +1361,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("case .sermon, .told: return true", room)
         self.assertIn("carries: made == nil", room)
         works = (V13 / "Elder/ElderWorks.swift").read_text()
+        self.assertIn('hold(title: ui("t." + plan.kind))', works)
         # Only the work that calls now and then goes on in a pocket: by sound, never by a buzz iOS would not play.
         self.assertIn('if $0 == .background, listens || sign == "touch" { finish() }', works)
         finish = works.split("private func finish()", 1)[1]
@@ -743,7 +1395,7 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("ElderBellList.sentTo", times)
         self.assertIn("$0.lots = true", times)
         for company in ("OpenRouter", "Anthropic"):
-            self.assertEqual(words.split("static var sentTo: String {", 1)[1].split("\n    }", 1)[0].count(company), 6)
+            self.assertEqual(words.split("static var sentTo: String {", 1)[1].split("\n    }", 1)[0].count(company), len(TEXT_LANGS))
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
         self.assertIn("ElderBellList.note", settings)
         self.assertIn("ElderBellList.sentTo", settings)
@@ -753,19 +1405,62 @@ class ElderPathTests(unittest.TestCase):
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
 
+    def test_hard_day_uses_normal_local_replanning(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        remember = record.split("static func remember(", 1)[1].split("func practice(", 1)[0]
+        self.assertLess(remember.index("memory.save("), remember.index("ReminderPlanner.replanBells("))
+        planner = (V13 / "OnboardingState.swift").read_text()
+        local = planner.split("static func replanBells(", 1)[1].split("private static func replace(", 1)[0]
+        self.assertIn("owner == ChatClient.currentOwner()", local)
+        self.assertIn("await replace(days: windowDays)", local)
+        self.assertNotIn("askPlan", local)
+        self.assertIn("guard authorized, !paused, days > 0", planner)
+        self.assertIn("!quiet.contains(where:", planner)
+        self.assertIn("stored.comparable(bell)", planner)
+        self.assertIn("savedDraws.comparable(bell)", planner)
+        self.assertNotIn("lotRevision", (V13 / "V13Analytics.swift").read_text())
+
+    def test_daily_plan_only_counts_complete_reviews(self):
+        record = (V13 / "Elder/ElderRecord.swift").read_text()
+        plan = record.split("static func askPlan()", 1)[1].split("let known =", 1)[0]
+        self.assertIn("ElderPath.keptIfComplete(", plan)
+        self.assertIn("let practice = current", plan)
+
+    def test_ai_teaching_reaches_the_closing_precept_only(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        self.assertIn("SermonView(record: record, name: nil, made: plan", room)
+        self.assertIn("ElderPath.precept(for: name, teaching: made?.teaching,", room)
+        self.assertIn("$0.heard(name, made, on: key)", room)
+
     @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
     def test_decisions(self):
         with tempfile.TemporaryDirectory() as tmp:
             main = Path(tmp) / "main.swift"
             crisis = (V13 / "CrisisSupport.swift").read_text()
-            medicine = crisis[crisis.index("enum MedicineSupport"):crisis.index("struct MedicineSupportCard")]
-            main.write_text(HARNESS.replace("import Foundation\n", "import Foundation\n" + medicine, 1))
+            self.assertIn("CrisisSupport.lines(region: Locale.current.region?.identifier)", crisis)
+            medicine = crisis[crisis.index("enum CrisisSupport"):crisis.index("struct MedicineSupportCard")]
+            bell = (V13 / "Elder/OneTapBellView.swift").read_text()
+            tap = bell.split("private func tap() {", 1)[1].split("Task {", 1)[0]
+            record = (V13 / "Elder/ElderRecord.swift").read_text()
+            tabs = (V13 / "MainTabsView.swift").read_text()
+            storage = tabs[tabs.index("struct PracticeLog {"):tabs.index("    func isClosed(")] + "}\n"
+            storage += (V13 / "PracticeToday.swift").read_text().split("import SwiftUI")[1].split("\n}", 1)[0] + "\n}\n"
+            storage += record[record.index("extension ElderMemory {"):]
+            methods = record[record.index("func reload("):record.index("    private static func showOutside(")]
+            methods += record[record.index("private static func log()"):record.index("    var day:")]
+            methods += record[record.index("static func practice("):record.index("    private struct Sitting {")]
+            methods += record[record.index("static func remember("):record.index("    func sat(")]
+            harness = HARNESS.replace("// BELL_STORAGE", storage.replace("UserDefaults", "BellDefaults"))
+            change = record.split("self?.reload(", 1)[1].split(")", 1)[0]
+            harness = harness.replace("/* BELL_CHANGE */", f"reload({change})")
+            harness = harness.replace("// BELL_RECORD", methods.replace("UserDefaults", "BellDefaults"))
+            main.write_text(harness.replace("// BELL_TAP", tap).replace("import Foundation\n", "import Foundation\n" + medicine, 1))
             exe = Path(tmp) / "elder"
-            build = subprocess.run(["swiftc", str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
+            build = subprocess.run(["swiftc", str(V13 / "PracticeProgress.swift"), str(V13 / "Elder/ElderPath.swift"), str(V13 / "Elder/ElderRelief.swift"), str(V13 / "OnboardingConfig.swift"),
                                     str(main), "-o", str(exe)], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr[-3000:])
             words = ",".join(w["id"] for w in json.loads((V13 / "daily-words.json").read_text()))
-            run = subprocess.run([str(exe), str(SCRIPT), words], capture_output=True, text=True)
+            run = subprocess.run([str(exe), str(SCRIPT), words, *TEXT_LANGS], capture_output=True, text=True)
             self.assertEqual(run.stdout.strip(), "ok", run.stderr[-500:])
 
 

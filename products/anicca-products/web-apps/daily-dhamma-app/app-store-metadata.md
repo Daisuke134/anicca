@@ -38,7 +38,7 @@ DESIGNED FOR PEACE
 • Bookmark your favorite verses
 
 PREMIUM FEATURES
-• Access to 400+ verses from the complete Dhammapada
+• Access to all 50 curated verses from the Dhammapada
 • Unlimited Stay Present reminders
 • Widget themes (coming soon)
 
@@ -90,21 +90,23 @@ https://aniccaai.com/dailydharma
 
 ## Screenshot Text (for Sleek)
 
-### Screenshot 1 - Main Screen
-**Headline**: Ancient wisdom, every day
+### Screenshot 1 - Main Screen (Light Mode — Real Simulator Capture)
+**Headline**: Buddhist wisdom, every day
 **Subheadline**: Authentic Dhammapada verses
+**Screen**: Real Light Mode capture displaying Dhammapada, Verse 5 (Müller 1881). No unverified or misattributed quotes.
 
 ### Screenshot 2 - Swipe Feature
-**Headline**: Swipe through 400+ verses
+**Headline**: Swipe through 50 curated verses
 **Subheadline**: Discover timeless Buddhist teachings
 
 ### Screenshot 3 - Stay Present Notifications
 **Headline**: Stay present throughout your day
 **Subheadline**: Gentle mindfulness reminders
 
-### Screenshot 4 - Dark Mode
+### Screenshot 3 - Dark Mode (Real Simulator Capture)
 **Headline**: Beautiful in any light
 **Subheadline**: Easy on the eyes, day or night
+**Screen**: Real Dark Mode capture displaying a genuine Dhammapada verse (e.g. Verse 277 or Verse 2, Müller 1881). No unverified or misattributed quotes.
 
 ### Screenshot 5 - Settings
 **Headline**: Customize your practice

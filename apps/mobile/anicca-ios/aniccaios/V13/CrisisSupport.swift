@@ -14,6 +14,8 @@ enum CrisisSupport {
         // ja（「死にたくない」は含めない）
         "死にたい", "しにたい", "死にたくなる", "死にたくなっ", "死にたくて", "消えてしまいたい", "消えたい", "いなくなりたい",
         "自殺", "死のうと", "死んでしまいたい", "生きていたくない", "生きるのをやめたい", "自傷", "リストカット",
+        // ko
+        "죽고 싶", "죽고싶", "자살", "자해", "사라지고 싶", "사라지고싶", "살고 싶지 않", "살기 싫", "목숨을 끊", "스스로 목숨",
         // en
         "kill myself", "killing myself", "want to die", "wanna die", "end my life", "take my own life", "suicide", "suicidal",
         "better off dead", "don't want to live", "do not want to live", "don't want to be alive", "hurt myself", "self-harm", "self harm",
@@ -29,7 +31,10 @@ enum CrisisSupport {
 
     static func matches(_ text: String) -> Bool {
         let plain = text.lowercased().replacingOccurrences(of: "’", with: "'")
-        return phrases.contains { plain.contains($0) }
+        // 否定された語句だけを除き、同じ文の別のSOSは見落とさない。
+        let signal = plain.replacingOccurrences(of: #"(죽고|사라지고)\s*싶지\s*않"#,
+                                                with: " ", options: .regularExpression)
+        return phrases.contains { signal.contains($0) }
     }
 
     /// 番号は国ごと。言語では決めない（日本語の人が米国にいることもある）。
@@ -37,6 +42,7 @@ enum CrisisSupport {
     static func lines(region: String?) -> [Line] {
         switch region {
         case "JP": return [Line(name: "よりそいホットライン", number: "0120-279-338"), Line(name: "#いのちSOS", number: "0120-061-338")]
+        case "KR": return [Line(name: "자살예방 상담전화", number: "109"), Line(name: "정신건강 위기상담전화", number: "1577-0199")]
         case "US", "CA": return [Line(name: "988 Lifeline", number: "988")]
         case "GB", "IE": return [Line(name: "Samaritans", number: "116 123")]
         case "FR": return [Line(name: "3114", number: "3114")]
@@ -55,6 +61,7 @@ enum CrisisSupport {
 /// 処方された薬を自分の考えだけでやめる話には、教えより先に医師か薬剤師への相談を出す。これも端末の中だけで見分ける。
 enum MedicineSupport {
     private static let medicine = [
+        "처방약", "약을", "약 먹", "약은", "복용", "항우울제", "우울증약", "수면제", "리튬",
         "薬", "medication", "medicine", "my meds", "my pills", "antidepress", "lithium",
         "medicación", "medicamento", "pastillas", "antidepres",
         "médicament", "cachets", "antidépress", "medikament", "tabletten",
@@ -62,6 +69,7 @@ enum MedicineSupport {
     ]
     private static let stopping = [
         "やめ", "止め", "辞め", "飲まない", "飲みたくない", "飲んでいない", "飲んでない", "減らし", "減らそ",
+        "끊", "그만", "안 먹", "먹지 않", "먹기 싫", "줄이", "줄일", "중단",
         "stop", "quit", "come off", "coming off", "off my", "skipping", "not taking", "don't want to take", "cut down",
         "dejar", "dejé", "dejando", "suspender", "no tomar", "no quiero tomar",
         "arrêter", "arrête", "arrêté", "stopper", "ne plus prendre", "ne veux plus",
@@ -69,7 +77,7 @@ enum MedicineSupport {
         "parar", "parei", "largar", "deixar de tomar", "não quero tomar"
     ]
     /// 違法な薬物をやめたい人を、引き止めてはいけない。
-    private static let other = ["薬物", "麻薬", "醒剤", "危険ドラッグ"]
+    private static let other = ["마약", "필로폰", "대마", "薬物", "麻薬", "醒剤", "危険ドラッグ"]
 
     static func matches(_ text: String) -> Bool {
         let plain = text.lowercased().replacingOccurrences(of: "’", with: "'")
@@ -97,7 +105,7 @@ struct CrisisSupportCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
             Text(L10n.t6(
-                ja: "話してくれて、ありがとう。いま、人の声で話を聞いてくれるところがあります。",
+                ko: "말해 주셔서 고맙습니다. 지금 사람의 목소리로 이야기를 들어 주는 곳이 있습니다.", ja: "話してくれて、ありがとう。いま、人の声で話を聞いてくれるところがあります。",
                 en: "Thank you for telling me. There are people who can listen to you right now.",
                 es: "Gracias por contármelo. Hay personas que pueden escucharte ahora mismo.",
                 fr: "Merci de me l’avoir dit. Des personnes peuvent t’écouter maintenant.",
@@ -118,7 +126,7 @@ struct CrisisSupportCard: View {
             }
             if lines.isEmpty, let url = URL(string: "https://findahelpline.com") {
                 Link(destination: url) {
-                    Label(L10n.t6(ja: "お住まいの国の相談先を探す", en: "Find a helpline in your country",
+                    Label(L10n.t6(ko: "사는 나라의 상담 전화 찾기", ja: "お住まいの国の相談先を探す", en: "Find a helpline in your country",
                                   es: "Buscar una línea de ayuda en tu país", fr: "Trouver une ligne d’écoute dans ton pays",
                                   de: "Hilfetelefon in deinem Land finden", ptBR: "Encontrar uma linha de apoio no seu país"),
                           systemImage: "arrow.up.right.square")
@@ -128,7 +136,7 @@ struct CrisisSupportCard: View {
                 .accessibilityIdentifier("v13-crisis-directory")
             }
             Text(L10n.t6(
-                ja: "いま危ないと感じたら、すぐに救急や警察に電話するか、近くの人に伝えてください。",
+                ko: "지금 위험하다고 느끼면 즉시 현지의 응급 서비스에 연락하거나 가까운 사람에게 알려 주세요.", ja: "いま危ないと感じたら、すぐに救急や警察に電話するか、近くの人に伝えてください。",
                 en: "If you are in danger right now, call emergency services or tell someone near you.",
                 es: "Si estás en peligro ahora, llama a emergencias o díselo a alguien cercano.",
                 fr: "Si tu es en danger maintenant, appelle les urgences ou parle à quelqu’un près de toi.",

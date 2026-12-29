@@ -4,7 +4,7 @@
 # Output: listing-offline/<lang>/*.png. Screens taken before a failure are kept.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[[ "${1:-}" =~ ^(ja|en|es|fr|de|pt-BR)(,(ja|en|es|fr|de|pt-BR))*$ ]] || { echo 'Expected ja, en, es, fr, de or pt-BR, joined by commas' >&2; exit 2; }
+[[ "${1:-}" =~ ^(ja|en|es|fr|de|pt-BR|ko)(,(ja|en|es|fr|de|pt-BR|ko))*$ ]] || { echo 'Expected ja, en, es, fr, de, pt-BR or ko, joined by commas' >&2; exit 2; }
 IFS=, read -ra languages <<< "$1"
 work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/offline-screens.XXXXXXXX")
 out=listing-offline
