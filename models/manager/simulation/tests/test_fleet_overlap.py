@@ -214,3 +214,58 @@ def test_full_pr_page_cannot_silently_hide_next_owner():
     with pytest.raises(ValueError, match="incomplete PR list"):
         fetch_snapshot("o/r", get_json=api, max_pages=1)
     assert len(fetch_snapshot("o/r", get_json=api, max_pages=2)) == 101
+
+
+def test_live_preflight_batches_open_prs_and_names_recovery_owner(monkeypatch, capsys):
+    import json
+    import subprocess
+
+    calls = []
+
+    def batch(args, **kwargs):
+        calls.append(args)
+        nodes = [
+            dict(number=i, headRefName="branch", createdAt="2026-12-28", isDraft=False,
+                 headRefOid="a", changedFiles=1,
+                 files={"nodes": [{"path": path}], "pageInfo": {"hasNextPage": False}},
+                 commits={"nodes": [{"commit": {"oid": "a", "statusCheckRollup": {"state": state}}}]})
+            for i, path, state in [(8, "report", "PENDING"), (9, "trial", "FAILURE")]
+        ]
+        return json.dumps({"data": {"repository": {"pullRequests": {
+            "totalCount": 2, "nodes": nodes, "pageInfo": {"hasNextPage": False}}}}})
+
+    monkeypatch.setattr("shutil.which", lambda name: "/bin/gh")
+    monkeypatch.setattr(subprocess, "check_output", batch)
+    monkeypatch.setattr("models.manager.simulation.fleet_overlap.fetch_snapshot",
+                        lambda *args: pytest.fail("live preflight issued per-PR REST calls"))
+    assert main(["--active-since", "2026-12-25", "--check", "report", "--check", "trial"]) == 3
+    lines = capsys.readouterr().out.splitlines()
+    assert "ci_pending by #8" in lines[0]
+    assert "ci_recovery" in lines[1] and "#9" in lines[1]
+    assert len(calls) == 1 and "graphql" in calls[0]
+
+
+@pytest.mark.parametrize("change", ["ok", "head", "missing", "duplicate", "partial"])
+def test_graphql_overflow_never_clears_an_incomplete_path(change, monkeypatch):
+    import json
+    import subprocess
+    from models.manager.simulation.fleet_overlap import _gh_snapshot
+
+    fields = dict(headRefOid="abc", baseRefOid="def", changedFiles=2)
+    first = dict(**fields, number=12, headRefName="work", isDraft=True, createdAt="2026-12-28",
+                 commits={"nodes": [{"commit": {"oid": "abc", "statusCheckRollup": None}}]},
+                 files={"nodes": [{"path": "one"}], "pageInfo": {"hasNextPage": True, "endCursor": "c"}})
+    following = dict(fields, state="OPEN", files={"pageInfo": {"hasNextPage": False},
+                     "nodes": [] if change == "missing" else [{"path": "one" if change == "duplicate" else "two"}]})
+    if change == "head":
+        following["headRefOid"] = "moved"
+    pages = iter([{"pullRequests": {"totalCount": 2 if change == "partial" else 1, "nodes": [first],
+                                    "pageInfo": {"hasNextPage": False}}}, {"pullRequest": following}])
+    monkeypatch.setattr(subprocess, "check_output",
+                        lambda *args, **kwargs: json.dumps({"data": {"repository": next(pages)}}))
+    if change == "ok":
+        snap = _gh_snapshot("o/r")
+        assert "ci_unknown by #12" in check_path(snap, "two").reason
+    else:
+        with pytest.raises(ValueError):
+            _gh_snapshot("o/r")
