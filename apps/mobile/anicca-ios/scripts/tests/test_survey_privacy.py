@@ -31,7 +31,7 @@ class SurveyPrivacyTests(unittest.TestCase):
         self.assertIn("isSynthetic: !production", UI)
         self.assertIn("permission = initial", UI)
         self.assertIn("consentRevision = UUID()", RECORDER.split("func setConsent(")[1])
-        self.assertIn("guard let key = scope, state(key)?.consent == true", RECORDER)
+        self.assertIn("guard !withdrawalsOnly, let key = scope, state(key)?.consent == true", RECORDER)
         self.assertIn("current: DecisionRecorder.shared.surveyPermission", ANALYTICS)
 
     @unittest.skipUnless(shutil.which("swift"), "Swift required")
