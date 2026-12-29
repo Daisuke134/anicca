@@ -525,6 +525,7 @@ struct ElderBeats: Equatable {
     private static let lead = 0.45
     let spacing: Spacing
     let seed: UInt64
+    private var jitterTimes: [Double] = []
     private(set) var taps: [Int: Double] = [:]
     private var skipped: Set<Int> = []
 
@@ -534,6 +535,15 @@ struct ElderBeats: Equatable {
     init(spacing: Spacing = .fixed, seed: UInt64 = 0) {
         self.spacing = spacing
         self.seed = seed
+        // 不規則な間隔も一度だけ足す。最後のタップの判定には次の拍の時刻まで必要。
+        if spacing == .jitter {
+            var time = 0.0
+            jitterTimes.append(time)
+            while time < Double(ElderPath.WorkLength.maximum) {
+                time += interval(jitterTimes.count - 1)
+                jitterTimes.append(time)
+            }
+        }
     }
 
     /// 拍の間。固定は五秒。ばらばらは、二秒から十秒を種から決める。
@@ -552,18 +562,19 @@ struct ElderBeats: Equatable {
     /// 拍が始まる秒。はじめの拍は零秒。
     func onset(_ beat: Int) -> Double {
         guard beat > 0 else { return 0 }
-        return (0..<beat).reduce(0.0) { $0 + interval($1) }
+        if spacing == .fixed { return Double(beat) * Self.gap }
+        return beat < jitterTimes.count ? jitterTimes[beat] : .infinity
     }
 
     /// その秒を含む拍。
     private func beatIndex(at second: Double) -> Int? {
         guard second >= 0 else { return nil }
-        var low = 0, high = 1
-        while onset(high) <= second {
-            low = high
-            high *= 2
-            if high > 8192 { return nil }
+        if spacing == .fixed {
+            guard second < Double(ElderPath.WorkLength.maximum) else { return nil }
+            return Int(second / Self.gap)
         }
+        guard let end = jitterTimes.last, second < end else { return nil }
+        var low = 0, high = jitterTimes.count - 1
         while low + 1 < high {
             let mid = (low + high) / 2
             if onset(mid) <= second { low = mid } else { high = mid }
@@ -573,9 +584,10 @@ struct ElderBeats: Equatable {
 
     /// この長さの中で始まる拍の数。
     func count(total: Double) -> Int {
-        var n = 0
-        while n < 4096, onset(n) < total { n += 1 }
-        return n
+        let end = min(total, Double(ElderPath.WorkLength.maximum))
+        guard end > 0 else { return 0 }
+        if spacing == .fixed { return Int((end / Self.gap).rounded(.up)) }
+        return jitterTimes.firstIndex { $0 >= end } ?? jitterTimes.count
     }
 
     /// 間隔を保つ。先押し幅以上に遅れた音を追いかけて鳴らすと、次の音の反応と混ざる。
@@ -1121,6 +1133,9 @@ enum ElderPath {
 
     /// 続ける時、先ほどの二分はすでに記録済み。時計と上限にだけ含める。
     struct WorkLength {
+        static let maximum = 43_200
+        static func isWork(_ kind: String) -> Bool { ["notice", "fit", "beat", "gong"].contains(kind) }
+
         let kind: String
         let minutes: Int
         let wentOn: Bool
@@ -1128,12 +1143,12 @@ enum ElderPath {
         var previous: Int { wentOn ? 120 : 0 }
         var seconds: Double {
             if minutes > 0 { return Double(minutes * 60) }
-            return Double((kind == "notice" ? 43_200 : 3_600) - previous)
+            return Double((Self.isWork(kind) ? Self.maximum : 3_600) - previous)
         }
         var label: String { minutes == 0 ? "until_stop" : "\(minutes)min" }
 
         func canContinue(saved: Int) -> Bool {
-            kind == "notice" && minutes == 2 && !wentOn && saved == 120
+            Self.isWork(kind) && minutes == 2 && !wentOn && saved == 120
         }
     }
 
@@ -1152,7 +1167,7 @@ enum ElderPath {
         }
 
         /// 音のワーク。
-        var isWork: Bool { ["notice", "fit", "beat", "gong"].contains(kind) }
+        var isWork: Bool { WorkLength.isWork(kind) }
     }
 
     static func sit(days: Int, level: String?, worry: String?, hour: Int, deep: Bool, chosenMinutes: Int? = nil) -> Sit {

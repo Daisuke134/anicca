@@ -235,7 +235,8 @@ struct ElderRoomView: View {
     }
 
     private func sitTitle(_ plan: ElderPath.Sit) -> String {
-        "\(ui(plan.kind == "stand" || plan.isWork ? "t." + plan.kind : "sit"))  \(plan.minutes) \(ui("minutes"))"
+        if plan.isWork { return ui("t." + plan.kind) }
+        return "\(ui(plan.kind == "stand" ? "t." + plan.kind : "sit"))  \(plan.minutes) \(ui("minutes"))"
     }
 
     private func main(_ title: String, quiet: Bool = false, action: @escaping () -> Void) -> some View {

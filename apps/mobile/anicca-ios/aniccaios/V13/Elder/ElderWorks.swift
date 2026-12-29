@@ -49,6 +49,12 @@ struct ElderWorkView: View {
     @State private var savedGeneration: UUID?
 
     private var listens: Bool { plan.kind == "beat" || plan.kind == "gong" }
+    private var startNote: String {
+        let limit = ui("workLimit")
+        if plan.kind == "beat" && !plan.chosen { return ui("sometimes") + "\n" + limit }
+        if plan.kind == "fit" && ElderVoice.isEnabled { return ui("pocket") + "\n" + limit }
+        return limit
+    }
     private var canGoOn: Bool {
         length.canContinue(saved: savedSeconds) && savedGeneration == AppState.shared.chatGeneration
             && savedOwner == ChatClient.currentOwner()
@@ -65,26 +71,17 @@ struct ElderWorkView: View {
     var body: some View {
         switch phase {
         case .intro:
-            ElderStage(face: "happy", text: ElderScript.text("work." + plan.kind),
-                       note: plan.kind == "notice" ? ui("workLimit") : listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil) {
+            ElderStage(face: "happy", text: ElderScript.text("work." + plan.kind), note: startNote, speaker: !listens) {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    if plan.kind == "notice" {
-                        Button(ui("twoMinutes")) { begin(pick: 2) }
-                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-two")
-                        Button(ui("until")) { begin(pick: 0) }
-                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-until")
-                    } else {
-                        Button(ui("begin")) { begin() }
-                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-begin")
-                        Button(ui("notnow")) { onDone(false) }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-later")
-                    }
+                    Button(ui("twoMinutes")) { begin(pick: 2) }
+                        .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-two")
+                    Button(ui("until")) { begin(pick: 0) }
+                        .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-until")
                 }
             }
             .overlay(alignment: .topLeading) {
-                if plan.kind == "notice" {
-                    ElderRound(icon: "xmark", label: ui("notnow"), id: "elder-work-later") { onDone(false) }
-                        .padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s2)
-                }
+                ElderRound(icon: "xmark", label: ui("notnow"), id: "elder-work-later") { onDone(false) }
+                    .padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s2)
             }
             .task { ElderVoice.shared.say("work." + plan.kind) }
         case .running:
@@ -145,20 +142,37 @@ struct ElderWorkView: View {
         return String(format: "%d:%02d", left / 60, left % 60)
     }
 
+    /// 長い記録も、画面に見えるぶんだけ並べる。
+    @ViewBuilder
+    private func bars<Bar: View>(_ count: Int, @ViewBuilder bar: @escaping (Int) -> Bar) -> some View {
+        if count > 30 {
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .bottom, spacing: AstryxTokens.space.s0_5) {
+                    ForEach(0..<count, id: \.self) { index in
+                        bar(index).frame(width: AstryxTokens.space.s2)
+                    }
+                }
+            }
+        } else {
+            HStack(alignment: .bottom, spacing: AstryxTokens.space.s0_5) {
+                ForEach(0..<count, id: \.self) { index in bar(index) }
+            }
+        }
+    }
+
     /// 音ひとつが、棒ひとつ。高いほど、押すのがおくれた。点数は付けない。
     private var path: some View {
         let high = AstryxTokens.size.touch * 3, speeds = beats.speeds(rung)
+        let marks = self.marks
         return VStack(spacing: AstryxTokens.space.s3) {
-            HStack(alignment: .bottom, spacing: AstryxTokens.space.s0_5) {
-                ForEach(Array(marks.enumerated()), id: \.offset) { beat, mark in
-                    if let speed = speeds[beat] {
-                        Capsule().fill(mark == .late ? ElderInk.words : ElderInk.lamp)
-                            .frame(maxWidth: AstryxTokens.space.s5)
-                            .frame(height: high * (0.08 + 0.92 * min(1, max(0, Double(speed)) / 1500)))
-                    } else {
-                        Capsule().strokeBorder(ElderInk.soft, style: StrokeStyle(lineWidth: 1, dash: [3]))
-                            .frame(maxWidth: AstryxTokens.space.s5).frame(height: high)
-                    }
+            bars(marks.count) { beat in
+                if let speed = speeds[beat] {
+                    Capsule().fill(marks[beat] == .late ? ElderInk.words : ElderInk.lamp)
+                        .frame(maxWidth: AstryxTokens.space.s5)
+                        .frame(height: high * (0.08 + 0.92 * min(1, max(0, Double(speed)) / 1500)))
+                } else {
+                    Capsule().strokeBorder(ElderInk.soft, style: StrokeStyle(lineWidth: 1, dash: [3]))
+                        .frame(maxWidth: AstryxTokens.space.s5).frame(height: high)
                 }
             }
             .frame(height: high, alignment: .bottom)
@@ -175,13 +189,13 @@ struct ElderWorkView: View {
     /// もどるまでの時間。一回が、棒ひとつ。
     private var wander: some View {
         let high = AstryxTokens.size.touch * 2, longest = max(10, notices.returns.map(\.after).max() ?? 10)
+        let returns = notices.returns
         return VStack(spacing: AstryxTokens.space.s2) {
-            HStack(alignment: .bottom, spacing: AstryxTokens.space.s0_5) {
-                ForEach(Array(notices.returns.enumerated()), id: \.offset) { _, back in
-                    Capsule().fill(back.own ? ElderInk.lamp : ElderInk.soft)
-                        .frame(maxWidth: AstryxTokens.space.s5)
-                        .frame(height: high * (0.08 + 0.92 * back.after / longest))
-                }
+            bars(returns.count) { index in
+                let back = returns[index]
+                Capsule().fill(back.own ? ElderInk.lamp : ElderInk.soft)
+                    .frame(maxWidth: AstryxTokens.space.s5)
+                    .frame(height: high * (0.08 + 0.92 * back.after / longest))
             }
             .frame(height: high, alignment: .bottom)
             .accessibilityHidden(true)
@@ -191,7 +205,7 @@ struct ElderWorkView: View {
 
     private func seconds(_ value: Double) -> String { String(format: "%.2f ", value) + ui("seconds") }
 
-    private func begin(pick selected: Int? = nil) {
+    private func begin(pick selected: Int) {
         guard phase == .intro, sittingID == nil else { return }
         pick = selected
         ElderVoice.shared.hush()
@@ -325,6 +339,8 @@ struct ElderWorkView: View {
         wentOn = true
         savedSeconds = 0
         ear = 0
+        rung = 0
+        gongs = nil
         notices = ElderNotices()
         elapsed = 0
         said = ""
@@ -366,13 +382,15 @@ struct ElderWorkView: View {
         }
         if listens {
             let marks = self.marks
+            // 集計には全拍を使い、詳しい列はどちらも冒頭の同じ範囲に限る。
+            let detailCount = min(60, rung)
             var result: [String: MixpanelType] = [
                 "now": marks.filter { $0 == .now }.count, "late": marks.filter { $0 == .late }.count,
                 "missed": marks.filter { $0 == .missed }.count, "chosen": plan.chosen,
-                "gongs": gongs?.rung.count ?? 0, "gong_beats": (gongs?.rung ?? []).map(String.init).joined(separator: ","),
+                "gongs": gongs?.rung.count ?? 0, "gong_beats": (gongs?.rung ?? []).filter { $0 < detailCount }.map(String.init).joined(separator: ","),
                 "timing": gongs.map { $0.later ? "later" : "now" } ?? "none",
                 "spacing": beats.spacing.rawValue, "length": length.label, "went_on": wentOn,
-                "speeds_ms": beats.speeds(rung).map { $0.map(String.init) ?? "-" }.joined(separator: ",")]
+                "speeds_ms": beats.speeds(detailCount).map { $0.map(String.init) ?? "-" }.joined(separator: ",")]
             if !beats.taps.isEmpty {
                 result.merge(["usual_ms": Int(beats.usual * 1000), "sway_ms": Int(beats.sway * 1000)]) { value, _ in value }
             }

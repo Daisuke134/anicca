@@ -190,7 +190,7 @@
  },
  {
   "scene": "日替わり",
-  "what": "五秒ごとの音に合わせて五分押す。おくれた所と押せなかった所が見える",
+  "what": "音に合わせて押す。おくれた所と押せなかった所が見える",
   "file": "V13/Elder/ElderWorks.swift",
   "proof": "beats.marks(",
   "picture": "81-beat-end"
@@ -218,10 +218,66 @@
  },
  {
   "scene": "日替わり",
-  "what": "「気づいたら、押す」は、始めに二分か、やめるまで続けるかを選ぶ。音を消した人には震えで呼ぶ",
+  "what": "「気づいたら、押す」は音を消した人には震えで呼ぶ",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "UINotificationFeedbackGenerator().notificationOccurred(.success)",
+  "picture": ""
+ },
+ {
+  "scene": "メニュー",
+  "what": "「気づいたら、押す」を開くと「2分」「やめるまで、ずっと」と左上の×がある",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"notice\")",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "メニュー",
+  "what": "音がオンの時に「音に合わせて、押す」を開くと「2分」「やめるまで、ずっと」と左上の×がある",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"beat\")",
+  "picture": "80-beat"
+ },
+ {
+  "scene": "メニュー",
+  "what": "「あなたに合っていく鐘」を開くと「2分」「やめるまで、ずっと」と左上の×がある",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"fit\")",
+  "picture": "82-fit"
+ },
+ {
+  "scene": "メニュー",
+  "what": "音がオンの時に「おくれた時に、ゴーン」を開くと「2分」「やめるまで、ずっと」と左上の×がある",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"gong\")",
+  "picture": "84-gong"
+ },
+ {
+  "scene": "4つのワーク共通",
+  "what": "「2分」を選ぶと残り時間が見える",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "elder-work-two",
+  "picture": ""
+ },
+ {
+  "scene": "4つのワーク共通",
+  "what": "「やめるまで、ずっと」を選ぶと経過時間が見え、2分を過ぎても続く",
   "file": "V13/Elder/ElderWorks.swift",
   "proof": "elder-work-until",
-  "picture": "05-home"
+  "picture": ""
+ },
+ {
+  "scene": "4つのワーク共通",
+  "what": "左上の×で始めずに戻れる",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "elder-work-later",
+  "picture": ""
+ },
+ {
+  "scene": "4つのワーク共通",
+  "what": "2分を最後まで終えて本人の記録に保存できた時だけ「このまま、ずっと」で2分から続けられる。途中終了、中断、利用者の変更時には出ない",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "elder-work-stay",
+  "picture": ""
  },
  {
   "scene": "座る",

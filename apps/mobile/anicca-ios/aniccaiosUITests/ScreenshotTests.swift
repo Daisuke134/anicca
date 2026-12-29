@@ -345,7 +345,8 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 10), "The menu has no daily word row.")
         XCTAssertFalse(element("v13-menu-talk").exists, "The retired chat row is visible.")
-        for work in ["notice", "fit", "beat", "gong"] {
+        let works = ["notice", "fit", "beat", "gong"]
+        for work in works {
             XCTAssertTrue(element("v13-menu-" + work).exists, "A work cannot be started from the menu: \(work)")
         }
         shot("40-menu")
@@ -415,19 +416,40 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
         tap("elder-close")
 
-        // The noticing work starts from the menu at any time: two minutes, or until I stop.
-        tap("elder-menu")
-        reveal(element("v13-menu-notice"))
-        tap("v13-menu-notice")
-        XCTAssertTrue(element("elder-work-two").waitForExistence(timeout: 10), "The menu did not open the noticing work.")
-        XCTAssertTrue(element("elder-work-until").exists, "The noticing work cannot be kept going until I stop.")
-        tap("elder-work-until")
-        XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "Until I stop did not start.")
-        tap("elder-work-stop")
-        XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "A manual stop needs an ending.")
-        XCTAssertFalse(element("elder-work-stay").exists, "An open exercise can't offer an extension.")
-        tap("elder-work-done")
-        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Finishing the menu exercise did not lead home.")
+        // Each menu entry can be dismissed or started without a time limit.
+        func openWork(_ work: String) {
+            tap("elder-menu")
+            reveal(element("v13-menu-" + work))
+            tap("v13-menu-" + work)
+            XCTAssertTrue(element("elder-work-two").waitForExistence(timeout: 10), work)
+        }
+        for work in works {
+            openWork(work)
+            XCTAssertTrue(element("elder-work-until").exists, work)
+            let close = element("elder-work-later")
+            XCTAssertTrue(close.exists, work)
+            XCTAssertLessThan(close.frame.midX, app.frame.midX, work)
+            XCTAssertLessThan(close.frame.midY, app.frame.midY, work)
+            if lang == "ja" || lang == "en" {
+                XCTAssertEqual(element("elder-work-two").label, lang == "ja" ? "2分" : "2 minutes", work)
+                XCTAssertEqual(element("elder-work-until").label, lang == "ja" ? "やめるまで、ずっと" : "Until I stop", work)
+                XCTAssertEqual(close.label, lang == "ja" ? "いまはいい" : "Not now", work)
+            }
+            tap("elder-work-later")
+            XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), work)
+
+            openWork(work)
+            tap("elder-work-until")
+            XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), work)
+            if lang == "ja" || lang == "en" {
+                XCTAssertEqual(element("elder-work-stop").label, lang == "ja" ? "ここまで" : "Enough", work)
+            }
+            tap("elder-work-stop")
+            XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), work)
+            XCTAssertFalse(element("elder-work-stay").exists, "An open exercise can't offer an extension: \(work)")
+            tap("elder-work-done")
+            XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), work)
+        }
 
         // The bell to strike by hand opens after the menu has closed. The first strike of a day offers one minute.
         tap("elder-menu")
@@ -469,7 +491,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("53-vessels", "elder-next"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
-                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-begin"), ("84-gong", "elder-work-begin"),
+                     ("77-stand", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-two"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-two"),
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
@@ -489,8 +511,11 @@ final class OfflineScreensTests: XCTestCase {
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
                 // One tap, then stop: the counts are shown even when the work was short.
-                tap(scene == "notice" ? "elder-work-two" : "elder-work-begin")
+                tap("elder-work-two")
                 XCTAssertTrue(element("elder-work-tap").waitForExistence(timeout: 10), "The work did not start.")
+                if lang == "ja" || lang == "en" {
+                    XCTAssertEqual(element("elder-work-stop").label, lang == "ja" ? "途中でやめる" : "Stop early", scene)
+                }
                 RunLoop.current.run(until: Date().addingTimeInterval(3))
                 tap("elder-work-tap")
                 tap("elder-work-stop")
@@ -500,9 +525,7 @@ final class OfflineScreensTests: XCTestCase {
                     tap("elder-drift-foggy")
                 }
                 XCTAssertTrue(element("elder-work-done").waitForExistence(timeout: 10), "The work has no ending.")
-                if scene == "notice" {
-                    XCTAssertFalse(element("elder-work-stay").exists, "An early stop is not two minutes.")
-                }
+                XCTAssertFalse(element("elder-work-stay").exists, "An early stop is not two minutes.")
                 shot(end)
             }
             if scene == "seven" {

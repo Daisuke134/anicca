@@ -345,21 +345,29 @@ for kind in ["breath", "body", "feel", "mind", "kind", "rest", "just", "stand", 
 }
 check(ElderPath.cues(kind: "stand", minutes: 2, lines: lines, length: speak).count >= 3, "standing is guided too")
 
-// Most days are plain sitting. One new thing a week, never at night, on a hard day or without sound.
-// The same two buttons work for a menu item or a two-minute suggestion.
-for preset in [0, 2] {
-    let notice = ElderPath.Sit(kind: "notice", minutes: preset, full: preset)
-    let short = notice.workLength(pick: 2, wentOn: false)
-    let long = notice.workLength(pick: 0, wentOn: false)
-    let continued = notice.workLength(pick: 0, wentOn: true)
-    check(short.seconds == 120 && short.label == "2min", "choose two minutes regardless of plan")
-    check(!short.canContinue(saved: 0) && !short.canContinue(saved: 119) && short.canContinue(saved: 120), "only a saved, finished two minutes")
-    check(long.seconds == 43200 && long.label == "until_stop" && !long.canContinue(saved: 120), "no two-minute or one-hour stop")
-    check(continued.previous == 120 && continued.seconds + Double(continued.previous) == long.seconds, "keep elapsed time once")
-    check(!continued.canContinue(saved: 120) && continued.label == "until_stop", "no second continuation")
+// Both choices apply to menu items and suggestions.
+for kind in ["notice", "fit", "beat", "gong"] {
+    for preset in [0, 2] {
+        let work = ElderPath.Sit(kind: kind, minutes: preset, full: preset)
+        check(work.isWork, kind)
+        let short = work.workLength(pick: 2, wentOn: false)
+        let long = work.workLength(pick: 0, wentOn: false)
+        let continued = work.workLength(pick: 0, wentOn: true)
+        check(short.seconds == 120 && short.label == "2min", "choose two minutes regardless of plan")
+        check(short.canContinue(saved: 120), "continue after two saved minutes: " + kind)
+        check([0, 119, 121].allSatisfy { !short.canContinue(saved: $0) }, "only exactly two minutes: " + kind)
+        check(long.seconds == 43200 && long.label == "until_stop" && !long.canContinue(saved: 120), "no two-minute or one-hour stop")
+        check(continued.previous == 120 && continued.seconds + Double(continued.previous) == long.seconds, "keep elapsed time once")
+        check(!continued.canContinue(saved: 120) && continued.label == "until_stop", "no second continuation")
+    }
 }
-let soundWork = ElderPath.Sit(kind: "beat", minutes: 5, full: 5).workLength(pick: nil, wentOn: false)
-check(soundWork.seconds == 300 && !soundWork.canContinue(saved: 120), "leave the sound exercise alone")
+for kind in ["breath", "stand", "unknown"] {
+    let sit = ElderPath.Sit(kind: kind, minutes: 2, full: 2)
+    check(!sit.isWork && !sit.workLength(pick: nil, wentOn: false).canContinue(saved: 120), kind)
+    check(sit.workLength(pick: 0, wentOn: false).seconds == 3600, kind)
+}
+
+// Most days are plain sitting. One new thing a week, never at night, on a hard day or without sound.
 let plain = ElderPath.Sit(kind: "breath", minutes: 3, full: 3)
 func handed(_ days: Int, hour: Int = 9, sound: Bool = true, hard: Bool = false, recent: [ElderPlan.Did] = []) -> String {
     ElderPath.variety(plain, days: days, hour: hour, sound: sound, hard: hard, recent: recent).kind
@@ -390,11 +398,23 @@ check(slow.marks(1) == [.late], "a tap after three seconds is late, even when it
 check(ElderBeats().marks(2) == [.missed, .missed], "no taps at all")
 // The speed of every tap is kept, so how much it varies can be studied later. A tap before the sound is below zero.
 check(beats.speeds(8) == [300, 320, 280, 1600, 310, nil, -200, nil], "every tap in milliseconds")
+var finalBeat = ElderBeats()
+check(finalBeat.shouldPlay(8639, at: 43_195) && finalBeat.tap(at: 43_199.75) == nil, "tap just before a subsequent sound is not a response to the previous sound")
 var even = ElderBeats(), uneven = ElderBeats()
 for (n, late) in [0.3, 0.3, 0.3, 0.3].enumerated() { even.tap(at: Double(n) * 5 + late) }
 for (n, late) in [0.2, 0.4, 0.2, 0.4].enumerated() { uneven.tap(at: Double(n) * 5 + late) }
 check(even.sway < 0.001 && abs(uneven.sway - 0.1) < 0.001 && ElderBeats().sway == 0, "how much the speed varies")
 // Two groups by lot: the five-second ruler and two to ten seconds at random.
+for spacing in [ElderBeats.Spacing.fixed, .jitter] {
+    var track = ElderBeats(spacing: spacing, seed: 7)
+    let count = track.count(total: 43200)
+    if spacing == .fixed { check(count == 8640, "five-second sounds for twelve hours") }
+    let last = count - 1
+    let onset = track.onset(last)
+    check(onset < 43200 && track.onset(count) >= 43200, "all sounds before the twelve-hour limit")
+    check(track.shouldPlay(last, at: onset) && track.tap(at: onset + 0.1) == last, "respond to the last sound")
+}
+
 var jitter = ElderBeats(spacing: .jitter, seed: 7)
 check(ElderBeats().spacing == .fixed && jitter.spacing == .jitter, "two groups")
 check(jitter.onset(0) == 0, "the first sound is at zero")
@@ -1442,7 +1462,7 @@ class ElderPathTests(unittest.TestCase):
         elder = V13 / "Elder"
         works = (elder / "ElderWorks.swift").read_text()
         record = (elder / "ElderRecord.swift").read_text()
-        start = works.split("private func begin(pick selected: Int? = nil) {", 1)[1].split("\n    }", 1)[0]
+        start = works.split("private func begin(pick selected: Int) {", 1)[1].split("\n    }", 1)[0]
         self.assertLess(start.index("guard phase == .intro, sittingID == nil"), start.index("pick = selected"))
         self.assertLess(start.index("pick = selected"), start.index("ElderRecord.beginSitting"))
         self.assertIn("guard let owner = ChatClient.currentOwner()", record.split("static func beginSitting(", 1)[1].split("\n    }", 1)[0])
@@ -1552,6 +1572,16 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn('case .done: return "home.walk"', room)
         self.assertIn('case .done: main(ui("walkbtn")', room)
 
+    def test_long_work_results_keep_totals_but_bound_detail(self):
+        works = (V13 / "Elder/ElderWorks.swift").read_text()
+        self.assertIn("ScrollView(.horizontal", works)
+        self.assertIn("LazyHStack", works)
+        self.assertIn("let detailCount = min(60, rung)", works)
+        self.assertIn("beats.speeds(detailCount)", works)
+        self.assertIn("filter { $0 < detailCount }", works)
+        self.assertIn('"gongs": gongs?.rung.count ?? 0', works)
+        self.assertIn("beats.marks(rung)", works)
+
     def test_open_practice_home_and_work(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         works = (V13 / "Elder/ElderWorks.swift").read_text()
@@ -1563,7 +1593,12 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn('accessibilityIdentifier("elder-hard")', home)
         self.assertIn("recent: record.memory.recent ?? []", room)
         intro = works.split("case .intro:", 1)[1].split("case .running:", 1)[0]
-        self.assertIn('if plan.kind == "notice"', intro)
+        self.assertNotIn('if plan.kind == "notice"', intro)
+        self.assertNotIn("elder-work-begin", intro)
+        self.assertIn("speaker: !listens", intro)
+        self.assertIn('if plan.isWork { return ui("t." + plan.kind) }', room)
+        self.assertIn(".overlay(alignment: .topLeading)", intro)
+        self.assertIn('ElderRound(icon: "xmark", label: ui("notnow"), id: "elder-work-later") { onDone(false) }', intro)
         self.assertIn('Button(ui("twoMinutes")) { begin(pick: 2) }', intro)
         self.assertIn('Button(ui("until")) { begin(pick: 0) }', intro)
         self.assertIn('accessibilityIdentifier("elder-work-two")', intro)
@@ -1580,7 +1615,6 @@ class ElderPathTests(unittest.TestCase):
         self.assertIn("if reachedEnd", works)
         self.assertIn("finish(reachedEnd: true)", works)
         self.assertLess(works.index("guard let start = ElderRecord.endSitting("), works.index("savedSeconds = seconds"))
-        self.assertIn("ear = 0", works.split("private func goOn() {", 1)[1])
         self.assertIn("length.previous + Int(elapsed)", works)
         self.assertEqual(works.count('"length": length.label'), 2)
         self.assertIn('Button(ui("stay")) { goOn() }', done)
@@ -1588,6 +1622,9 @@ class ElderPathTests(unittest.TestCase):
         go_on = works.split("private func goOn() {", 1)[1].split("\n    }", 1)[0]
         self.assertIn("begin(pick: 0)", go_on)
         self.assertIn("wentOn = true", go_on)
+        self.assertIn("ear = 0", go_on)
+        self.assertIn("rung = 0", go_on)
+        self.assertIn("gongs = nil", go_on)
         self.assertIn("night = hour >= 21 || hour < 4", works)
         self.assertIn("ElderVoice.shared.bell(soft: night)", works)
         self.assertIn("if !night { ElderVoice.shared.bell() }", works)
