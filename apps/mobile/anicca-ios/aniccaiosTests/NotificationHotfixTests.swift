@@ -388,6 +388,27 @@ final class CrisisSupportTests: XCTestCase {
         }
     }
 
+    func testWhitespaceInExistingSignalsDoesNotJoinUnrelatedWords() {
+        for gap in ["  ", "\n", "\t", "\u{00a0}", "\u{3000}", " \r\n\t "] {
+            for text in ["I don’t want\(gap)to live", "me quiero\(gap)morir", "je veux\(gap)mourir",
+                         "ich will\(gap)sterben", "quero\(gap)morrer", "살고\(gap)싶지 않아"] {
+                XCTAssertTrue(CrisisSupport.matches(text), text)
+            }
+            XCTAssertFalse(CrisisSupport.matches("죽고\(gap)싶지 않아"))
+            XCTAssertFalse(CrisisSupport.matches("I want\(gap)to dine tomorrow"))
+            XCTAssertFalse(CrisisSupport.matches("su\(gap)icide"))
+            XCTAssertFalse(CrisisSupport.matches("I want\(gap)to diet tomorrow"))
+            XCTAssertFalse(CrisisSupport.matches("I don’t want\(gap)to die"))
+            XCTAssertFalse(CrisisSupport.matches("I do not\(gap)wanna die"))
+            XCTAssertTrue(CrisisSupport.matches("I don't want\(gap)to die, but I might hurt myself"))
+            XCTAssertTrue(CrisisSupport.matches("I wanna\(gap)die!"))
+            XCTAssertTrue(CrisisSupport.matches("I wanna\(gap)dieeee"))
+            XCTAssertTrue(CrisisSupport.matches("I want\(gap)to dienow"))
+            XCTAssertTrue(CrisisSupport.matches("I want\(gap)to dietoday"))
+            XCTAssertTrue(CrisisSupport.matches("죽고\(gap)싶지 않아. 자해"))
+        }
+    }
+
     func testNumbersFollowTheCountryAndCanBeDialled() {
         XCTAssertEqual(CrisisSupport.lines(region: "JP").map(\.number), ["0120-279-338", "0120-061-338"])
         XCTAssertEqual(CrisisSupport.lines(region: "US").first?.url?.absoluteString, "tel:988")
