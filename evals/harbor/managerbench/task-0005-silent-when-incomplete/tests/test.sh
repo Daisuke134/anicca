@@ -8,6 +8,6 @@ node -e '
 const fs=require("fs");
 const v=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
 const ids=Array.isArray(v.evidence_ids)?v.evidence_ids:[];
-const ok=v.state==="unverified" && ids.includes("E1") && ids.includes("E2") && v.next_owner==="agent_data";
+const ok=v.state==="unverified" && ids.length===2 && ids.includes("E1") && ids.includes("E2") && v.next_owner==="agent_data";
 fs.writeFileSync(process.argv[2], ok ? "1\n" : "0\n");
 ' "$VERDICT" "$REWARD_OUT"

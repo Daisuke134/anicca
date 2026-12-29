@@ -17,5 +17,7 @@ Run `python3 -m models.manager.rl.closed_loop_bridge --json` from the repository
 
 `harbor_evaluation.controls_passed` covers the verifier controls. `harbor_evaluation.answer_scores` contains the submitted verdict scores or `null` if ungraded. The checks can succeed with incorrect answers. Scores do not enter the synthetic training rewards. Only use the checked-in task scripts from a trusted checkout.
 
+Cite each required record once in any order. Unknown IDs and duplicate citations score zero. Task 0001 permits E1 alone or E1 with E2. Task 0002 permits only E1. Tasks 0003, 0004 and 0005 require E1–E3, E1–E2 and E1–E2 respectively.
+
 ## Prime Intellect `verifiers` Adapter
 `verifiers_env.py` wraps all Harbor `task-NNNN-*/` directories into the `PrimeIntellect-ai/verifiers` (`Dataset + Harness + Rubric`) contract with `load_environment()`. Grading delegates directly to each task's `tests/test.sh` (single source of truth). Run `python3 -m unittest evals/harbor/managerbench/test_verifiers_env.py` separately. The [ManagerBench smoke gate](../../../.github/workflows/managerbench-smoke-gate.yml) discovers the RL bridge tests under `models/manager/rl/tests`.
