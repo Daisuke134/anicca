@@ -1119,8 +1119,6 @@ enum ElderPath {
         }
     }
 
-    static func nextMark(after earned: [Mark]) -> Mark? { allMarks.first { !earned.contains($0) } }
-
     // MARK: 30日
 
     /// 歩きはじめの一週間と、四週目の合計。

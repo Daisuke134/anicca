@@ -10,6 +10,7 @@ struct ElderRoomView: View {
         case relief(ElderReliefView.Visit)
         case sermon(String), told(ElderPlan), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
         case taste, tasteSit(ElderPath.Sit), tasteAfter
+        case stones(Int?), passes
     }
 
     @StateObject private var record = ElderRecord()
@@ -21,6 +22,7 @@ struct ElderRoomView: View {
     /// 「もう五分」で同じ瞑想を続ける時、新しい一座として始めるための番号。
     @State private var sitting = 0
     @ObservedObject private var account = AppState.shared
+    @StateObject private var signal = ElderSignal()
     @State private var choosingLength = false
     @State private var showMenu = false
     @State private var showBell = false
@@ -64,6 +66,8 @@ struct ElderRoomView: View {
             V13MenuSheet(onOpenPro: { plansAfterMenu = true }, onLearned: { act = .learned }, onWork: { kind in
                 guard kind != "bell" else { bellAfterMenu = true; return }
                 guard kind != "walk" else { act = .sit(walk); return }
+                guard kind != "stones" else { act = .stones(nil); return }
+                guard kind != "passes" else { act = .passes; return }
                 let minutes = kind == "beat" || kind == "gong" ? 5 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
@@ -129,6 +133,9 @@ struct ElderRoomView: View {
                    text: opened ?? ElderScript.text(homeLine), speaker: false, joy: noticed ? ElderJoy(tile: 0) : nil, hopsIn: true) {
             VStack(spacing: AstryxTokens.space.s3) {
                 topBar
+                if signal.offline {
+                    Text(ElderSignal.words).font(ElderFont.small).multilineTextAlignment(.center).accessibilityIdentifier("elder-offline")
+                }
                 tracker
             }
             .padding(.horizontal, AstryxTokens.space.s3)
@@ -335,9 +342,14 @@ struct ElderRoomView: View {
         case .mirror:
             ElderMirrorView(record: record, onDone: afterPractice)
         case .jar(let dropping):
-            ElderJarView(record: record, dropping: dropping) {
-                if dropping { afterDrop() } else { finish() }
+            let stone = dropping ? ElderStonesView.due(record.progress, today: ElderRecord.dayKey()) : nil
+            ElderJarView(record: record, dropping: dropping, stone: stone != nil) {
+                if let stone { act = .stones(stone) } else if dropping { afterDrop() } else { finish() }
             }
+        case .stones(let fresh):
+            ElderStonesView(progress: record.progress, fresh: fresh) { fresh == nil ? finish() : afterDrop() }
+        case .passes:
+            ElderPassesView(practice: record.progress.practice, onDone: finish)
         case .times:
             ElderTimesView(record: record, onDone: finish)
         case .hard:
@@ -498,6 +510,9 @@ struct ElderRoomView: View {
             case "ten": act = .ten
             case "month": act = .month
             case "vessels": act = .vessels
+            case "stones": act = .stones(nil)
+            case "stone": act = .stones(3)
+            case "passes": act = .passes
             case "times": act = .times
             case "bell": showBell = true
             case "stand", "notice": act = .sit(.init(kind: scene, minutes: 2, full: 2))

@@ -338,8 +338,8 @@
  {
   "scene": "メニュー",
   "what": "もらったしるし、次のしるしを、今の記録から見せる",
-  "file": "V13/MenuSheet.swift",
-  "proof": "v13-menu-next-mark",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "次の石まで、あと",
   "picture": ""
  },
  {
@@ -592,6 +592,83 @@
   "what": "「ゴーンと鳴った数 ○」",
   "file": "V13/Elder/ElderWorks.swift",
   "proof": "ui(\"gongs\")",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "節目の日、一滴のあと「おや、石がひとつ、とどいたよ。」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "おや、石がひとつ、とどいたよ。",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "「石を見る」を押すと、石が落ちてきて鐘が鳴る",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderStonesView.look",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "「積む」で、積んだ石の画面へ",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "elder-stone-place",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "「この石を送る」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "この石を送る",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "まだの石も、うすく全部見える。押すと「まだ、とどいていない」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "まだ、とどいていない",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "もらった日が出る",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "に、とどいた",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "メニューから、いつでも見られる",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"stones\")",
+  "picture": ""
+ },
+ {
+  "scene": "休みの札",
+  "what": "メニューから、札の画面を開ける",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"passes\")",
+  "picture": ""
+ },
+ {
+  "scene": "休みの札",
+  "what": "「お金では買えない」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "お金では買えない",
+  "picture": ""
+ },
+ {
+  "scene": "休みの札",
+  "what": "0枚の時「次に休むと、つづく日は切れる。」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "次に休むと、つづく日は切れる。",
+  "picture": ""
+ },
+ {
+  "scene": "電波がない時",
+  "what": "上に「電波がなくても、修行はぜんぶできます」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderSignal.words",
   "picture": ""
  }
 ]

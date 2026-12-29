@@ -1169,12 +1169,11 @@ check(ElderPath.move(1, to: 1000, in: [1260, 1290, 1320]) == [1260, 1290, 1320] 
 check(try! JSONDecoder().decode(ElderMemory.self, from: original).sevenSeen == nil, "old memory still opens")
 
 func marks(_ days: Int, _ longest: Int, _ aware: Int) -> [ElderPath.Mark] { ElderPath.marks(practiceDays: days, longest: longest, aware: aware) }
-check(marks(0, 0, 0).isEmpty && ElderPath.nextMark(after: []) == .init(kind: .drop, count: 1), "a new person sees the first one ahead")
+check(marks(0, 0, 0).isEmpty, "a new person has none")
 check(marks(1, 1, 1) == [.init(kind: .drop, count: 1)], "one drop")
 check(marks(20, 14, 9).filter { $0.kind == .row }.map(\.count) == [3, 7, 14], "the longest row counts, even after it broke")
-check(marks(120, 100, 100).count == ElderPath.allMarks.count && ElderPath.nextMark(after: ElderPath.allMarks) == nil, "all of them")
+check(marks(120, 100, 100).count == ElderPath.allMarks.count, "all of them")
 check(ElderPath.allMarks.filter { $0.kind == .row }.map(\.count) == [3, 7, 14, 30, 50, 100], "rows")
-check(ElderPath.nextMark(after: marks(20, 14, 9)) == .init(kind: .aware, count: 10), "one next mark")
 
 let rows = try! JSONDecoder().decode([[String: String]].self, from: data)
 for lang in CommandLine.arguments.dropFirst(3) {

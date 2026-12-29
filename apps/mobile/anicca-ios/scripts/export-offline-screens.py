@@ -9,7 +9,7 @@ from pathlib import Path
 NAMES = ("00-start", "01-welcome", "02-breath", "10-drop", "03-worry", "72-heard", "04-path", "05-home", "06-noticed", "07-deed", "08-jar", "09-sit",
          "40-menu", "41-friend", "20-daily-words", "21-daily-words-preview",
          "11-precepts", "12-first-drop", "13-hard", "14-learned", "87-bell", "88-bell-first",
-         "50-path", "51-ten", "52-month", "53-vessels", "54-renew", "55-plans", "65-begun", "58-broken", "59-mend", "69-rest", "70-seven", "71-times", "75-told", "77-stand", "78-notice", "80-beat", "82-fit", "84-gong", "66-relief", "68-reliefskip", "76-told-source", "79-notice-end", "81-beat-end", "83-fit-end", "85-gong-end", "86-drift", "73-seven-share", "74-share-sheet", "67-relief-reply", "56-thirty-days", "57-compare",
+         "50-path", "51-ten", "52-month", "53-vessels", "86-stones", "87-stone", "88-passes", "54-renew", "55-plans", "65-begun", "58-broken", "59-mend", "69-rest", "70-seven", "71-times", "75-told", "77-stand", "78-notice", "80-beat", "82-fit", "84-gong", "66-relief", "68-reliefskip", "76-told-source", "79-notice-end", "81-beat-end", "83-fit-end", "85-gong-end", "86-drift", "73-seven-share", "74-share-sheet", "67-relief-reply", "56-thirty-days", "57-compare",
          "64-island", "60-guest", "61-chou", "62-yoru", "63-arrows")
 
 def export(folder, out):
