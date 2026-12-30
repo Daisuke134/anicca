@@ -1,5 +1,6 @@
 """Run the elder's real decisions (what to offer, how long to sit, when to stay quiet) on this machine."""
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -166,7 +167,42 @@ for count in [999, Int.max] {
 bellStore.data[otherMemory] = damaged
 record.remember { $0.spareSeconds = 20 }
 check(record.memory.spareSeconds == 20, "other practices keep their existing memory behavior")
+let beforeAck = ReminderPlanner.calls
+record.remember { $0.deedAcknowledgedDay = ElderRecord.dayKey() }
+check(ReminderPlanner.calls == beforeAck + 1, "replace the pending deed on first acknowledgement")
+record.remember { $0.deedAcknowledgedDay = ElderRecord.dayKey() }
+check(ReminderPlanner.calls == beforeAck + 1, "do not reschedule the same acknowledgement twice")
 
+
+ChatClient.person = .guest("deed")
+let dayOfOffer = "2026-12-31"
+ElderRecord.today = dayOfOffer
+record.reload()
+let deedWeek = ElderPath.week(ending: dayOfOffer)
+let offered = ElderPath.deed(record.memory, week: deedWeek, skip: 0, lines: lines)!
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "opening is not completing")
+record.acknowledgeDeed(offered.id, on: dayOfOffer)
+record.acknowledgeDeed(offered.id, on: dayOfOffer)
+check(record.memory.deedTurn == 1 && record.memory.deeds.isEmpty && record.days[dayOfOffer]?.deeds == nil, "acknowledge once without practice")
+let reloaded = ElderRecord()
+reloaded.reload()
+check(ElderPath.deed(reloaded.memory, week: deedWeek, skip: 0, lines: lines)?.id == offered.id, "same deed on reopen")
+ElderRecord.today = "2027-01-01"
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "yesterday cannot become a deed today")
+let tomorrow = ElderPath.week(ending: ElderRecord.today)
+check(ElderPath.deed(reloaded.memory, week: tomorrow, skip: 0, lines: lines)?.kind == "keep", "rotate without a completion")
+ElderRecord.today = dayOfOffer
+ChatClient.person = .guest("other")
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "other person cannot claim it")
+ChatClient.person = .guest("deed")
+bellStore.refused = PracticeLog.storageKey(for: ChatClient.person)
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "failed save is not a completion")
+bellStore.refused = nil
+check(record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "confirmed by the same person")
+check(!reloaded.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "stale view cannot double count")
+reloaded.reload()
+check(reloaded.days[dayOfOffer]?.deeds == 1 && reloaded.memory.deeds[dayOfOffer] == [offered.kind], "count only the confirmed deed")
+check(ElderPath.deed(reloaded.memory, week: deedWeek, skip: 0, lines: lines)?.id == offered.id, "completed proposal stays fixed")
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -225,6 +261,10 @@ check(bell(480, "2026-12-28") == "sermon.arrows.1", "the morning bell is the ser
 check(bell(480, "2026-12-29") == nil, "not the same bell two mornings running")
 check(bell(750, "2026-12-28") == "worry-2" && bell(1200, "2026-12-28") == "bell.forgot", "no question about a sermon not heard")
 check(ElderPath.menuBell(menuDay, on: "2026-12-29", today: "2026-12-28", minute: 1200, last: 1200) == "nudge.give", "every other evening, the good deed the week lacks")
+menuDay.deedAcknowledgedDay = "2026-12-29"
+check(bell(1200, "2026-12-29", "2026-12-29") == "bell.forgot", "no second deed after acknowledging")
+check(bell(1200, "2026-12-31", "2026-12-29") == "nudge.give", "keep later suggestions")
+menuDay.deedAcknowledgedDay = nil
 menuDay.heard("arrows", nil, on: "2026-12-28")
 let following = ElderPath.sermon(menuDay)
 check(bell(480, "2026-12-28") == nil && bell(750, "2026-12-28") == "worry-2" && bell(1200, "2026-12-28") == "recall.arrows", "after the sermon the day keeps to it")
@@ -691,6 +731,15 @@ let restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().e
 var upgraded = restored
 check(upgraded.addSit(seconds: 30, on: "2026-12-26") == (0, 0), "unknown date never creates a minute")
 
+var rotating = ElderMemory()
+var given = Set<String>()
+for turn in 0..<12 {
+    rotating.deedTurn = turn
+    let suggestion = ElderPath.deed(rotating, week: ["today"], skip: 0, lines: lines)!
+    check(suggestion.kind == ["give", "keep", "grow"][turn % 3], "rotate even if a suggestion was only acknowledged")
+    given.insert(suggestion.id)
+}
+check(given.count == 12, "show all twelve before repeating")
 // Good deeds come from the thinnest shelf.
 let week = ElderPath.week(ending: "2027-01-02")
 check(week.count == 7 && week.first == "2026-12-27" && week.last == "2027-01-02", "week over new year")
@@ -1264,9 +1313,11 @@ check(!tells(told, row: 7) && !tells(told, row: 1, mend: 6), "not on the seventh
 check(tells(told, row: 1, mend: 3), "another row to join is no reason to wait")
 told.hardDay = "2026-12-29"
 check(!tells(told), "not on a hard day")
+check(!told.mayOfferDeep(on: "2026-12-29") && told.mayOfferDeep(on: "2026-12-30"), "no upsell on a hard day")
 told.hardDay = "2026-12-28"
 told.relief = ElderRelief()
 check(told.relief!.claim(7, day: 7, worry: "work", today: "2026-12-29", hardDay: nil) && !tells(told, day: 7), "not on the day of the question")
+check(!told.mayOfferDeep(on: "2026-12-29") && told.mayOfferDeep(on: "2026-12-30"), "no upsell on check-in day")
 told.relief = ElderRelief()
 told.relief?.moneyDay = "2026-12-29"
 check(!tells(told), "not on a day a price was shown")
@@ -1474,10 +1525,149 @@ class ElderPathTests(unittest.TestCase):
                 if path.name == "OneTapBellView.swift":
                     self.assertEqual(call, '.aware, by: "self"')
                 else:
-                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: "self"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: "self"', '.aware, by: opened == nil ? "self" : "bell"', "kind, early: early"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
+
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_practice_completion_and_launch(self):
+        # Run the view callbacks, day counter and launch queue with a fake clock and SDK.
+        elder = V13 / "Elder"
+        sit = (elder / "ElderPractices.swift").read_text()
+        work = (elder / "ElderWorks.swift").read_text()
+        record = (elder / "ElderRecord.swift").read_text()
+        path = (elder / "ElderPath.swift").read_text()
+        analytics = (V13 / "V13Analytics.swift").read_text()
+        manager = (V13.parent / "Services/AnalyticsManager.swift").read_text()
+
+        def between(source, left, right):
+            return source[source.index(left):source.index(right, source.index(left))]
+
+        track = between(manager, "func track(_ event:", "func trackScreenViewed(")
+        track = "\n".join(line for line in track.splitlines() if "logger.debug" not in line and "UserDefaults." not in line)
+        code = """
+import Foundation
+typealias MixpanelType = Any
+class Mixpanel {
+    static let sdk = Mixpanel()
+    static func mainInstance() -> Mixpanel { sdk }
+    var sent = [[String:Any]]()
+    func track(event: String, properties: [String:Any]) { sent.append(properties) }
+}
+""" + between(manager, "enum AnalyticsEvent:", "enum AnalyticsScreenID:") + """
+class AnalyticsManager {
+    static let shared = AnalyticsManager()
+    var launchEvents: [(AnalyticsEvent, [String:Any])]? = []
+    var context: [String:Any] = ["app_environment":"unknown", "ran_test_build":false]
+    func flush() { flushLaunchEvents() }
+""" + track + """
+}
+enum V13Analytics {
+    static let flow = "v13", elderVoice = "text_only"
+""" + between(analytics, "enum Practice:", "static func worked(") + """
+}
+class ElderRecord {
+    var spareSeconds = 0, historySpareSeconds: Int?, spareDay: String?, sitDays = 0, lastSitDay: String?
+""" + between(path, "mutating func addSit", "mutating func ring(").replace("mutating ", "") + """
+    var saved = 0
+    func sat(seconds: Int, finished: Bool) -> Int {
+        saved += seconds
+        return addSit(seconds: seconds, on: "today", finished: finished).history
+    }
+    static func endSitting(_ id: Int, seconds: Int) -> Date? { Date() }
+""" + between(record, "static func practised(", "let time = Calendar.current") + """
+    }
+}
+struct ElderVoice { static let shared = ElderVoice(); func bell() {} }
+class Session {
+    let record = ElderRecord()
+    enum Phase { case running, finished, done }
+    var phase = Phase.running, early = false, counted = false, practised = false
+    var open = false, elapsed = 60.0, sittingID = 1, walks = true
+    var sitting: Session { self }
+    var plan = (kind:"sit", more:false)
+    func stop() -> Int { phase = .finished; return Int(elapsed) }
+""" + between(sit, "private func halt()", "private var remaining").replace("private ", "") + between(sit, "private func count(", "\n}") + """
+    func disappear() {
+""" + sit.split(".onDisappear {", 1)[1].split("ElderVoice.shared.hush()", 1)[0] + """
+    }
+    func changed() {
+""" + sit.split(".onChange(of: sitting.phase) { phase in", 1)[1].split("\n        }", 1)[0] + """
+    }
+    func leaveWork() {
+""" + work.split(".onDisappear { ", 1)[1].split(" }\n", 1)[0] + """
+    }
+    func cancelledWork() {
+        let clock = Task {}
+""" + between(work, "let session = sittingID", "if listens {") + between(work, "guard !Task.isCancelled, sittingID", "\n    }") + """
+    }
+    func stopWork() {
+""" + work.split('"stophere")) { ', 1)[1].split(" }", 1)[0] + """
+    }
+""" + between(work, "private func finish(reachedEnd:", "let duration =").replace("private ", "") + """
+        let seconds = Int(elapsed), start = Date()
+        phase = .done
+""" + between(work, "let minutes = record.sat(", "// sat") + between(work, "if seconds >= 30 {", "if listens {") + """
+    }
+}
+let m = AnalyticsManager.shared, sdk = Mixpanel.sdk
+V13Analytics.practiced(.aware, by: "bell")
+let premature = sdk.sent.count
+m.context = ["app_environment":"sandbox", "ran_test_build":true]
+m.flush()
+m.flush()
+for kind in [V13Analytics.Practice.deed, .mirror, .sermon] { ElderRecord.practised(kind) }
+var days = [Int]()
+for action in ["leave", "finished", "open-leave", "open-stop", "stop",
+               "work-stop", "work-finished", "work-open-stop", "work-open-leave", "work-timeout", "work-cancel"] {
+    let s = Session()
+    s.open = action.contains("open")
+    if action == "open-stop" { s.elapsed = 30 }
+    switch action {
+    case "leave", "open-leave": s.disappear()
+    case "finished": s.phase = .finished; s.halt()
+    case "open-stop", "stop": s.halt()
+    case "work-stop", "work-open-stop": s.stopWork()
+    case "work-finished": s.finish(reachedEnd: true)
+    case "work-open-leave": s.leaveWork()
+    case "work-timeout": s.finish(quiet: true)
+    default:
+        await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            s.cancelledWork()
+        }.value
+        precondition(s.phase == .done)
+    }
+    if action.hasPrefix("work") { s.leaveWork() } else { s.changed(); s.disappear() }
+    precondition(s.record.saved == Int(s.elapsed), action)
+    days.append(s.record.sitDays)
+}
+let brief = Session()
+brief.open = true
+brief.elapsed = 29
+brief.halt()
+precondition(brief.record.saved == 29 && brief.record.sitDays == 0)
+print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days, sdk.sent]), encoding: .utf8)!)
+"""
+        run = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, env={**os.environ, "TZ": "Asia/Kathmandu"})
+        self.assertEqual(run.returncode, 0, run.stderr[-2000:])
+        premature, days, events = json.loads(run.stdout)
+        with self.subTest("completion days"):
+            self.assertEqual(days, [0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0])
+        with self.subTest("launch"):
+            self.assertEqual(premature, 0)
+            self.assertEqual(events[0]["app_environment"], "sandbox")
+            self.assertIs(events[0]["ran_test_build"], True)
+            self.assertEqual(events[0]["time"], events[0]["event_timestamp"])
+            self.assertEqual(events[0]["by"], "bell")
+        with self.subTest("local day"):
+            self.assertEqual([e.get("utc_offset_minutes") for e in events], [345] * 15)
+        with self.subTest("one event per session"):
+            self.assertEqual([e["practice"] for e in events], ["aware", "deed", "mirror", "sermon"] + ["sit"] * 5 + ["walk"] * 6)
+            self.assertTrue(all("early" not in e for e in events[:4]))
+            for event, completed in zip(events[4:], days):
+                self.assertIs(event.get("early"), not completed)
 
     def test_active_sitting_has_one_start_and_uses_the_same_owner(self):
         elder = V13 / "Elder"

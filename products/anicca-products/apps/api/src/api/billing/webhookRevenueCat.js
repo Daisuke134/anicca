@@ -1,4 +1,4 @@
-import { processRevenueCatEvent } from '../../services/revenuecat/webhookHandler.js';
+import { processRevenueCatEvent, requiresSubscriber } from '../../services/revenuecat/webhookHandler.js';
 import logger from '../../utils/logger.js';
 import { BILLING_CONFIG } from '../../config/environment.js';
 import crypto from 'crypto';
@@ -13,7 +13,7 @@ export default async function webhookRevenueCat(req, res) {
     // RevenueCat webhook認証: AuthorizationヘッダーまたはX-RevenueCat-Webhook-Signatureヘッダーを確認
     const authHeader = req.headers['authorization'];
     const signatureHeader = req.headers['x-revenuecat-webhook-signature'];
-    
+
     let secret = null;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       secret = authHeader.replace('Bearer ', '');
@@ -26,60 +26,68 @@ export default async function webhookRevenueCat(req, res) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    if (BILLING_CONFIG.REVENUECAT_WEBHOOK_SECRET && secret !== BILLING_CONFIG.REVENUECAT_WEBHOOK_SECRET) {
+    if (!BILLING_CONFIG.REVENUECAT_WEBHOOK_SECRET.trim() || secret !== BILLING_CONFIG.REVENUECAT_WEBHOOK_SECRET) {
       logger.warn('RevenueCat webhook: Invalid webhook secret');
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
-    // express.raw()でBufferとして受け取っているので、JSONにパース
-    let event;
-    let rawBodyString = null;
-    if (Buffer.isBuffer(req.body)) {
-      const bodyString = req.body.toString('utf8');
-      rawBodyString = bodyString;
-      event = JSON.parse(bodyString);
-    } else {
-      event = req.body;
+    const raw = Buffer.isBuffer(req.body);
+    const rawBodyString = raw ? req.body.toString('utf8') : JSON.stringify(req.body);
+    let payload = req.body;
+    if (raw) {
       try {
-        rawBodyString = JSON.stringify(req.body);
+        payload = JSON.parse(rawBodyString);
       } catch {
-        rawBodyString = null;
+        return res.status(400).json({ error: 'Invalid JSON' });
       }
     }
 
-    if (!event || !event.event) {
-      logger.warn('RevenueCat webhook: Invalid event payload', { body: event });
-      return res.status(400).json({ error: 'Invalid payload' });
+    // Do not mix scope or identity fields from different envelopes.
+    const legacy = typeof payload?.event === 'string';
+    const notification = legacy ? payload : payload?.event;
+    const type = legacy ? payload.event : notification?.type;
+    if (typeof type !== 'string' || !type.trim() || type !== type.trim()) {
+      return res.status(400).json({ error: 'Invalid event type' });
+    }
+    const target = BILLING_CONFIG.REVENUECAT_IOS_APP_ID;
+    if (!target) return res.status(503).json({ error: 'Webhook scope unavailable' });
+    const { app_id, environment, store } = notification;
+    if (typeof app_id !== 'string' || !app_id.trim()) {
+      return res.status(400).json({ error: 'Missing app ID' });
+    }
+    if (app_id !== target || environment === 'SANDBOX' ||
+        (typeof store === 'string' && store.trim() && store !== 'APP_STORE')) {
+      return res.status(200).json({ ignored: true });
+    }
+    const userId = notification.app_user_id ?? null;
+    if (environment !== 'PRODUCTION' || (store != null && store !== 'APP_STORE') ||
+        (requiresSubscriber(type) && (!userId || store !== 'APP_STORE')) ||
+        (userId !== null && (typeof userId !== 'string' || !userId.trim() || userId !== userId.trim()))) {
+      return res.status(400).json({ error: 'Invalid webhook payload' });
     }
 
-    // Always persist an audit row. This is the SSOT for "webhook arrived".
+    // Persist only in-scope events.
     // event_id is a stable hash of the raw body to avoid relying on provider-specific ids.
     try {
       const eventId = crypto
         .createHash('sha256')
-        .update(String(rawBodyString || ''))
+        .update(rawBodyString)
         .digest('hex');
-      const userId = event?.app_user_id ? String(event.app_user_id) : null;
-      const type = String(event?.event || 'unknown');
-      const payloadJson = (() => {
-        try { return JSON.stringify(event); } catch { return null; }
-      })();
-
       await query(
         `insert into subscription_events (event_id, user_id, type, provider, payload, created_at)
          values ($1, $2, $3, 'revenuecat', $4::jsonb, timezone('utc', now()))
          on conflict (event_id) do nothing`,
-        [eventId, userId, type, payloadJson]
+        [eventId, userId, type, rawBodyString]
       );
-    } catch (e) {
-      logger.warn('[RevenueCat] Failed to insert subscription_events audit row', { error: e?.message || String(e) });
-      // continue (do not fail webhook)
+    } catch {
+      logger.warn('[RevenueCat] Audit unavailable');
+      return res.status(500).json({ error: 'Audit unavailable' });
     }
 
-    await processRevenueCatEvent(event);
+    await processRevenueCatEvent({ event: type, app_user_id: userId });
     res.status(200).json({ received: true });
-  } catch (error) {
-    logger.error('RevenueCat webhook error:', error);
+  } catch {
+    logger.error('RevenueCat webhook processing failed');
     res.status(500).json({ error: 'Internal server error' });
   }
 }

@@ -62,26 +62,26 @@ export async function getEntitlementState(userId) {
       }
     }
 
-    if (payload && typeof payload === 'object') {
-      const isActive = payload.is_active === true;
-      const expiresDate = payload.expires_date ? new Date(payload.expires_date) : null;
-      const isExpired = expiresDate ? expiresDate <= new Date() : false;
+    const now = Date.now();
+    const expiration = payload?.expires_date ?? payload?.expires_at;
+    const expiresAt = expiration == null ? NaN : new Date(expiration).getTime();
+    const periodEnd = subscription.current_period_end;
+    const deadline = Number.isFinite(expiresAt) ? expiresAt : (periodEnd ? new Date(periodEnd).getTime() : null);
 
-      if (isActive && !isExpired) {
+    if (deadline != null && deadline <= now) {
+      statusInfo = { plan: 'free', status: 'expired' };
+    } else if (payload && typeof payload === 'object') {
+      if (payload.is_active === true) {
         statusInfo = {
           plan: 'pro',
           status: payload.period_type === 'trial' ? 'trialing' : 'active'
         };
-      } else if (expiresDate && expiresDate > new Date()) {
+      } else if (expiresAt > now) {
         statusInfo = { plan: 'pro', status: 'grace_period' };
       } else {
         statusInfo = { plan: 'free', status: 'expired' };
       }
-    } else if (
-      subscription?.current_period_end &&
-      new Date(subscription.current_period_end) > new Date() &&
-      statusInfo.plan === 'free'
-    ) {
+    } else if (deadline > now && statusInfo.plan === 'free') {
       statusInfo = { ...statusInfo, plan: 'pro' };
     }
   }

@@ -345,6 +345,27 @@ it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at 
   expect(service).toHaveBeenCalledTimes(6);
 });
 
+it.each(['/api/manager/elder-plan', '/manager/elder-plan'])('plays a plan with the same guest or scoped member identity on %s', async path => {
+  const id = '41535a86-b528-4dff-8189-90477ac8a2a7';
+  const url = path + '/' + id + '/voice';
+  const get = token => request(createMinimalRelay()).get(url).set('Authorization', 'Bearer ' + token);
+  const account = signJwtHs256(claims, 'member-fixture');
+  const guest = signJwtHs256({ sub: 'fixture', exp: Date.now() / 1000 + 30 }, 'fixture');
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
+  vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
+  service.mockImplementation(async () => new Response(null, { status: 202 }));
+  await get(guest).expect(202);
+  await request(createMinimalRelay()).head(url).set('Authorization', 'Bearer ' + guest).expect(404);
+  await get(account).expect(202);
+  expect(service.mock.calls.map(([target, options]) => [target.pathname, options.headers['X-Manager-Subject']])).toEqual([
+    ['/manager/elder-plan/' + id + '/voice', 'fixture'], ['/manager/elder-plan/' + id + '/voice', claims.sub]]);
+  await get(signJwtHs256({ ...claims, iss: 'other' }, 'member-fixture')).expect(401);
+  vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', '');
+  vi.stubEnv('PROXY_AUTH_JWT_SECRET', 'member-fixture');
+  await get(account).expect(401);
+  expect(service).toHaveBeenCalledTimes(2);
+});
+
 it.each(['/api/manager/elder-plan', '/manager/elder-plan'])('forwards guests and verified members on %s', async path => {
   vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');
   const plan = { teaching: 'raft' };

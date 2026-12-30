@@ -408,6 +408,55 @@ class ElderDaysTest(unittest.TestCase):
         self.assertEqual(phone.post('/manager/elder-plan', json=KNOWN).status_code, 410)
         self.assertEqual(len(self.asked), 1)
 
+    def test_plan_voice_synthesis_serving_and_erasure(self):
+        import threading
+        started = threading.Event()
+        release = threading.Event()
+        calls = []
+
+        def fake_voice(plan_id, language, lines):
+            calls.append((plan_id, language, list(lines)))
+            started.set()
+            release.wait(timeout=5)
+            return b'\x00\x00\x00\x18ftypmp42fake-elder-m4a'
+
+        days = ElderDays(
+            self.path / 'voice.sqlite',
+            ElderPlanner(answers(json.dumps(PLAN)), 'm'),
+            clock=lambda: self.now,
+            voice_client=fake_voice,
+        )
+        phone = self.local_phone(days)
+        resp = phone.post('/manager/elder-plan', json=KNOWN)
+        self.assertEqual(resp.status_code, 200)
+        plan_id = resp.json()['plan_id']
+        self.assertTrue(started.wait(timeout=5))
+        # While synthesis is still running, endpoint returns 202 Pending
+        self.assertEqual(phone.get(f'/manager/elder-plan/{plan_id}/voice').status_code, 202)
+        release.set()
+        # Wait briefly for background write
+        for _ in range(50):
+            v = phone.get(f'/manager/elder-plan/{plan_id}/voice')
+            if v.status_code == 200:
+                break
+            import time as _t
+            _t.sleep(0.05)
+        self.assertEqual(v.status_code, 200)
+        self.assertEqual(v.headers['content-type'], 'audio/mp4')
+        self.assertEqual(v.headers['cache-control'], 'private, no-store')
+        self.assertEqual(v.content, b'\x00\x00\x00\x18ftypmp42fake-elder-m4a')
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], plan_id)
+        self.assertEqual(calls[0][1], KNOWN['language'])
+        # Invalid plan_id returns 422; unknown valid UUID returns 404
+        self.assertEqual(phone.get('/manager/elder-plan/not-a-uuid/voice').status_code, 422)
+        self.assertEqual(phone.get('/manager/elder-plan/11111111-1111-4111-8111-111111111111/voice').status_code, 404)
+        # Account erasure deletes cached elder voice too
+        self.assertEqual(phone.delete('/manager/evidence').status_code, 200)
+        with days.connect() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM plan_voice').fetchone()[0], 0)
+        self.assertEqual(phone.get(f'/manager/elder-plan/{plan_id}/voice').status_code, 410)
+
 
 if __name__ == '__main__':
     unittest.main()

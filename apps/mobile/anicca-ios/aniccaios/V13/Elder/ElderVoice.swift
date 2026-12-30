@@ -11,6 +11,8 @@ final class ElderVoice: ObservableObject {
     nonisolated static let enabledKey = "v13.elder.voice"
 
     private var player: AVAudioPlayer?
+    /// AI生成説法の連続音声（Qwen3-TTS・同一長老の声）を再生中かどうか。
+    private var playingPlanAudio = false
     private var chime: AVAudioPlayer?
     /// しずくの音。鳴っている鐘を切らないように、別に持つ。
     private var droplet: AVAudioPlayer?
@@ -29,6 +31,8 @@ final class ElderVoice: ObservableObject {
 
     nonisolated static func url(_ id: String) -> URL? {
         guard speaks else { return nil }
+        // 新しい慈悲の定型句を同じ長老の声で収録するまで、旧台本の録音を使わない。
+        if ["ja", "en"].contains(L10n.lang), ["sit.kind.1", "sit.kind.2", "sit.kind.3"].contains(id) { return nil }
         return Bundle.main.url(forResource: "elder_\(L10n.lang)_" + id.replacingOccurrences(of: ".", with: "_"), withExtension: "m4a")
     }
 
@@ -40,6 +44,25 @@ final class ElderVoice: ObservableObject {
 
     nonisolated static func reading(_ text: String) -> Double {
         max(3, 1.6 + Double(text.count) * ((L10n.lang == "ja" || L10n.lang == "ko") ? 0.15 : 0.07))
+    }
+
+    /// 個別の説法はメモリだけで再生する。
+    func playPlanAudio(_ data: Data) {
+        guard Self.isEnabled, !UIAccessibility.isVoiceOverRunning,
+              let sound = try? AVAudioPlayer(data: data) else { return }
+        hush()
+        start(sound)
+        guard sound.isPlaying else { return }
+        player = sound
+        playingPlanAudio = true
+        speaking = true
+    }
+
+    /// 字幕が先に終わっても、ひと続きの説法を次の戒で切らない。
+    func waitForPlanAudio() async {
+        while !Task.isCancelled, playingPlanAudio, let sound = player, sound.isPlaying {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
     }
 
     /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
@@ -61,17 +84,31 @@ final class ElderVoice: ObservableObject {
     /// 話す。次の文へ移るまでに待つ秒を返す。
     @discardableResult
     func say(_ id: String, text: String? = nil) -> Double {
-        hush()
-        lineID = id
         let text = text ?? ElderScript.text(id)
         if UIAccessibility.isVoiceOverRunning {
+            hush()
+            lineID = id
             UIAccessibility.post(notification: .announcement, argument: text)
             return Self.reading(text) + 2
         }
-        guard Self.isEnabled, let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
+        guard Self.isEnabled else {
+            hush()
+            lineID = id
             return Self.reading(text) + 0.6
         }
+        guard let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
+            // バンドル音声がない動的台本（plan.*）は、サーバー生成の長老音声が再生中なら止めずに続ける。
+            // 音声がまだ届いていなければ字だけを表示し、端末読み上げ等の別音声は絶対に鳴らさない。
+            if !(playingPlanAudio && id.hasPrefix("plan.")) {
+                hush()
+            }
+            lineID = id
+            return Self.reading(text) + 0.6
+        }
+        hush()
+        lineID = id
         player = sound
+        playingPlanAudio = false
         start(sound)
         speaking = true
         Task { [weak self] in
@@ -84,6 +121,7 @@ final class ElderVoice: ObservableObject {
     func hush() {
         player?.stop()
         player = nil
+        playingPlanAudio = false
         if speaking { speaking = false }
     }
 

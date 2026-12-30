@@ -34,10 +34,11 @@ export const API_KEYS = {
 
 // 課金関連設定（RevenueCat のみ）
 export const BILLING_CONFIG = {
+  REVENUECAT_IOS_APP_ID: process.env.REVENUECAT_IOS_APP_ID?.trim(),
   REVENUECAT_PROJECT_ID: process.env.REVENUECAT_PROJECT_ID || '',
   REVENUECAT_REST_API_KEY: process.env.REVENUECAT_REST_API_KEY || '',
   REVENUECAT_WEBHOOK_SECRET: process.env.REVENUECAT_WEBHOOK_SECRET || '',
-  REVENUECAT_ENTITLEMENT_ID: process.env.REVENUECAT_ENTITLEMENT_ID || 'pro',
+  REVENUECAT_ENTITLEMENT_ID: process.env.REVENUECAT_ENTITLEMENT_ID?.trim(),
   REVENUECAT_PAYWALL_ID: process.env.REVENUECAT_PAYWALL_ID || '',
   REVENUECAT_CUSTOMER_CENTER_ID: process.env.REVENUECAT_CUSTOMER_CENTER_ID || '',
   REVENUECAT_VC_CODE: process.env.REVENUECAT_VC_CODE || ''
@@ -63,6 +64,9 @@ export function validateEnvironment() {
   if (IS_PRODUCTION) {
     if (!BILLING_CONFIG.REVENUECAT_PROJECT_ID || !BILLING_CONFIG.REVENUECAT_REST_API_KEY) {
       warnings.push('RevenueCat project / REST API key are not set');
+    }
+    if (!BILLING_CONFIG.REVENUECAT_IOS_APP_ID) {
+      warnings.push('REVENUECAT_IOS_APP_ID is not set');
     }
     if (!BILLING_CONFIG.REVENUECAT_WEBHOOK_SECRET) {
       warnings.push('REVENUECAT_WEBHOOK_SECRET is not set');

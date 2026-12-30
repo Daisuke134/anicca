@@ -171,6 +171,39 @@ export function voiceRouter(verifyMember) {
 
 export function managerRouter(authenticate = requireAuth) {
   const router = express.Router();
+  router.get('/elder-plan/:planId/voice', async (req, res) => {
+    const planId = String(req.params.planId || '');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(planId)) {
+      return res.status(422).json({ error: 'Invalid plan ID' });
+    }
+    try {
+      const user = await authenticate(req, res);
+      if (!user) return;
+      if (!Number.isFinite(user.raw?.exp) || user.raw.exp <= Date.now() / 1000) {
+        return res.status(401).json({ error: 'Expired or missing token expiry' });
+      }
+      const base = process.env.MANAGER_PRODUCT_URL;
+      const token = process.env.MANAGER_SERVICE_TOKEN;
+      if (!base || !token) return res.status(503).json({ error: 'Manager unavailable' });
+      const response = await fetch(new URL('/manager/elder-plan/' + planId + '/voice', base), {
+        method: 'GET',
+        headers: { Authorization: 'Bearer ' + token, 'X-Manager-Subject': String(user.sub) },
+        signal: AbortSignal.timeout(30000),
+        redirect: 'error',
+      });
+      if (response.status === 200) {
+        const buf = Buffer.from(await response.arrayBuffer());
+        res.set('Content-Type', response.headers.get('content-type') || 'audio/mp4');
+        res.set('Cache-Control', 'private, no-store');
+        return res.status(200).send(buf);
+      }
+      if (response.status === 202) return res.sendStatus(202);
+      return res.status(response.status).json({ error: 'Voice unavailable' });
+    } catch {
+      return res.status(503).json({ error: 'Manager unavailable' });
+    }
+  });
+
   router.use(async (req, res) => {
     const route = ROUTES[req.path];
     if (!route || !route[0].split('|').includes(req.method)) return res.sendStatus(404);
