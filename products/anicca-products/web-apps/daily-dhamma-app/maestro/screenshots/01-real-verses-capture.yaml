@@ -8,6 +8,9 @@ tags:
 # return so the caller captures Dark Mode (#3).
 - launchApp:
     clearState: true
+    arguments:
+      AppleLanguages: "(${APP_LANG})"
+      AppleLocale: "${APP_LANG === 'ja' ? 'ja_JP' : 'en_US'}"
 - tapOn:
     text: "Skip|スキップ"
     optional: true
@@ -18,15 +21,15 @@ tags:
     text: "Close|閉じる"
     optional: true
 - assertVisible:
-    text: ".*hatred does not cease by hatred.*"
+    text: "${APP_LANG === 'ja' ? '.*憎しみは、憎しみによっては.*' : '.*hatred does not cease by hatred.*'}"
 - assertVisible:
-    text: ".*Chapter 1.*Verse 5.*"
+    text: "${APP_LANG === 'ja' ? '.*第1章.*第5偈.*' : '.*Chapter 1.*Verse 5.*'}"
 - takeScreenshot: "01-light-raw"
 - swipe:
     direction: UP
     duration: 500
 - assertVisible:
-    text: ".*All created things perish.*"
+    text: "${APP_LANG === 'ja' ? '.*つくられたものは、すべて移り変わる.*' : '.*All created things perish.*'}"
 - assertVisible:
-    text: ".*Chapter 20.*Verse 277.*"
+    text: "${APP_LANG === 'ja' ? '.*第20章.*第277偈.*' : '.*Chapter 20.*Verse 277.*'}"
 - takeScreenshot: "03-verse277-raw"
