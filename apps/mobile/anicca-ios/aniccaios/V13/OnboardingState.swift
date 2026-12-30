@@ -96,7 +96,10 @@ final class OnboardingState: ObservableObject {
         offering = false
         // The final transition removes OnboardingView before it can observe the change.
         V13Analytics.onboardingStepCompleted(completed)
-        if step == count { V13Analytics.onboardingCompleted() }
+        if step == count {
+            V13Analytics.onboardingCompleted()
+            SanghaGift.consumePendingJoin()
+        }
     }
 
     private var notificationRequestPending = false

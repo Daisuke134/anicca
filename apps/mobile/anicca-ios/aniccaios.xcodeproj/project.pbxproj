@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A1B2C3D4E5F60718293A4B1 /* SanghaGiftWeeklyCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1B2C3D4E5F60718293A4B2 /* SanghaGiftWeeklyCardTests.swift */; };
 		A1911001C0FFEE0000000002 /* OnboardingTapE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1911001C0FFEE0000000001 /* OnboardingTapE2ETests.swift */; };
 		F63CE0022F14A00100000002 /* Anicca.storekit in Resources */ = {isa = PBXBuildFile; fileRef = F63CE0012F14A00100000001; };
 		F62CE0022F14A00100000002 /* OnboardingWinnerE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F62CE0012F14A00100000001 /* OnboardingWinnerE2ETests.swift */; };
@@ -96,6 +97,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7A1B2C3D4E5F60718293A4B2 /* SanghaGiftWeeklyCardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SanghaGiftWeeklyCardTests.swift; sourceTree = "<group>"; };
 		A1911001C0FFEE0000000001 /* OnboardingTapE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTapE2ETests.swift; sourceTree = "<group>"; };
 		F63CE0012F14A00100000001 /* Anicca.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = ../aniccaios/Anicca.storekit; sourceTree = "<group>"; };
 		F62CE0012F14A00100000001 /* OnboardingWinnerE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWinnerE2ETests.swift; sourceTree = "<group>"; };
@@ -346,6 +348,7 @@
 				F1A1B2C32026120800000002 /* NotificationEngagementTrackerTests.swift */,
 				A1B2C3D4E5F6A7B8C9D0E1F3 /* NotificationNoveltyTests.swift */,
 				B4B4C4E9F20B503EB23C2302 /* ReviewPromptPolicyTests.swift */,
+				7A1B2C3D4E5F60718293A4B2 /* SanghaGiftWeeklyCardTests.swift */,
 				F2F62BCCEA8A47732527243D /* TestURLProtocol.swift */,
 			);
 			path = aniccaiosTests;
@@ -640,6 +643,7 @@
 				F1A1B2C32026120800000001 /* NotificationEngagementTrackerTests.swift in Sources */,
 				A1B2C3D4E5F6A7B8C9D0E1F2 /* NotificationNoveltyTests.swift in Sources */,
 				B4B4C4E9F20B503EB23C2303 /* ReviewPromptPolicyTests.swift in Sources */,
+				7A1B2C3D4E5F60718293A4B1 /* SanghaGiftWeeklyCardTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
