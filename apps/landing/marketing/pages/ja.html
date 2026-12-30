@@ -39,7 +39,21 @@ footer a{color:#51565d}
 a:focus-visible,summary:focus-visible,.shots:focus-visible{outline:3px solid var(--color-text-accent);outline-offset:4px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.shots{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--spacing-5);padding-bottom:var(--spacing-3)}.shots img{flex:0 0 auto;width:59%;scroll-snap-align:start}h1{word-break:auto-phrase;text-wrap:balance}h2{word-break:auto-phrase;text-wrap:balance}nav a:not(.lang){display:none}}
-main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</style></head><body>
+main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}
+/* 2026-12-30 design upgrade, founder-supplied 11 sites read live:
+   godly.website/landdding.com/theinternetdesigns.com visual-first gallery,
+   motionin.design edge-bleeding scatter, shotreel.app real-product
+   showcase + free first, cta.gallery one dominant CTA,
+   modulify.ai/wedoflow.com/wonderlist.design proof pill + one CTA. */
+.kicker{display:inline-block;background:var(--color-neutral);border-radius:var(--radius-full);padding:var(--spacing-1-5) var(--spacing-4)}
+.store{transition:transform .15s ease}
+.store:hover{transform:translateY(-1px)}
+.shots img{transition:transform .25s ease}
+.shots img:nth-child(odd){transform:rotate(-1.6deg) translateY(var(--spacing-2))}
+.shots img:nth-child(even){transform:rotate(1.6deg)}
+.shots img:hover{transform:rotate(0deg) translateY(calc(-1 * var(--spacing-1-5)))}
+.shots-cap{color:var(--color-text-secondary);font-size:var(--text-heading-5-size);margin:var(--spacing-5) auto 0;max-width:34em}
+</style></head><body>
 <header><a href="/ja" class="brand"><img src="/home/mascot.png" alt="">アニッチャ</a>
 <nav><a href="#app">アプリ</a><a href="#buddhism">仏教</a><a href="#faq">よくある質問</a><a href="/blog">記事</a><a class="lang" lang="en" href="/en">English</a></nav></header>
 <main>
@@ -47,9 +61,10 @@ main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</s
 <p class="kicker">つらい日のための仏教アプリ</p>
 <h1>手放す練習を、アニッチャと毎日。</h1>
 <p class="lead">開くと、可愛い女の子声のマスコット、アニッチャから声をかけます。わたすのは、小さな修行をひとつだけ。</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneでアニッチャを試す →</a>
-<p class="sub">無料ダウンロード · iOS 16.6以降 · 6言語 · ★4.53（日本のApp Storeで49件の評価）</p>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">無料でアニッチャを始める →</a>
+<p class="sub">無料ダウンロード · カード不要 · iOS 16.6以降 · 6言語 · ★4.53（日本のApp Storeで49件の評価）</p>
 <div class="shots" tabindex="0" role="region" aria-label="アニッチャのアプリ画面"><img src="/home/app-1130-ja-1.webp" width="520" height="1127" alt="朝の説法。アニッチャが、割れたコップの話をしている画面"><img src="/home/app-1130-ja-2.webp" width="520" height="1127" alt="気づきの鐘。「いま、何のために電話を開いた？」と聞くお知らせ"><img src="/home/app-1130-ja-3.webp" width="520" height="1127" alt="川のほとりで、アニッチャといっしょに座る画面"></div>
+<p class="shots-cap">アプリの実画面です。モックではありません。苦しみ（dukkha）と執着のある日に、無常（anicca）を思い出し、握る力を緩め、慈悲で動くために。</p>
 </section>
 <section id="app" class="wrap"><p class="kicker">一日の流れ</p><h2>アニッチャが、<span style="white-space:nowrap">ひとつずつ</span>わたす。</h2>
 <div class="grid">
@@ -78,8 +93,8 @@ main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</s
 <details><summary>治療や医療の代わりになりますか？</summary><p>なりません。つらさが続く時は、医師や相談窓口に話してください。</p></details>
 </section>
 <section class="final"><h2>今日の一滴を。</h2><p class="lead">一分から、始められます。</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">iPhoneでアニッチャを試す →</a>
-<p class="sub">無料ダウンロード · iOS 16.6以降 · 6言語</p></section>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_ja&amp;pt=93486075&amp;mt=8">無料でアニッチャを始める →</a>
+<p class="sub">無料ダウンロード · カード不要 · iOS 16.6以降 · 6言語</p></section>
 </main>
 <footer><span>© 2026 アニッチャ · 苦しみを終わらせる。</span><a href="/buddhism/">仏教</a><a href="/letting-go-of-clinging/">執着を手放す</a><a href="/about/ja">創業者</a><a href="/blog">記事</a><a href="/open/">実数ダッシュボード</a><a href="/privacy/ja">プライバシー</a><a href="/terms/ja">利用規約</a><a class="lang" lang="en" href="/en">English</a>
 <a href="/products/">製品一覧</a><a href="https://whop.com/anicca-ac43/ai-monk-database-free-sample/">無料AI僧侶データサンプル</a><a href="https://capafy.ai/agent/7095835081">Capafy無料Clip Map</a><a href="/the-art-of-ai-monks">The Art of AI Monks（英語版）— $9.99</a><a href="https://whop.com/checkout/plan_HHeYgZIoZLVWj/">AI僧侶データベース一式 — $29</a>
