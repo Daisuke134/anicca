@@ -15,3 +15,11 @@ Official source https://apps.apple.com/us/app/thankful-gratitude-journal/id67595
 
 ## Checks
 RED real rendered image/CTA order and cost/FAQ regression; GREEN canonical/Apple identity/guide links/one H1/asset hashes; existing routing and telemetry suites; exact remote build, approved preview, real multi-width/keyboard QA and configured CodeRabbit review. Preserve PR538 review priority. No source/build-only claim of release or conversion growth.
+
+## Safari acquisition experiment
+
+On /thankful, emit Next.js Smart App Banner metadata using the same published app ID (6759514159) as the existing three App Store links. Keep those campaign links intact for browsers where the banner is unavailable. No custom overlay, app argument, new analytics, pricing or checkout changes. Verify the metadata ID and rendered links before release.
+
+[Gratitude](https://gratefulness.me/) uses an apple-itunes-app tag on its journal landing page and reports over 8 million downloads. Borrow only the direct Safari-to-store entry point. Its banner-specific lift is unknown. Use [Apple’s native banner](https://developer.apple.com/documentation/webkit/promoting-apps-with-smart-app-banners) and let Safari decide eligibility.
+
+After approved deployment, growth-thankful compares first downloads from Web Referrer (aniccaai.com) against /thankful visits over equal 14-day windows before and after, with the reporting owner. Report counts separately when page attribution is unavailable. Existing detail campaign counts do not identify native banner taps. Treat suppressed results as missing and verify first paid conversions separately.
