@@ -151,6 +151,12 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertIn("func recordWorkNotices(own: Int, called: Int)", record)
         self.assertIn("$0.aware = min(999, ($0.aware ?? 0) + total)", record)
 
+    def test_notice_toggle_describes_reminders(self):
+        menu = (V13 / "MenuSheet.swift").read_text(encoding="utf-8")
+        toggle = menu.split('accessibilityIdentifier("v13-menu-proactive")', 1)[0].rsplit("Toggle(", 1)[-1]
+        self.assertIn("ReminderPlanner.setPaused(!enabled)", toggle)
+        self.assertIn('en: "Reminders from Anicca"', toggle)
+
     def test_long_sermons_restored_in_menu_and_daily_proactive_slot(self):
         """Menu exposes all 14 elder sermons + standing meditation; Home has a daily proactive sermon slot."""
         menu = (V13 / "MenuSheet.swift").read_text(encoding="utf-8")

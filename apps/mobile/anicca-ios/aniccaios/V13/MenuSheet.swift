@@ -116,7 +116,7 @@ struct V13MenuSheet: View {
                 proactive = !ReminderPlanner.isPaused
             })) {
                 Text(L10n.t6(
-                    ko: "아니짜가 말 걸기", ja: "アニッチャからの声かけ", en: "Calls from Anicca",
+                    ko: "아니짜가 말 걸기", ja: "アニッチャからの声かけ", en: "Reminders from Anicca",
                     es: "Avisos de Anicca", fr: "Messages d’Anicca",
                     de: "Anicca meldet sich", ptBR: "Avisos de Anicca")).elderThick()
             }

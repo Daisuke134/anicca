@@ -3783,13 +3783,25 @@
     "id": "ui.d.remind",
     "face": "",
     "ref": "",
-    "ja": "終わる前に、知らせるよ",
-    "en": "I will tell you before it ends",
-    "es": "Te avisaré antes",
-    "fr": "Je te préviendrai",
-    "de": "Ich sag dir Bescheid",
-    "pt-BR": "Eu aviso antes",
-    "ko": "끝나기 전에 알려 줄게"
+    "ja": "お試しが終わる前に",
+    "en": "Before your trial ends",
+    "es": "Antes de que termine la prueba",
+    "fr": "Avant la fin de ton essai",
+    "de": "Vor Ende der Testphase",
+    "pt-BR": "Antes do fim do teste",
+    "ko": "체험이 끝나기 전에"
+  },
+  {
+    "id": "ui.d.permission",
+    "face": "",
+    "ref": "",
+    "ja": "通知を許可すると、お試しが終わる前にお知らせを受け取れるよ。",
+    "en": "If you allow notifications, you can get a reminder before your trial ends.",
+    "es": "Si permites las notificaciones, puedes recibir un aviso antes de que termine la prueba.",
+    "fr": "Si tu autorises les notifications, tu peux recevoir un rappel avant la fin de ton essai.",
+    "de": "Wenn du Mitteilungen erlaubst, kannst du vor Ende der Testphase eine Erinnerung erhalten.",
+    "pt-BR": "Se permitir notificações, você poderá receber um lembrete antes do fim do teste.",
+    "ko": "알림을 허용하면 체험이 끝나기 전에 알림을 받을 수 있어요."
   },
   {
     "id": "ui.d.today",
@@ -3831,13 +3843,13 @@
     "id": "ui.d.tell",
     "face": "",
     "ref": "",
-    "ja": "長老が知らせる",
-    "en": "The elder tells you",
-    "es": "Anicca te avisa",
-    "fr": "Anicca te prévient",
-    "de": "Anicca sagt dir Bescheid",
-    "pt-BR": "Anicca avisa",
-    "ko": "노스님이 알려 줍니다"
+    "ja": "通知の希望日",
+    "en": "Preferred reminder date",
+    "es": "Fecha de aviso preferida",
+    "fr": "Date de rappel souhaitée",
+    "de": "Gewünschter Erinnerungstag",
+    "pt-BR": "Data desejada para o lembrete",
+    "ko": "알림 희망일"
   },
   {
     "id": "ui.d.paid",

@@ -50,7 +50,7 @@ class ElderRenewalDayTests(unittest.TestCase):
     def test_notice_and_first_page_read_the_same_plan(self):
         source = SOURCE.read_text()
         self.assertNotIn("active.values.first", source)
-        self.assertEqual(source.count("info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew"), 2)
+        self.assertEqual(source.count("info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActiveInCurrentEnvironment, plan.willRenew"), 2)
 
 
 if __name__ == "__main__":
