@@ -121,31 +121,41 @@ struct ElderSitView: View {
     }
 }
 
-/// 今日の善行。選択肢を出さず、長老が選んだ一つをそのまま受け取る（五戒と同じシンプルなOKのみ）。
+/// はじめは一つだけ受け取る。本人が同じ日に開き直したときだけ、実施を記録できる。
 struct ElderDeedView: View {
     @ObservedObject var record: ElderRecord
-    let onDone: () -> Void
-
-    private var week: [String] { ElderPath.week(ending: ElderRecord.dayKey()) }
+    let onDone: (Bool) -> Void
 
     private var okTitle: String {
         L10n.t6(ko: "알겠어", ja: "わかった", en: "OK", es: "Vale", fr: "D’accord", de: "In Ordnung", ptBR: "Entendi")
     }
 
     var body: some View {
+        let day = ElderRecord.dayKey()
+        let week = ElderPath.week(ending: day)
         if let deed = ElderPath.deed(record.memory, week: week, skip: 0, lines: ElderScript.lines) {
             ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), tag: ui("g." + deed.kind), hopsIn: true) {
-                Button(okTitle) {
-                    let today = ElderRecord.dayKey()
-                    record.remember {
-                        guard $0.deedAcknowledgedDay != today else { return }
-                        $0.deedAcknowledgedDay = today
-                        $0.deedTurn += 1
+                if record.memory.deedAcknowledgedDay == day, record.memory.acknowledgedDeedID == deed.id {
+                    VStack(spacing: AstryxTokens.space.s3) {
+                        if record.today.deeds == 0 {
+                            Button(ui("done")) {
+                                onDone(record.completeDeed(deed.kind, id: deed.id, on: day))
+                            }
+                            .buttonStyle(ElderButtonStyle())
+                            .accessibilityIdentifier("elder-deed-confirm")
+                        }
+                        Button(ui("close")) { onDone(false) }
+                            .buttonStyle(ElderButtonStyle(quiet: true))
+                            .accessibilityIdentifier("elder-deed-close")
                     }
-                    onDone()
+                } else {
+                    Button(okTitle) {
+                        record.acknowledgeDeed(deed.id, on: day)
+                        onDone(false)
+                    }
+                    .buttonStyle(ElderButtonStyle())
+                    .accessibilityIdentifier("elder-deed-ok")
                 }
-                .buttonStyle(ElderButtonStyle())
-                .accessibilityIdentifier("elder-deed-ok")
             }
             .task(id: deed.id) { ElderVoice.shared.say(deed.id) }
         }

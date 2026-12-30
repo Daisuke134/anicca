@@ -252,6 +252,28 @@ final class ElderRecord: ObservableObject {
         reload()
     }
 
+    func acknowledgeDeed(_ id: String, on day: String) {
+        guard Self.dayKey() == day, let owner = ChatClient.currentOwner(),
+              let saved = ElderMemory.read(for: owner), saved.deedAcknowledgedDay != day else { return }
+        remember {
+            $0.deedAcknowledgedDay = day
+            $0.acknowledgedDeedID = id
+            $0.deedTurn += 1
+        }
+    }
+
+    /// 画面を開き直して本人が「やった」と言ったときだけ。別の日や二重タップを数えない。
+    func completeDeed(_ kind: String, id: String, on day: String) -> Bool {
+        guard Self.dayKey() == day, let owner = ChatClient.currentOwner(),
+              let saved = ElderMemory.read(for: owner), saved.deedAcknowledgedDay == day,
+              saved.acknowledgedDeedID == id, id.hasPrefix("deed." + kind + "."),
+              let log = Self.log(), (log.days[day]?.deeds ?? 0) == 0,
+              Self.practice(on: day, { $0.deeds = 1 }),
+              ChatClient.currentOwner() == owner, Self.log()?.days[day]?.deeds == 1 else { return false }
+        remember { $0.deeds[day, default: []].append(kind) }
+        return true
+    }
+
     func rememberBell(_ change: (inout ElderMemory) -> Void) {
         guard let owner = ChatClient.currentOwner(), var saved = ElderMemory.read(for: owner) else { return }
         change(&saved)

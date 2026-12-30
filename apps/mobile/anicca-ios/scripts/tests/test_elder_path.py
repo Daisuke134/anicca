@@ -173,6 +173,35 @@ record.remember { $0.deedAcknowledgedDay = ElderRecord.dayKey() }
 check(ReminderPlanner.calls == beforeAck + 1, "do not reschedule the same acknowledgement twice")
 
 
+ChatClient.person = .guest("deed")
+let dayOfOffer = "2026-12-31"
+ElderRecord.today = dayOfOffer
+record.reload()
+let deedWeek = ElderPath.week(ending: dayOfOffer)
+let offered = ElderPath.deed(record.memory, week: deedWeek, skip: 0, lines: lines)!
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "opening is not completing")
+record.acknowledgeDeed(offered.id, on: dayOfOffer)
+record.acknowledgeDeed(offered.id, on: dayOfOffer)
+check(record.memory.deedTurn == 1 && record.memory.deeds.isEmpty && record.days[dayOfOffer]?.deeds == nil, "acknowledge once without practice")
+let reloaded = ElderRecord()
+reloaded.reload()
+check(ElderPath.deed(reloaded.memory, week: deedWeek, skip: 0, lines: lines)?.id == offered.id, "same deed on reopen")
+ElderRecord.today = "2027-01-01"
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "yesterday cannot become a deed today")
+let tomorrow = ElderPath.week(ending: ElderRecord.today)
+check(ElderPath.deed(reloaded.memory, week: tomorrow, skip: 0, lines: lines)?.kind == "keep", "rotate without a completion")
+ElderRecord.today = dayOfOffer
+ChatClient.person = .guest("other")
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "other person cannot claim it")
+ChatClient.person = .guest("deed")
+bellStore.refused = PracticeLog.storageKey(for: ChatClient.person)
+check(!record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "failed save is not a completion")
+bellStore.refused = nil
+check(record.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "confirmed by the same person")
+check(!reloaded.completeDeed(offered.kind, id: offered.id, on: dayOfOffer), "stale view cannot double count")
+reloaded.reload()
+check(reloaded.days[dayOfOffer]?.deeds == 1 && reloaded.memory.deeds[dayOfOffer] == [offered.kind], "count only the confirmed deed")
+check(ElderPath.deed(reloaded.memory, week: deedWeek, skip: 0, lines: lines)?.id == offered.id, "completed proposal stays fixed")
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
 check(ElderPath.sermon(heard: 0, worry: nil) == "glass", "first sermon without an answer")
@@ -701,6 +730,15 @@ let restored = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().e
 var upgraded = restored
 check(upgraded.addSit(seconds: 30, on: "2026-12-26") == (0, 0), "unknown date never creates a minute")
 
+var rotating = ElderMemory()
+var given = Set<String>()
+for turn in 0..<12 {
+    rotating.deedTurn = turn
+    let suggestion = ElderPath.deed(rotating, week: ["today"], skip: 0, lines: lines)!
+    check(suggestion.kind == ["give", "keep", "grow"][turn % 3], "rotate even if a suggestion was only acknowledged")
+    given.insert(suggestion.id)
+}
+check(given.count == 12, "show all twelve before repeating")
 // Good deeds come from the thinnest shelf.
 let week = ElderPath.week(ending: "2027-01-02")
 check(week.count == 7 && week.first == "2026-12-27" && week.last == "2027-01-02", "week over new year")

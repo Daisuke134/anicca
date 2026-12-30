@@ -267,7 +267,7 @@
   },
   {
     "scene": "善いこと",
-    "what": "長老が選んで渡す。選択肢を出さずOKだけで受け取る",
+    "what": "初回はOKで提案を受け取る。開き直したときの「やった」だけを実施として記録する",
     "file": "V13/Elder/ElderPractices.swift",
     "proof": "elder-deed-ok",
     "picture": "07-deed"
@@ -400,7 +400,7 @@
   },
   {
     "scene": "いま、つらい",
-    "what": "安全かを先に聞き、助けにつなぐ",
+    "what": "最初の画面と短い説法の途中から、相談先を開ける",
     "file": "V13/Elder/ElderPractices.swift",
     "proof": "struct ElderHardView",
     "picture": "13-hard"

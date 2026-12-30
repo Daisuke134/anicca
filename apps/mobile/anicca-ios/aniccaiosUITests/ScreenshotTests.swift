@@ -381,6 +381,15 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
+        // Standing in the menu offers a guided or open session, with no practice on dismissal.
+        tap("elder-menu")
+        reveal(element("v13-menu-stand"))
+        tap("v13-menu-stand")
+        XCTAssertTrue(element("elder-length-usual").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("elder-length-until").exists)
+        tap("elder-length-later")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
+
         // Back in the elder's room: the five mirrors, one of them hard, and the day's first drop
         tap("elder-tile-precepts")
         for index in 0..<5 {
@@ -397,15 +406,23 @@ final class OfflineScreensTests: XCTestCase {
         shot("12-first-drop")
         tap("elder-close")
 
-        // Accepting a suggestion again is not completing a practice.
+        // Only reporting the deed after opening it again changes its count.
         tap("elder-tile-deed")
-        tap("elder-deed-ok")
+        XCTAssertTrue(element("elder-deed-confirm").waitForExistence(timeout: 10))
+        tap("elder-deed-close")
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
         XCTAssertEqual(element("elder-tile-deed").label, deedsBefore)
-        tap("elder-jar")
+        tap("elder-tile-deed")
+        tap("elder-deed-confirm")
         XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10))
         XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "A second practice added a second drop.")
         tap("elder-close")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("elder-tile-deed").label.hasSuffix(" 1"))
+        tap("elder-tile-deed")
+        XCTAssertTrue(element("elder-deed-close").waitForExistence(timeout: 10))
+        XCTAssertFalse(element("elder-deed-confirm").exists)
+        tap("elder-deed-close")
 
         // A hard moment: safety first, then home
         tap("elder-hard")

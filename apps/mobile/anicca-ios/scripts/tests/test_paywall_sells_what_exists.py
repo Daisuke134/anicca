@@ -15,6 +15,9 @@ class PaywallCopyTests(unittest.TestCase):
         app = RES.parent
         rows = {row["id"]: row for row in json.loads((app / "V13/Elder/elder-script.json").read_text())}
         begun = (app / "Onboarding/PaywallIntroSteps.swift").read_text().split("struct PaywallBegunStepView", 1)[1]
+        contract = (app / "V13/MenuSheet.swift").read_text().split("private var plan: some View", 1)[1].split("} footer:", 1)[0]
+        self.assertIn('detail: ElderScript.ui("d.todayPractice")', contract)
+        self.assertNotIn("any length", contract)
         # A practice without a timer is also available on the free path.
         self.assertIn('ui("d.r3")', (app / "Onboarding/PaywallIntroSteps.swift").read_text())
         for lang, suggested, start in (

@@ -378,9 +378,7 @@ struct V13MenuSheet: View {
         ElderPanel(title: Self.proName, face: "laughing") {
             ElderCard(title: contract, detail: nextBill)
             ElderCard(title: L10n.t6(ko: "지금 할 수 있는 것", ja: "いま、できること", en: "What you have", es: "Lo que tienes", fr: "Ce que tu as", de: "Was du hast", ptBR: "O que você tem"),
-                      detail: L10n.t6(ko: "앉기, 걷기. 1시간까지 원하는 길이로.", ja: "座る、歩く。1時間まで、好きな長さで。", en: "Sit or walk, any length up to 1 hour.",
-                                      es: "Sentarte o caminar, hasta 1 hora, lo que quieras.", fr: "T’asseoir ou marcher, jusqu’à 1 heure, à ton choix.",
-                                      de: "Sitzen oder gehen, bis zu 1 Stunde, so lange du magst.", ptBR: "Sentar ou caminhar, até 1 hora, o tempo que quiser."))
+                      detail: ElderScript.ui("d.todayPractice"))
         } footer: {
             Button(L10n.t6(ko: "변경하거나 해지하기", ja: "変える、止める", en: "Change or cancel", es: "Cambiar o cancelar", fr: "Changer ou arrêter",
                            de: "Ändern oder kündigen", ptBR: "Mudar ou cancelar")) {

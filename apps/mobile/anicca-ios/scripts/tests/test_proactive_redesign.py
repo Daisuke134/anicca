@@ -96,6 +96,13 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertIn("sound.isPlaying", voice)
         self.assertIn(".onTapGesture { advance() }", stage)
 
+    def test_standing_from_the_menu_offers_both_lengths(self):
+        room = (ELDER / "ElderRoomView.swift").read_text()
+        self.assertIn('guard kind != "stand" else { act = .length(', room)
+        length = room.split("case .length(let plan):", 1)[1].split("case .deed:", 1)[0]
+        self.assertIn('plan.kind == "stand" ? "t.stand"', length)
+        self.assertLess(length.index("elder-length-usual"), length.index("elder-length-until"))
+
     def test_home_removes_choose_the_length(self):
         """Home screen must not show the redundant 'Choose the length' button."""
         room = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
@@ -111,6 +118,9 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertNotIn("elder-deed-another", deed_section)
         self.assertNotIn("elder-deed-later", deed_section)
         self.assertIn("deedAcknowledgedDay", deed_section)
+        self.assertIn("record.acknowledgeDeed(", deed_section)
+        self.assertIn("record.completeDeed(", deed_section)
+        self.assertIn("elder-deed-confirm", deed_section)
         for wrong in ("record.practice", ".practised(.deed)", ".deeds[", "deed.done", "deed.given"):
             self.assertNotIn(wrong, deed_section)
         self.assertIn("!today.deedAcknowledged", (ELDER / "ElderPath.swift").read_text())

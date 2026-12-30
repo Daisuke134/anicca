@@ -88,7 +88,7 @@ struct ElderRoomView: View {
                 guard kind != "bedtime" else { act = .bedtime; return }
                 guard kind != "heard" else { act = .heard; return }
                 guard kind != "sermons" else { act = .sermons; return }
-                guard kind != "stand" else { act = .sit(.init(kind: "stand", minutes: 5, full: 5, chosen: true)); return }
+                guard kind != "stand" else { act = .length(.init(kind: "stand", minutes: 5, full: 5, chosen: true)); return }
                 guard kind != "kind" else { act = .length(kindness); return }
                 let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
@@ -482,7 +482,7 @@ struct ElderRoomView: View {
             }, onDone: { early in afterSit(plan, early: early) })
             .id(sitting)
         case .length(let plan):
-            ElderStage(scene: plan.kind == "walk" ? .outdoors : .now, face: "happy", text: ui(plan.kind == "walk" ? "today.stroll" : plan.kind == "kind" ? "kindline" : "sitline")) {
+            ElderStage(scene: plan.kind == "walk" ? .outdoors : .now, face: "happy", text: ui(plan.kind == "walk" ? "today.stroll" : plan.kind == "kind" ? "kindline" : plan.kind == "stand" ? "t.stand" : "sitline")) {
                 VStack(spacing: AstryxTokens.space.s3) {
                     Button("\(plan.minutes) \(ui("minutes"))") { self.act = .sit(plan) }
                         .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-length-usual")
@@ -493,7 +493,12 @@ struct ElderRoomView: View {
                 }
             }
         case .deed:
-            ElderDeedView(record: record, onDone: finish)
+            ElderDeedView(record: record) { completed in
+                if completed {
+                    ElderRecord.practised(.deed)
+                    afterPractice()
+                } else { finish() }
+            }
         case .mirror:
             ElderMirrorView(record: record) { if closesDay { self.act = .day } else { afterPractice() } }
         case .jar(let dropping):

@@ -127,6 +127,7 @@ struct ElderMemory: Codable, Equatable {
     var deedTurn = 0
     /// 善行の提案を受け取った日。実践の記録とは分ける。
     var deedAcknowledgedDay: String?
+    var acknowledgedDeedID: String?
     /// 1分に満たない秒は、記録した日だけ合算する。
     var spareSeconds = 0
     var spareDay: String?
@@ -1003,7 +1004,7 @@ enum ElderPath {
             guard memory.deedAcknowledgedDay != day else { return "bell.forgot" }
             // 話をまだ聞いていない夜は、忘れていたことに気づく問いと、今週まだない善いことを、一日おきに。
             let done = Set(week(ending: day).flatMap { memory.deeds[$0] ?? [] })
-            guard let missing = deedKinds.first(where: { !done.contains($0) }), (Int(day.suffix(2)) ?? 0) % 2 == 1 else { return "bell.forgot" }
+            guard let missing = deedOrder(memory, week: week(ending: day)).first(where: { !done.contains($0) }), (Int(day.suffix(2)) ?? 0) % 2 == 1 else { return "bell.forgot" }
             return "nudge." + missing
         }
         return menus[name]?.noon
@@ -1349,13 +1350,25 @@ enum ElderPath {
 
     // MARK: 善いこと
 
-    /// 今週いちばん少ない棚から、まだ渡していない順に一つ。`skip` は「別のにして」を押した回数。
-    static func deed(_ memory: ElderMemory, week: [String], skip: Int, lines: [String: ElderLine]) -> (kind: String, id: String)? {
+    /// 実践の少ない種類から。同数のときは「わかった」のたびに次の種類を先頭にする。
+    private static func deedOrder(_ memory: ElderMemory, week: [String]) -> [String] {
         let done = week.flatMap { memory.deeds[$0] ?? [] }
-        let order = deedKinds.enumerated().sorted { a, b in
-            let x = done.filter { $0 == a.element }.count, y = done.filter { $0 == b.element }.count
-            return x == y ? a.offset < b.offset : x < y
-        }.map(\.element)
+        let first = max(0, memory.deedTurn) % deedKinds.count
+        let rotated = Array(deedKinds.dropFirst(first) + deedKinds.prefix(first))
+        return rotated.sorted { a, b in
+            let x = done.filter { $0 == a }.count
+            let y = done.filter { $0 == b }.count
+            return x < y
+        }
+    }
+
+    static func deed(_ memory: ElderMemory, week: [String], skip: Int, lines: [String: ElderLine]) -> (kind: String, id: String)? {
+        if skip == 0, let day = week.last, memory.deedAcknowledgedDay == day,
+           let id = memory.acknowledgedDeedID, lines[id] != nil,
+           let kind = deedKinds.first(where: { id.hasPrefix("deed." + $0 + ".") }) {
+            return (kind, id)
+        }
+        let order = deedOrder(memory, week: week)
         let kind = order[((skip % 3) + 3) % 3]
         let ids = ElderScript.ids("deed." + kind, in: lines)
         guard !ids.isEmpty else { return nil }
