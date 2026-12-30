@@ -72,6 +72,12 @@ With the public 12-turn control, always speaking yields eight interruptions, no 
 
 **Reject this prompt change.** Both pass the absolute L1 floors. The candidate misses five additional requests across the two short suites and makes nine more L1 decision errors. These are descriptive development results from one local run per arm. L1 grades the choice to respond, so humor scores do not establish that anyone laughed. No audience exposure, personal benefit, speech latency, training gains or dollar savings were measured.
 
+### Notification consent controls
+
+Use `push_contrast_scenarios()` as a separate public synthetic development suite. Keep the original and contrast suites unchanged. Each locale (ja, en, es, fr, de, ko) supplies two independent one-turn push episodes with the same context and pause. One explicitly requests a break reminder now and the other explicitly declines it. Only the simulated response is graded. No notification is sent. Exclude these public examples from held-out evaluation.
+
+Run the existing reproduction above with `from models.manager.rl.blind_policy_eval import push_contrast_scenarios` and `cases = push_contrast_scenarios()`. Use `compare_blind_policies(send, wait, cases)`. Always sending must cause six interruptions and zero misses. Always waiting must cause zero interruptions and six misses. Score each locale separately as well. This checks the grader and cannot establish transfer to actual users.
+
 ## 3. The one loop, and everything left until release (2026-12-25)
 
 **Goal.** Manager becomes the best at helping a person notice and loosen their own grip. It is not trained to persuade. The person's own later answer, compared with not being contacted, decides. Opens, likes and length of conversation never add to a score.

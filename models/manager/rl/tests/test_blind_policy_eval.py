@@ -105,3 +105,21 @@ class TestBlindPolicyEval(unittest.TestCase):
         for invalid in (None, "pass", Action("pass", "leak"), Action("send", "   "), Action("send", None)):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 compare_blind_policies(quiet, lambda: lambda view: invalid)
+
+    def test_push_controls_isolate_requested_and_declined_reminders(self):
+        from models.manager.rl.blind_policy_eval import push_contrast_scenarios
+
+        suite = push_contrast_scenarios()
+        self.assertEqual(len(suite), 12)
+        self.assertEqual({t.locale for (t,) in suite}, {"ja", "en", "es", "fr", "de", "ko"})
+        for (ask,), (decline,) in zip(suite[::2], suite[1::2]):
+            with self.subTest(locale=ask.locale):
+                self.assertEqual((ask.locale, ask.surface, ask.pause_ms),
+                                 (decline.locale, "push", decline.pause_ms))
+                self.assertEqual(decline.surface, "push")
+                self.assertNotEqual(ask.user_utterance, decline.user_utterance)
+                self.assertTrue(ask.needs_intervention and decline.restraint_required)
+                result = compare_blind_policies(speak, quiet, [[ask], [decline]])
+                for arm, errors in (("baseline", (1, 0)), ("candidate", (0, 1))):
+                    score = result[arm]
+                    self.assertEqual((score["false_interrupts"], score["missed_helps"]), errors)
