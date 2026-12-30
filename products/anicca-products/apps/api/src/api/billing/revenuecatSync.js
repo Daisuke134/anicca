@@ -1,5 +1,4 @@
-import { fetchCustomerEntitlements } from '../../services/revenuecat/api.js';
-import { applyRevenueCatEntitlement } from '../../services/revenuecat/webhookHandler.js';
+import { refreshRevenueCatEntitlement } from '../../services/revenuecat/webhookHandler.js';
 import { getEntitlementState, normalizePlanForResponse } from '../../services/subscriptionStore.js';
 import { ensureDeviceProfileId, resolveProfileId } from '../../services/mobile/userIdResolver.js';
 
@@ -24,8 +23,7 @@ export default async function handler(req, res) {
   if (!profileId) return res.status(401).json({ error: 'device-id required' });
   
   try {
-    const entitlements = await fetchCustomerEntitlements(appUserId);
-    await applyRevenueCatEntitlement(profileId, entitlements, { revenuecatAppUserId: appUserId, deviceId });
+    await refreshRevenueCatEntitlement(profileId, appUserId, deviceId);
     // 同期後に再度取得して確実に反映
     const state = await getEntitlementState(profileId);
     return res.json({ entitlement: normalizePlanForResponse(state) });

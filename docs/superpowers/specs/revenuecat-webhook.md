@@ -29,3 +29,26 @@ UNCANCELLATION separate from RENEWAL. A failed audit, profile lookup, entitlemen
 lookup or write returns 500. A repeat of the same body uses the same audit key and
 still rechecks current entitlements so a failed refresh can recover. Subscription
 writes upsert by user ID. Repeated updates may change the last refresh timestamp.
+
+## Concurrent lookups
+
+Both refresh paths reserve a PostgreSQL transaction ID before the provider request.
+A successful upsert stores that order as a decimal string in the profile metadata.
+An older result cannot replace a later successful refresh for the same profile, even
+when requests run in different workers or one is a webhook and one is a sync.
+An unavailable order leaves the plan untouched. No connection or database lock is
+held across the network request. Both operations require the same writable PostgreSQL
+cluster with pg_current_xact_id() available. Review saved order values after moving
+data to a different transaction ID history.
+
+Before release verify REVENUECAT_ENTITLEMENT_ID against the project's V2 entitlement
+ID. A display name or lookup key may not match the IDs returned by the provider.
+The subscription refresh types are INITIAL_PURCHASE, RENEWAL, UNCANCELLATION,
+BILLING_ISSUE, CANCELLATION, EXPIRATION and PRODUCT_CHANGE. Other in-scope types,
+including SUBSCRIPTION_EXTENDED, REFUND_REVERSED, NON_RENEWING_PURCHASE and TRANSFER,
+are audit only. Profile lookup uses the mapped app_user_id and does not follow aliases.
+
+The audit key identifies exact body bytes. Different serializations of the same
+event can produce separate audit rows. Count logical events using the scoped event
+ID, checking event_timestamp_ms and payload consistency across retries. The original
+event timestamp does not order fresh entitlement lookups.

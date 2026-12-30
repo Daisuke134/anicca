@@ -17,6 +17,7 @@ async function exercise(payload, asBuffer = false, options = {}) {
   const queries = [], fetchedUsers = [];
   const context = vm.createContext({ Buffer, console, fetch: async url => {
     fetchedUsers.push(decodeURIComponent(url.split('/').at(-2)));
+    await options.beforeResponse?.();
     if (options.networkError) throw new Error('offline');
     return { ok: (options.status ?? 200) === 200, status: options.status ?? 200, text: async () => '',
       json: async () => options.response ?? { object: 'list', items: [], next_page: null } };
@@ -34,6 +35,11 @@ async function exercise(payload, asBuffer = false, options = {}) {
   } };
   const config = new vm.SourceTextModule(await fs.readFile(new URL('config/environment.js', dir), 'utf8'), { context });
   const db = synthetic({ query: async (sql, params) => {
+    if (options.query) return options.query(sql, params);
+    if (sql.includes('pg_current_xact_id')) {
+      if (options.orderError) throw new Error('order unavailable');
+      return { rows: options.emptyOrder ? [] : [{ refresh_order: '1' }] };
+    }
     if (options.auditError && sql.includes('subscription_events')) throw new Error('audit failed');
     if (options.lookupError && sql.includes('select user_id')) throw new Error('lookup failed');
     if (options.writeError && sql.includes('insert into user_subscriptions')) throw new Error('write failed');
@@ -291,3 +297,64 @@ for (const type of ['CANCELLATION', 'BILLING_ISSUE', 'EXPIRATION', 'PRODUCT_CHAN
     assert.equal(writes(result)[0].params[1], 'pro');
   });
 }
+
+for (const sync of [false, true]) {
+  test((sync ? 'sync' : 'webhook') + ' stops when refresh ordering is unavailable', async () => {
+    for (const failure of [{ orderError: true }, { emptyOrder: true }]) {
+      const result = await exercise({ event }, true, { sync, ...failure });
+      assert.equal(sync ? result.entitlement : result.code, sync ? 'existing' : 500);
+      assert.deepEqual(result.fetchedUsers, []);
+      assert.deepEqual(writes(result), []);
+    }
+  });
+}
+
+for (const olderSync of [true, false]) {
+  for (const newerSync of [true, false]) {
+    for (const newerPlan of ['pro', 'free']) {
+      const paths = [olderSync, newerSync].map(sync => sync ? 'sync' : 'webhook').join(' then ');
+      test(paths + ' keeps the newer ' + newerPlan + ' when the first request finishes last', async () => {
+        let order = 9007199254740992n;
+        let saved;
+        const query = async (sql, params) => {
+          if (sql.includes('pg_current_xact_id')) return { rows: [{ refresh_order: String(++order) }] };
+          if (sql.includes('insert into user_subscriptions')) {
+            const current = JSON.parse(params[8]).revenuecat_refresh_order;
+            if (!saved || !/where .*revenuecat_refresh_order/is.test(sql) || BigInt(current) > BigInt(saved.order)) {
+              saved = { profile: params[0], plan: params[1], order: current };
+            }
+          }
+          return { rows: [{ user_id: 'profile' }] };
+        };
+        let started, release;
+        const pending = new Promise(resolve => { started = resolve; });
+        const pause = new Promise(resolve => { release = resolve; });
+        const older = exercise({ event }, true, {
+          query, sync: olderSync, response: newerPlan === 'pro' ? list() : list(active),
+          beforeResponse() { started(); return pause; },
+        });
+        await pending;
+        const newer = await exercise({ event }, true, {
+          query, sync: newerSync, response: newerPlan === 'pro' ? list(active) : list(),
+        });
+        release();
+        const first = await older;
+        assert.deepEqual(newer.fetchedUsers, ['fixture-user']);
+        assert.deepEqual(first.fetchedUsers, ['fixture-user']);
+        assert.equal(saved.profile, 'profile');
+        assert.equal(saved.plan, newerPlan);
+        assert.equal(saved.order, '9007199254740994');
+      });
+    }
+  }
+}
+
+test('an event retry can have different body bytes but the same event identity', async () => {
+  const payload = { event: { ...event, event_timestamp_ms: 1234567890000 } };
+  const first = await exercise(payload, true);
+  const retry = await exercise(Buffer.from(JSON.stringify(payload, null, 2)));
+  assert.notEqual(first.queries[0].params[0], retry.queries[0].params[0]);
+  for (const result of [first, retry]) {
+    assert.deepEqual(JSON.parse(result.queries[0].params[3]), payload);
+  }
+});
