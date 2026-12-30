@@ -1348,3 +1348,8 @@ ac654a905ec686d6a17fd828e762bb7a4b696801:apps/mobile/anicca-ios/aniccaios/Onboar
 7ecc903914110b5dab6d7601ccec9db2c803b92b:apps/mobile/anicca-ios/scripts/tests/test_elder_renewal_day.py:generic-api-key:20
 # Identical iOS renewal-date test fixture as 7ecc90391. See docs/evidence/security.
 74e587d114b38c5d490c810f297755a3571f3c73:apps/mobile/anicca-ios/scripts/tests/test_elder_renewal_day.py:generic-api-key:20
+# Sangha Gift UserDefaults setting names, not credentials; renamed in the next commit of PR #10585.
+a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/aniccaios/V13/Elder/SanghaGift.swift:generic-api-key:13
+a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/aniccaios/V13/Elder/SanghaGift.swift:generic-api-key:14
+a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/scripts/tests/test_weekly_card_sangha_gift.py:generic-api-key:61
+a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/scripts/tests/test_weekly_card_sangha_gift.py:generic-api-key:62
