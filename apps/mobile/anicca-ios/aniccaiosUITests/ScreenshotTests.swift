@@ -324,10 +324,12 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-tile-aware")
         shot("06-noticed")
         tap("elder-tile-deed")
-        XCTAssertTrue(element("elder-deed-another").waitForExistence(timeout: 10), "The good deed did not open.")
+        XCTAssertTrue(element("elder-deed-ok").waitForExistence(timeout: 10), "The good deed did not open.")
         shot("07-deed")
-        tap("elder-deed-later")
+        tap("elder-deed-ok")
         tap("elder-next")
+        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The deed did not lead to the jar.")
+        tap("elder-close")
         tap("elder-jar")
         XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
         shot("08-jar")
@@ -397,7 +399,7 @@ final class OfflineScreensTests: XCTestCase {
 
         // A good deed done. The jar stays at one drop for one day.
         tap("elder-tile-deed")
-        tap("elder-deed-done")
+        tap("elder-deed-ok")
         tap("elder-next")
         XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The deed did not lead to the jar.")
         XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "A second practice added a second drop.")
@@ -405,9 +407,10 @@ final class OfflineScreensTests: XCTestCase {
 
         // A hard moment: safety first, then home
         tap("elder-hard")
-        XCTAssertTrue(element("elder-hard-help").waitForExistence(timeout: 10), "Help is missing.")
+        XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10), "Help is missing.")
         shot("13-hard")
-        tap("elder-hard-safe")
+        tap("elder-hard-crisis")
+        XCTAssertTrue(element("v13-crisis-card").waitForExistence(timeout: 10), "Help did not open.")
         tap("elder-close")
 
         // What the elder learned, from the menu. Forgetting removes it.
@@ -536,7 +539,7 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertTrue(element("elder-relief-next").waitForExistence(timeout: 10))
                 shot("67-relief-reply")
                 tap("elder-relief-next")
-                XCTAssertTrue(element("elder-hard-safe").waitForExistence(timeout: 10))
+                XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10))
             }
             if scene == "times" {
                 XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
