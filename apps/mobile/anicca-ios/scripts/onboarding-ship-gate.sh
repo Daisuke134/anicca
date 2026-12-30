@@ -45,6 +45,7 @@ for test_case in testFreshInstallOpensTheElderWithoutChat testFullOnboardingCent
     -only-testing:"aniccaiosUITests/OnboardingTapE2ETests/$test_case" \
     -derivedDataPath "$run_dir/DerivedData" \
     -resultBundlePath "$run_dir/$test_case.xcresult" \
+    MARKETING_VERSION=0.0.907 \
     CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$run_dir/$test_case.log"
   xcrun xcresulttool get test-results summary --path "$run_dir/$test_case.xcresult" > "$run_dir/$test_case.json"
   python3 scripts/verify-onboarding-result.py "$run_dir/$test_case.json"
