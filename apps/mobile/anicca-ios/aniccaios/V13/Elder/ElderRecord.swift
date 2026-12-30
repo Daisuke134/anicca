@@ -262,6 +262,25 @@ final class ElderRecord: ObservableObject {
         return recorded
     }
 
+    /// ワーク（気づいたら押す・鐘が合う・歩いて気づく）中の気づきをまとめて Noticed に反映する。
+    @discardableResult
+    func recordWorkNotices(own: Int, called: Int) -> Bool {
+        let total = own + called
+        guard total > 0 else { return false }
+        let recorded = Self.practice { $0.aware = min(999, ($0.aware ?? 0) + total) }
+        if recorded, ElderMemory.read(for: ChatClient.currentOwner()) != nil {
+            let time = Calendar.current.dateComponents([.hour, .minute], from: Date())
+            let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
+            let key = Self.dayKey()
+            Self.remember { mem in
+                for _ in 0..<min(own, 50) { mem.moment(on: key, minute: minute, own: true) }
+                for _ in 0..<min(called, 50) { mem.moment(on: key, minute: minute, own: false) }
+            }
+        }
+        reload()
+        return recorded
+    }
+
     /// 気づいた時刻と、自分でか鐘でか。一日の線に丸で見せる。
     static func rememberMoment(own: Bool) {
         guard ElderMemory.read(for: ChatClient.currentOwner()) != nil else { return }

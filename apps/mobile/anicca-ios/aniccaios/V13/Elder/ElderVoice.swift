@@ -11,6 +11,7 @@ final class ElderVoice: ObservableObject {
     nonisolated static let enabledKey = "v13.elder.voice"
 
     private var player: AVAudioPlayer?
+    private let synthesizer = AVSpeechSynthesizer()
     private var chime: AVAudioPlayer?
     /// しずくの音。鳴っている鐘を切らないように、別に持つ。
     private var droplet: AVAudioPlayer?
@@ -42,6 +43,19 @@ final class ElderVoice: ObservableObject {
         max(3, 1.6 + Double(text.count) * ((L10n.lang == "ja" || L10n.lang == "ko") ? 0.15 : 0.07))
     }
 
+    /// バンドル音声がないAI生成の説法（plan.*）に使う読み上げ言語。
+    nonisolated static var speechLocale: String {
+        switch L10n.lang {
+        case "ja": return "ja-JP"
+        case "ko": return "ko-KR"
+        case "es": return "es-ES"
+        case "fr": return "fr-FR"
+        case "de": return "de-DE"
+        case "pt-BR": return "pt-BR"
+        default: return "en-US"
+        }
+    }
+
     /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
     private func start(_ sound: AVAudioPlayer) {
         let session = AVAudioSession.sharedInstance()
@@ -68,8 +82,25 @@ final class ElderVoice: ObservableObject {
             UIAccessibility.post(notification: .announcement, argument: text)
             return Self.reading(text) + 2
         }
-        guard Self.isEnabled, let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
-            return Self.reading(text) + 0.6
+        guard Self.isEnabled else { return Self.reading(text) + 0.6 }
+        guard let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
+            // バンドル音声がない動的台本（AI生成の朝の説法 plan.* 等）は無音にせず、端末音声で読み上げる。
+            guard !text.isEmpty else { return Self.reading(text) + 0.6 }
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, options: commands.isEmpty ? .mixWithOthers : [])
+            try? session.setActive(true)
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = AVSpeechSynthesisVoice(language: Self.speechLocale)
+            utterance.rate = 0.46
+            utterance.pitchMultiplier = 0.92
+            synthesizer.speak(utterance)
+            speaking = true
+            let wait = Self.reading(text) + 0.6
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                if self?.synthesizer.isSpeaking == false { self?.speaking = false }
+            }
+            return wait
         }
         player = sound
         start(sound)
@@ -84,6 +115,7 @@ final class ElderVoice: ObservableObject {
     func hush() {
         player?.stop()
         player = nil
+        if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         if speaking { speaking = false }
     }
 

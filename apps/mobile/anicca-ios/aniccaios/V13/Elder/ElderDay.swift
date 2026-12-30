@@ -141,3 +141,44 @@ struct ElderHeardView: View {
         }
     }
 }
+
+/// 長老の説法一覧（全14本）。メニューからいつでも好きな説法を聞ける。
+struct ElderSermonCatalogView: View {
+    let names: [String]
+    let heard: [String]
+    let onPick: (String) -> Void
+    let onDone: () -> Void
+
+    private var title: String {
+        L10n.t6(ko: "노스님의 설법", ja: "長老の説法", en: "Elder’s sermons", es: "Enseñanzas del anciano",
+                fr: "Paroles de l’ancien", de: "Worte des Ältesten", ptBR: "Palavras do ancião")
+    }
+
+    var body: some View {
+        ElderPanel(title: title, text: "") {
+            ForEach(names, id: \.self) { name in
+                let ref = ElderScript.lines["sermon.\(name).1"]?.ref ?? ""
+                let done = heard.contains(name)
+                Button { onPick(name) } label: {
+                    HStack(spacing: AstryxTokens.space.s2) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(ElderScript.text("sermon.\(name).1")).multilineTextAlignment(.leading)
+                            if !ref.isEmpty {
+                                Text(ref).font(ElderFont.small).foregroundStyle(ElderInk.soft)
+                            }
+                        }
+                        Spacer()
+                        if done {
+                            Image(systemName: "checkmark").font(ElderFont.small).foregroundStyle(ElderInk.soft)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(ElderButtonStyle(faint: true))
+                .accessibilityIdentifier("elder-sermon-" + name)
+            }
+        } footer: {
+            Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-sermons-done")
+        }
+    }
+}

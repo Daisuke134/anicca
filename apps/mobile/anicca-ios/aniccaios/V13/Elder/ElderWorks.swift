@@ -461,6 +461,9 @@ struct ElderWorkView: View {
             }
             V13Analytics.worked(plan.kind, seconds: seconds, result: result)
         } else {
+            if notices.own + notices.called > 0 {
+                record.recordWorkNotices(own: notices.own, called: notices.called)
+            }
             let first = record.memory.bellWait ?? ElderNotices.firstWait
             if fits { record.remember { $0.bellWait = wait } }
             V13Analytics.worked(plan.kind, seconds: seconds, result: [

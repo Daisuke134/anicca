@@ -122,44 +122,37 @@ struct ElderSitView: View {
 }
 
 /// 今日の善いこと。長老が一つ選んで渡す。
+/// 今日の善行。選択肢を出さず、長老が選んだ一つをそのまま受け取る（五戒と同じシンプルなOKのみ）。
 struct ElderDeedView: View {
     @ObservedObject var record: ElderRecord
     let onDone: (_ dropped: Bool) -> Void
-    @State private var skip = 0
-    @State private var later = false
-    /// いま行った種類。
+    /// いま受け取った種類。
     @State private var did: String?
 
     private var week: [String] { ElderPath.week(ending: ElderRecord.dayKey()) }
 
+    private var okTitle: String {
+        L10n.t6(ko: "알겠어", ja: "わかった", en: "OK", es: "Vale", fr: "D’accord", de: "In Ordnung", ptBR: "Entendi")
+    }
+
     var body: some View {
-        if later {
-            ElderTalk(ids: ["deed.later"], button: ui("next"), onDone: { onDone(false) })
-        } else if let did {
+        if let did {
             grown(did)
-        } else if let deed = ElderPath.deed(record.memory, week: week, skip: skip, lines: ElderScript.lines) {
+        } else if let deed = ElderPath.deed(record.memory, week: week, skip: 0, lines: ElderScript.lines) {
             ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), tag: ui("g." + deed.kind), hopsIn: true) {
-                VStack(spacing: AstryxTokens.space.s3) {
-                    HStack(spacing: AstryxTokens.space.s2) {
-                        Button(ui("done")) {
-                            let key = ElderRecord.dayKey()
-                            record.remember {
-                                $0.deeds[key, default: []].append(deed.kind)
-                                $0.deedTurn += 1
-                            }
-                            record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
-                            ElderRecord.practised(.deed)
-                            ElderVoice.shared.bell()
-                            did = deed.kind
-                        }
-                        .buttonStyle(ElderButtonStyle())
-                        .accessibilityIdentifier("elder-deed-done")
-                        Button(ui("another")) { skip += 1 }
-                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deed-another")
+                Button(okTitle) {
+                    let key = ElderRecord.dayKey()
+                    record.remember {
+                        $0.deeds[key, default: []].append(deed.kind)
+                        $0.deedTurn += 1
                     }
-                    Button(ui("later")) { later = true }
-                        .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-deed-later")
+                    record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
+                    ElderRecord.practised(.deed)
+                    ElderVoice.shared.bell()
+                    did = deed.kind
                 }
+                .buttonStyle(ElderButtonStyle())
+                .accessibilityIdentifier("elder-deed-ok")
             }
             .task(id: deed.id) { ElderVoice.shared.say(deed.id) }
         }
@@ -574,34 +567,45 @@ struct ElderJarView: View {
 }
 
 /// いま、つらい。教えより先に、安全をたずねる。売り物は出さない。
+/// 「いま、つらい」は仏教ファーストで応答する（まず足のうらと三つの息、そして短い説法「二本目の矢」）。
+/// ただし App Store ガイドラインと安全配慮義務のため、命の危険・自傷の衝動があるときの緊急相談窓口（CrisisSupportCard）は安全網として必ず残す。
 struct ElderHardView: View {
+    private enum Step { case grounding, teaching, crisis }
+
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
-    @State private var safe: Bool?
+    @State private var step = Step.grounding
+    @State private var counted = false
+
+    private var teachingTitle: String {
+        L10n.t6(ko: "짧은 설법 듣기", ja: "短い説法を聞く", en: "Hear a short teaching", es: "Escuchar una enseñanza",
+                fr: "Écouter un enseignement", de: "Eine kurze Lehre hören", ptBR: "Ouvir um ensinamento")
+    }
+
+    private var crisisTitle: String {
+        L10n.t6(ko: "지금 위험하거나 스스로를 해치고 싶을 때", ja: "命の危険や自傷の衝動があるとき", en: "In immediate danger or self-harm?",
+                es: "¿Peligro inmediato o autolesión?", fr: "Danger immédiat ou envie de vous faire du mal ?",
+                de: "Akute Gefahr oder Selbstverletzung?", ptBR: "Perigo imediato ou autoagressão?")
+    }
 
     var body: some View {
         Group {
-            switch safe {
-            case nil:
-                ElderStage(face: "sad", text: ElderScript.text("hard.ask")) {
-                    HStack(spacing: AstryxTokens.space.s2) {
-                        Button(ui("safe")) {
-                            record.notice()
-                            safe = true
-                        }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-safe")
-                        Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
-                    }
-                }
-                .task { ElderVoice.shared.say("hard.ask") }
-            case true?:
+            switch step {
+            case .grounding:
                 ElderStage(face: "happy", text: ElderScript.text("hard.safe"), joy: ElderJoy(tile: 0)) {
                     VStack(spacing: AstryxTokens.space.s3) {
-                        Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
-                        Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+                        Button(teachingTitle) { step = .teaching }
+                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-teaching")
+                        Button(ui("next"), action: onDone)
+                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-close")
+                        Button(crisisTitle) { step = .crisis }
+                            .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-hard-crisis")
                     }
                 }
                 .task { ElderVoice.shared.say("hard.safe") }
-            case false?:
+            case .teaching:
+                ElderTalk(ids: ElderScript.ids("sermon.arrows"), button: ui("next"), onDone: onDone, carries: true)
+            case .crisis:
                 ElderPanel(title: ui("thanks"), text: ElderScript.text("hard.help"), face: "sad") {
                     CrisisSupportCard()
                 } footer: {
@@ -610,7 +614,13 @@ struct ElderHardView: View {
                 .task { ElderVoice.shared.say("hard.help") }
             }
         }
-        .onAppear { record.remember { $0.hardDay = ElderRecord.dayKey() } }
+        .onAppear {
+            record.remember { $0.hardDay = ElderRecord.dayKey() }
+            if !counted {
+                counted = true
+                record.notice()
+            }
+        }
         .onDisappear { ElderVoice.shared.hush() }
     }
 }

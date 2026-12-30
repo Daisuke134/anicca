@@ -274,6 +274,8 @@ struct V13MenuSheet: View {
             destination(OneTapBellView.title, "bell") { onWork("bell") }
             destination(ElderScript.ui("t.walk"), "walk") { onWork("walk") }
             destination(ElderScript.ui("t.stroll"), "stroll") { onWork("stroll") }
+            destination(ElderScript.ui("t.stand"), "stand") { onWork("stand") }
+            destination(L10n.t6(ko: "노스님의 설법", ja: "長老の説法", en: "Elder’s sermons", es: "Enseñanzas del anciano", fr: "Paroles de l’ancien", de: "Worte des Ältesten", ptBR: "Palavras do ancião"), "sermons") { onWork("sermons") }
             destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
             destination(ElderScript.ui("eveningkind"), "kind") { onWork("kind") }
             destination(ElderScript.ui("sevendays"), "week") { onWork("week") }
