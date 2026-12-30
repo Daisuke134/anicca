@@ -57,8 +57,9 @@ def parse_list_response(resp: dict[str, Any], *, stream_start_epoch: float) -> C
         author = item.get("authorDetails", {})
         mtype = snippet.get("type")
         if mtype == "tombstone":
-            if snippet.get("deletedMessageId"):
-                deleted.append(snippet["deletedMessageId"])
+            deleted_id = snippet.get("deletedMessageId") or item.get("id")
+            if deleted_id:
+                deleted.append(deleted_id)
             continue
         if mtype != "textMessageEvent" or author.get("isChatOwner"):
             continue
@@ -73,10 +74,11 @@ def parse_list_response(resp: dict[str, Any], *, stream_start_epoch: float) -> C
                 timestamp_sec=_epoch(snippet["publishedAt"]) - stream_start_epoch,
             )
         )
+    deleted_ids = set(deleted)
     interval = resp.get("pollingIntervalMillis")
     poll = max(MIN_POLL_SEC, (interval or 0) / 1000.0)
     return ChatPage(
-        messages=tuple(messages),
+        messages=tuple(m for m in messages if m.message_id not in deleted_ids),
         next_page_token=resp.get("nextPageToken"),
         poll_after_sec=poll,
         offline=bool(resp.get("offlineAt")),
@@ -100,6 +102,7 @@ class LiveChatPoller:
         while self.polls < max_polls:
             page = parse_list_response(self.fetch(token), stream_start_epoch=self.stream_start_epoch)
             self.polls += 1
+            self.seen_ids.update(page.deleted_ids)
             for m in page.messages:
                 if m.message_id in self.seen_ids:
                     continue
