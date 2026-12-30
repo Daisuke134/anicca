@@ -30,7 +30,7 @@
       },
       "bookmark": {
         "title": "Bookmarking",
-        "desc": "Save favorite verses and reread them in Settings"
+        "desc": "Save your favorite verses"
       }
     },
     "plan": {
@@ -104,8 +104,6 @@
     }
   },
   "settings": {
-    "savedVerses": "Saved verses",
-    "noBookmarks": "Tap the bookmark below a verse on the home screen to read it again here.",
     "title": "Settings",
     "section": {
       "appearance": "APPEARANCE",

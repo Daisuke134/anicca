@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, Linking, Alert } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bookmark, ChevronLeft, Bell, Sun, Moon, Clock, ExternalLink, Crown, Info, Shield, FileText, FlaskConical, Sunrise, RotateCcw, Lock } from 'lucide-react-native';
+import { ChevronLeft, Bell, Sun, Moon, Clock, ExternalLink, Crown, Info, Shield, FileText, FlaskConical, Sunrise, RotateCcw, Lock } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import * as Localization from 'expo-localization';
@@ -23,7 +23,6 @@ export default function SettingsScreen() {
   const { settings, updateSettings, isPremium } = useApp();
   const colors = settings.darkMode ? Colors.dark : Colors.light;
 
-  const [showSaved, setShowSaved] = useState(false);
   const bookmarks = savedVerses(settings.bookmarkedVerses ?? [], isPremium);
   const locale = Localization.getLocales()[0]?.languageTag ?? 'en';
 
@@ -127,37 +126,6 @@ export default function SettingsScreen() {
             </View>
             <ChevronLeft size={20} color={Colors.light.background} style={{ transform: [{ rotate: '180deg' }] }} />
           </TouchableOpacity>
-        )}
-
-        {isPremium && (
-          <View style={styles.section}>
-            <TouchableOpacity
-              testID="settings_bookmarks"
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showSaved }}
-              style={[styles.settingRow, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={() => setShowSaved(open => !open)}
-            >
-              <View style={styles.settingLeft}>
-                <Bookmark size={20} color={colors.gold} />
-                <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  {t('settings.savedVerses')} ({bookmarks.length})
-                </Text>
-              </View>
-              <ChevronLeft size={20} color={colors.textMuted} style={{ transform: [{ rotate: showSaved ? '90deg' : '-90deg' }] }} />
-            </TouchableOpacity>
-            {showSaved && bookmarks.length === 0 && (
-              <Text style={[styles.savedText, { color: colors.textSecondary }]}>{t('settings.noBookmarks')}</Text>
-            )}
-            {showSaved && bookmarks.map(verse => (
-              <View key={verse.id} style={[styles.settingCard, { marginTop: 8, backgroundColor: colors.card, borderColor: colors.border }]}>
-                <Text style={[styles.savedText, { color: colors.text }]}>{getLocalizedVerse(verse, locale)}</Text>
-                <Text style={{ color: colors.textSecondary }}>
-                  {getLocalizedSource(verse.source, locale)} · {getLocalizedChapter(verse.chapter, verse.verseNumber, locale)}
-                </Text>
-              </View>
-            ))}
-          </View>
         )}
 
         <View style={styles.section}>
@@ -275,6 +243,20 @@ export default function SettingsScreen() {
             <ExternalLink size={18} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
+
+        {bookmarks.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>{t('paywall.feature.bookmark.title')}</Text>
+            {bookmarks.map(verse => (
+              <View key={verse.id} style={[styles.settingCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.settingLabel, { color: colors.text }]}>{getLocalizedVerse(verse, locale)}</Text>
+                <Text style={[styles.notificationHint, { color: colors.textSecondary }]}>
+                  {getLocalizedSource(verse.source, locale)} · {getLocalizedChapter(verse.chapter, verse.verseNumber, locale)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         {__DEV__ && (
           <View style={styles.section}>
@@ -477,11 +459,6 @@ const styles = StyleSheet.create({
   },
   settingValue: {
     fontSize: 16,
-  },
-  savedText: {
-    fontSize: 16,
-    lineHeight: 24,
-    marginVertical: 8,
   },
   settingCard: {
     padding: 16,
