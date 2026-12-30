@@ -36,6 +36,7 @@ enum ElderFirstMinute {
         press(skip)
         // "Yes, come" asks iOS for notifications. The capture never grants them.
         press(wait("elder-notnow", 60))
+        press(wait("elder-ask-skip", 60))
         let free = wait("paywall-entry-free")
         seen("path")
         press(free)

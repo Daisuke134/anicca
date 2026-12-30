@@ -5040,6 +5040,66 @@
     "ko": "나를 어디서 알게 됐니?"
   },
   {
+    "id": "ui.why",
+    "face": "",
+    "ref": "",
+    "ja": "なぜ、気づきを育てたいの？ ひとつ、押しておくれ。",
+    "en": "Why do you want to grow your noticing? Tap one.",
+    "es": "¿Por qué quieres cultivar tu atención? Toca una opción.",
+    "fr": "Pourquoi veux-tu cultiver ton attention ? Touche une réponse.",
+    "de": "Warum möchtest du deine Achtsamkeit wachsen lassen? Tippe eines an.",
+    "pt-BR": "Por que você quer cultivar a sua atenção? Toque em uma opção.",
+    "ko": "왜 알아차림을 키우고 싶니? 하나만 눌러 보렴."
+  },
+  {
+    "id": "ui.why.calm",
+    "face": "",
+    "ref": "",
+    "ja": "落ち着きたい",
+    "en": "To feel calmer",
+    "es": "Para sentirme más en calma",
+    "fr": "Pour retrouver mon calme",
+    "de": "Um ruhiger zu werden",
+    "pt-BR": "Para me sentir mais em paz",
+    "ko": "마음이 가라앉았으면 해서"
+  },
+  {
+    "id": "ui.why.sleep",
+    "face": "",
+    "ref": "",
+    "ja": "よく眠りたい",
+    "en": "To sleep better",
+    "es": "Para dormir mejor",
+    "fr": "Pour mieux dormir",
+    "de": "Um besser zu schlafen",
+    "pt-BR": "Para dormir melhor",
+    "ko": "잠을 잘 자고 싶어서"
+  },
+  {
+    "id": "ui.why.release",
+    "face": "",
+    "ref": "",
+    "ja": "執着を手放したい",
+    "en": "To let go of clinging",
+    "es": "Para soltar el apego",
+    "fr": "Pour lâcher ce qui me pèse",
+    "de": "Um loszulassen, was mich festhält",
+    "pt-BR": "Para soltar o apego",
+    "ko": "집착을 놓고 싶어서"
+  },
+  {
+    "id": "ui.why.self",
+    "face": "",
+    "ref": "",
+    "ja": "自分を見つめたい",
+    "en": "To know myself",
+    "es": "Para conocerme",
+    "fr": "Pour me connaître",
+    "de": "Um mich selbst zu kennen",
+    "pt-BR": "Para me conhecer",
+    "ko": "나를 알고 싶어서"
+  },
+  {
     "id": "ui.skip",
     "face": "",
     "ref": "",

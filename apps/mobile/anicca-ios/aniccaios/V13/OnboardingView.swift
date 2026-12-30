@@ -6,6 +6,9 @@ struct OnboardingView: View {
     /// 案内を閉じた人、始めた人への、長老のひとこと。
     @State private var reply: String?
 
+    private enum Phase { case practicing, checking, asking, finished }
+    @State private var phase = Phase.practicing
+
     private var step: V13OnboardingStep {
         // Clamp: after the last step state.step briefly equals steps.count before RootView swaps to ChatView.
         let all = OnboardingConfig.steps
@@ -32,13 +35,25 @@ struct OnboardingView: View {
                     PaywallFlowContainer(onPurchaseSuccess: { _ in reply = "renew.on" },
                                          onDismiss: { if reply == nil { reply = "offer.stay" } },
                                          flowID: "v13-onboarding", plansFirst: false)
-                } else {
-                    ElderFirstMinuteView(record: elder, asksHeard: true) {
-                        if ChatView.isEntitled() { state.advance() } else {
-                            state.offering = true
-                            V13Analytics.onboardingPaywallArrived()
+                } else if phase == .asking {
+                    ElderAsk(id: "ui.why", choices: ["calm", "sleep", "release", "self"].map {
+                        ("why-" + $0, ui("why." + $0))
+                    }, onSkip: { finishWhy(skipped: true) }) { _ in finishWhy(skipped: false) }
+                        .environmentObject(elder)
+                        .onReceive(AppState.shared.$subscriptionInfo) { info in
+                            if info.isEntitled && phase == .asking {
+                                phase = .finished
+                                state.advance()
+                            }
                         }
+                } else if phase == .checking {
+                    ProgressView().task {
+                        let refreshed = await SubscriptionManager.shared.refreshCustomerInfo()
+                        guard !Task.isCancelled else { return }
+                        resolveMembership(refreshed)
                     }
+                } else {
+                    ElderFirstMinuteView(record: elder, asksHeard: true) { finishFirstMinute() }
                 }
             } else {
                 onboardingBody
@@ -56,6 +71,32 @@ struct OnboardingView: View {
                 }
             }
         }
+    }
+
+    private func finishFirstMinute() {
+        guard phase == .practicing else { return }
+        phase = .checking
+        V13Analytics.firstWorkCompleted()
+        if ChatView.isEntitled() { resolveMembership(true) }
+    }
+
+    private func resolveMembership(_ refreshed: Bool?) {
+        guard phase == .checking else { return }
+        if PaywallPresentationPolicy.shouldPresent(refreshedIsEntitled: refreshed, cachedIsEntitled: ChatView.isEntitled()) {
+            phase = .asking
+        } else {
+            phase = .finished
+            state.advance()
+        }
+    }
+
+    private func finishWhy(skipped: Bool) {
+        guard phase == .asking else { return }
+        phase = .finished
+        guard !ChatView.isEntitled() else { state.advance(); return }
+        V13Analytics.answered("why", skipped ? "skipped" : "answered")
+        state.offering = true
+        V13Analytics.onboardingPaywallArrived()
     }
 
     private var onboardingBody: some View {

@@ -32,6 +32,9 @@ enum V13Analytics {
         let p: [String: MixpanelType] = ["flow": flow, "step": stepName(index), "step_index": index]
         AnalyticsManager.shared.track(.onboardingStepCompleted, properties: p)
     }
+    static func firstWorkCompleted() {
+        AnalyticsManager.shared.track(.firstWorkCompleted, properties: ["flow": flow])
+    }
     static func onboardingPaywallArrived() {
         AnalyticsManager.shared.track(.onboardingPaywallArrived, properties: ["flow": flow])
     }

@@ -242,9 +242,10 @@ final class AnalyticsManager {
     private static func isLaunchMeasurement(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
         if event == .interventionDelivered { return p["source"] as? String == "v13_chat" }
         guard p["flow_version"] as? String == "v13" else { return false }
+        if event == .elderAnswer { return p["question"] as? String == "why" }
         if event == .elderMilestone { return p["app_environment"] as? String == "unknown" }
         switch event {
-        case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
+        case .firstObservedOpen, .firstWorkCompleted, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
              .elderShareTapped, .elderSharePresented, .elderShareCompleted,
@@ -604,6 +605,7 @@ enum AnalyticsEvent: String {
     case appOpened = "app_opened"
 
     // Onboarding funnel (v3 — spec-185 Bible-compliant 20-step)
+    case firstWorkCompleted = "first_work_completed"
     case onboardingPaywallArrived = "onboarding_paywall_arrived"
     case elderMilestone = "elder_milestone"
     case elderScene = "elder_scene_viewed"

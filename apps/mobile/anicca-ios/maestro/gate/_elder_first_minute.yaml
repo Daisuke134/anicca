@@ -50,3 +50,16 @@ appId: ai.anicca.app.ios
 - tapOn:
     id: "elder-notnow"
     retryTapIfNoChange: false
+# Only the new-install route asks why. Returning members can be in the room already.
+- extendedWaitUntil:
+    visible:
+      id: "elder-pick-why-calm|elder-main|paywall-entry-free"
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        id: "elder-pick-why-calm"
+    commands:
+      - tapOn:
+          id: "elder-pick-why-calm"
+          retryTapIfNoChange: false
