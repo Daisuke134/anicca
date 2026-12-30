@@ -63,11 +63,15 @@ for lang in "${languages[@]}"; do
     xcrun xcresulttool export attachments --path "$result" --output-path "$run" >/dev/null 2>&1 || true
     kill -INT "$video" 2>/dev/null || true
     wait "$video" 2>/dev/null || true
+    # Named screens only: the picture of the failure itself is not one of them.
+    pictures=$({ grep -oE '"[0-9]{2}-[a-z-]+_[0-9]+_[^"]*[.]png"' "$run/manifest.json" 2>/dev/null || true; } | wc -l | tr -d ' ')
+    if [[ $code == 0 || $pictures != 0 ]]; then
+      container=$(xcrun simctl get_app_container "$udid" ai.anicca.app.ios data) &&
+        python3 scripts/check-offline-screens-scenes.py "$container" "$lang" || status=1
+    fi
     xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
     xcrun simctl delete "$udid" >/dev/null 2>&1 || true
     trap - EXIT
-    # Named screens only: the picture of the failure itself is not one of them.
-    pictures=$({ grep -oE '"[0-9]{2}-[a-z-]+_[0-9]+_[^"]*[.]png"' "$run/manifest.json" 2>/dev/null || true; } | wc -l | tr -d ' ')
     echo "::notice::Offline screens ($lang) attempt=$attempt exit=$code pictures=$pictures seconds=$SECONDS"
     [[ $code != 0 && $pictures == 0 && $attempt == 1 ]] || break
   done
