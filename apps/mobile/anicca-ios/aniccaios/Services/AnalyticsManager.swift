@@ -246,6 +246,10 @@ final class AnalyticsManager {
         switch event {
         case .firstObservedOpen, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
+             .elderAnswer, .notificationPermissionResult, .elderOffer,
+             .paywallShown, .onboardingPaywallOfferingLoadResult, .paywallDisclosureVisible, .productSelected,
+             .purchaseRequested, .purchaseBlocked, .purchaseStarted, .purchaseResult,
+             .onboardingPaywallPurchased, .trialStarted, .restoreStarted, .restoreResult,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
              .elderShareTapped, .elderSharePresented, .elderShareCompleted,
              .elderScene, .elderWork, .elderLastCall, .elderLastCallDrawn,
