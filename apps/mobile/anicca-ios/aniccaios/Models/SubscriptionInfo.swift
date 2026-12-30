@@ -15,7 +15,19 @@ struct SubscriptionInfo: Codable, Equatable {
     var monthlyUsageCount: Int?
     var willRenew: Bool?
     
-    var isEntitled: Bool { plan != .free && status != "expired" }
+    // RevenueCat can report an active period with renewal disabled. A cached
+    // purchase must not outlive that period, even before the next refresh.
+    private var isNonRenewingPeriod: Bool {
+        status == "canceled" || (status == "trialing" && willRenew == false)
+    }
+
+    var isEntitled: Bool {
+        if isNonRenewingPeriod {
+            guard plan == .pro, let currentPeriodEnd else { return false }
+            return currentPeriodEnd > Date()
+        }
+        return plan != .free && status != "expired"
+    }
     var shouldShowPaywall: Bool { !isEntitled }
 
     /// 課金更新に失敗し、Apple がリトライ中(grace/billing retry)の状態。
@@ -39,8 +51,9 @@ struct SubscriptionInfo: Codable, Equatable {
         return !isSubscriptionExpiredOrCanceled
     }
 
-    /// サブスクリプションが期限切れまたはキャンセル済みか
+    /// 更新停止後も、有効な期間が残っていれば利用できる。
     var isSubscriptionExpiredOrCanceled: Bool {
+        if isNonRenewingPeriod { return !isEntitled }
         // セキュリティ: plan=.free は status に関わらず常にブロック
         if plan == .free { return true }
         // fail-close: allowedStatuses にないステータスはブロック
@@ -189,4 +202,33 @@ struct SubscriptionInfo: Codable, Equatable {
     }
 }
 
+struct SubscriptionSyncContext: Equatable {
+    let session: UUID
+    let appUserID: String
+    let requestID: Int
+    let subscription: SubscriptionInfo
 
+    func sameOwner(as current: Self) -> Bool {
+        session == current.session && appUserID == current.appUserID
+    }
+
+    func canApplyCustomerInfo(to current: Self) -> Bool {
+        // 利用量の取得は契約を更新しない。新しい契約の受信は同じプランでも優先する。
+        sameOwner(as: current)
+            && subscription.lastSyncedAt == current.subscription.lastSyncedAt
+            && subscription.plan == current.subscription.plan
+            && subscription.status == current.subscription.status
+            && subscription.currentPeriodEnd == current.subscription.currentPeriodEnd
+            && subscription.willRenew == current.subscription.willRenew
+            && subscription.productIdentifier == current.subscription.productIdentifier
+    }
+
+    func applying(_ usage: [String: Any], to current: Self) -> SubscriptionInfo? {
+        guard self == current else { return nil }
+        var updated = current.subscription
+        updated.monthlyUsageLimit = usage["monthly_usage_limit"] as? Int
+        updated.monthlyUsageRemaining = usage["monthly_usage_remaining"] as? Int
+        updated.monthlyUsageCount = usage["monthly_usage_count"] as? Int
+        return updated
+    }
+}
