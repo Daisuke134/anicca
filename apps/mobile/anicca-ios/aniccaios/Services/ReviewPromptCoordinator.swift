@@ -55,6 +55,7 @@ final class ReviewPromptCoordinator {
             return false
         }
 
+        guard !FeedbackInvite.offered(on: now, defaults: defaults) else { return false }
         guard ReviewPromptPolicy.shouldRequestReview(
             distinctOpenDayCount: distinctOpenDayCount,
             lastReviewRequestAt: lastReviewRequestAt,

@@ -17,6 +17,7 @@ enum FeedbackInvite {
 
     private static let daysKey = "v13.feedbackInvite.activeDays"
     private static let closedKey = "v13.feedbackInvite.closed"
+    private static let offerDayKey = "v13.feedbackInvite.offerDay"
 
     enum Sentiment: String, CaseIterable, Identifiable {
         case helpful
@@ -75,7 +76,7 @@ enum FeedbackInvite {
 
     static func shouldShowCard(defaults: UserDefaults = .standard) -> Bool {
         shouldShow(activeDays: (defaults.stringArray(forKey: daysKey) ?? []).count,
-                   closed: defaults.bool(forKey: closedKey))
+                   closed: defaults.bool(forKey: closedKey) || defaults.string(forKey: offerDayKey) != nil)
     }
 
     /// 判定だけの純関数(テストしやすいように分けている)。
@@ -86,6 +87,20 @@ enum FeedbackInvite {
     /// 送った・閉じた、どちらでも二度と出さない(お願いは一度だけ)。
     static func close(defaults: UserDefaults = .standard) {
         defaults.set(true, forKey: closedKey)
+    }
+
+    /// 画面が出た日だけ、ほかのお願いを休む。回答やその内容には依存しない。
+    static func markOffered(_ date: Date = Date(), defaults: UserDefaults = .standard) {
+        defaults.set(dayString(date), forKey: offerDayKey)
+    }
+
+    /// 通知に譲った表示だけを戻す。自分で送ったり閉じたりした記録は消さない。
+    static func withdrawOffer(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: offerDayKey)
+    }
+
+    static func offered(on date: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
+        defaults.string(forKey: offerDayKey) == dayString(date)
     }
 
     /// 書いたメモと、三つの見出しを入れたメールの下書き。
@@ -121,6 +136,7 @@ struct V13FeedbackSheet: View {
 
     let surface: String
     let onSubmitted: (() -> Void)?
+    @Binding private var editing: Bool
 
     @State private var sentiment: FeedbackInvite.Sentiment?
     @State private var topics: Set<FeedbackInvite.Topic> = []
@@ -129,14 +145,18 @@ struct V13FeedbackSheet: View {
 
     private var hasNote: Bool { !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
-    init(surface: String, onSubmitted: (() -> Void)? = nil) {
+    init(surface: String, editing: Binding<Bool> = .constant(false), onSubmitted: (() -> Void)? = nil) {
         self.surface = surface
+        self._editing = editing
         self.onSubmitted = onSubmitted
     }
 
     var body: some View {
         ZStack {
             if submitted { thanks } else { form }
+        }
+        .onChange(of: sentiment != nil || !topics.isEmpty || !note.isEmpty) { began in
+            if began { editing = true }
         }
         .background(Color.clear.accessibilityIdentifier("v13-feedback-sheet"))
     }
@@ -208,7 +228,7 @@ struct V13FeedbackSheet: View {
                                            ptBR: "Envie sua nota por e-mail, e quem faz o app lê cada palavra.") : "",
                    face: "laughing") {
         } footer: {
-            Button(L10n.t6(ko: "메뉴로 돌아가기", ja: "メニューにもどる", en: "Back to the menu", es: "Volver al menú", fr: "Retour au menu", de: "Zurück zum Menü", ptBR: "Voltar ao menu")) { dismiss() }
+            Button(surface == "menu" ? L10n.t6(ko: "메뉴로 돌아가기", ja: "メニューにもどる", en: "Back to the menu", es: "Volver al menú", fr: "Retour au menu", de: "Zurück zum Menü", ptBR: "Voltar ao menu") : V13MenuSheet.back) { dismiss() }
                 .buttonStyle(ElderButtonStyle())
                 .accessibilityIdentifier("v13-feedback-thankyou-done")
             if let mail = FeedbackInvite.mailURL(note: note) {
