@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 import pytest
 
 from runtime.loop import loop_cleanup
@@ -118,6 +119,56 @@ def test_bad_blob_reply_stops_before_effect(tmp_path, monkeypatch, answer):
     assert result["removed_files"] == 0
     assert result["errors"] == 1
     assert (release / "RELEASE.json").read_bytes() == descriptor
+
+
+def test_checker_exits_during_reference_refresh(tmp_path, monkeypatch):
+    repo, release, descriptor = fixture(tmp_path)
+    popen = subprocess.Popen
+    checker = None
+
+    def capture(argv, *args, **kwargs):
+        nonlocal checker
+        child = popen(argv, *args, **kwargs)
+        if "cat-file" in argv:
+            checker = child
+        return child
+
+    def references(owned_fds):
+        if owned_fds:
+            checker.kill()
+            checker.wait(timeout=3)
+        return True
+
+    monkeypatch.setattr(subprocess, "Popen", capture)
+    result = loop_cleanup.reclaim_release_source(
+        release, repo, can_reclaim=references, source_ref=json.loads(descriptor)["sha"])
+    assert result["removed_files"] == 0
+    assert result["errors"] == 1
+    assert (release / "RELEASE.json").read_bytes() == descriptor
+    assert (release / "apps/guide.md").exists()
+
+
+@pytest.mark.parametrize("boundary", ["reply", "retired"])
+def test_deadline_after_wait_preserves_source(tmp_path, monkeypatch, boundary):
+    repo, release, descriptor = fixture(tmp_path)
+    now = 0
+    monkeypatch.setattr(loop_cleanup, "time", SimpleNamespace(monotonic=lambda: now))
+    module, method = (loop_cleanup.select, "select") if boundary == "reply" else (os, "fsync")
+    original = getattr(module, method)
+
+    def delayed(*args):
+        nonlocal now
+        value = original(*args)
+        now = 3 if boundary == "reply" else 15
+        return value
+
+    monkeypatch.setattr(module, method, delayed)
+    result = reclaim(release, repo)
+    assert result["removed_files"] == 0
+    assert result["budget_exhausted"]
+    name = "RELEASE.json" if boundary == "reply" else "RECLAIMED-RELEASE.json"
+    assert (release / name).read_bytes() == descriptor
+    assert (release / "apps/guide.md").exists()
 
 
 def test_byte_or_time_budget_does_not_mark_or_delete(tmp_path):
