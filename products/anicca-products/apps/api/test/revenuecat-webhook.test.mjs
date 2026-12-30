@@ -1,11 +1,19 @@
-// Execute the unchanged route and handler. Only external I/O is substituted.
+// Load billing code in an isolated VM with synthetic storage, identity and provider responses.
 // Fixture shape: https://www.revenuecat.com/docs/integrations/webhooks/sample-events
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
+
 const dir = new URL('../src/', import.meta.url);
-async function syncPlan(options = {}) {
+const event = {
+  type: 'INITIAL_PURCHASE', app_id: 'fixture-app', environment: 'PRODUCTION',
+  store: 'APP_STORE', app_user_id: 'fixture-user', id: 'fixture-event',
+};
+const syncPlan = options => exercise(null, false, { ...options, sync: true });
+
+async function exercise(payload, asBuffer = false, options = {}) {
   const queries = [], fetchedUsers = [];
   const context = vm.createContext({ Buffer, console, fetch: async url => {
     fetchedUsers.push(decodeURIComponent(url.split('/').at(-2)));
@@ -20,18 +28,31 @@ async function syncPlan(options = {}) {
   context.process = { env: {
     NODE_ENV: 'production', PROXY_BASE_URL: 'https://example.invalid',
     REVENUECAT_PROJECT_ID: 'project', REVENUECAT_REST_API_KEY: 'fixture',
+    REVENUECAT_IOS_APP_ID: options.noApp ? '   ' : ' fixture-app ',
+    REVENUECAT_WEBHOOK_SECRET: options.noSecret ? '' : 'fixture-secret',
     REVENUECAT_ENTITLEMENT_ID: 'pro', ...options.env,
   } };
   const config = new vm.SourceTextModule(await fs.readFile(new URL('config/environment.js', dir), 'utf8'), { context });
   const db = synthetic({ query: async (sql, params) => {
-    queries.push({ sql, params }); return { rows: [] }; } });
+    if (options.auditError && sql.includes('subscription_events')) throw new Error('audit failed');
+    if (options.lookupError && sql.includes('select user_id')) throw new Error('lookup failed');
+    if (options.writeError && sql.includes('insert into user_subscriptions')) throw new Error('write failed');
+    queries.push({ sql, params });
+    if (sql.includes('subscription_events')) return { rowCount: options.duplicate ? 0 : 1 };
+    return { rows: options.profile ? [{ user_id: options.profile }] : [] };
+  } });
   const api = new vm.SourceTextModule(await fs.readFile(new URL('services/revenuecat/api.js', dir), 'utf8'), { context });
   await api.link(specifier => {
     if (specifier.endsWith('/logger.js')) return logger;
     if (specifier.endsWith('/environment.js')) return config;
     throw new Error('Unmocked API dependency');
   });
-  const store = synthetic({ fetchSubscriptionRow() {}, normalizePlanForResponse: x => x, getEntitlementState: async () => "existing", ENTITLEMENT_SOURCE: { REVENUECAT: 'revenuecat' } });
+  const store = synthetic({
+    fetchSubscriptionRow() {},
+    normalizePlanForResponse: x => x,
+    getEntitlementState: async () => 'existing',
+    ENTITLEMENT_SOURCE: { REVENUECAT: 'revenuecat' },
+  });
   const handler = new vm.SourceTextModule(await fs.readFile(new URL('services/revenuecat/webhookHandler.js', dir), 'utf8'), { context });
 
   await handler.link(specifier => {
@@ -43,19 +64,35 @@ async function syncPlan(options = {}) {
     throw new Error(`Unmocked dependency: ${specifier}`);
   });
   const response = { code: null, body: null, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
-  const sync = new vm.SourceTextModule(await fs.readFile(new URL('api/billing/revenuecatSync.js', dir), 'utf8'), { context });
-  await sync.link(specifier => {
-    if (specifier.endsWith('/api.js')) return api;
-    if (specifier.endsWith('/webhookHandler.js')) return handler;
-    if (specifier.endsWith('/subscriptionStore.js')) return store;
-    if (specifier.endsWith('/userIdResolver.js')) return synthetic({
-      ensureDeviceProfileId() {}, resolveProfileId: async () => 'profile'
+  if (options.sync) {
+    const sync = new vm.SourceTextModule(await fs.readFile(new URL('api/billing/revenuecatSync.js', dir), 'utf8'), { context });
+    await sync.link(specifier => {
+      if (specifier.endsWith('/api.js')) return api;
+      if (specifier.endsWith('/webhookHandler.js')) return handler;
+      if (specifier.endsWith('/subscriptionStore.js')) return store;
+      if (specifier.endsWith('/userIdResolver.js')) return synthetic({
+        ensureDeviceProfileId() {}, resolveProfileId: async () => 'profile'
+      });
+      throw new Error('Unmocked sync dependency');
     });
-    throw new Error('Unmocked sync dependency');
+    await sync.evaluate();
+    await sync.namespace.default({ method: 'POST', auth: { sub: 'fixture-user' }, get: () => '' }, response);
+    return { queries, fetchedUsers, entitlement: response.body.entitlement };
+  }
+  const route = new vm.SourceTextModule(await fs.readFile(new URL('api/billing/webhookRevenueCat.js', dir), 'utf8'), { context });
+  await route.link(specifier => {
+    if (specifier.endsWith('/webhookHandler.js')) return handler;
+    if (specifier.endsWith('/logger.js')) return logger;
+    if (specifier.endsWith('/environment.js')) return config;
+    if (specifier.endsWith('/db.js')) return db;
+    if (specifier === 'crypto') return synthetic({ default: crypto });
+    throw new Error(`Unmocked dependency: ${specifier}`);
   });
-  await sync.evaluate();
-  await sync.namespace.default({ method: 'POST', auth: { sub: 'fixture-user' }, get: () => '' }, response);
-  return { queries, fetchedUsers, entitlement: response.body.entitlement };
+  await route.evaluate();
+  const headers = options.headers ?? { authorization: 'Bearer fixture-secret' };
+  const body = asBuffer ? Buffer.from(JSON.stringify(payload)) : payload;
+  await route.namespace.default({ method: 'POST', headers, body }, response);
+  return { code: response.code, queries, fetchedUsers };
 }
 
 const writes = result => result.queries.filter(q => q.sql.includes('insert into user_subscriptions'));
@@ -94,5 +131,163 @@ for (const [name, response, plan] of [
     assert.equal(writes(result).length, 1);
     assert.equal(writes(result)[0].params[0], 'profile');
     assert.equal(writes(result)[0].params[1], plan);
+  });
+}
+
+test('legacy flat fixture reaches entitlement refresh (control)', async () => {
+  const result = await exercise({ ...event, event: 'INITIAL_PURCHASE' });
+  assert.equal(result.code, 200);
+  assert.deepEqual(result.fetchedUsers, ['fixture-user']);
+});
+for (const asBuffer of [false, true]) {
+  test(`documented nested webhook refreshes entitlement (${asBuffer ? 'raw Buffer' : 'object'})`, async () => {
+    const result = await exercise({ event, api_version: '1.0' }, asBuffer);
+    assert.equal(result.code, 200);
+    assert.deepEqual(result.fetchedUsers, ['fixture-user'], 'HTTP 200 must not silently skip entitlement refresh');
+  });
+}
+test('documented nested webhook audit preserves type and user', async () => {
+  const result = await exercise({ event, api_version: '1.0' });
+  const audit = result.queries.find(q => q.sql.includes('insert into subscription_events'));
+  assert.ok(audit);
+  assert.equal(audit.params[1], 'fixture-user');
+  assert.equal(audit.params[2], 'INITIAL_PURCHASE');
+});
+
+test('resuming auto-renew preserves UNCANCELLATION without reporting a RENEWAL', async () => {
+  const payload = { api_version: '1.0', event: { ...event, type: 'UNCANCELLATION' } };
+  const result = await exercise(payload, true);
+  assert.equal(result.code, 200);
+  const audit = result.queries.filter(q => q.sql.includes('insert into subscription_events'));
+  assert.equal(audit.length, 1);
+  assert.equal(audit[0].params[2], 'UNCANCELLATION');
+  assert.deepEqual(JSON.parse(audit[0].params[3]), payload);
+  assert.deepEqual(result.fetchedUsers, ['fixture-user']);
+});
+test('renewal keeps unmodified audit envelope and uses verified entitlement', async () => {
+  const payload = { api_version: '1.0', event: { ...event, type: 'RENEWAL', is_trial_conversion: true } };
+  const result = await exercise(payload, true, { response: { object: 'list', next_page: null,
+    items: [{ object: 'customer.active_entitlement', entitlement_id: 'pro', expires_at: null }] } });
+  assert.equal(result.code, 200);
+  const audit = result.queries.find(q => q.sql.includes('insert into subscription_events'));
+  assert.deepEqual(JSON.parse(audit.params[3]), payload);
+  assert.equal(audit.params[0], crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex'));
+  assert.equal(audit.params[2], 'RENEWAL');
+  assert.equal(writes(result).length, 1);
+  assert.equal(writes(result)[0].params[1], 'pro');
+});
+test('confirmed empty list permits free state', async () => {
+  const result = await exercise({ event });
+  assert.equal(result.code, 200);
+  assert.equal(writes(result)[0].params[1], 'free');
+});
+for (const [name, options] of Object.entries({
+  ...failures, audit: { auditError: true }, lookup: { lookupError: true }, write: { writeError: true }
+})) {
+  test(name + ' fails the webhook without a successful plan write', async () => {
+    const result = await exercise({ event }, true, options);
+    assert.equal(result.code, 500);
+    assert.equal(writes(result).length, 0);
+    if (options.auditError || options.lookupError) assert.deepEqual(result.fetchedUsers, []);
+  });
+}
+test('missing authorization configuration stops before audit', async () => {
+  const result = await exercise({ event }, true, { noSecret: true });
+  assert.equal(result.code, 401);
+  assert.equal(result.queries.length, 0);
+});
+test('malformed nested notification cannot fall back to outer fields', async () => {
+  const result = await exercise({ event: {}, app_user_id: 'outer' });
+  assert.equal(result.code, 400);
+  assert.equal(result.queries.length, 0);
+});
+test('supported notification without subscriber must not silently succeed', async () => {
+  const result = await exercise({ event: { ...event, app_user_id: null } });
+  assert.equal(result.code, 400);
+  assert.equal(writes(result).length, 0);
+});
+test('non-subscription notification without subscriber remains auditable', async () => {
+  const result = await exercise({ event: { type: 'TRANSFER', app_id: event.app_id, environment: 'PRODUCTION' } });
+  assert.equal(result.code, 200);
+  assert.equal(result.queries.length, 1);
+  assert.deepEqual(result.fetchedUsers, []);
+});
+for (const [name, fields, code] of [
+  ['another app', { app_id: 'other' }, 200],
+  ['sandbox', { environment: 'SANDBOX' }, 200],
+  ['another store', { store: 'PLAY_STORE' }, 200],
+  ['missing app', { app_id: undefined }, 400],
+  ['missing store', { store: undefined }, 400],
+  ['missing environment', { environment: undefined }, 400],
+]) {
+  test(name + ' cannot reach audit, lookup or subscription state', async () => {
+    for (const payload of [{ ...event, event: { ...event, ...fields } },
+                           { ...event, ...fields, event: event.type }]) {
+      const result = await exercise(payload, true);
+      assert.equal(result.code, code);
+      assert.deepEqual(result.queries, []);
+      assert.deepEqual(result.fetchedUsers, []);
+    }
+  });
+}
+test('no target app configured prevents all persistence', async () => {
+  const result = await exercise({ event }, true, { noApp: true });
+  assert.equal(result.code, 503);
+  assert.deepEqual(result.queries, []);
+  assert.deepEqual(result.fetchedUsers, []);
+});
+test('missing and invalid credentials cannot reach audit', async () => {
+  for (const headers of [{}, { authorization: 'Bearer wrong' }, { 'x-revenuecat-webhook-signature': 'wrong' }]) {
+    const result = await exercise({ event }, true, { headers });
+    assert.equal(result.code, 401);
+    assert.deepEqual(result.queries, []);
+    assert.deepEqual(result.fetchedUsers, []);
+  }
+});
+test('invalid JSON fails before persistence', async () => {
+  const result = await exercise(Buffer.from('{'));
+  assert.equal(result.code, 400);
+  assert.deepEqual(result.queries, []);
+});
+test('duplicates retry the failed refresh and keep one audit key and one profile', async () => {
+  const body = Buffer.from(JSON.stringify({ event }, null, 2));
+  const first = await exercise(body, false, { networkError: true });
+  assert.equal(first.code, 500);
+  const retry = await exercise(body, false, {
+    headers: { 'x-revenuecat-webhook-signature': 'fixture-secret' },
+    profile: 'profile', duplicate: true, response: list(active),
+  });
+  assert.equal(retry.code, 200);
+  for (const result of [first, retry]) {
+    assert.match(result.queries[0].sql, /on conflict \(event_id\) do nothing/i);
+    assert.equal(result.queries[0].params[0], crypto.createHash('sha256').update(body).digest('hex'));
+    assert.equal(result.queries[0].params[3], body.toString());
+    assert.deepEqual(result.fetchedUsers, ['fixture-user']);
+  }
+  assert.equal(writes(first).length, 0);
+  assert.equal(writes(retry).length, 1);
+  assert.match(writes(retry)[0].sql, /on conflict \(user_id\)/i);
+  assert.equal(writes(retry)[0].params[0], 'profile');
+  assert.equal(writes(retry)[0].params[1], 'pro');
+});
+test('an out-of-scope notification needs no subscriber details', async () => {
+  for (const fields of [{ app_id: 'other' }, { environment: 'SANDBOX' }, { store: 'PLAY_STORE' }]) {
+    const result = await exercise({ event: { ...event, ...fields, app_user_id: null } });
+    assert.equal(result.code, 200);
+    assert.deepEqual(result.queries, []);
+    assert.deepEqual(result.fetchedUsers, []);
+  }
+});
+for (const type of ['CANCELLATION', 'BILLING_ISSUE', 'EXPIRATION', 'PRODUCT_CHANGE']) {
+  test(type + ' uses current rights even when the event suggests a loss', async () => {
+    const result = await exercise({ event: { ...event, type } }, true, {
+      profile: 'mapped-profile', response: list(active),
+    });
+    assert.equal(result.code, 200);
+    assert.equal(result.queries[0].params[2], type);
+    assert.deepEqual(result.fetchedUsers, ['fixture-user']);
+    assert.equal(writes(result).length, 1);
+    assert.equal(writes(result)[0].params[0], 'mapped-profile');
+    assert.equal(writes(result)[0].params[1], 'pro');
   });
 }
