@@ -445,7 +445,13 @@ final class OfflineScreensTests: XCTestCase {
         tap("one-tap-bell")
         XCTAssertTrue(element("one-tap-bell-sit").waitForExistence(timeout: 10), "The first strike did not offer one minute.")
         shot("88-bell-first")
-        tap("one-tap-bell-first-close")
+        tap("one-tap-bell-sit")
+        // The stop button is visible during preparation. Wait for the one-minute timer to tick.
+        let bellCountdown = app.staticTexts.matching(NSPredicate(
+            format: "identifier == 'elder-sit-left' AND label MATCHES '0:[45][0-9]'")).firstMatch
+        XCTAssertTrue(bellCountdown.waitForExistence(timeout: 15), "The one-minute sit did not start.")
+        tap("elder-sit-stop")
+        tap("elder-next")
         tap("one-tap-bell-close")
 
         // The one thing handed over now depends on the hour: a sermon in the morning, a walk or a sit later.
