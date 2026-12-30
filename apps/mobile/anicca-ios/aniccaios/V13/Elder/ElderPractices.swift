@@ -44,7 +44,7 @@ struct ElderSitView: View {
             if sitting.phase == .finished {
                 ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: early ? ElderJoy(drops: false) : ElderJoy(tile: 1)) {
                     VStack(spacing: AstryxTokens.space.s3) {
-                        if plan.full > plan.minutes {
+                        if !early, plan.full > plan.minutes, record.memory.mayOfferDeep(on: ElderRecord.dayKey()) {
                             Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
                         }
                         // 続けたあとに、すぐやめても、はじめの一座は終えている。
@@ -310,8 +310,7 @@ struct ElderJarView: View {
 
     /// お金の話を出さない日には、深い修行のボタンも出さない。
     private var offersDeep: Bool {
-        let today = ElderRecord.dayKey()
-        return !stone && record.memory.hardDay != today && record.memory.relief?.avoidsMoney(on: today) != true
+        !stone && record.memory.mayOfferDeep(on: ElderRecord.dayKey())
     }
 
     private func mendTitle(_ days: Int) -> String {

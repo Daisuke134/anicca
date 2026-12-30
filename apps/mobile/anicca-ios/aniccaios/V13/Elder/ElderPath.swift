@@ -903,6 +903,11 @@ extension ElderMemory {
         round ?? (0..<min(sermonsHeard, ElderPath.sermons.count)).map { ElderPath.sermon(heard: $0, worry: worry) }
     }
 
+    /// 「いま、つらい」と感想をたずねた日は、練習後に料金を案内しない。
+    func mayOfferDeep(on day: String) -> Bool {
+        hardDay != day && relief?.avoidsMoney(on: day) != true
+    }
+
     /// まかせると言った人に、一日一度。つらいと言った日は、たずねない。
     func asksPlan(on day: String) -> Bool { lots == true && planAsked != day && hardDay != day && worry != nil }
 

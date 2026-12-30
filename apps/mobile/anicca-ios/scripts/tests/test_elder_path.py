@@ -1313,9 +1313,11 @@ check(!tells(told, row: 7) && !tells(told, row: 1, mend: 6), "not on the seventh
 check(tells(told, row: 1, mend: 3), "another row to join is no reason to wait")
 told.hardDay = "2026-12-29"
 check(!tells(told), "not on a hard day")
+check(!told.mayOfferDeep(on: "2026-12-29") && told.mayOfferDeep(on: "2026-12-30"), "no upsell on a hard day")
 told.hardDay = "2026-12-28"
 told.relief = ElderRelief()
 check(told.relief!.claim(7, day: 7, worry: "work", today: "2026-12-29", hardDay: nil) && !tells(told, day: 7), "not on the day of the question")
+check(!told.mayOfferDeep(on: "2026-12-29") && told.mayOfferDeep(on: "2026-12-30"), "no upsell on check-in day")
 told.relief = ElderRelief()
 told.relief?.moneyDay = "2026-12-29"
 check(!tells(told), "not on a day a price was shown")

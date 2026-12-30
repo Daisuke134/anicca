@@ -140,6 +140,8 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         # Visiting support (including from a negative check-in) is not practice.
         self.assertIn("record.remember { $0.hardDay = ElderRecord.dayKey() }", hard_section)
         self.assertNotIn("record.notice(", hard_section)
+        self.assertIn("if !early, plan.full > plan.minutes, record.memory.mayOfferDeep(on: ElderRecord.dayKey())", practices)
+        self.assertIn("!stone && record.memory.mayOfferDeep(on: ElderRecord.dayKey())", practices)
 
     def test_work_notices_update_home_noticed_count(self):
         """Menu-launched and home-launched awareness works must increment Home's Noticed count on completion."""
