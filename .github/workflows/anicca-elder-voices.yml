@@ -1,5 +1,5 @@
 name: Anicca elder voices
-# Speaks the elder's lines named in again.json, in all six languages. Change that file, push, and take the sound files from the run.
+# again.json requests six synthesis routes and verified reuse of bundled Japanese audio.
 # Free: public repository, ordinary Linux runners, open models.
 on:
   push:
@@ -23,16 +23,18 @@ jobs:
             apps/mobile/anicca-ios/aniccaios/V13/Elder
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox
-      - if: matrix.lang == 'ja'
-        run: |
-          docker run -d -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest
-          for i in $(seq 60); do curl -sf http://127.0.0.1:50021/version && exit 0; sleep 2; done; exit 1
+      - name: Verify and reuse bundled Japanese recordings (no synthesis)
+        if: matrix.lang == 'ja'
+        working-directory: models/manager/teachings/elder_clip
+        run: python reuse_ja.py again.json /tmp/out
       - if: matrix.lang != 'ja'
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg sox
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q qwen-tts soundfile faster-whisper
       - name: Speak
+        if: matrix.lang != 'ja'
         working-directory: models/manager/teachings/elder_clip
         run: |
           python app_lines.py ${{ matrix.lang }} 0 1 /tmp/lines.json again.json
