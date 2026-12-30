@@ -29,27 +29,25 @@ trap cleanup EXIT
   printf 'configuration=Release\nruntime=%s\n' "$ONBOARDING_SIM_RUNTIME"
 } > "$run_dir/source.txt"
 cd "$app_dir"
+test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTap
+           -configuration Release -derivedDataPath "$run_dir/DerivedData"
+           MARKETING_VERSION=0.0.907 CODE_SIGNING_ALLOWED=NO)
+xcodebuild build-for-testing "${test_args[@]}" -destination 'generic/platform=iOS Simulator'
+
 # Fresh OS/keychain/notification state for each case; never erase a user's simulator.
 for test_case in testFreshInstallOpensTheElderWithoutChat testFullOnboardingCenterTaps testFullOnboardingLeadingPaddingTaps testFullOnboardingTrailingPaddingTaps; do
   sim_id="$(xcrun simctl create "Anicca onboarding gate $$" "$ONBOARDING_SIM_DEVICE_TYPE" "$ONBOARDING_SIM_RUNTIME")"
   xcrun simctl boot "$sim_id"
   xcrun simctl bootstatus "$sim_id" -b
-  xcodebuild test \
-    -project aniccaios.xcodeproj \
-    -scheme aniccaios \
-    -testPlan OnboardingTap \
-    -configuration Release \
+  xcodebuild test-without-building "${test_args[@]}" \
     -destination "platform=iOS Simulator,id=$sim_id" \
     -parallel-testing-enabled NO \
     -maximum-test-execution-time-allowance 240 \
     -only-testing:"aniccaiosUITests/OnboardingTapE2ETests/$test_case" \
-    -derivedDataPath "$run_dir/DerivedData" \
-    -resultBundlePath "$run_dir/$test_case.xcresult" \
-    MARKETING_VERSION=0.0.907 \
-    CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$run_dir/$test_case.log"
+    -resultBundlePath "$run_dir/$test_case.xcresult" 2>&1 | tee "$run_dir/$test_case.log"
   xcrun xcresulttool get test-results summary --path "$run_dir/$test_case.xcresult" > "$run_dir/$test_case.json"
   python3 scripts/verify-onboarding-result.py "$run_dir/$test_case.json"
   cleanup
   sim_id=""
 done
-printf 'PASS: first real chat reply and historical intake tap diagnostics. Evidence: %s\n' "$run_dir"
+printf 'PASS: first visit to the elder without chat and historical intake tap diagnostics. Evidence: %s\n' "$run_dir"

@@ -12,12 +12,23 @@ APP = Path(__file__).resolve().parents[2]
 
 
 class OnboardingShipGateContracts(unittest.TestCase):
-    def test_simulator_gate_has_a_distinct_revenuecat_version(self):
+    def test_one_versioned_build_is_reused_on_fresh_simulators(self):
         script = (APP / 'scripts/onboarding-ship-gate.sh').read_text()
-        command = script.replace('\\\n', ' ').split('xcodebuild test ', 1)[1].splitlines()[0]
-        self.assertIn('-destination "platform=iOS Simulator,id=$sim_id"', command)
-        self.assertIn('MARKETING_VERSION=0.0.907', command.split())
+        before, cases = script.split('for test_case in ')
+        self.assertEqual(script.count('xcodebuild build-for-testing'), 1)
+        self.assertIn('xcodebuild build-for-testing "${test_args[@]}"', before)
+        self.assertIn("-destination 'generic/platform=iOS Simulator'", before)
+        args = before.split('test_args=(', 1)[1].split(')', 1)[0]
+        for flag in ('-configuration Release', '-testPlan OnboardingTap',
+                     '-derivedDataPath "$run_dir/DerivedData"', 'CODE_SIGNING_ALLOWED=NO'):
+            self.assertIn(flag, args)
+        self.assertIn('MARKETING_VERSION=0.0.907', args.split())
         self.assertEqual(script.count('MARKETING_VERSION='), 1)
+        self.assertNotIn('xcodebuild test ', script)
+        self.assertIn('xcrun simctl create', cases)
+        self.assertIn('xcodebuild test-without-building "${test_args[@]}"', cases)
+        self.assertIn('-destination "platform=iOS Simulator,id=$sim_id"', cases)
+        self.assertIn('-only-testing:"aniccaiosUITests/OnboardingTapE2ETests/$test_case"', cases)
 
     def test_gate_is_in_compiled_target_and_active_test_plan(self):
         project = (APP / 'aniccaios.xcodeproj/project.pbxproj').read_text()
