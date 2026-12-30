@@ -33,7 +33,10 @@ struct OnboardingView: View {
                         .onAppear { if reply == "renew.on" { ElderVoice.shared.bell() } }
                 } else if state.offering {
                     PaywallFlowContainer(onPurchaseSuccess: { _ in reply = "renew.on" },
-                                         onDismiss: { if reply == nil { reply = "offer.stay" } },
+                                         onDismiss: {
+                                             if ChatView.isEntitled() { state.advance() }
+                                             else if reply == nil { reply = "offer.stay" }
+                                         },
                                          flowID: "v13-onboarding", plansFirst: false)
                 } else if phase == .asking {
                     ElderAsk(id: "ui.why", choices: ["calm", "sleep", "release", "self"].map {
@@ -66,9 +69,6 @@ struct OnboardingView: View {
         .onChange(of: state.step) { newStep in
             if newStep < OnboardingConfig.steps.count {
                 V13Analytics.onboardingStepViewed(newStep)
-                if case .paywall = OnboardingConfig.steps[newStep].kind {
-                    V13Analytics.onboardingPaywallArrived()
-                }
             }
         }
     }
@@ -95,7 +95,6 @@ struct OnboardingView: View {
         guard !ChatView.isEntitled() else { state.advance(); return }
         V13Analytics.answered("why", skipped ? "skipped" : "answered")
         state.offering = true
-        V13Analytics.onboardingPaywallArrived()
     }
 
     private var onboardingBody: some View {

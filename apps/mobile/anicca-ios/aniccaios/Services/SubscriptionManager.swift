@@ -46,77 +46,19 @@ final class SubscriptionManager: NSObject {
         
         isConfigured = true
 
-        // 起動直後にオファリング取得を開始（並列実行で高速化）
-        Task {
-            await withTaskGroup(of: Void.self) { group in
-                group.addTask { _ = await self.refreshOfferings() }
-                group.addTask { await self.listenCustomerInfo() }
-            }
-        }
+        // 登録時のキャッシュと以後の更新は PurchasesDelegate で一度だけ反映する。
+        Task { await self.refreshOfferings() }
     }
-    
-    private func listenCustomerInfo() async {
-        for await info in Purchases.shared.customerInfoStream {
-            await MainActor.run {
-                var subscription = SubscriptionInfo(info: info)
-                
-                // 重要: RevenueCatの情報を優先して即座に更新
-                AppState.shared.updateSubscriptionInfo(subscription)
-                
-                // サーバーから月次利用量情報を取得してマージ（バックグラウンド）
-                Task.detached(priority: .utility) {
-                    await self.syncUsageInfo(&subscription)
-                    // 利用量情報のみを更新（エンタイトルメント状態は変更しない）
-                    await MainActor.run {
-                        var currentSubscription = AppState.shared.subscriptionInfo
-                        // エンタイトルメント状態を保持したまま、利用量情報のみ更新
-                        currentSubscription.monthlyUsageLimit = subscription.monthlyUsageLimit
-                        currentSubscription.monthlyUsageRemaining = subscription.monthlyUsageRemaining
-                        currentSubscription.monthlyUsageCount = subscription.monthlyUsageCount
-                        AppState.shared.updateSubscriptionInfo(currentSubscription)
-                    }
-                }
-            }
-        }
+
+    var purchaseOwner: SubscriptionOwner? {
+        isConfigured ? syncContext.owner : nil
     }
-    
-    private func syncUsageInfo(_ subscription: inout SubscriptionInfo) async {
-        // v0.5.1: 匿名ユーザーでも利用量情報を同期
-        let deviceId = AppState.shared.resolveDeviceId()
-        let userId: String
-        if case .signedIn(let credentials) = AppState.shared.authStatus {
-            userId = credentials.userId
-        } else {
-            userId = deviceId
-        }
-        
-        var request = URLRequest(url: AppConfig.entitlementSyncURL)
-        request.httpMethod = "GET"
-        request.setValue(deviceId, forHTTPHeaderField: "device-id")
-        request.setValue(userId, forHTTPHeaderField: "user-id")
-        
-        do {
-            let (data, response) = try await NetworkSessionManager.shared.session.data(for: request)
-            
-            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                print("[SubscriptionManager] Server sync failed (status \( (response as? HTTPURLResponse)?.statusCode ?? 0 )), proceeding with RC data.")
-                return
-            }
-            
-            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let entitlement = json["entitlement"] as? [String: Any] {
-                // 重要: 利用量情報のみを更新し、エンタイトルメント状態（plan, status）は上書きしない
-                subscription.monthlyUsageLimit = entitlement["monthly_usage_limit"] as? Int
-                subscription.monthlyUsageRemaining = entitlement["monthly_usage_remaining"] as? Int
-                subscription.monthlyUsageCount = entitlement["monthly_usage_count"] as? Int
-                
-                print("[SubscriptionManager] Synced usage info only (plan/status unchanged): limit=\(subscription.monthlyUsageLimit ?? -1)")
-            }
-        } catch {
-            print("[SubscriptionManager] Sync error: \(error). Using RC entitlement only.")
-        }
+
+    private var syncContext: SubscriptionSyncContext {
+        let owner = SubscriptionOwner(session: AppState.shared.chatGeneration, appUserID: Purchases.shared.appUserID)
+        return SubscriptionSyncContext(owner: owner, subscription: AppState.shared.subscriptionInfo)
     }
-    
+
     func handleLogin(appUserId: String) async {
         guard isConfigured else { return }
         if Purchases.shared.appUserID != appUserId {
@@ -197,8 +139,10 @@ final class SubscriptionManager: NSObject {
 
     func refreshCustomerInfo() async -> Bool? {
         guard isConfigured else { return nil }
+        let initial = syncContext
         do {
             let customerInfo = try await Purchases.shared.customerInfo(fetchPolicy: .fetchCurrent)
+            guard initial.canApplyCustomerInfo(to: syncContext) else { return nil }
             let subscription = SubscriptionInfo(info: customerInfo)
             AppState.shared.updateSubscriptionInfo(subscription)
             return subscription.isEntitled
@@ -210,6 +154,7 @@ final class SubscriptionManager: NSObject {
     
     func syncNow() async {
         guard isConfigured else { return }
+        let initial = syncContext
         // 1) 端末側の領収書同期
         do {
             _ = try await Purchases.shared.syncPurchases()
@@ -217,13 +162,14 @@ final class SubscriptionManager: NSObject {
             print("[SubscriptionManager] syncPurchases failed: \(error)")
         }
         
-        // 2) サーバにRC再取得を要求（DB→/mobile/entitlement反映）
+        guard initial.owner == syncContext.owner else { return }
+        // 2) サーバーへ契約の再取得を依頼する。利用量を返さない追加GETは不要。
         // 重要(1.6.3): "通常状態ユーザー（= ほぼ全員）" でもサーバがPro/Freeを判定できるようにする。
         // - RevenueCatの購読状態は端末内では分かるが、APNs配信量はサーバが決めるため、サーバ側SSOT(user_subscriptions)の更新が必要。
         // - ここでは Sign in with Apple の userId ではなく、RevenueCatの appUserID を SSOT の鍵として送る。
         //   backendは device-id から profileId(UUID) を解決して user_subscriptions(user_id=profileId) を更新する。
         let deviceId = AppState.shared.resolveDeviceId()
-        let revenueCatAppUserId = Purchases.shared.appUserID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let revenueCatAppUserId = initial.owner.appUserID.trimmingCharacters(in: .whitespacesAndNewlines)
         let userIdHeader = revenueCatAppUserId.isEmpty ? deviceId : revenueCatAppUserId
 
         var request = URLRequest(url: AppConfig.proxyBaseURL.appendingPathComponent("billing/revenuecat/sync"))
@@ -241,14 +187,6 @@ final class SubscriptionManager: NSObject {
             
             if !(200..<300).contains(httpResponse.statusCode) {
                 print("[SubscriptionManager] Sync failed with status: \(httpResponse.statusCode)")
-                return
-            }
-            
-            // 3) 最新Entitlementを取得
-            var subscription = AppState.shared.subscriptionInfo
-            await syncUsageInfo(&subscription)
-            await MainActor.run {
-                AppState.shared.updateSubscriptionInfo(subscription)
             }
         } catch {
             print("[SubscriptionManager] Sync error: \(error.localizedDescription)")
@@ -259,31 +197,29 @@ final class SubscriptionManager: NSObject {
 
 extension SubscriptionManager: PurchasesDelegate {
     func purchases(_ purchases: Purchases, receivedUpdated customerInfo: CustomerInfo) {
-        print("[RevenueCat] Delegate received update. Active entitlements: \(customerInfo.entitlements.active.keys)")
+        // RevenueCat can enqueue this callback just before an account change.
+        guard purchases.cachedCustomerInfo == customerInfo else { return }
+        // 受信と保存の間で別のアカウントに切り替わる隙間を作らない。
         RenewalNotice.update(customerInfo)
-        
+        AppState.shared.updateSubscriptionInfo(from: customerInfo)
+
+        // CustomerInfo also changes on restore, refresh and renewal. It is not a purchase.
+        let owner = syncContext.owner
         Task { @MainActor in
-            let subscription = SubscriptionInfo(info: customerInfo)
-            
-            // 1. まずRevenueCatの情報だけで即座に更新（待機なし）
-            AppState.shared.updateSubscriptionInfo(subscription)
-            
-            // CustomerInfo updates also occur on restore/refresh/renewal. They
-            // are entitlement state, not new purchase or client revenue events.
-            
-            // 3. サーバーDBを同期してからlimit情報を取得（POSTでDB更新→GET）
-            await syncNow()
+            // The purchase UI can write the same receipt again before this task runs.
+            guard owner == self.syncContext.owner else { return }
+            await self.syncNow()
         }
     }
-    
+
     // 追加: アプリ内課金のプロモーション対応（ベストプラクティス）
     func purchases(_ purchases: Purchases, readyForPromotedProduct product: StoreProduct, purchase: @escaping StartPurchaseBlock) {
-        purchase { (transaction, info, error, cancelled) in
-            if let info = info {
-                Task { @MainActor in
-                    let sub = SubscriptionInfo(info: info)
-                    AppState.shared.updateSubscriptionInfo(sub)
-                }
+        let initial = syncContext
+        purchase { _, info, _, _ in
+            guard let info else { return }
+            Task { @MainActor in
+                guard initial.canApplyCustomerInfo(to: self.syncContext) else { return }
+                AppState.shared.updateSubscriptionInfo(from: info)
             }
         }
     }
@@ -292,19 +228,17 @@ extension SubscriptionManager: PurchasesDelegate {
 @MainActor
 extension SubscriptionInfo {
     init(info: CustomerInfo) {
-        let configuredId = AppConfig.revenueCatEntitlementId
-        let primaryEntitlement = info.entitlements[configuredId]
-        let fallbackEntitlement = info.entitlements.active.values.first
-        let entitlement = primaryEntitlement ?? fallbackEntitlement
+        let entitlement = info.entitlements[AppConfig.revenueCatEntitlementId]
 
-        let plan: Plan
-        if entitlement?.isActive == true {
-            plan = .pro
-        } else if let expiration = entitlement?.expirationDate,
-                  expiration > Date() {
-            plan = .grace
-        } else {
-            plan = .free
+        let isActive = entitlement?.isActiveInCurrentEnvironment == true
+        let plan: Plan = isActive ? .pro : .free
+        let graceEnd = entitlement.flatMap { grant -> Date? in
+            guard isActive,
+                  let subscription = info.subscriptionsByProductIdentifier[grant.productIdentifier],
+                  subscription.isSandbox == grant.isSandbox,
+                  let end = subscription.gracePeriodExpiresDate,
+                  end > Date(), end > (grant.expirationDate ?? .distantPast) else { return nil }
+            return end
         }
 
         let productId = entitlement?.productIdentifier
@@ -323,19 +257,21 @@ extension SubscriptionInfo {
         }()
 
         let willRenew = entitlement?.willRenew ?? false
-        // 2026-06-23: 買い切り(lifetime)は willRenew=false でも有効なので "active" 扱い
-        let isLifetime = productId == "ai.anicca.app.ios.lifetime"
-        let isTrial = entitlement?.periodType == .trial
-        let statusString: String
-        if entitlement?.isActive == true {
-            statusString = isTrial ? "trialing" : (willRenew || isLifetime ? "active" : "canceled")
-        } else {
-            statusString = "expired"
-        }
+        let permanentGrant = entitlement.map { grant in
+            grant.expirationDate == nil && (
+                grant.productIdentifier == "ai.anicca.app.ios.lifetime" ||
+                grant.store == .promotional ||
+                info.nonSubscriptions.contains { $0.productIdentifier == grant.productIdentifier }
+            )
+        } ?? false
+        let statusString = graceEnd != nil ? "in_grace_period" : Self.accessStatus(
+            isActive: isActive, isTrial: entitlement?.periodType == .trial,
+            willRenew: willRenew, expiresAt: entitlement?.expirationDate, permanentGrant: permanentGrant
+        )
         self.init(
             plan: plan,
             status: statusString,
-            currentPeriodEnd: entitlement?.expirationDate,
+            currentPeriodEnd: graceEnd ?? entitlement?.expirationDate,
             managementURL: info.managementURL,
             lastSyncedAt: .now,
             productIdentifier: productId,

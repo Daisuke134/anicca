@@ -92,14 +92,12 @@ precondition(store.persistentDomain(forName: suite)?.values.allSatisfy { $0 is B
         self.assertIn('onSkip: { finishWhy(skipped: true) }', VIEW)
         self.assertIn('_ in finishWhy(skipped: false)', VIEW)
 
-    def test_first_work_and_only_why_wait_for_store_context(self):
-        manager = (APP / "Services/AnalyticsManager.swift").read_text()
-        self.assertIn('case firstWorkCompleted = "first_work_completed"', manager)
-        launch = manager.split("private static func isLaunchMeasurement")[1].split("default:")[0]
-        self.assertIn(".firstWorkCompleted", launch)
-        # The question may opt in, but may not short-circuit other launch answers.
-        self.assertNotIn('if event == .elderAnswer { return', launch)
-        self.assertIn('if event == .elderAnswer, p["question"] as? String == "why" { return true }', launch)
+    def test_only_real_onboarding_offer_counts_arrival(self):
+        paywall = (APP / "Onboarding/OnboardingBibleViews.swift").read_text()
+        arrival = "V13Analytics.onboardingPaywallArrived()"
+        self.assertNotIn(arrival, VIEW)
+        self.assertEqual(paywall.count(arrival), 1)
+        self.assertIn('if flowID == "v13-onboarding" { ' + arrival, paywall)
 
     @unittest.skipUnless(shutil.which("swift"), "requires Swift")
     def test_one_arrival_no_answer_content_and_entitlement_rechecked(self):
@@ -119,7 +117,6 @@ enum V13Analytics {
     static var events: [String] = []
     static func answered(_ question: String, _ answer: String) { events.append(question + "." + answer) }
     static func firstWorkCompleted() { events.append("late") }
-    static func onboardingPaywallArrived() { events.append("offer") }
 }
 class State {
     var offering = false
@@ -145,7 +142,7 @@ for skip in [false, true] {
         journey.finishWhy(skipped: !skip)
         precondition(journey.state.rooms == (subscribed ? 1 : 0))
         precondition(journey.state.offering == !subscribed)
-        precondition(V13Analytics.events == (subscribed ? [] : [skip ? "why.skipped" : "why.answered", "offer"]))
+        precondition(V13Analytics.events == (subscribed ? [] : [skip ? "why.skipped" : "why.answered"]))
     }
 }
 for cached in [false, true] {

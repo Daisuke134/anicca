@@ -242,11 +242,14 @@ final class AnalyticsManager {
     private static func isLaunchMeasurement(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
         if event == .interventionDelivered { return p["source"] as? String == "v13_chat" }
         guard p["flow_version"] as? String == "v13" else { return false }
-        if event == .elderAnswer, p["question"] as? String == "why" { return true }
         if event == .elderMilestone { return p["app_environment"] as? String == "unknown" }
         switch event {
         case .firstObservedOpen, .firstWorkCompleted, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
+             .elderAnswer, .notificationPermissionResult, .elderOffer,
+             .paywallShown, .onboardingPaywallOfferingLoadResult, .paywallDisclosureVisible, .productSelected,
+             .purchaseRequested, .purchaseBlocked, .purchaseStarted, .purchaseResult,
+             .onboardingPaywallPurchased, .trialStarted, .restoreStarted, .restoreResult,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
              .elderShareTapped, .elderSharePresented, .elderShareCompleted,
              .elderScene, .elderWork, .elderPractice, .elderLastCall, .elderLastCallDrawn,
@@ -502,21 +505,28 @@ final class AnalyticsManager {
         track(.restoreResult, properties: properties)
     }
     
-    /// 購入完了
-    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String, attemptID: UUID) {
+    enum PurchaseConfirmation { case unverified, existingAccess, confirmed }
+
+    // Access belongs to the entitlement. A conversion also needs a new transaction.
+    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String, attemptID: UUID) -> PurchaseConfirmation {
+        let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]
+        let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier
+        let isActive = matchesProduct && SubscriptionInfo(info: customerInfo).isEntitled
+        guard isActive else {
+            trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
+                                flowID: flowID, attemptID: attemptID)
+            return .unverified
+        }
         guard purchaseObservations.record(transaction?.transactionIdentifier) else {
             trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
                                 flowID: flowID, attemptID: attemptID)
-            return
+            return .existingAccess
         }
-        let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]
-        let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier
-        let isActive = matchesProduct && entitlement?.isActive == true
         let isTrial = isActive && entitlement?.periodType == .trial
         var properties: [String: MixpanelType] = [
             "product_id": package.storeProduct.productIdentifier,
             "result": "success",
-            "entitlement_state": isTrial ? "trial" : (isActive ? "active" : "unknown"),
+            "entitlement_state": isTrial ? "trial" : "active",
             "flow_id": flowID,
             "purchase_attempt_id": attemptID.uuidString,
         ]
@@ -529,6 +539,7 @@ final class AnalyticsManager {
         if isTrial { trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID) }
         // Actual amounts/renewals/refunds are reconciled from RevenueCat and Apple.
         updateSKANConversionValue(3)
+        return .confirmed
     }
 
     /// SKAdNetwork conversion value 更新

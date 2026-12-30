@@ -726,8 +726,21 @@ final class AppState: ObservableObject {
         updateSubscriptionInfo(info)
     }
 
-    func updateSubscriptionInfo(_ info: SubscriptionInfo) {
+    // The owner is never persisted. A fresh launch cannot confirm who saved old usage.
+    private var subscriptionOwner: SubscriptionOwner?
+
+    func updateSubscriptionInfo(_ incoming: SubscriptionInfo) {
         let wasEntitled = subscriptionInfo.isEntitled
+        let info: SubscriptionInfo
+        if Purchases.isConfigured {
+            let owner = SubscriptionOwner(session: chatGeneration, appUserID: Purchases.shared.appUserID)
+            info = SubscriptionSyncContext(owner: owner, subscription: incoming)
+                .preservingUsage(from: subscriptionInfo, previousOwner: subscriptionOwner)
+            subscriptionOwner = owner
+        } else {
+            info = incoming
+            subscriptionOwner = nil
+        }
         subscriptionInfo = info
         if let data = try? JSONEncoder().encode(info) {
             defaults.set(data, forKey: subscriptionKey)
