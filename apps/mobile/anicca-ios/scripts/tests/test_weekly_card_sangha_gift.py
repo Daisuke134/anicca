@@ -58,11 +58,11 @@ class SanghaGiftLinks(unittest.TestCase):
         self.assertIn("return nil\n    }", GIFT)
 
     def test_pending_join_clears_and_expires(self):
-        self.assertIn('static let pendingKey = "v13.sanghaGift.pending"', GIFT)
-        self.assertIn('static let pendingAtKey = "v13.sanghaGift.pendingAt"', GIFT)
+        self.assertIn('static let pendingJoinCode = "v13.sanghaGift.pending"', GIFT)
+        self.assertIn('static let pendingJoinAt = "v13.sanghaGift.pendingAt"', GIFT)
         self.assertIn('static let pendingLifetime: TimeInterval = 14 * 24 * 60 * 60', GIFT)
         take = GIFT.split("static func takePendingJoin(")[1].split("\n    }", 1)[0]
-        self.assertLess(take.index("defaults.removeObject(forKey: pendingKey)"), take.index("guard let code = normalize(stored)"))
+        self.assertLess(take.index("defaults.removeObject(forKey: pendingJoinCode)"), take.index("guard let code = normalize(stored)"))
         self.assertIn("age >= 0, age <= pendingLifetime", take)
 
     def test_deep_link_is_handled_before_the_legacy_scheme_guard(self):

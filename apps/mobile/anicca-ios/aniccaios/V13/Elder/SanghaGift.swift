@@ -10,8 +10,8 @@ struct SanghaGiftLink: Equatable {
 
 enum SanghaGift {
     static let codeKey = "v13.sanghaGift.code"
-    static let pendingKey = "v13.sanghaGift.pending"
-    static let pendingAtKey = "v13.sanghaGift.pendingAt"
+    static let pendingJoinCode = "v13.sanghaGift.pending"
+    static let pendingJoinAt = "v13.sanghaGift.pendingAt"
     static let pendingLifetime: TimeInterval = 14 * 24 * 60 * 60
     static let codeLength = 10
     static let minCodeLength = 6
@@ -101,16 +101,16 @@ enum SanghaGift {
     }
 
     static func rememberPending(_ link: SanghaGiftLink, defaults: UserDefaults = .standard, now: Date = Date()) {
-        defaults.set(link.code, forKey: pendingKey)
-        defaults.set(now.timeIntervalSince1970, forKey: pendingAtKey)
+        defaults.set(link.code, forKey: pendingJoinCode)
+        defaults.set(now.timeIntervalSince1970, forKey: pendingJoinAt)
     }
 
     /// 招待リンクから来た人が最初の一分を終えたら、1回だけ joined を数える。期限切れ・壊れた値は消すだけ。
     static func takePendingJoin(defaults: UserDefaults = .standard, now: Date = Date()) -> String? {
-        guard let stored = defaults.string(forKey: pendingKey),
-              let opened = defaults.object(forKey: pendingAtKey) as? Double else { return nil }
-        defaults.removeObject(forKey: pendingKey)
-        defaults.removeObject(forKey: pendingAtKey)
+        guard let stored = defaults.string(forKey: pendingJoinCode),
+              let opened = defaults.object(forKey: pendingJoinAt) as? Double else { return nil }
+        defaults.removeObject(forKey: pendingJoinCode)
+        defaults.removeObject(forKey: pendingJoinAt)
         guard let code = normalize(stored) else { return nil }
         let age = now.timeIntervalSince1970 - opened
         guard age >= 0, age <= pendingLifetime else { return nil }
