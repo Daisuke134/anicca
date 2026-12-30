@@ -64,10 +64,8 @@ struct ElderRoomView: View {
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active { arrive(phase) }
-            if phase == .background {
-                openedFromReminder = false
-                if !speaksOn { ElderVoice.shared.hush() }
-            }
+            if phase == .background { openedFromReminder = false }
+            if phase == .background, !speaksOn { ElderVoice.shared.hush() }
         }
         .onChange(of: account.chatGeneration) { _ in
             deferredWord = nil
