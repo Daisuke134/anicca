@@ -23,6 +23,7 @@ test('Thankful exposes optional purchases and useful FAQs without invented tiers
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 test('Thankful preserves canonical identity, registry icon and real destinations',()=>{
+ assert.equal(page.generateMetadata().itunes?.appId,'6759514159');
  assert.equal(page.generateMetadata().alternates.canonical,'https://aniccaai.com/thankful');
  assert.equal(page.generateMetadata().openGraph.images[0].url, 'https://aniccaai.com/assets/manager-site/apps/6759514159.png');
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
