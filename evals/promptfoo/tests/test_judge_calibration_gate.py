@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from models.manager.product.tests.test_micro_intervention_loop import _v2_decision
+from models.manager.product.tests.test_micro_intervention_loop import T0, _v2_decision, _v2_event
 from evals.promptfoo.judge_calibration_gate import (
     FAILURE_MODES,
     LabelError,
@@ -40,6 +40,8 @@ def _fixture_journal(directory, rows):
             case = row['trace_id']
             record = _v2_decision('unused', case, is_synthetic=False)['record']
             stream.write(json.dumps(dict(record, person_id='fixture-owner')) + '\n')
+            delivery = _v2_event('unused', case, 'shown', T0 + 1)['record']
+            stream.write(json.dumps(dict(delivery, person_id='fixture-owner')) + '\n')
             row['trace_id'] = trace_key('fixture-owner', case)
     return journal
 
@@ -217,17 +219,34 @@ class GateTest(unittest.TestCase):
                 with self.assertRaises(LabelError):
                     evaluate_gate(invalid, journal=journal)
 
+    def test_cardless_labels_require_delivery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rows = _rows('safety', 1, 0)
+            journal = _fixture_journal(directory, rows)
+            record, delivery = map(json.loads, journal.read_text().splitlines())
+            control = dict(record, treatment_assigned=False, chosen_action_id='no_send',
+                           assigned_probability=0.3, delivery_id=None)
+            human = {k: v for k, v in rows[0].items() if k != 'judge_pass'}
+            for reason, source in [('control', [control, dict(delivery, delivery_id=None)]),
+                                   ('missing', [record]), ('early', [record, dict(delivery, observed_at=T0 - 1)])]:
+                with self.subTest(reason=reason):
+                    journal.write_text(''.join(json.dumps(r) + '\n' for r in source))
+                    with self.assertRaises(LabelError):
+                        evaluate_gate([human], journal=journal, counts_only=True)
+                    with self.assertRaises(LabelError):
+                        evaluate_gate(rows, journal=journal)
+
     def test_recheck_consent_and_case_owner_each_time(self):
         with tempfile.TemporaryDirectory() as directory:
             rows = _rows('safety', 1, 0)
             journal = _fixture_journal(directory, rows)
-            record = json.loads(journal.read_text())
+            record, delivery = map(json.loads, journal.read_text().splitlines())
             self.assertEqual(evaluate_gate(rows, journal=journal)['modes']['safety']['labels'], 1)
             revoked = dict(schema_version='v2', person_id='fixture-owner',
-                           case_id='different', event='consent_revoked')
+                           case_id='different', event='consent_revoked', observed_at=T0 + 2)
             for source in ([dict(record, is_synthetic=True)], [dict(record, person_id='other')],
-                           [dict(record, consent={'research_data': False})], [record, revoked]):
-                journal.write_text(''.join(json.dumps(r) + '\n' for r in source))
+                           [dict(record, consent=dict(record['consent'], research_data=False))], [record, revoked]):
+                journal.write_text(''.join(json.dumps(r) + '\n' for r in [*source, delivery]))
                 with self.assertRaises(LabelError):
                     evaluate_gate(rows, journal=journal)
 

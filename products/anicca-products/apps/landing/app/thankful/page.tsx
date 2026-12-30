@@ -12,8 +12,10 @@ function thankfulApp() {
   return app;
 }
 export function generateMetadata() {
+  const app = thankfulApp();
   return { title: TITLE, description: DESCRIPTION, alternates: { canonical: CANONICAL, types: { 'application/rss+xml': 'https://aniccaai.com/feed.xml' } },
-    openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, images: [{ url: new URL(thankfulApp().icon, CANONICAL).href, alt: 'Thankful app icon' }] } };
+    itunes: { appId: app.id },
+    openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, images: [{ url: new URL(app.icon, CANONICAL).href, alt: 'Thankful app icon' }] } };
 }
 const EXAMPLES = [
   { title: 'A person', text: 'My friend checked in after a long day.' },

@@ -291,6 +291,22 @@ class StrictCliTest(unittest.TestCase):
             self.assertIn(f"upstream_license_incompatible:{name}:other:UNKNOWN", self.cli()["blockers"])
             component["upstream"] = valid
 
+    def test_m4_weight_sources_must_match_reviewed_mof_even_before_delivery(self):
+        self.file("model_parameters_final").unlink()
+        component = self.components["model_parameters_final"]
+        sources = component["upstream"]
+        error = "upstream_mismatch:model_parameters_final"
+        component["upstream"] = sources[::-1]
+        self.assertNotIn(error, self.cli()["blockers"])
+        for altered in (
+            [dict(sources[0], source=sources[0]["source"] + "-mid"), *sources[1:]],
+            [sources[0], dict(sources[1], license="MIT"), *sources[2:]],
+            sources[1:], [*sources, sources[0]], [*sources[:-1], sources[0]],
+        ):
+            with self.subTest(upstream=altered):
+                component["upstream"] = altered
+                self.assertIn(error, self.cli()["blockers"])
+
     def test_license_checks_survive_missing_artifacts(self):
         self.file("model_parameters_final").unlink()
         self.components["model_parameters_final"]["upstream"][0]["license"] = "UNKNOWN"

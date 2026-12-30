@@ -39,7 +39,21 @@ footer a{color:#51565d}
 a:focus-visible,summary:focus-visible,.shots:focus-visible{outline:3px solid var(--color-text-accent);outline-offset:4px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.shots{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--spacing-5);padding-bottom:var(--spacing-3)}.shots img{flex:0 0 auto;width:59%;scroll-snap-align:start}h1{word-break:auto-phrase;text-wrap:balance}h2{word-break:auto-phrase;text-wrap:balance}nav a:not(.lang){display:none}}
-main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</style></head><body>
+main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}
+/* 2026-12-30 design upgrade, founder-supplied 11 sites read live:
+   godly.website/landdding.com/theinternetdesigns.com visual-first gallery,
+   motionin.design edge-bleeding scatter, shotreel.app real-product
+   showcase + free first, cta.gallery one dominant CTA,
+   modulify.ai/wedoflow.com/wonderlist.design proof pill + one CTA. */
+.kicker{display:inline-block;background:var(--color-neutral);border-radius:var(--radius-full);padding:var(--spacing-1-5) var(--spacing-4)}
+.store{transition:transform .15s ease}
+.store:hover{transform:translateY(-1px)}
+.shots img{transition:transform .25s ease}
+.shots img:nth-child(odd){transform:rotate(-1.6deg) translateY(var(--spacing-2))}
+.shots img:nth-child(even){transform:rotate(1.6deg)}
+.shots img:hover{transform:rotate(0deg) translateY(calc(-1 * var(--spacing-1-5)))}
+.shots-cap{color:var(--color-text-secondary);font-size:var(--text-heading-5-size);margin:var(--spacing-5) auto 0;max-width:34em}
+</style></head><body>
 <header><a href="/en" class="brand"><img src="/home/mascot.png" alt="">Anicca</a>
 <nav><a href="#app">App</a><a href="#buddhism">Buddhism</a><a href="#faq">FAQ</a><a href="/blog">Articles</a><a class="lang" lang="ja" href="/ja">日本語</a></nav></header>
 <main>
@@ -47,9 +61,10 @@ main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</s
 <p class="kicker">A Buddhist app for hard days</p>
 <h1>Learn to let go, one teaching a day.</h1>
 <p class="lead">Open Anicca and Anicca — our cute mascot, in a sweet girl's voice — speaks first. She hands you one small practice, and that is all.</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone →</a>
-<p class="sub">Free to download · iOS 16.6 or later · 6 languages · ★4.53 (49 ratings on the Japanese App Store)</p>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Get Anicca free on iPhone →</a>
+<p class="sub">Free to download · No card needed · iOS 16.6 or later · 6 languages · ★4.53 (49 ratings on the Japanese App Store)</p>
 <div class="shots" tabindex="0" role="region" aria-label="Anicca app screenshots"><img src="/home/app-1130-en-1.webp" width="520" height="1127" alt="Morning talk: Anicca tells the story of the broken glass"><img src="/home/app-1130-en-2.webp" width="520" height="1127" alt="The bell: a notification asks why you opened your phone"><img src="/home/app-1130-en-3.webp" width="520" height="1127" alt="Sitting by the river with Anicca"></div>
+<p class="shots-cap">Real screens from the app — no mockups. For dukkha and clinging on hard days: notice impermanence (anicca), soften the grip, act with compassion.</p>
 </section>
 <section id="app" class="wrap"><p class="kicker">Your day with Anicca</p><h2>Anicca gives you one thing at a time.</h2>
 <div class="grid">
@@ -78,8 +93,8 @@ main section.wrap,main section.narrow{padding-top:calc(2 * var(--spacing-7))}</s
 <details><summary>Does it replace therapy or medical care?</summary><p>No. If things stay hard, please talk to a doctor or a helpline.</p></details>
 </section>
 <section class="final"><h2>Today’s drop is waiting.</h2><p class="lead">Start with one minute.</p>
-<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Try Anicca on iPhone →</a>
-<p class="sub">Free to download · iOS 16.6 or later · 6 languages</p></section>
+<a class="store" href="https://apps.apple.com/app/id6755129214?ct=home_en&amp;pt=93486075&amp;mt=8">Get Anicca free on iPhone →</a>
+<p class="sub">Free to download · No card needed · iOS 16.6 or later · 6 languages</p></section>
 </main>
 <footer><span>© 2026 Anicca · End suffering.</span><a href="/buddhism/">Buddhism</a><a href="/letting-go-of-clinging/">Letting go of clinging</a><a href="/about">Founder</a><a href="/blog">Articles</a><a href="/open/">Open dashboard</a><a href="/privacy/en">Privacy</a><a href="/terms/en">Terms</a><a class="lang" lang="ja" href="/ja">日本語</a>
 <a href="/products/">Products</a><a href="https://whop.com/anicca-ac43/ai-monk-database-free-sample/">Free AI monk data sample</a><a href="https://capafy.ai/agent/7095835081">Free Clip Map on Capafy</a><a href="/the-art-of-ai-monks">The Art of AI Monks book — $9.99</a><a href="https://whop.com/checkout/plan_HHeYgZIoZLVWj/">AI Monk Database bundle — $29</a>

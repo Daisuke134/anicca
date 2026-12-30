@@ -68,6 +68,15 @@ twin or other routes. This only authenticates the caller. The private service
 still validates consent, records and withdrawal. Run the focused chat and voice
 tests before rollout. Removing the reference disables this member path.
 
+For a withdrawal-only rollout with the ordinary member record reference
+unset, use the independent ANICCA_WITHDRAWAL_MEMBER_JWT_SECRET reference
+to the API member signing key. Only an account-scoped v2 consent_revoked
+event in the exact iOS format may use it. Reject mixed payloads, missing
+or repeated account markers and expired credentials. The normal record
+reference takes precedence when configured. No other member write derives
+authority from this setting. The existing guest route remains independent.
+Removing this reference disables the withdrawal-only path.
+
 The signed-in record scope covers only `v2` decisions and observations (including
 withdrawals) and `voice-report-v1` reports. These formats require the product
 service to verify research consent, a linked decision or a withdrawal as

@@ -3,7 +3,17 @@
 The roadmap requires consented real traces. A human label describes the
 annotator, not the origin of the trace. An opaque string alone provides
 no provenance. For nonempty inputs, check every label at scoring time
-against the same current private v2 journal export as R-10. Rely on that
+against the same current private v2 journal export as R-10. Use its strict
+record validation (require_decisions=True) before displaying review material,
+counting labels or scoring. Reject malformed consent and assignment fields
+even when a matching delivery event exists. A sender receipt alone cannot
+supply a v2 decision or permission to review text. Every label, including
+independent and joined files without cards, requires a treated decision
+with a linked in-window delivery event. Reject controls, missing delivery
+and pre-decision events before counting or scoring. The participant's
+device reports the event. It does not independently verify exposure or
+authorize text review. For independent files the custodian must verify
+current separate permission before use. Rely on that
 export for research consent, person-wide withdrawal, availability, conflict
 handling and explicit exclusion of synthetic cases. Reject the entire batch
 if a key is unmatched, including after withdrawal. No fallback to other
@@ -71,7 +81,11 @@ A file cannot attest those facts. Do not copy journal rows into CARDS.
 
 Each card has exactly trace_id (from trace_key), failure_mode, labeler_id
 (opaque reviewer code), context, response, rubric, review_allowed (true)
-and expires_at (Unix seconds). One assignment per trace and mode. Omit
+and expires_at (Unix seconds). One assignment per trace and mode.
+Use one fixed rubric text per failure mode across all traces and reviewers
+in CARDS. If multiple languages are needed, use the same approved multilingual
+rubric for that mode. Reject mixed criteria before display, counting or
+scoring. Other modes can have different criteria. Omit
 identities, model hints, splits, outcomes and scores. Keep files outside
 the repository. Never send them to reviewers. Use an unrecorded supervised
 terminal without shell or file access for the reviewer.

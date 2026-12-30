@@ -257,6 +257,37 @@ it.each(['/api/manager', '/manager'])('never replays a record after a lost respo
   expect(service).toHaveBeenCalledTimes(1);
 });
 
+it.each(['/api/manager', '/manager'])('allows only owner-scoped revocation with the withdrawal-only reference at %s', async prefix => {
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', '');
+  vi.stubEnv('ANICCA_WITHDRAWAL_MEMBER_JWT_SECRET', 'withdraw-fixture');
+  const path = prefix + '/decision-records';
+  const marker = 'X-Anicca-Record-Scope';
+  const scope = 'account-v2';
+  const submit = (record, overrides = {}) => request(createMinimalRelay()).post(path)
+    .set('Authorization', 'Bearer ' + signJwtHs256({ ...claims, ...overrides }, 'withdraw-fixture'))
+    .send({ record_id: 'a'.repeat(64), record });
+  const withdrawal = {
+    schema_version: 'v2', event: 'consent_revoked', case_id: 'account-withdrawal', observed_at: 1765300400,
+  };
+  const perCase = { ...withdrawal, case_id: 'chat-abc', delivery_id: 'chat-abc' };
+  await submit(withdrawal).expect(401);
+  await submit(withdrawal).set(marker, [scope, scope]).expect(401);
+  await submit(withdrawal, { exp: 1 }).set(marker, scope).expect(401);
+  for (const other of [
+    { schema_version: 'v2', surface: 'chat' }, { ...perCase, event: 'shown' },
+    { ...perCase, delivery_id: 'other' }, { ...withdrawal, surface: 'chat' },
+    { ...withdrawal, schema_version: 'voice-report-v1' },
+  ]) await submit(other).set(marker, scope).expect(401);
+  expect(service).not.toHaveBeenCalled();
+  service.mockImplementation(async () => Response.json({ accepted: true }));
+  await submit(withdrawal).set(marker, scope).expect(200);
+  await submit(perCase).set(marker, scope).expect(200);
+  expect(service).toHaveBeenCalledTimes(2);
+  expect(service.mock.calls[0][1].headers['X-Manager-Subject']).toBe(claims.sub);
+  vi.stubEnv('ANICCA_RECORD_MEMBER_JWT_SECRET', 'other-fixture');
+  await submit(withdrawal).set(marker, scope).expect(401);
+});
+
 it.each(['/api/manager', '/manager'])('scopes member records and withdrawals at %s', async prefix => {
   vi.stubEnv('PROXY_AUTH_JWT_SECRET', '');
   vi.stubEnv('ANICCA_CHAT_MEMBER_JWT_SECRET', 'member-fixture');

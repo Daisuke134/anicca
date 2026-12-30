@@ -146,21 +146,23 @@ jobs:
           REC_PID=$!
           sleep 2
 
-          # Light mode capture via Maestro (skips onboarding/paywall and asserts Verse 5 & 277)
-          xcrun simctl ui "$SIM_UDID" appearance light
-          maestro --device "$SIM_UDID" test maestro/screenshots/01-real-verses-capture.yaml \
-            --debug-output artifacts/maestro-light
-          SHOT1=$(find . artifacts/maestro-light -maxdepth 4 -name "01-light-raw.png" 2>/dev/null | head -1 || true)
-          if [ -n "$SHOT1" ]; then
-            cp -f "$SHOT1" artifacts/raw/01-light-raw.png
-          else
-            xcrun simctl io "$SIM_UDID" screenshot artifacts/raw/01-light-raw.png
-          fi
+          for lang in en ja; do
+            raw=artifacts/raw
+            if [ "$lang" = ja ]; then raw=artifacts/raw/ja; fi
+            mkdir -p "$raw"
+            output="$RUNNER_TEMP/dhamma-$lang"
+            xcrun simctl ui "$SIM_UDID" appearance light
+            maestro --device "$SIM_UDID" test --test-output-dir "$output" -e APP_LANG="$lang" \
+              maestro/screenshots/01-real-verses-capture.yaml
 
-          # Switch simulator to Dark Mode while already on Verse 277 and capture Shot #3
-          xcrun simctl ui "$SIM_UDID" appearance dark
-          sleep 3
-          xcrun simctl io "$SIM_UDID" screenshot artifacts/raw/03-dark-raw.png
+            # Maestro captures Verse 5 before swiping. The simulator now shows Verse 277.
+            shot=$(find "$output" -type f -name "01-light-raw.png" -print -quit)
+            test -s "$shot"
+            cp "$shot" "$raw/01-light-raw.png"
+            xcrun simctl ui "$SIM_UDID" appearance dark
+            sleep 3
+            xcrun simctl io "$SIM_UDID" screenshot "$raw/03-dark-raw.png"
+          done
 
           kill -INT "$REC_PID" || true
           wait "$REC_PID" || true

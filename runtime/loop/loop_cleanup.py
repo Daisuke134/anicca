@@ -8,6 +8,7 @@ import errno
 import hashlib
 import os
 import re
+import select
 import shutil
 import stat
 import subprocess
@@ -285,6 +286,48 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
             raise subprocess.TimeoutExpired(args, 0)
         return subprocess.run(["git", "-C", str(source_repo), *args], check=True,
                               capture_output=True, timeout=min(3, remaining)).stdout
+    # One request at a time, still after opening the leaf. Never send a path
+    # through the newline-delimited protocol or cache an earlier answer.
+    checker = None
+    resources = ExitStack()
+
+    def require_live_checker(end):
+        if checker.poll() is not None:
+            raise ValueError("release blob checker exited")
+        if time.monotonic() >= end:
+            raise subprocess.TimeoutExpired("git cat-file", 0)
+
+    def check_blob(oid, size):
+        nonlocal checker
+        if not re.fullmatch(r"[0-9a-f]{40}", oid):
+            raise ValueError("invalid blob id")
+        end = min(deadline, time.monotonic() + 3)
+        if time.monotonic() >= end:
+            raise subprocess.TimeoutExpired("git cat-file", 0)
+        try:
+            if checker is None:
+                checker = resources.enter_context(subprocess.Popen(
+                    ["git", "-C", str(source_repo), "cat-file", "--batch-check"],
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0))
+                resources.callback(checker.kill)
+            query = (oid + "\n").encode("ascii")
+            if checker.stdin.write(query) != len(query):
+                raise ValueError("incomplete blob query")
+            expected = f"{oid} blob {size}\n".encode("ascii")
+            reply = b""
+            while reply != expected:
+                remaining = end - time.monotonic()
+                if remaining <= 0 or not select.select([checker.stdout], [], [], remaining)[0]:
+                    raise subprocess.TimeoutExpired("git cat-file", 3)
+                chunk = checker.stdout.read(len(expected) + 1)
+                require_live_checker(end)
+                reply += chunk
+                if not chunk or not expected.startswith(reply):
+                    raise ValueError("unverified release blob")
+        except OSError as exc:
+            # A failed checker is not a missing leaf. Abort this entire pass.
+            raise subprocess.SubprocessError("blob checker failed") from exc
+
     def identity(info):
         return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
     try:
@@ -360,7 +403,7 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
                         continue
                     if info.st_blocks * 512 > max_bytes - result["reclaimed_bytes"]:
                         continue
-                    git("cat-file", "-e", oid + "^{blob}")
+                    check_blob(oid, size)
                     digest = hashlib.sha1(f"blob {size}\0".encode())
                     while chunk := os.read(leaf_fd, 512 * 1024):
                         if time.monotonic() >= deadline:
@@ -381,7 +424,9 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
                             return result
                         if release_is_reclaimed(path):
                             return result
+                        require_live_checker(deadline)
                         os.fchmod(root_fd, root_mode | stat.S_IWUSR)
+                        require_live_checker(deadline)
                         os.rename(descriptor, "RECLAIMED-RELEASE.json", src_dir_fd=root_fd, dst_dir_fd=root_fd)
                         os.fsync(root_fd)
                         descriptor = "RECLAIMED-RELEASE.json"
@@ -397,6 +442,7 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
                                 return result
                         if identity(os.stat(parts[-1], dir_fd=parent_fd, follow_symlinks=False)) != identity(info):
                             continue
+                        require_live_checker(deadline)
                         os.unlink(parts[-1], dir_fd=parent_fd)
                         result["removed_files"] += 1
                         result["removed_source_bytes"] += size
@@ -412,10 +458,13 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
     except (OSError, ValueError, subprocess.SubprocessError):
         result["errors"] += 1
     finally:
-        if root_fd is not None:
-            if root_mode is not None:
-                os.fchmod(root_fd, root_mode)
-            os.close(root_fd)
+        try:
+            if root_fd is not None:
+                if root_mode is not None:
+                    os.fchmod(root_fd, root_mode)
+                os.close(root_fd)
+        finally:
+            resources.close()
     return result
 
 

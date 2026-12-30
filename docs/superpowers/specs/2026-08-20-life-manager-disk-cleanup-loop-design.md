@@ -88,6 +88,10 @@ Exact file/line/unified-diff/run/readback SSOT →
 | P6 Capacity firewall | 3-10、A-33〜A-40 | `skills/self/disk-cleanup/disk_cleanup.py`、producer admission/heartbeat | cleanupより速い同時write、unknown growth、各loopの無制限allocation | 全managed producerにclaim/quota/heartbeat。global loop stopは0。pressure時もrotate/compact/stream/checkpointで有用な仕事を継続し、projected free 11 GiB未満の新規無制限write 0 |
 | P7 Forever verification | 3-10、A-41〜A-44 | production receipts/Telegram | 「1回空けただけ」の未検証状態 | 24時間free≥11 GiB、ENOSPC/protected deletion/cleanup起因failure 0。続く7日間state-write failure/oversubscription 0、final receipt/message ID |
 
+#### P3 回収元の検証
+
+`reclaim_release_source` は開いたファイルごとに、その時点で Git のオブジェクトID、型（blob）、サイズを照合する。一度の処理中は一つの `git cat-file --batch-check` に完全なIDだけを1行ずつ渡し、ファイル名は従来のNUL区切りで扱う。結果の先読みや再利用はしない。異常応答・終了・期限切れではそのファイルを保持して処理を打ち切る。従来の15秒の総予算、照合ごとの3秒以内、内容ハッシュ・所有者・参照・同一ファイルの再検証は維持する。最終応答の受信後にも照合期限を確認する。参照を再確認した後、記述子の変更直前と各ファイルの削除直前に Git 子プロセスの生存と総期限を再確認する。中止時は対象ファイルを残し、既に退役した記述子は復活させない。
+
 #### P7完了後の定常状態
 
 1. 不要物の定義は「所有者不在、active/open/dirty/unpushedではない、復元可能または重複、retention期限切れ」である。この条件の未回収物は0である。

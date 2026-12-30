@@ -8,7 +8,8 @@ import * as Notifications from 'expo-notifications';
 import * as Localization from 'expo-localization';
 import Colors from '@/constants/colors';
 import { useApp } from '@/providers/AppProvider';
-import { getDailyVerse, getLocalizedVerse, stayPresentMessages, stayPresentMessagesJa } from '@/data/verses';
+import { savedVerses } from '@/utils/bookmarks';
+import { getLocalizedChapter, getLocalizedSource, getDailyVerse, getLocalizedVerse, stayPresentMessages, stayPresentMessagesJa } from '@/data/verses';
 import { t } from '@/utils/i18n';
 import { isFrequencyLocked } from '@/utils/paywallUtils';
 import { trackNotificationPermissionResult, trackScreenViewed } from '@/utils/analytics';
@@ -21,6 +22,9 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { settings, updateSettings, isPremium } = useApp();
   const colors = settings.darkMode ? Colors.dark : Colors.light;
+
+  const bookmarks = savedVerses(settings.bookmarkedVerses ?? [], isPremium);
+  const locale = Localization.getLocales()[0]?.languageTag ?? 'en';
 
   const handleFrequencyChange = (frequency: 3 | 5 | 7 | 10) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -240,6 +244,20 @@ export default function SettingsScreen() {
           </TouchableOpacity>
         </View>
 
+        {bookmarks.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>{t('paywall.feature.bookmark.title')}</Text>
+            {bookmarks.map(verse => (
+              <View key={verse.id} style={[styles.settingCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                <Text style={[styles.settingLabel, { color: colors.text }]}>{getLocalizedVerse(verse, locale)}</Text>
+                <Text style={[styles.notificationHint, { color: colors.textSecondary }]}>
+                  {getLocalizedSource(verse.source, locale)} · {getLocalizedChapter(verse.chapter, verse.verseNumber, locale)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+
         {__DEV__ && (
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>DEVELOPER</Text>
@@ -250,7 +268,6 @@ export default function SettingsScreen() {
               onPress={async () => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 const verse = getDailyVerse(isPremium);
-                const locale = Localization.getLocales()[0]?.languageTag ?? 'en';
                 const localizedText = getLocalizedVerse(verse, locale);
                 const body = localizedText.length > 100
                   ? localizedText.substring(0, 100) + '...'
