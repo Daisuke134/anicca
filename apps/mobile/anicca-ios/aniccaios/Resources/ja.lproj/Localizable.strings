@@ -30,7 +30,6 @@
 "onboarding_welcome_subtitle_line2" = "";
 "onboarding_welcome_cta" = "はじめる";
 "onboarding_welcome_poyo_intro" = "ぽよです。ぽよも眠いし、サボります。一緒にダラけます。でも、1つだけやります。";
-"onboarding_welcome_social_proof" = "⭐ 4.9 · 10,000人以上が内なる安らぎを実感";
 "onboarding_welcome_restore_description" = "以前使っていた方はこちら";
 
 "onboarding_account_title" = "進捗を保存";
@@ -433,14 +432,6 @@
 "onboarding_stress_title" = "今のストレスレベルは？";
 "stress_label_calm" = "穏やか";
 "stress_label_overwhelmed" = "限界";
-"onboarding_social_title" = "あなたは一人じゃない。";
-"onboarding_social_rating" = "4.9 · 12,400人以上があなたと同じ";
-"social_name_1" = "タクヤ, 28歳";
-"social_tag_1" = "夜更かしスクローラー";
-"social_text_1" = "深夜3時までスクロールしてた。アニッチャがスマホに手を伸ばす瞬間にナッジしてくれた。2週間で眠れるようになった。";
-"social_name_2" = "ミカ, 34歳";
-"social_tag_2" = "考えすぎる人";
-"social_text_2" = "音声セッションは本当に分かってくれる人と話してる感覚。セラピーだけでは解消できなかった不安が楽になった。";
 "onboarding_nudge_title" = "いつ言葉を届けましょうか？";
 "onboarding_nudge_subtitle" = "1つ以上選んでください";
 "nudge_morning" = "朝 (9時)";
