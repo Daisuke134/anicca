@@ -2,11 +2,30 @@
 import json
 import runpy
 import sqlite3
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 
 class ElderSceneQueue(unittest.TestCase):
+    def test_only_the_walk_copy_is_redirected(self):
+        root = Path(__file__).parents[2]
+        script = (root / "scripts/capture-offline-screens.sh").read_text()
+        self.assertIn('-project "$work/source/aniccaios.xcodeproj"', script)
+        setup = script.split("# Offline SDK setup", 1)[1].split("test_args=", 1)[0]
+        with tempfile.TemporaryDirectory() as work:
+            swift = Path("aniccaios/Services/AnalyticsManager.swift")
+            original = (root / swift).read_text()
+            local = Path(work) / "app"
+            (local / swift).parent.mkdir(parents=True)
+            (local / swift).write_text(original)
+            result = subprocess.run(["bash", "-eu", "-c", 'work="$1"\n' + setup, "test", work], cwd=local)
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual((local / swift).read_text(), original)
+            copied = (Path(work) / "source" / swift).read_text()
+            self.assertIn('flushInterval: 0, serverURL: "http://127.0.0.1:9"', copied)
+
     def test_sdk_queue_requires_the_complete_ordered_first_minute(self):
         check = runpy.run_path(str(Path(__file__).parents[1] / "check-offline-screens-scenes.py"))
         scenes = list(check["EXPECTED"])

@@ -13,7 +13,21 @@ git rev-parse HEAD > "$out/source.txt"
 runtime=$(xcrun simctl list runtimes available --json | python3 -c '
 import json, sys
 print([x["identifier"] for x in json.load(sys.stdin)["runtimes"] if x["name"].startswith("iOS")][-1])')
-test_args=(-project aniccaios.xcodeproj -scheme aniccaios -testPlan OnboardingTap
+# Offline SDK setup
+# Only the temporary build uses loopback, including on an explicit flush.
+cp -R . "$work/source"
+python3 - "$work/source/aniccaios/Services/AnalyticsManager.swift" <<'PYTHON'
+from pathlib import Path
+import sys
+
+source = Path(sys.argv[1])
+code = source.read_text()
+call = "Mixpanel.initialize(token: token, trackAutomaticEvents: false)"
+if code.count(call) != 1 or code.count("Mixpanel.initialize(") != 1:
+    sys.exit("Cannot isolate the offline SDK")
+source.write_text(code.replace(call, call[:-1] + ', flushInterval: 0, serverURL: "http://127.0.0.1:9")'))
+PYTHON
+test_args=(-project "$work/source/aniccaios.xcodeproj" -scheme aniccaios -testPlan OnboardingTap
            -configuration Release -derivedDataPath "$work/build"
            -only-testing:aniccaiosUITests/OfflineScreensTests/testScreens
            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO

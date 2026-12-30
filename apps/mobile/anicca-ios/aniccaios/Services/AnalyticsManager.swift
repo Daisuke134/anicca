@@ -176,13 +176,7 @@ final class AnalyticsManager {
     func configure() {
         let token = AppConfig.mixpanelToken
         // trackAutomaticEvents: false (公式推奨 - クライアントサイドの自動イベントは信頼性が低い)
-        #if ELDER_SCENES && targetEnvironment(simulator)
-        // Keep the walk's events in the SDK queue. Even an explicit flush stays on loopback.
-        Mixpanel.initialize(token: token, trackAutomaticEvents: false, flushInterval: 0,
-                            serverURL: "http://127.0.0.1:9")
-        #else
         Mixpanel.initialize(token: token, trackAutomaticEvents: false)
-        #endif
         
         // イベントpayloadを端末ログへ出力しない。
         Mixpanel.mainInstance().loggingEnabled = false
