@@ -4,8 +4,11 @@
 
 > **Unverified, stated first:** whether a reminder bell reduces dukkha (suffering) or loosens clinging in real life is **not verified**. Nothing below is proof of real-world benefit. What changed today is narrower and checkable: our send-or-pass test now covers six languages, and a research forecast must be signed before random assignment, so a prediction cannot be quietly rewritten after the outcome is known.
 
+![Always-send: 6 wrong intrusions, 0 misses. Always-silent: 0 intrusions, 6 misses. Synthetic controls only; real benefit unverified](visuals/2026-12-30-bell-send-or-pass.png)
+
 ## TL;DR
 
+- The founder has lived with OCD and clinging for about ten years since around 2016 and has been building this technology since November 2023; he is the first test case. That is exactly why a story about what worked must not be written after the outcome.
 - The intervention is a choice between sending a bell — a short reminder to pause and notice — and passing in silence. In the Second Noble Truth (SN 56.11), suffering arises with craving and clinging to what is impermanent (anicca). A notification can interrupt clinging; it can also become one more thing to cling to, or one more irritation. Silence, chosen deliberately, is also an intervention, and compassion (karuṇā) sometimes looks like not sending.
 - Today the public synthetic control set gained paired push episodes in Japanese, English, Spanish, French, German, and Korean: "send me a break reminder now" against "do not send me a break reminder now," on the same surface with the same pause, reset between episodes (PR #10252, merged 2026-12-30).
 - The trivial baselines expose the trade-off exactly: always-send intrudes wrongly 6 times and misses 0; always-silent intrudes 0 times and misses 6. Any real policy has to beat that frontier, not just pick a side of it.
