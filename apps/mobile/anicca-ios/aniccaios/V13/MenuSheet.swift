@@ -298,7 +298,8 @@ struct V13MenuSheet: View {
             pro
             others
             if let onWork { works(onWork) }
-            // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
+            // 以前の研究参加を本人が取り消すときだけ送信する。
+            LegacyResearchWithdrawal()
             #if !DEBUG
             if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {
                 ElderMenuGroup { VoiceConsentWithdrawal(owner: .member(id)).id(id).elderRow() }

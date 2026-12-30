@@ -1,9 +1,16 @@
 # Intervention delivery measurement
 
-Two pipelines exist. The **V13 research record** (below, first) is the one the
-current V13 app uses to send real, consented intervention data to Manager. The
-**MG-06 Mixpanel** section describes the older pre-V13 screens (feed, quote
-cards, APNs nudges) and is kept because those screens still ship.
+The shipping Elder Room accepts legacy research withdrawals only. Never
+enrol anyone, issue new research permissions, or send ordinary research
+records from an earlier queue. Preserve that queue until the person makes
+a choice. The menu offers a separate, confirmed account-wide withdrawal
+for a signed-in member, including participation on another device. A guest
+with a local enrolment can withdraw for that device. Cancel on account
+changes. Keep a queued withdrawal pending until a matching receipt arrives.
+No settings change, automatic consent, or reuse of voice consent is allowed.
+
+The V13 research protocol below documents the earlier app and isolated
+tests. The MG-06 section describes the older pre-V13 screens.
 
 ## V13 chat delivery in Mixpanel
 
@@ -33,7 +40,7 @@ This event does not establish consent, reading or benefit.
 
 V13の表示と操作は、起動時にストアの判定を待つ既存の経路に含める。初回案内の比較には `flow_id=v13-onboarding` を使い、長老の部屋と他の経路を分ける。対象の版とビルドに絞り、`production` かつ `ran_test_build=false` のみ本番として数える。未判定、受信前、測定機能のない版をゼロ件と扱わない。
 
-## V13 research decision records (anicca#9758, Spec 1 v2)
+## Legacy V13 research decision records (anicca#9758, Spec 1 v2)
 
 Code: `aniccaios/V13/DecisionRecorder.swift`. Wire contract: Spec 1 v2
 (`docs/superpowers/specs/2026-12-10-micro-intervention-loop.md` §3), pinned on
@@ -67,7 +74,7 @@ does not establish which server model or policy selected the reply.
 
 Rules:
 
-- **Consent.** Sent only when the optional research-data switch is on (consent
+- **Legacy consent.** Sent only when the optional research-data switch is on (consent
   screen and menu, default off, per-account storage, version
   `research-v1-2026-12-11`). The app works fully with it off (App Review 5.1.2(i);
   Apple, "User Privacy and Data Use"). Turning it off sends `consent_revoked`
