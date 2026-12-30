@@ -248,7 +248,7 @@ final class AnalyticsManager {
              .onboardingCompleted, .onboardingPaywallArrived, .screenViewed, .screenExited,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
              .elderShareTapped, .elderSharePresented, .elderShareCompleted,
-             .elderScene, .elderWork, .elderLastCall, .elderLastCallDrawn,
+             .elderScene, .elderWork, .elderPractice, .elderLastCall, .elderLastCallDrawn,
              .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
              .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
             return true

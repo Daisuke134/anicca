@@ -1,5 +1,6 @@
 """Run the elder's real decisions (what to offer, how long to sit, when to stay quiet) on this machine."""
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -1522,10 +1523,149 @@ class ElderPathTests(unittest.TestCase):
                 if path.name == "OneTapBellView.swift":
                     self.assertEqual(call, '.aware, by: "self"')
                 else:
-                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: "self"', '.aware, by: opened == nil ? "self" : "bell"', "kind"), path.name)
+                    self.assertIn(call, ('.aware, by: "bell"', '.aware, by: "self"', '.aware, by: opened == nil ? "self" : "bell"', "kind, early: early"), path.name)
         record = (V13 / "Elder/ElderRecord.swift").read_text()
         body = record.split("static func practised(", 1)[1].split("\n    }", 1)[0]
         self.assertLess(body.index("$0.practise("), body.index("ReminderPlanner.scheduleNextDays()"))
+
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_practice_completion_and_launch(self):
+        # Run the view callbacks, day counter and launch queue with a fake clock and SDK.
+        elder = V13 / "Elder"
+        sit = (elder / "ElderPractices.swift").read_text()
+        work = (elder / "ElderWorks.swift").read_text()
+        record = (elder / "ElderRecord.swift").read_text()
+        path = (elder / "ElderPath.swift").read_text()
+        analytics = (V13 / "V13Analytics.swift").read_text()
+        manager = (V13.parent / "Services/AnalyticsManager.swift").read_text()
+
+        def between(source, left, right):
+            return source[source.index(left):source.index(right, source.index(left))]
+
+        track = between(manager, "func track(_ event:", "func trackScreenViewed(")
+        track = "\n".join(line for line in track.splitlines() if "logger.debug" not in line and "UserDefaults." not in line)
+        code = """
+import Foundation
+typealias MixpanelType = Any
+class Mixpanel {
+    static let sdk = Mixpanel()
+    static func mainInstance() -> Mixpanel { sdk }
+    var sent = [[String:Any]]()
+    func track(event: String, properties: [String:Any]) { sent.append(properties) }
+}
+""" + between(manager, "enum AnalyticsEvent:", "enum AnalyticsScreenID:") + """
+class AnalyticsManager {
+    static let shared = AnalyticsManager()
+    var launchEvents: [(AnalyticsEvent, [String:Any])]? = []
+    var context: [String:Any] = ["app_environment":"unknown", "ran_test_build":false]
+    func flush() { flushLaunchEvents() }
+""" + track + """
+}
+enum V13Analytics {
+    static let flow = "v13", elderVoice = "text_only"
+""" + between(analytics, "enum Practice:", "static func worked(") + """
+}
+class ElderRecord {
+    var spareSeconds = 0, historySpareSeconds: Int?, spareDay: String?, sitDays = 0, lastSitDay: String?
+""" + between(path, "mutating func addSit", "mutating func ring(").replace("mutating ", "") + """
+    var saved = 0
+    func sat(seconds: Int, finished: Bool) -> Int {
+        saved += seconds
+        return addSit(seconds: seconds, on: "today", finished: finished).history
+    }
+    static func endSitting(_ id: Int, seconds: Int) -> Date? { Date() }
+""" + between(record, "static func practised(", "let time = Calendar.current") + """
+    }
+}
+struct ElderVoice { static let shared = ElderVoice(); func bell() {} }
+class Session {
+    let record = ElderRecord()
+    enum Phase { case running, finished, done }
+    var phase = Phase.running, early = false, counted = false, practised = false
+    var open = false, elapsed = 60.0, sittingID = 1, walks = true
+    var sitting: Session { self }
+    var plan = (kind:"sit", more:false)
+    func stop() -> Int { phase = .finished; return Int(elapsed) }
+""" + between(sit, "private func halt()", "private var remaining").replace("private ", "") + between(sit, "private func count(", "\n}") + """
+    func disappear() {
+""" + sit.split(".onDisappear {", 1)[1].split("ElderVoice.shared.hush()", 1)[0] + """
+    }
+    func changed() {
+""" + sit.split(".onChange(of: sitting.phase) { phase in", 1)[1].split("\n        }", 1)[0] + """
+    }
+    func leaveWork() {
+""" + work.split(".onDisappear { ", 1)[1].split(" }\n", 1)[0] + """
+    }
+    func cancelledWork() {
+        let clock = Task {}
+""" + between(work, "let session = sittingID", "if listens {") + between(work, "guard !Task.isCancelled, sittingID", "\n    }") + """
+    }
+    func stopWork() {
+""" + work.split('"stophere")) { ', 1)[1].split(" }", 1)[0] + """
+    }
+""" + between(work, "private func finish(reachedEnd:", "let duration =").replace("private ", "") + """
+        let seconds = Int(elapsed), start = Date()
+        phase = .done
+""" + between(work, "let minutes = record.sat(", "// sat") + between(work, "if seconds >= 30 {", "if listens {") + """
+    }
+}
+let m = AnalyticsManager.shared, sdk = Mixpanel.sdk
+V13Analytics.practiced(.aware, by: "bell")
+let premature = sdk.sent.count
+m.context = ["app_environment":"sandbox", "ran_test_build":true]
+m.flush()
+m.flush()
+for kind in [V13Analytics.Practice.deed, .mirror, .sermon] { ElderRecord.practised(kind) }
+var days = [Int]()
+for action in ["leave", "finished", "open-leave", "open-stop", "stop",
+               "work-stop", "work-finished", "work-open-stop", "work-open-leave", "work-timeout", "work-cancel"] {
+    let s = Session()
+    s.open = action.contains("open")
+    if action == "open-stop" { s.elapsed = 30 }
+    switch action {
+    case "leave", "open-leave": s.disappear()
+    case "finished": s.phase = .finished; s.halt()
+    case "open-stop", "stop": s.halt()
+    case "work-stop", "work-open-stop": s.stopWork()
+    case "work-finished": s.finish(reachedEnd: true)
+    case "work-open-leave": s.leaveWork()
+    case "work-timeout": s.finish(quiet: true)
+    default:
+        await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            s.cancelledWork()
+        }.value
+        precondition(s.phase == .done)
+    }
+    if action.hasPrefix("work") { s.leaveWork() } else { s.changed(); s.disappear() }
+    precondition(s.record.saved == Int(s.elapsed), action)
+    days.append(s.record.sitDays)
+}
+let brief = Session()
+brief.open = true
+brief.elapsed = 29
+brief.halt()
+precondition(brief.record.saved == 29 && brief.record.sitDays == 0)
+print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days, sdk.sent]), encoding: .utf8)!)
+"""
+        run = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, env={**os.environ, "TZ": "Asia/Kathmandu"})
+        self.assertEqual(run.returncode, 0, run.stderr[-2000:])
+        premature, days, events = json.loads(run.stdout)
+        with self.subTest("completion days"):
+            self.assertEqual(days, [0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0])
+        with self.subTest("launch"):
+            self.assertEqual(premature, 0)
+            self.assertEqual(events[0]["app_environment"], "sandbox")
+            self.assertIs(events[0]["ran_test_build"], True)
+            self.assertEqual(events[0]["time"], events[0]["event_timestamp"])
+            self.assertEqual(events[0]["by"], "bell")
+        with self.subTest("local day"):
+            self.assertEqual([e.get("utc_offset_minutes") for e in events], [345] * 15)
+        with self.subTest("one event per session"):
+            self.assertEqual([e["practice"] for e in events], ["aware", "deed", "mirror", "sermon"] + ["sit"] * 5 + ["walk"] * 6)
+            self.assertTrue(all("early" not in e for e in events[:4]))
+            for event, completed in zip(events[4:], days):
+                self.assertIs(event.get("early"), not completed)
 
     def test_active_sitting_has_one_start_and_uses_the_same_owner(self):
         elder = V13 / "Elder"

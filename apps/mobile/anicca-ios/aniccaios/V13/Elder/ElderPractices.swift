@@ -94,16 +94,17 @@ struct ElderSitView: View {
             if phase == .finished, !early { count(Int(sitting.elapsed)) }
         }
         .onDisappear {
-            if sitting.phase == .running { count(sitting.stop()) }
+            if sitting.phase == .running { count(sitting.stop(), interrupted: true) }
             else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
         }
     }
 
     private func halt() {
+        guard sitting.phase != .finished else { return }
         // 「やめるまで」の人には、やめた時が終わり。
         early = !open || sitting.elapsed < 30
-        count(sitting.stop())
+        count(sitting.stop(), interrupted: early)
         ElderVoice.shared.bell()
     }
 
@@ -112,12 +113,12 @@ struct ElderSitView: View {
         return String(format: "%d:%02d", left / 60, left % 60)
     }
 
-    private func count(_ seconds: Int) {
+    private func count(_ seconds: Int, interrupted: Bool = false) {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
-        let minutes = record.sat(seconds: seconds, finished: !early || plan.more)
-        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start) }
+        let minutes = record.sat(seconds: seconds, finished: !interrupted)
+        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: interrupted) }
     }
 }
 

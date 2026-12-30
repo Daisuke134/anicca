@@ -167,7 +167,7 @@ struct ElderWorkView: View {
                     Text(ui(listens ? "tap" : "noticed")).frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch * 2)
                 }
                 .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-work-tap")
-                Button(ui(listens ? "stop" : "stophere")) { finish() }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-stop")
+                Button(ui(listens ? "stop" : "stophere")) { finish(reachedEnd: open) }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-stop")
             }
         }
     }
@@ -285,7 +285,11 @@ struct ElderWorkView: View {
                 try? await Task.sleep(nanoseconds: 250_000_000)
             }
         }
-        defer { clock.cancel() }
+        let session = sittingID
+        defer {
+            clock.cancel()
+            if Task.isCancelled, sittingID == session { finish(quiet: true) }
+        }
         if listens {
             let count = beats.count(total: total)
             for beat in 0..<count {
@@ -340,6 +344,7 @@ struct ElderWorkView: View {
                 if fitting { wait = notices.adjusted(wait, since: count, unanswered: issued + ElderNotices.responseWindow <= total && !moved()) }
             }
         }
+        guard !Task.isCancelled, sittingID == session else { return }
         finish(reachedEnd: true)
     }
 
@@ -435,7 +440,7 @@ struct ElderWorkView: View {
         }
         phase = notices.returns.isEmpty || group == "none" ? .done : .asking
         let before = record.day.minutes ?? 0
-        let minutes = record.sat(seconds: seconds)
+        let minutes = record.sat(seconds: seconds, finished: reachedEnd)
         // sat は日誌を再読する。途中でやめた時や保存できなかった時は、続きをすすめない。
         if reachedEnd, length.canContinue(saved: seconds), record.day.minutes == before + length.minutes,
            record.memory.spareDay == ElderRecord.dayKey() {
@@ -445,7 +450,7 @@ struct ElderWorkView: View {
         }
         if seconds >= 30 {
             practised = true
-            ElderRecord.practised(walks ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start)
+            ElderRecord.practised(walks ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: !reachedEnd)
         }
         if listens {
             let marks = self.marks
