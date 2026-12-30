@@ -7,6 +7,13 @@ This module builds its events from a snapshot of open pull requests (files
 touched + CI state), so an agent can ask "is someone already on this file?"
 before starting, and the team can see how much open work overlaps.
 
+Live --check uses authenticated gh GraphQL batches when gh is installed.
+Run it before branching and again before opening a PR. A partial or changing
+page must not clear a path. Exit 3 hands an active path back to an existing
+PR. On CI failure, send_message names the PR to help recover; coordinate in
+the current company chat before duplicating its changes. This is advisory:
+no PR, check, branch or chat message is modified.
+
 Best practice followed: DORA's trunk-based development capability
 (https://dora.dev/capabilities/trunk-based-development/): "Have three or fewer
 active branches", "Merge branches to trunk at least once a day". Checking for
@@ -26,6 +33,8 @@ import argparse
 import datetime as _dt
 import json
 import os
+import shutil
+import subprocess
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -237,6 +246,92 @@ def fetch_snapshot(repo: str, *, get_json: Callable[[str], object] = _github_get
     return snapshot
 
 
+_OPEN = """
+query($owner:String!, $name:String!, $cursor:String){
+ repository(owner:$owner, name:$name){
+  pullRequests(states:OPEN, first:40, orderBy:{field:CREATED_AT,direction:DESC}, after:$cursor){
+   totalCount pageInfo{hasNextPage endCursor}
+   nodes{
+    number headRefName headRefOid baseRefOid createdAt isDraft changedFiles
+    files(first:100){nodes{path} pageInfo{hasNextPage endCursor}}
+    commits(last:1){nodes{commit{oid statusCheckRollup{state}}}}
+   }
+  }
+ }
+}
+"""
+
+_MORE_FILES = """
+query($owner:String!, $name:String!, $number:Int!, $cursor:String!){
+ repository(owner:$owner, name:$name){
+  pullRequest(number:$number){
+   state headRefOid baseRefOid changedFiles
+   files(first:100,after:$cursor){nodes{path} pageInfo{hasNextPage endCursor}}
+  }
+ }
+}
+"""
+
+
+def _gh_pages(repo: str, pr: Mapping | None = None):
+    owner, name = repo.split("/")
+    args = ["gh", "api", "graphql", "-f", f"owner={owner}", "-f", f"name={name}"]
+    if pr:
+        args.extend(["-F", f"number={pr['number']}"])
+    args.extend(["-f", "query=" + (_MORE_FILES if pr else _OPEN)])
+    cursors = set()
+    page = pr["files"] if pr else None
+    while True:
+        cursor = []
+        if page is not None:
+            if not page["pageInfo"]["hasNextPage"]:
+                return
+            end = page["pageInfo"]["endCursor"]
+            if not end or end in cursors:
+                raise ValueError("invalid page cursor")
+            cursors.add(end)
+            cursor = ["-f", f"cursor={end}"]
+        result = json.loads(subprocess.check_output(args + cursor, timeout=60))
+        if result.get("errors"):
+            raise ValueError("incomplete GraphQL response")
+        data = result["data"]["repository"]
+        if pr:
+            row = data["pullRequest"]
+            if row["state"] != "OPEN" or any(row[k] != pr[k] for k in ("headRefOid", "baseRefOid", "changedFiles")):
+                raise ValueError(f"PR changed during check: #{pr['number']}")
+            page = row["files"]
+        else:
+            page = data["pullRequests"]
+        yield page
+
+
+def _gh_snapshot(repo: str) -> list[dict]:
+    """Validate the open set before reading overflow file pages."""
+    prs, total = [], None
+    for page in _gh_pages(repo):
+        if total is not None and total != page["totalCount"]:
+            raise ValueError("open PR count changed during check")
+        total = page["totalCount"]
+        prs.extend(page["nodes"])
+    if len(prs) != total or len({pr["number"] for pr in prs}) != total:
+        raise ValueError("incomplete PR list")
+
+    snapshot = []
+    for pr in prs:
+        paths = [node["path"] for node in pr["files"]["nodes"]]
+        for page in _gh_pages(repo, pr):
+            paths.extend(node["path"] for node in page["nodes"])
+        commit = pr["commits"]["nodes"][0]["commit"]
+        if (not pr["headRefOid"] or commit["oid"] != pr["headRefOid"]
+                or len(paths) != pr["changedFiles"] or len(set(paths)) != len(paths)):
+            raise ValueError(f"incomplete snapshot for PR #{pr['number']}")
+        state = (commit["statusCheckRollup"] or {}).get("state", "UNKNOWN")
+        snapshot.append(dict(number=pr["number"], head_ref=pr["headRefName"], draft=pr["isDraft"],
+                             created_at=pr["createdAt"][:10], files=paths, rollup=state,
+                             ci_failing=state in ("FAILURE", "ERROR")))
+    return snapshot
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="R-15 open-PR overlap check (send_message / pass).")
     parser.add_argument("--snapshot", type=Path, help="Snapshot JSON; fetched from GitHub when omitted.")
@@ -256,16 +351,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         _dt.datetime.now(_dt.timezone.utc).date() - _dt.timedelta(days=args.active_days)
     ).isoformat()
 
-    snapshot = json.loads(args.snapshot.read_text()) if args.snapshot else fetch_snapshot(args.repo)
+    if args.snapshot:
+        snapshot = json.loads(args.snapshot.read_text())
+    elif args.check and shutil.which("gh"):
+        snapshot = _gh_snapshot(args.repo)
+    else:
+        snapshot = fetch_snapshot(args.repo)
     if args.save_snapshot:
         args.save_snapshot.write_text(json.dumps(snapshot) + "\n")
     if args.check:
         busy = False
         for path in args.check:
+            path = Path(path).as_posix()
             d = check_path(snapshot, path, active_since=active_since)
             busy = busy or d.tool == "pass"
             stale = stale_owners(snapshot, path, active_since=active_since)
             note = f"\tstale (ignored): {', '.join(f'#{n}' for n in stale)}" if stale else ""
+            if d.reason == "ci_recovery":
+                recovery = [f"#{pr['number']}" for pr in snapshot
+                            if path in pr["files"] and str(pr.get("created_at", "")) >= active_since]
+                note = f" with {', '.join(recovery)}" + note
             print(f"{d.tool}\t{path}\t{d.reason}{note}")
         return 3 if busy else 0
     print(json.dumps(fleet_overlap_summary(snapshot, stale_before=args.stale_before), indent=2))

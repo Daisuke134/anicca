@@ -3,6 +3,8 @@ name: ui-skills
 description: Opinionated constraints for building better interfaces with agents.
 ---
 
+> **Anicca screens use Astryx first.** Take components, colors, text sizes, corners and spacing from [Astryx](https://github.com/meta/astryx) the way [DESIGN.md](https://github.com/Daisuke134/anicca/blob/main/DESIGN.md) says. Use this skill for ideas and review. Where it names its own values or component library, Astryx wins.
+
 # UI Skills
 
 When invoked, apply these opinionated constraints for building better interfaces.

@@ -109,14 +109,25 @@ class BoundedExecDescendantTests(TestCase):
                 "time.sleep(30)\n",
                 encoding="utf-8",
             )
-            result = subprocess.run(
-                [sys.executable, str(MODULE_PATH), "0.2", sys.executable,
-                 str(helper), str(pid_file)],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(result.returncode, 124, result.stderr)
+            # Wait for setsid before the short timeout starts. Process discovery
+            # and termination still use the real process tree, including ps.
+            command = [sys.executable, str(helper), str(pid_file)]
+            popen = subprocess.Popen
+
+            def start_ready(args, **kwargs):
+                process = popen(args, **kwargs)
+                if args == command:
+                    deadline = time.monotonic() + 5
+                    while not pid_file.exists() or not pid_file.stat().st_size:
+                        if process.poll() is not None or time.monotonic() >= deadline:
+                            bounded_exec._terminate_group(process)
+                            self.fail("test helper did not report a detached grandchild")
+                        time.sleep(0.01)
+                return process
+
+            with mock.patch.object(sys, "argv", [str(MODULE_PATH), "0.2", *command]), \
+                    mock.patch.object(subprocess, "Popen", start_ready):
+                self.assertEqual(bounded_exec.main(), 124)
             child_pid = int(pid_file.read_text(encoding="utf-8"))
             deadline = time.monotonic() + 2
             while time.monotonic() < deadline:

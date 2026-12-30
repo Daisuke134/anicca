@@ -13,6 +13,8 @@ struct AniccaWidgetBundle: WidgetBundle {
     var body: some Widget {
         AniccaWidget()
         AniccaWidgetLiveActivity()
+        ElderPracticeLiveActivity()
+        ElderRowLiveActivity()
         
         // Control Widget は iOS 18.0 以上のみ
         if #available(iOS 18.0, *) {

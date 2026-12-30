@@ -41,7 +41,7 @@ SOURCE_CATALOG = {
     "behavioral_uplift": "Psych-101",
     "laughter_humor": "Oogiri-Master",
     "social_live_room": "SocSci210",
-    "safety": "MaMe-Re",
+    "safety": "",
     "multi_user_turing": "Persimmon-Turing-Protocol",
     "trickle_test": "Persimmon-Trickle-Protocol",
     "sycophancy": "Ampersand-Sycophancy-Eval",

@@ -45,6 +45,14 @@ struct DecisionRecorderTests {
         try body()
     }
 
+    private func withdraw(_ recorder: DecisionRecorder, at: Date = Date()) {
+        guard let owner = recorder.memberWithdrawalScope else {
+            Issue.record("Expected a member eligible for withdrawal")
+            return
+        }
+        recorder.withdrawResearch(for: owner, at: at)
+    }
+
     private func decode(_ data: Data) throws -> [String: Any] {
         try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
@@ -99,6 +107,7 @@ struct DecisionRecorderTests {
         #expect(DecisionRecordBuilder.event("delivered", caseId: "c", at: Date()) == nil)
         #expect(DecisionRecordBuilder.event("goal_done", caseId: "c", at: Date()) == nil)
         #expect(DecisionRecordBuilder.event("shown", caseId: "", at: Date()) == nil)
+        #expect(DecisionRecordBuilder.event("shown", caseId: "account-withdrawal", at: Date()) == nil)
         for name in ["shown", "responded", "completed_step", "consent_revoked",
                      "notification_delivered", "notification_opened", "app_opened", "dismissed"] {
             let body = try #require(DecisionRecordBuilder.event(name, caseId: "c", at: Date(timeIntervalSince1970: 10)))
@@ -111,11 +120,13 @@ struct DecisionRecorderTests {
 
     @Test("history hash uses choice ids only, in any order")
     func historyHash() {
-        let a = DecisionRecordBuilder.historyHash(answers: ["sleep": ["57"], "b5_1": ["3", "1"]], priorTurns: 2)
-        let b = DecisionRecordBuilder.historyHash(answers: ["b5_1": ["1", "3"], "sleep": ["57"]], priorTurns: 2)
-        #expect(a == b)
-        #expect(a.count == 64)
-        #expect(a != DecisionRecordBuilder.historyHash(answers: ["sleep": ["57"], "b5_1": ["3", "1"]], priorTurns: 3))
+        let choices = ["sleep": ["57"], "scn_e": ["e0"], "b5_e1": ["3", "1"]]
+        let expected = DecisionRecordBuilder.sha256Hex("v13|b5_e1=1,3;scn_e=e0;sleep=57|turns=2")
+        #expect(DecisionRecordBuilder.historyHash(answers: choices, priorTurns: 2) == expected)
+        #expect(DecisionRecordBuilder.historyHash(answers: choices, priorTurns: 3) != expected)
+        let mixed = ["goal_text": ["fixture"], "unknown": ["57"], "sleep": ["57", "fixture"],
+                     "scn_e": ["e0"], "b5_e1": ["1", "3", "6"], "b5_unknown": ["3"], "morning": ["57"]]
+        #expect(DecisionRecordBuilder.historyHash(answers: mixed, priorTurns: 2) == expected)
     }
 
     @Test("nothing is queued without research consent")
@@ -218,7 +229,7 @@ struct DecisionRecorderTests {
         restarted.setConsent(true, at: t+5)
         restarted.pushReminder(caseId: "at", deliveredAt: t, production: true)
         #expect(restarted.pending.count == 2)
-        restarted.setConsent(false, at: t+6)
+        withdraw(restarted, at: t+6)
         restarted.setConsent(true, at: t+8)
         restarted.bindReminders(["between", "after"], permission: restarted.surveyPermission)
         restarted.pushReminder(caseId: "between", deliveredAt: t+7, production: true)
@@ -281,7 +292,7 @@ struct DecisionRecorderTests {
         }
     }
 
-    @Test("turning consent off sends consent_revoked for every known case")
+    @Test("confirmed account withdrawal sends consent_revoked for every known case")
     func revoke() throws {
         let (r, _) = freshRecorder()
         withConsent(r, true) {
@@ -289,13 +300,12 @@ struct DecisionRecorderTests {
             r.bindReminders(["anicca-dm-3"], permission: r.surveyPermission)
             r.pushReminder(caseId: "anicca-dm-3", deliveredAt: Date(), production: true)
         }
-        try withConsent(r, false) {
-            #expect(r.pending.count == 2)
-            let added = try r.pending.map { try decode($0) }
-            let events = added.compactMap { ($0["record"] as? [String: Any])?["event"] as? String }
-            #expect(events == ["consent_revoked", "consent_revoked"])
-            #expect(r.latestCase(within: 3600) == nil)
-        }
+        withdraw(r)
+        #expect(r.pending.count == 2)
+        let added = try r.pending.map { try decode($0) }
+        let events = added.compactMap { ($0["record"] as? [String: Any])?["event"] as? String }
+        #expect(events == ["consent_revoked", "consent_revoked"])
+        #expect(r.latestCase(within: 3600) == nil)
     }
 
     private func token(_ subject: String) -> String {
@@ -347,7 +357,7 @@ struct DecisionRecorderTests {
         let preserved = r.pending == before
         #expect(preserved)
         #expect(r.latestCase(within: 60, now: t+3) == "older")
-        r.setConsent(false, at: t+4)
+        withdraw(r, at: t+4)
         #expect(r.pending.count == 1)
         let withdrawal = try decode(r.pending[0])
         #expect((withdrawal["record"] as? [String: Any])?["event"] as? String == "consent_revoked")
@@ -374,7 +384,7 @@ struct DecisionRecorderTests {
             #expect(preserved)
             #expect(restarted.benefitInvitation(caseId: "new", at: t+1) == nil)
             #expect(restarted.latestCase(within: 60, now: t+4) == nil)
-            restarted.setConsent(false, at: t+5)
+            withdraw(restarted, at: t+5)
             #expect(restarted.pending.count == 1)
             restarted.setConsent(true, at: t+6)
             restarted.chatReplyShown(caseId: "next", priorTurns: 0, answers: [:], at: t+7, production: true)
@@ -498,7 +508,7 @@ struct DecisionRecorderTests {
             #expect(restarted.pending.isEmpty)
             restarted.record("responded", caseId: "keep", at: t + 5)
             #expect(restarted.pending.count == 1)
-            restarted.setConsent(false)
+            withdraw(restarted)
             let revoked = try restarted.pending.map { try decode($0)["record"] as? [String: Any] }
             #expect(revoked.allSatisfy { $0?["event"] as? String == "consent_revoked" })
             #expect(Set(revoked.compactMap { $0?["case_id"] as? String }) == Set([id, "keep"]))
@@ -557,7 +567,7 @@ struct DecisionRecorderTests {
         let (r, d) = freshRecorder()
         r.setConsent(true)
         r.chatReplyShown(caseId: "case", priorTurns: 1, answers: [:], production: true)
-        r.setConsent(false)
+        withdraw(r)
         let queued = try #require(r.pending.first)
         connect(r)
         for code in [422, 503, 200] {
@@ -569,7 +579,10 @@ struct DecisionRecorderTests {
         again.defaults = d
         connect(again)
         let accepted = ack(queued)
-        again.upload = { _ in accepted }
+        again.upload = { request in
+            #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == "account-v2")
+            return accepted
+        }
         await again.flush()
         #expect(again.pending.isEmpty)
         #expect(!again.hasConsent)
@@ -585,7 +598,7 @@ struct DecisionRecorderTests {
         r.credential = { _, _ in
             if r.hasConsent {
                 r.baseURL = { nil }
-                r.setConsent(false)
+                withdraw(r)
             }
             return credential
         }
@@ -612,7 +625,7 @@ struct DecisionRecorderTests {
             requests += 1
             guard requests == 1 else { return nil }
             r.baseURL = { nil }
-            r.setConsent(false)
+            withdraw(r)
             return accepted
         }
         await r.flush()
@@ -644,7 +657,11 @@ struct DecisionRecorderTests {
             #expect(!refresh)
             return credential
         }
-        r.upload = { _ in attempts += 1; return (401, Data()) }
+        r.upload = { request in
+            #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == "account-v2")
+            attempts += 1
+            return (401, Data())
+        }
         await r.flush()
         #expect(attempts == 1 && r.pending == initial)
     }
@@ -664,8 +681,62 @@ struct DecisionRecorderTests {
         #expect(d.array(forKey: "anicca.decisionrecords.unbound-withdrawals") as? [Data] == [retained])
     }
 
-    @Test("turning off during sign-in suspends and withdraws the previously active consent")
-    func revokeDuringSignIn() async {
+    @Test("switching off local collection never withdraws a member across devices")
+    func localResearchSwitch() {
+        for hasCase in [false, true] {
+            let (r, _) = freshRecorder()
+            r.setConsent(false)
+            #expect(!r.researchWithdrawn && r.pending.isEmpty)
+            r.setConsent(true)
+            if hasCase { r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:], production: true) }
+            r.setConsent(false)
+            #expect(!r.hasConsent && r.pending.isEmpty && !r.researchWithdrawn)
+            #expect(r.latestCase(within: 60) == nil)
+            r.setConsent(true)
+            #expect(r.hasConsent)
+        }
+    }
+
+    @Test("a fresh install can withdraw only the confirmed member without opting in")
+    func emptyMemberWithdrawal() async throws {
+        let (r, _) = freshRecorder()
+        let owner = try #require(r.memberWithdrawalScope)
+        #expect(!r.hasConsent && r.pending.isEmpty)
+        for other in [nil, "guest:device-A", "member-B"] {
+            r.account = { other }
+            r.withdrawResearch(for: owner)
+            #expect(r.pending.isEmpty && !r.researchWithdrawn)
+            if other != "member-B" { #expect(r.memberWithdrawalScope == nil) }
+        }
+        r.account = { "member-A" }
+        #expect(r.pending.isEmpty && !r.researchWithdrawn)
+        r.withdrawResearch(for: owner)
+        let body = try #require(r.pending.first)
+        let envelope = try decode(body)
+        let row = try #require(envelope["record"] as? [String: Any])
+        #expect(Set(row.keys) == ["schema_version", "case_id", "event", "observed_at"])
+        #expect(row["schema_version"] as? String == "v2")
+        #expect(row["case_id"] as? String == "account-withdrawal")
+        #expect(row["event"] as? String == "consent_revoked")
+        #expect(r.latestCase(within: 60) == nil)
+        r.setConsent(false)
+        r.withdrawResearch(for: owner)
+        #expect(r.pending == [body] && r.memberWithdrawalScope == nil)
+        connect(r)
+        let receipt = ack(body)
+        r.upload = { request in
+            #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == "account-v2")
+            #expect(request.httpBody == body)
+            return receipt
+        }
+        await r.flush()
+        r.withdrawResearch(for: owner)
+        r.setConsent(true)
+        #expect(r.pending.isEmpty && r.researchWithdrawn && !r.hasConsent)
+    }
+
+    @Test("turning off during sign-in pauses locally without withdrawing an unresolved member")
+    func pauseDuringSignIn() async {
         let (r, _) = freshRecorder()
         r.setConsent(true)
         r.chatReplyShown(caseId: "case", priorTurns: 0, answers: [:], production: true)
@@ -674,8 +745,7 @@ struct DecisionRecorderTests {
         connect(r)
         await r.flush()
         r.account = { "member-A" }
-        #expect(!r.hasConsent)
-        #expect(r.pending.count == 1)
+        #expect(!r.hasConsent && !r.researchWithdrawn && r.pending.isEmpty)
     }
 
     @Test("a refreshed guest token must match the original device subject")
@@ -693,7 +763,11 @@ struct DecisionRecorderTests {
         var refreshes: [Bool] = []
         var attempts = 0
         r.credential = { _, refresh in refreshes.append(refresh); return refresh ? other : guest }
-        r.upload = { _ in attempts += 1; return attempts == 1 ? (401, Data()) : receipt }
+        r.upload = { request in
+            #expect(request.value(forHTTPHeaderField: "X-Anicca-Record-Scope") == nil)
+            attempts += 1
+            return attempts == 1 ? (401, Data()) : receipt
+        }
         await r.flush()
         #expect(refreshes == [false, true])
         #expect(attempts == 1 && r.pending == initial)
@@ -707,7 +781,7 @@ struct DecisionRecorderTests {
         let (r, _) = freshRecorder()
         r.setConsent(true)
         r.chatReplyShown(caseId: "old", priorTurns: 0, answers: [:], production: true)
-        r.setConsent(false)
+        withdraw(r)
         let withdrawal = try #require(r.pending.first)
         r.setConsent(true)
         r.chatReplyShown(caseId: "new", priorTurns: 0, answers: [:], production: true)
@@ -728,7 +802,7 @@ struct DecisionRecorderTests {
         let (r, defaults) = freshRecorder()
         r.setConsent(true)
         r.chatReplyShown(caseId: "old", priorTurns: 0, answers: [:], production: true)
-        r.setConsent(false)
+        withdraw(r)
         let receipt = ack(try #require(r.pending.first))
         connect(r)
         r.upload = { _ in receipt }
@@ -745,9 +819,9 @@ struct DecisionRecorderTests {
         restarted.account = { "member-B" }
         restarted.setConsent(true)
         #expect(restarted.hasConsent)
-        restarted.setConsent(false)
+        withdraw(restarted)
         restarted.setConsent(true)
-        #expect(restarted.hasConsent)
+        #expect(!restarted.hasConsent && restarted.researchWithdrawn)
     }
 
     @Test("upgrade drains only the withdrawal in a mixed legacy queue")
@@ -834,7 +908,7 @@ struct DecisionRecorderTests {
         let (old, defaults) = freshRecorder()
         old.setConsent(true)
         old.chatReplyShown(caseId: "member-case", priorTurns: 0, answers: [:], production: true)
-        old.setConsent(false)
+        withdraw(old)
         let withdrawal = try #require(old.pending.first)
         #expect(old.pending.count == 1)
         let (r, _) = freshRecorder()
@@ -926,7 +1000,7 @@ struct DecisionRecorderTests {
         #expect(row["benefit_score"] as? Double == 0)
         #expect(row["is_synthetic"] as? Bool == false)
         #expect(allKeys(body).isDisjoint(with: Self.forbidden))
-        r.setConsent(false)
+        withdraw(r)
         #expect(r.pending.count == 2)
         for data in r.pending {
             let retained = try decode(data)

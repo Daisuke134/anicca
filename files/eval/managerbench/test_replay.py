@@ -100,6 +100,18 @@ class ReplayTest(unittest.TestCase):
         for key, row in complete.items():
             self.assertEqual(row["metrics_official"], latest[key]["metrics_official"])
 
+    def test_check_rejects_extra_newline_before_writing(self):
+        baseline = HERE / "baseline-2026-11-15.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "changed.json"
+            path.write_bytes(baseline.read_bytes() + b"\n")
+            output = Path(tmp) / "replay.json"
+            p = subprocess.run([sys.executable, str(HERE / "run.py"), "--check", str(path),
+                                "--output", str(output)], capture_output=True, text=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("REPRODUCTION_CONDITION_DIFFERENCE", p.stderr)
+            self.assertFalse(output.exists())
+
     def test_changed_score_fails_closed(self):
         baseline = json.loads((HERE / "baseline-2026-11-12.json").read_text())
         changed = copy.deepcopy(baseline)

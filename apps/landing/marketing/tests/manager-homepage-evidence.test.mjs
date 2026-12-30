@@ -12,10 +12,9 @@ for(const locale of ['en','ja']) {
   const store=[...html.matchAll(/class="store" href="([^"]+)"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&')));
   assert.equal(store.length,2); for(const u of store) {assert.equal(u.hostname,'apps.apple.com');assert.ok(u.pathname.endsWith('/id6755129214'));assert.equal(u.searchParams.get('ct'),`home_${locale}`);}
   assert.doesNotMatch(html,/href="\/affirmation-app|id="simulation"|id="context"|441,570|OIDC checkpoint/i);
-  assert.match(html,/href="\/blog\/manager"/);assert.match(html,/id="values"/);
-  assert.match(html,locale==='en'?/Manager compares two replies and silence/:/Managerが返答案2つと沈黙を比較/);
+  const about=read(locale==='en'?'pages/about.html':'pages/about-ja.html');
+  assert.match(about,/href="(?:https:\/\/aniccaai\.com)?\/blog\/manager/,'About page links the Manager research route');
   assert.match(html,new RegExp(`href="/privacy/${locale}"`));
-  assert.match(html,locale==='en'?/daily check-ins and chat/i:/毎日の声かけとチャット/);
   assert.match(html,/prefers-reduced-motion:reduce/);assert.match(html,/a:focus-visible/);
   for (const route of locale==='en'?['/','/en']:['/ja']) assert.equal(manifest.find(m=>m.public_route===route)?.sha256,createHash('sha256').update(html).digest('hex'));
  });

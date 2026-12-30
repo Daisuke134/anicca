@@ -238,6 +238,8 @@ completion remain separate.
      any wrapper deadline (for example Affiliate source refresh at 1h49m). The shared runner now gives
      every scheduled/calendar/run-at-load wake a one-hour terminal safety bound, forwards TERM to that
      wake's isolated process group, waits 15 seconds, then KILLs only that group and records exit 124.
+     The process-group termination test publishes the grandchild PID by same-directory rename
+     after writing it, so the existing readiness check never sees a partially written PID.
      Continuous keep-alive owners remain exempt. Runner/cleanup regressions pass (20); production remains
      on older immutable releases until the complete gate is merged and applied without browser restart.
      Descendant aggregation separates Life Manager from 26 external Node processes: continuous non-browser
@@ -537,6 +539,7 @@ Allowed values are closed and versioned with the registry schema:
 | 13 | Reboot recovery | `test_bootstrap_generation_has_enabled_recoverable_jobs` | OK |
 | 14 | Natural runtime E2E | `test_natural_pass_reports_installed_release_and_effect_state` | OK |
 | 15 | Safe loop development | `skills/loop-development/SKILL.md` plus completion audit | OK |
+| 16 | A 0.2-second timeout returns 124 and stops a detached grandchild within two seconds. The test waits for the child's PID before timing the command, without changing the production timeout. | `test_timeout_terminates_detached_grandchild` | Mac |
 
 ### E2E judgment
 

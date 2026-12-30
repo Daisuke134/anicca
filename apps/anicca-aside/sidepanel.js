@@ -46,10 +46,16 @@ for (const el of document.querySelectorAll("[data-copy]")) {
   el.textContent = copy[el.dataset.copy] ?? el.textContent;
 }
 toggle.textContent = copy.pause;
-const current = await chrome.windows.getCurrent().catch(() => null);
+// A focus event during the lookup is newer than Chrome's initial snapshot.
+let current;
+let focusedWindowId;
+chrome.windows.onFocusChanged.addListener((windowId) => {
+  focusedWindowId = windowId;
+  if (current) resetSession();
+});
+current = await chrome.windows.getCurrent().catch(() => null);
 const quiet = current ? copy.quiet : copy.unavailable;
 let paused = false;
-let focused = current?.focused ?? false;
 let dwellStart = null;
 let switches = [];
 
@@ -69,6 +75,7 @@ acknowledge.addEventListener("change", () => {
 
 function resetSession() {
   resetCheckIn();
+  const focused = current && (focusedWindowId === undefined ? current.focused : focusedWindowId === current.id);
   dwellStart = !paused && focused && document.visibilityState === "visible" ? performance.now() : null;
   switches = [];
   const status = paused ? copy.paused : quiet;
@@ -85,10 +92,6 @@ if (current) {
     resetSession();
   });
   document.addEventListener("visibilitychange", resetSession);
-  chrome.windows.onFocusChanged.addListener((windowId) => {
-    focused = windowId === current.id;
-    resetSession();
-  });
   chrome.tabs.onActivated.addListener(({ windowId }) => {
     if (windowId !== current.id || dwellStart === null) return;
     resetCheckIn();

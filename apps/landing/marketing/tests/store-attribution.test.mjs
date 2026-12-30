@@ -11,7 +11,7 @@ for (const lang of ['en', 'ja']) {
                                     ['?ct=a%26b', 'a&b'], ['?ct=' + 'a'.repeat(31), '']]) {
     test(lang + ' store and locale tracking ' + query, () => {
       const links = attrs.map(m => new URL(m[1].replaceAll('&amp;', '&'), base));
-      assert.equal(links.length, 4);
+      assert.equal(links.length, 5);
       const script = html.match(/<script id="store-campaign">([\s\S]*?)<\/script>/);
       assert.ok(script);
       runInNewContext(script[1], {URL, URLSearchParams, window:{location:{search: query}},

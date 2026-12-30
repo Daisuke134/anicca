@@ -1320,7 +1320,7 @@
 "paywall_plan_privacy" = "Privacidad";
 
 // MARK: - Paywall Variant B (A/B Test)
-"paywall_b_title" = "Habla con Anicca,\nque te conoce con preguntas cortas";
+"paywall_b_title" = "Sentarse más a fondo";
 "paywall_b_subtitle" = "Preguntas cortas y metas pequeñas del día";
 "paywall_b_feature_nudges" = "Metas pequeñas del día";
 "paywall_b_feature_ai" = "Anicca te conoce con preguntas cortas";
@@ -1342,8 +1342,11 @@
 "paywall_trial_timeline_charge" = "La prueba termina — %@ si no cancelas antes";
 "paywall_trial_timeline_promise" = "Siempre te avisaremos antes de cobrarte.";
 "paywall_b_trial_badge" = "3 DÍAS GRATIS";
-"paywall_b_retry" = "Recargar planes";
-"paywall_b_load_failed" = "No se pudieron cargar los planes. Revisa tu conexión e inténtalo de nuevo.";
+"paywall_b_retry" = "Intentar de nuevo";
+"paywall_b_load_failed" = "No pude leer el precio";
+"paywall_b_purchase_failed" = "No se pudo completar la compra. Si se te cobró, toca «Restaurar compras».";
+"paywall_b_restore_empty" = "No hay compras en esta cuenta de Apple. Si compraste con otra, inicia sesión con ella.";
+"paywall_b_restore_failed" = "No se pudieron restaurar las compras. Revisa tu conexión e inténtalo de nuevo.";
 "paywall_b_lifetime_badge" = "PAGO ÚNICO";
 "paywall_b_per_lifetime" = " · pago único";
 "paywall_b_plan_yearly" = "Plan anual";
@@ -2678,8 +2681,6 @@
 "growth_notification_settings" = "Gestionar permisos de notificación";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Gratis: preguntas cortas, habla con Anicca y metas pequeñas del día";
-"soft_paywall_premium_benefit" = "Premium: sigue hablando con Anicca después de 5 mensajes al día";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Concentración";
 "growth_name_title" = "¿Cómo deberíamos llamarte?";

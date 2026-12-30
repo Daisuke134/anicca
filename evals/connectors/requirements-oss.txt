@@ -1,0 +1,11 @@
+# Optional live-runtime dependencies for Anicca's 5-layer OSS closed-loop connectors.
+# Core CI stays zero-dependency (lazy import via evals/connectors/oss_stack.py).
+# Install on Colab / GPU / dedicated runner boxes with:
+#   pip install -r evals/connectors/requirements-oss.txt
+
+edsl>=1.0.9           # Micro: MIT — survey & order-effect validation (expectedparrot/edsl)
+gdm-concordia         # Meso: Apache-2.0 — Game-Master multi-agent simulation
+camel-oasis           # Macro: Apache-2.0 — large-scale SNS diffusion simulation
+dowhy                 # Causal: MIT — effect identification, estimation & refutation
+econml                # Causal: MIT — heterogeneous treatment effect (CATE) estimators
+obp                   # Bandit: Apache-2.0 — off-policy evaluation (OPE) for JITAI timing/silence

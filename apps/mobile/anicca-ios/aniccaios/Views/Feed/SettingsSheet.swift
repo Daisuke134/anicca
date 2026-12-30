@@ -196,6 +196,7 @@ struct SettingsSheet: View {
 
                 // A successful response belongs to the requester, even after a switch.
                 guard AppState.shared.authStatus == original else {
+                    PracticeLog.erase(for: .member(credentials.userId))
                     history.erase()
                     ClingingSurvey.erase(for: original)
                     return

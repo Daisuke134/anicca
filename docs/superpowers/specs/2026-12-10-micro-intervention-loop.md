@@ -58,6 +58,30 @@ Right now, **`ManagerBench` has 0 real Anicca app intervention cases**. All exis
 
 ## 3. Canonical Data Contract (v2 Schema)
 
+iOS sends `X-Anicca-Record-Scope: account-v2` on member uploads from its per-account
+queue, including decisions, observations and consent withdrawals. The relay contract
+is in [MINIMAL_RELAY.md](../../../products/anicca-products/apps/api/MINIMAL_RELAY.md#signed-in-decision-records-and-withdrawal).
+
+For members, the optional research switch controls collection on this
+device. Turning it off stops local recording and discards unsent study
+data. It never creates or cancels a withdrawal. Default off does not
+establish whether the account has records elsewhere.
+
+Offer a separate account-wide withdrawal in the menu even on a fresh
+install with the switch off. Explain in all six locales that the request
+applies across devices once received and cannot be undone. Allow cancel.
+Only an explicit confirmation for the same signed-in member and login
+generation can queue it. Guests and unresolved identities cannot use this
+action. Preserve guest case withdrawals. Distinguish pending delivery from
+confirmed withdrawal, keep pending requests until matching acknowledgment,
+and block re-enrollment in either state.
+
+With local cases, keep the existing case-specific withdrawal events.
+Without them, a confirmed member withdrawal queues one v2
+`consent_revoked` event with reserved `case_id` `account-withdrawal`
+and no `delivery_id`. Only the authenticated owner determines the scope.
+The marker creates no decision, delivery, outcome or history entry.
+
 ### 3.1 `intervention_decided` Record (`models/manager/product/decision_records.py`)
 
 Every decision point on `home`, `push`, `chat`, or `poyo_tap` MUST emit one immutable, replay-safe record **before** any UI/push delivery occurs.
@@ -72,7 +96,7 @@ Every decision point on `home`, `push`, `chat`, or `poyo_tap` MUST emit one immu
 | `decision_point_at` | `float` (Unix UTC) | Yes | Timestamp when decision was made |
 | `available` | `bool` | Yes | Whether participant was eligible/available at decision time; `False` rows excluded from OPE |
 | `consent` | `object` | Yes | `{"simulation": bool, "research_data": bool, "consent_version": str}` |
-| `personal_history` | `object` | Yes | Pre-decision provenance only: `{"persona_version": str \| null, "history_hash": str, "prior_turns_count": int}` — **zero raw text/PII** |
+| `personal_history` | `object` | Yes | Pre-decision provenance `{"persona_version": str \| null, "history_hash": str, "prior_turns_count": int}` with **zero raw text/PII**. iOS hashes the persona version, prior turn count and sorted question–answer pairs defined by the onboarding choices, scenarios and interview choices or scales. Exclude free input, unknown keys and values invalid for their question before hashing. |
 | `treatment_assigned` | `bool` | Yes | Binary treatment indicator (`True` = send intervention, `False` = `no-send` control) |
 | `assigned_probability` | `float` | Yes | **Binary treatment propensity** $P(\text{treatment\_assigned} = \text{actual})$. For `q=[0.4, 0.3, 0.3]` with `P(send)=0.7`: `0.7` if sent, `0.3` if no-send. Strictly in `(0, 1]`; stochastic policy clipped to `[0.05, 0.95]` |
 | `policy_mode` | `enum` | Yes | `stochastic` or `deterministic` (if `deterministic`, `assigned_probability == 1.0` and marked non-OPE-eligible) |
@@ -99,7 +123,7 @@ We explicitly decouple **Delivery**, **Proximal Engagement**, **Participant Bene
 2. **When `treatment_assigned == False` (`no-send` control arm):**
    - Delivery is **not required** (by definition nothing was sent).
    - If `now < decision_point_at + outcome_window_sec`: `outcome_status = "window_open"`, `proximal_outcome = None`.
-   - Once window closes: observe whether organic app interaction or scheduled benefit check occurred in window; emit `outcome_status = "control_observed"` with observed `proximal_engagement` and `participant_benefit` (or `None` if unmeasured).
+   - Once the window closes, set `control_observed` for a recorded interaction or `control_unobserved` otherwise. A separate, explicit participant rating (including zero) can be scored against a reviewed pre-action benefit forecast in either case, subject to consent for this use. Never substitute it for missing engagement or exposure. Conflicting latest ratings at the same instant set `benefit_conflict` and leave both benefit endpoints unknown. A newer unambiguous response resolves the conflict. No new forecasting policy or consent version is approved here.
 3. **Consent Revocation & Export Hard Gate:**
    - Any row with `consent.research_data != True` or revoked consent timestamp MUST be skipped by `export_cases()` and logged only as an aggregate exclusion count (`excluded_no_consent`).
    - Any row with `is_synthetic == True` MUST be emitted only when `--include-synthetic` is explicitly passed, and NEVER counted toward real ManagerBench cases.
@@ -117,7 +141,7 @@ Before any PR implementing this spec can leave Draft / merge, ALL gates below mu
 | **G1 — Propensity Math** | Unit test: `q = {"a": 0.4, "b": 0.3, "c": 0.3}`, `P(send) = 0.7` | Sent arm logs `assigned_probability == 0.7` (NOT `0.4`/`0.3`); `no-send` arm logs `assigned_probability == 0.3`; invalid sum or out-of-range raises `ValueError` |
 | **G2 — Chapter20 Intake** | Replay the 3-draw synthetic fixture (`#9513`) through `ingest()` → `export_cases()` | **3/3 synthetic rows accepted** with complete provenance (`case_id`, `available`, `personal_history`, `treatment_assigned`, `assigned_probability`, `proximal_outcome`), while real-case count remains **0** |
 | **G3 — Negative Controls** | Negative control test suite (`#9513`) | Rejects/handles: (a) missing required fields, (b) conflicting replay, (c) late/out-of-window events, (d) duplicate events, (e) `no-send` control preservation, (f) `research_data=False` / revoked consent excluded 100%, (g) PII field injection rejected |
-| **G4 — Proxy vs. Benefit** | Schema & label assertion test | `app_opened` NEVER populates `participant_benefit`; `no-send` control rows receive `control_observed` after window close instead of `delivery_unconfirmed` |
+| **G4 — Proxy vs. Benefit** | Schema & label assertion test | `app_opened` NEVER populates `participant_benefit`; `no-send` control rows report engagement independently of ratings after window close |
 | **G5 — Regression Safety** | Full existing test suite in `models/manager/product/tests/` | 100% existing tests PASS (zero regressions on legacy rows) |
 
 ---
@@ -127,7 +151,7 @@ Before any PR implementing this spec can leave Draft / merge, ALL gates below mu
 1. **`models/manager/product/decision_records.py`:**
    - Extend `ingest()` with v2 contract validation (`case_id`, `surface`, `available`, `consent`, `personal_history`, `treatment_assigned`, binary `assigned_probability`, `candidate_ids`, `candidate_probabilities`, `policy_mode`, `sim_predictions`, `is_synthetic`) while maintaining backward compatibility for legacy v1 records.
 2. **`models/manager/product/export_cases.py`:**
-   - Add `no-send` control-arm outcome evaluation (`control_observed`), separate `proximal_engagement` vs. `participant_benefit`, enforce `consent.research_data == True` and `--include-synthetic` boundary, and add PII allowlist verification.
+   - Add `no-send` control-arm outcome evaluation (`control_observed` or `control_unobserved`), separate `proximal_engagement` vs. `participant_benefit`, enforce `consent.research_data == True` and `--include-synthetic` boundary, and add PII allowlist verification.
 3. **`models/manager/product/tests/test_micro_intervention_loop.py`:**
    - Write TDD test suite covering Gates G1–G5 first (verify failure before implementation, then verify 100% pass after).
 4. **`.superpowers/sdd/2026-12-10-micro-intervention-loop/verification-report.md`:**

@@ -1,0 +1,744 @@
+[
+ {
+  "scene": "はじめて開く",
+  "what": "声と鐘あり・音なしを、最初に選ぶ",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "case .start:\n                ElderStart",
+  "picture": "00-start"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "長老がその場でひと跳ねして出てくる",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "hopsIn: true",
+  "picture": "01-welcome"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "あいさつから息まで、押さなくても進む",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "moment = .breathing(0) }, flows: true",
+  "picture": "02-breath"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "吸う・吐くに合わせて、長老の体がふくらむ",
+  "file": "V13/Elder/ElderArt.swift",
+  "proof": "deep ? 1.14",
+  "picture": "02-breath"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "息のあと、鐘が鳴り、輪が広がり、しずくがはじける",
+  "file": "V13/Elder/ElderArt.swift",
+  "proof": "struct ElderJoy",
+  "picture": "10-drop"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "一滴が上の「気づき」へ飛び、数がふくらむ",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "ElderJoy(tile: 0)",
+  "picture": "10-drop"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "悩みを押すと、長老の言葉が変わる",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "\"worry.\" + key",
+  "picture": "03-worry"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "瞑想の経験を聞く",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "\"ask.level\"",
+  "picture": ""
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "どこで知ったかを、一度だけ聞く。とばせる。前から使っている人には聞かない",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "\"ui.heard\"",
+  "picture": "72-heard"
+ },
+ {
+  "scene": "水がめ",
+  "what": "修行した日の数を絵にして、友だちに見せられる。悩みや答えは絵に入れない",
+  "file": "V13/Elder/ElderShare.swift",
+  "proof": "elder-share",
+  "picture": "73-seven-share"
+ },
+ {
+  "scene": "メニュー",
+  "what": "サーバーなしで「いっしょに座ろう」の絵とApp Storeへのリンクを友だちに送れる",
+  "file": "V13/Elder/ElderShare.swift",
+  "proof": "v13-menu-friend",
+  "picture": "41-friend"
+ },
+ {
+  "scene": "メニュー",
+  "what": "メニューの下からApp Storeの感想を書く画面を開ける",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-write-review",
+  "picture": "42-write-review"
+ },
+ {
+  "scene": "はじめて開く",
+  "what": "「明日の朝も来ていいかい」と聞いてから、通知の許可",
+  "file": "V13/Elder/ElderFirstMinuteView.swift",
+  "proof": "first.promise",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "長老は、いつも床に立つ",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "alignment: .bottom)   // 長老はいつも床に立つ",
+  "picture": "03-worry"
+ },
+ {
+  "scene": "全部の場面",
+  "what": "今日の四つの数が、どの場面でも同じ場所に出る",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "struct ElderCount",
+  "picture": "13-hard"
+ },
+ {
+  "scene": "全部の場面",
+  "what": "言葉が、話すように順に出る",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "private var pieces",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "うれしい時、長老が跳ねる",
+  "file": "V13/Elder/ElderArt.swift",
+  "proof": "lift = -30",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "背景がゆっくり動く",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "drift ? 1.07",
+  "picture": ""
+ },
+ {
+  "scene": "全部の場面",
+  "what": "長老の声（日本語と英語）",
+  "file": "V13/Elder/ElderVoice.swift",
+  "proof": "func say",
+  "picture": ""
+ },
+ {
+  "scene": "朝の説法",
+  "what": "割れるコップの話と、今日の戒",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "struct SermonView",
+  "picture": ""
+ },
+ {
+  "scene": "いる場所",
+  "what": "いちばん長くいる場所を聞き、修行を変える",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "case .place",
+  "picture": ""
+ },
+ {
+  "scene": "ホーム",
+  "what": "時刻に合わせて、することを一つだけ渡す",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderPath.offer(hour",
+  "picture": "05-home"
+ },
+ {
+  "scene": "ホーム",
+  "what": "気づき・瞑想・善行・五戒の四つの数",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "struct ElderTracker",
+  "picture": "06-noticed"
+ },
+ {
+  "scene": "気づきの鐘",
+  "what": "通知を長く押すと「いま、気づいた」のボタン",
+  "file": "Notifications/NotificationScheduler.swift",
+  "proof": "BellAction.noticed",
+  "picture": ""
+ },
+ {
+  "scene": "座る",
+  "what": "鐘、導き、残り時間の輪",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "struct ElderSitView",
+  "picture": "09-sit"
+ },
+ {
+  "scene": "日替わり",
+  "what": "ふだんは座る。ときどき長老が、立つ瞑想と音のワークを渡す",
+  "file": "V13/Elder/ElderPath.swift",
+  "proof": "static func variety(",
+  "picture": "77-stand"
+ },
+ {
+  "scene": "日替わり",
+  "what": "気づいたら押す。自分で気づいた数と、合図で気づいた数を分ける",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "notices.own",
+  "picture": "79-notice-end"
+ },
+ {
+  "scene": "日替わり",
+  "what": "五秒ごとの音に合わせて五分押す。おくれた所と押せなかった所が見える",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "beats.marks(",
+  "picture": "81-beat-end"
+ },
+ {
+  "scene": "日替わり",
+  "what": "始める前に、目を開けたままと伝える",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "\"work.\" + plan.kind",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "日替わり",
+  "what": "「気づいたら、押す」は画面を消しても呼び続け、イヤホンのボタンで押せる",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ElderVoice.shared.hold(",
+  "picture": ""
+ },
+ {
+  "scene": "日替わり",
+  "what": "台本の説法は、画面を消しても最後まで話す",
+  "file": "V13/Elder/ElderStage.swift",
+  "proof": "ElderVoice.shared.carry(",
+  "picture": ""
+ },
+ {
+  "scene": "日替わり",
+  "what": "「気づいたら、押す」は、メニューからいつでも始められる。音を消した人には震えで呼ぶ",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"notice\")",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "始める時のボタン「2分」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"twoMinutes\")) { begin(pick: 2) }",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "始める時のボタン「やめるまで、ずっと」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"until\")) { begin(pick: 0) }",
+  "picture": "78-notice"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "2分を終えた時のボタン「このまま、ずっと」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"stay\")) { goOn() }",
+  "picture": ""
+ },
+ {
+  "scene": "どのワークも、好きなだけ",
+  "what": "座る、歩く、立つの終わりの「このまま、ずっと」",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "accessibilityIdentifier(\"elder-stay\")",
+  "picture": ""
+ },
+ {
+  "scene": "座る",
+  "what": "瞑想の道",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "PathView(step",
+  "picture": "50-path"
+ },
+ {
+  "scene": "歩く",
+  "what": "アプリを閉じても、画面の上の黒い島に出る",
+  "file": "V13/Elder/ElderVoice.swift",
+  "proof": "ElderPracticeAttributes",
+  "picture": ""
+ },
+ {
+  "scene": "善いこと",
+  "what": "長老が選んで渡す。「別のにして」",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "elder-deed-another",
+  "picture": "07-deed"
+ },
+ {
+  "scene": "善いこと",
+  "what": "今週の三つの棒",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderSteps(done: min(count, 7)",
+  "picture": "08-jar"
+ },
+ {
+  "scene": "五戒",
+  "what": "一問ずつの鏡と、進み棒",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "steps: index",
+  "picture": "11-precepts"
+ },
+ {
+  "scene": "水がめ",
+  "what": "一滴が落ち、数がふくらむ",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderRowCount(row: shown, total: progress.practiceDays)",
+  "picture": "12-first-drop"
+ },
+ {
+  "scene": "水がめ",
+  "what": "続いた日の一から七の点",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "all: 7, numbers: true",
+  "picture": "12-first-drop"
+ },
+ {
+  "scene": "水がめ",
+  "what": "三日までのあいだなら、同じ日の三種類の修行でつながる。しなくてもいいと言う",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "elder-jar-mend",
+  "picture": "59-mend"
+ },
+ {
+  "scene": "水がめ",
+  "what": "最初の一滴のあと、明日の場所（二つ目の点）を見せる",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "next: firstDrop ? 2 : nil",
+  "picture": "08-jar"
+ },
+ {
+  "scene": "水がめ",
+  "what": "七日目に、一から七まで順に灯り、長老が喜ぶ。気づきだけの日も、つなぎ直した日も。一度だけ",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderPath.celebrates(",
+  "picture": "70-seven"
+ },
+ {
+  "scene": "水がめ",
+  "what": "休んだ日を休みの札が守り、つづく日が切れない",
+  "file": "V13/PracticeProgress.swift",
+  "proof": "static let passLimit = 2",
+  "picture": "69-rest"
+ },
+ {
+  "scene": "水がめ",
+  "what": "休みの札の残りと、ウィジェットの置き方の画面への入口がメニューにある",
+  "file": "V13/MenuSheet.swift",
+  "proof": "v13-menu-passes",
+  "picture": "40-menu"
+ },
+ {
+  "scene": "アプリの外",
+  "what": "夕方、今日の修行がまだなら、カメラの横に、つづく日が出る。修行すると消える",
+  "file": "V13/Elder/ElderRecord.swift",
+  "proof": "Activity<ElderRowAttributes>",
+  "picture": "64-island"
+ },
+ {
+  "scene": "メニュー",
+  "what": "もらったしるし、次のしるしを、今の記録から見せる",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "次の石まで、あと",
+  "picture": ""
+ },
+ {
+  "scene": "メニュー",
+  "what": "前の版で時刻を決めた人だけ、朝・昼・夜の鐘の時刻を、5時から21時半の間で変えられる。新しい人には出さない。前後の鐘と60分あき、選んだ時刻は動かない",
+  "file": "V13/DailyWords.swift",
+  "proof": "in: pickable",
+  "picture": "21-daily-words-preview"
+ },
+ {
+  "scene": "メニュー",
+  "what": "時刻は、長老にまかせる。いまの時刻と、その理由を、本当の記録から見せる",
+  "file": "V13/DailyWords.swift",
+  "proof": "v13-daily-auto",
+  "picture": "21-daily-words-preview"
+ },
+ {
+  "scene": "水がめ",
+  "what": "はじめての次の日から、最初の修行のあとに一度だけ「いつ声をかけるかは、わたしが決めるよ」。選ぶことはなく、「まかせる」か「今はしない」だけ。断った人には、もう聞かない",
+  "file": "V13/DailyWords.swift",
+  "proof": "elder-times-later",
+  "picture": "71-times"
+ },
+ {
+  "scene": "水がめ",
+  "what": "「まかせる」の前に、一行だけ見せる。AIの会社へ送ることと、鐘が休む日があること。押した人だけ始まる。休ませるのは一日に一つまで、つらい日は休ませない",
+  "file": "V13/DailyWords.swift",
+  "proof": "static var note",
+  "picture": "71-times"
+ },
+ {
+  "scene": "アプリの外",
+  "what": "修行した次の日、その30分前に「昨日の席が、あいているよ」と声をかける",
+  "file": "V13/OnboardingState.swift",
+  "proof": "? \"seat.pm\" : \"seat\")",
+  "picture": ""
+ },
+ {
+  "scene": "アプリの外",
+  "what": "夜10時、続いた日があって今日がまだの時だけ、ひとこと。修行すると消える。設定で切れる",
+  "file": "V13/OnboardingState.swift",
+  "proof": "ElderPath.lastCall(",
+  "picture": ""
+ },
+ {
+  "scene": "お試しが始まった直後",
+  "what": "いつ何が起きるかを、本当の期限の日付で見せる。通知を断った人に、知らせるとは言わない",
+  "file": "Onboarding/PaywallIntroSteps.swift",
+  "proof": "struct PaywallBegunStepView",
+  "picture": "65-begun"
+ },
+ {
+  "scene": "いま、つらい",
+  "what": "安全かを先に聞き、助けにつなぐ",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "struct ElderHardView",
+  "picture": "13-hard"
+ },
+ {
+  "scene": "覚えたこと",
+  "what": "覚えたことを見せ、一つずつ消せる",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "struct ElderLearnedView",
+  "picture": "14-learned"
+ },
+ {
+  "scene": "三つの説き方",
+  "what": "悩みごとに、説き方を変える",
+  "file": "V13/Elder/ElderPath.swift",
+  "proof": "worry",
+  "picture": ""
+ },
+ {
+  "scene": "離れた時",
+  "what": "責めずに迎える",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "case .back",
+  "picture": ""
+ },
+ {
+  "scene": "十日目",
+  "what": "その人の十日と、次の三十日",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "TenView",
+  "picture": "51-ten"
+ },
+ {
+  "scene": "プラン",
+  "what": "選ぶ、比べる、知らせる日、値段",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "PaywallFlowContainer",
+  "picture": "55-plans"
+ },
+ {
+  "scene": "三十日",
+  "what": "一週目と四週目をくらべる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "MonthView(record",
+  "picture": "52-month"
+ },
+ {
+  "scene": "百日",
+  "what": "器が大きくなっていく",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "VesselsView(days",
+  "picture": "53-vessels"
+ },
+ {
+  "scene": "更新の前",
+  "what": "続けるか止めるかを同じ大きさで聞く",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "RenewView(record",
+  "picture": "54-renew"
+ },
+ {
+  "scene": "七日と三十日",
+  "what": "初日に選んだことを振り返り、4択かスキップを選べる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderReliefView(",
+  "picture": "66-relief"
+ },
+ {
+  "scene": "七日と三十日",
+  "what": "重くなったときはつらい時の画面へ進む",
+  "file": "V13/Elder/ElderReliefView.swift",
+  "proof": "onDone(answer == .heavier)",
+  "picture": "67-relief-reply"
+ },
+ {
+  "scene": "七日と三十日",
+  "what": "答えずに部屋に戻れる",
+  "file": "V13/Elder/ElderReliefView.swift",
+  "proof": "elder-relief-skip",
+  "picture": "68-reliefskip"
+ },
+ {
+  "scene": "心が離れる前に",
+  "what": "予定表とアプリの使い方から、先に声をかける",
+  "file": "",
+  "proof": "",
+  "picture": ""
+ },
+ {
+  "scene": "水がめ",
+  "what": "ホームで「いま、気づいた」を押した日も、最初の一滴が水がめに落ちる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "if celebrates || !dropped { afterPractice() }",
+  "picture": ""
+ },
+ {
+  "scene": "歩く",
+  "what": "メニューから、いつでも歩く瞑想を始められる",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"walk\")",
+  "picture": ""
+ },
+ {
+  "scene": "気づきの鐘",
+  "what": "2回目から「帰ってきた数だけ、強くなる」と言う",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "\"bell.count\"",
+  "picture": ""
+ },
+ {
+  "scene": "その先",
+  "what": "つづいた日ではなく、修行した日の合計が百日で始まる",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "progress.practiceDays >= 100",
+  "picture": ""
+ },
+ {
+  "scene": "その先",
+  "what": "器の表の題は「修行した日、合計○日」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "修行した日、合計",
+  "picture": ""
+ },
+ {
+  "scene": "その先",
+  "what": "器の表のボタンは「明日も歩く」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "Button(walkOn, action: onDone)",
+  "picture": ""
+ },
+ {
+  "scene": "五戒",
+  "what": "上の数は、五問を終えるまで変わらない",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "day.precepts.count < ElderPath.precepts.count ? nil",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "はじめに「息を見る。それたと気づいたら、押す」と出て、6秒で消える",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "\"tapnow\" : \"watch\"",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "大きなボタンの字は「気づいた」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "listens ? \"tap\" : \"noticed\"",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "合図のあとに押すと「合図で、もどれたね。」",
+  "file": "V13/Elder/elder-script.json",
+  "proof": "合図で、もどれたね。",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "声の合図の時、「いま、どこにいる？」の字も出る",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "show(ElderScript.text(\"work.call\"))",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "終わりの画面に、長老の絵と、横にならぶ三つの数",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "count(ui(\"own\"), notices.own)",
+  "picture": ""
+ },
+ {
+  "scene": "気づいたら、押す",
+  "what": "「合図から押すまで ○秒」の平均",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"reply\")",
+  "picture": ""
+ },
+ {
+  "scene": "あなたに合っていく鐘",
+  "what": "「次の鐘までの長さ 20 → ○秒」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "waitBefore.rounded()",
+  "picture": ""
+ },
+ {
+  "scene": "おくれた時に、ゴーン",
+  "what": "おくれたあとに押すと「おかえり。」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "show(ui(\"welcome\"))",
+  "picture": ""
+ },
+ {
+  "scene": "おくれた時に、ゴーン",
+  "what": "「ゴーンと鳴った数 ○」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "ui(\"gongs\")",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "節目の日、一滴のあと「おや、石がひとつ、とどいたよ。」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "おや、石がひとつ、とどいたよ。",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "「石を見る」を押すと、石が落ちてきて鐘が鳴る",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "ElderStonesView.look",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "「積む」で、積んだ石の画面へ",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "elder-stone-place",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "「この石を送る」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "この石を送る",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "まだの石も、うすく全部見える。押すと「まだ、とどいていない」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "まだ、とどいていない",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "もらった日が出る",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "に、とどいた",
+  "picture": ""
+ },
+ {
+  "scene": "修行のしるし",
+  "what": "メニューから、いつでも見られる",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"stones\")",
+  "picture": ""
+ },
+ {
+  "scene": "休みの札",
+  "what": "メニューから、札の画面を開ける",
+  "file": "V13/MenuSheet.swift",
+  "proof": "onWork(\"passes\")",
+  "picture": ""
+ },
+ {
+  "scene": "休みの札",
+  "what": "「お金では買えない」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "お金では買えない",
+  "picture": ""
+ },
+ {
+  "scene": "休みの札",
+  "what": "0枚の時「次に休むと、つづく日は切れる。」",
+  "file": "V13/Elder/ElderStones.swift",
+  "proof": "次に休むと、つづく日は切れる。",
+  "picture": ""
+ },
+ {
+  "scene": "電波がない時",
+  "what": "上に「電波がなくても、修行はぜんぶできます」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderSignal.words",
+  "picture": ""
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "電話や、ほかのアプリの音声入力では終わらない。終わりの鐘を鳴らさず、止まって待ち、続きから進む",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "if cut == nil { cut = CACurrentMediaTime() }",
+  "picture": ""
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "歩く：「2分」か「やめるまで、ずっと」。歩く間も「気づいた」が押せる",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "private var walks: Bool { plan.kind == \"stroll\" }",
+  "picture": "90-stroll"
+ },
+ {
+  "scene": "ずっと、つづける",
+  "what": "終わりの「○分、いっしょにいたね」",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "private var together: String",
+  "picture": ""
+ },
+ {
+  "scene": "好きなワークが、多めに",
+  "what": "これからの7日の表と、多めに出す理由",
+  "file": "V13/Elder/ElderWeek.swift",
+  "proof": "struct ElderWeekView",
+  "picture": "89-week"
+ },
+ {
+  "scene": "ばらばらの音で、押す",
+  "what": "音の間は、人に選ばせず、裏のくじで決める",
+  "file": "V13/Elder/ElderWorks.swift",
+  "proof": "Bool.random() ? .fixed : .jitter",
+  "picture": ""
+ },
+ {
+  "scene": "寝る前の説法",
+  "what": "夜のホームとメニューから聞ける。画面を消しても最後まで話す",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "ElderPath.bedtime(day: record.dayNumber)",
+  "picture": "91-bedtime"
+ },
+ {
+  "scene": "どのワークも、好きなだけ",
+  "what": "ホームの「やめるまで、ずっと」",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "accessibilityIdentifier(\"elder-sit-until\")",
+  "picture": ""
+ },
+ {
+  "scene": "どのワークも、好きなだけ",
+  "what": "メニューから歩く時に、長さか「やめるまで」を選ぶ",
+  "file": "V13/Elder/ElderRoomView.swift",
+  "proof": "accessibilityIdentifier(\"elder-length-until\")",
+  "picture": "92-length"
+ },
+ {
+  "scene": "どのワークも、好きなだけ",
+  "what": "「やめるまで」は、過ぎた時間を数え上げる",
+  "file": "V13/Elder/ElderPractices.swift",
+  "proof": "open ? Int(sitting.elapsed)",
+  "picture": "93-open"
+ }
+]

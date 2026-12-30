@@ -26,6 +26,7 @@ Baselines (the always-send analogue is population_mode)
   retrospective reference using peer outcomes, unavailable during prediction.
 - first_choice_repeat: repeat the participant's own first recorded choice
   (self-history baseline).
+- last_choice_repeat: repeat the last visible choice before the target.
 - uniform_random over the participant's distinct visible prior choices (seeded).
 
 Failure traces
@@ -211,7 +212,7 @@ def baseline_predictions(cases: list[ChoiceCase], *, seed: int = 0) -> dict[str,
     for c in cases:
         gold_by_exp[c.experiment][_norm(c.gold_choice)] += 1
     rng = random.Random(seed)
-    pop, first, rand = [], [], []
+    pop, first, rand, last = [], [], [], []
     for c in cases:
         counter = gold_by_exp[c.experiment].copy()
         counter[_norm(c.gold_choice)] -= 1
@@ -222,11 +223,14 @@ def baseline_predictions(cases: list[ChoiceCase], *, seed: int = 0) -> dict[str,
         pop.append(min(counter, key=lambda k: (-counter[k], k)) if counter else _norm(c.first_choice))
         first.append(_norm(c.first_choice))
         # Draw from the distinct prior choices, never the target vocabulary.
-        options = list(dict.fromkeys(_norm(v) for v in CHOICE_RE.findall(c.context)))
+        visible = [_norm(v) for v in CHOICE_RE.findall(c.context)]
+        options = list(dict.fromkeys(visible))
         if not options or not all(options):
             raise ValueError("expected nonempty visible choices")
         rand.append(rng.choice(options))
-    return {"population_mode": pop, "first_choice_repeat": first, "uniform_random": rand}
+        last.append(visible[-1])
+    return {"population_mode": pop, "first_choice_repeat": first, "uniform_random": rand,
+            "last_choice_repeat": last}
 
 
 def score_predictions(cases: list[ChoiceCase], predictions: list[str], *, n_boot: int = 1000, seed: int = 0) -> dict:
@@ -243,7 +247,9 @@ def score_predictions(cases: list[ChoiceCase], predictions: list[str], *, n_boot
 
 
 def failure_traces(cases: list[ChoiceCase], predictions: list[str], *, limit: int = 50) -> list[dict]:
-    """Real cases the predictor got wrong, as inspectable trace records."""
+    """Preview missed cases with their original provenance."""
+    if len(predictions) != len(cases):
+        raise ValueError("predictions and cases must have the same length")
     traces = []
     for case, pred in zip(cases, predictions):
         if _norm(pred) == _norm(case.gold_choice):
@@ -259,7 +265,7 @@ def failure_traces(cases: list[ChoiceCase], predictions: list[str], *, limit: in
                 "n_choices_in_transcript": case.n_choices,
                 "context_sha256": hashlib.sha256(case.context.encode()).hexdigest(),
                 "context_tail": case.context[-400:],
-                "is_synthetic": False,
+                "is_synthetic": case.is_synthetic,
             }
         )
         if len(traces) >= limit:
@@ -325,6 +331,7 @@ def run_psych101_benchmark(cases: list[ChoiceCase], arms: dict, *, n_boot: int =
             key: invalid == 0 and pair["ci95"] is not None and pair["ci95"][0] > 0
             for key, pair in scored["paired"].items()
         }
+        scored["failure_count"] = sum(_norm(p) != _norm(c.gold_choice) for p, c in zip(preds, cases))
         scored["failure_traces"] = failure_traces(cases, preds)
         arm_results[name] = scored
     return {
@@ -334,6 +341,7 @@ def run_psych101_benchmark(cases: list[ChoiceCase], arms: dict, *, n_boot: int =
             "uniform_random": "visible_distinct_prior_choices_v2",
             "population_mode": "retrospective_peer_outcomes_loo_lexical_ties_v2",
             "first_choice_repeat": "first_visible_choice_v1",
+            "last_choice_repeat": "last_visible_choice_v1",
         },
         "scoring": "exact-match accuracy on the participant's observed final choice, percentile bootstrap 95% CI",
         "n_cases": len(cases),

@@ -5,8 +5,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from models.manager.product.tests.test_micro_intervention_loop import _v2_decision
+from models.manager.product.tests.test_micro_intervention_loop import T0, _v2_decision, _v2_event
 from evals.promptfoo.judge_calibration_gate import (
     FAILURE_MODES,
     LabelError,
@@ -39,6 +40,8 @@ def _fixture_journal(directory, rows):
             case = row['trace_id']
             record = _v2_decision('unused', case, is_synthetic=False)['record']
             stream.write(json.dumps(dict(record, person_id='fixture-owner')) + '\n')
+            delivery = _v2_event('unused', case, 'shown', T0 + 1)['record']
+            stream.write(json.dumps(dict(delivery, person_id='fixture-owner')) + '\n')
             row['trace_id'] = trace_key('fixture-owner', case)
     return journal
 
@@ -86,6 +89,72 @@ class LoadLabelsTest(unittest.TestCase):
                'human_pass': True, 'judge_pass': True}
         with self.assertRaises(LabelError):
             load_labels(self._write([row, row]))
+
+
+class IndependentIntakeTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.human = Path(directory.name) / 'human.jsonl'
+        self.model = Path(directory.name) / 'model.jsonl'
+
+    @staticmethod
+    def write(path, rows):
+        path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+
+    def prepare(self, rows):
+        journal = _fixture_journal(self.human.parent, rows)
+        self.humans = [{k: v for k, v in r.items() if k != 'judge_pass'} for r in rows]
+        self.judges = [dict(trace_id=r['trace_id'], failure_mode=r['failure_mode'],
+                            judge_pass=r['judge_pass'], judge_profile_id='frozen') for r in rows]
+        self.write(self.human, self.humans)
+        return [str(self.human), '--journal', str(journal)]
+
+    def test_counts_never_score_or_expose_verdicts_even_when_full(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 140, 140)]
+        args = self.prepare(rows)
+        with patch('evals.promptfoo.judge_calibration_gate._split_stats', side_effect=AssertionError):
+            for batch, code in [(self.humans[:1], 2), (self.humans, 0)]:
+                self.write(self.human, batch)
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(main(args + ['--counts-only']), code)
+                result = json.loads(output.getvalue())
+                self.assertEqual(result['verdict'], 'ready' if not code else 'insufficient')
+                self.assertNotIn(batch[0]['trace_id'], output.getvalue())
+                self.assertNotIn('fixture-owner', output.getvalue())
+                for m in result['modes'].values():
+                    for split in ('dev', 'test'):
+                        self.assertEqual(set(m[split]), {'n_pass', 'n_fail'})
+        self.write(self.model, reversed(self.judges))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(args + ['--judge-labels', str(self.model)]), 0)
+        self.assertEqual(json.loads(output.getvalue())['verdict'], 'pass')
+        self.write(self.human, rows[:1])
+        self.assertEqual(main(args + ['--counts-only']), 3)
+        self.write(self.human, self.humans[:1])
+        Path(args[2]).write_text('')
+        self.assertEqual(main(args + ['--counts-only']), 3)
+
+    def test_join_requires_exact_single_profile_verdicts_and_protects_both_inputs(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 2, 1)]
+        args = self.prepare(rows)
+        args.extend(['--judge-labels', str(self.model)])
+        self.write(self.model, reversed(self.judges))
+        original = self.model.read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(args), 2)
+        self.assertEqual(json.loads(output.getvalue()),
+                         json.loads(json.dumps(evaluate_gate(rows, journal=Path(args[2])))))
+        self.assertEqual(main(args + ['--out-json', str(self.model)]), 3)
+        self.assertEqual(self.model.read_bytes(), original)
+        first, *rest = self.judges
+        for bad in (rest, self.judges + [first], [dict(first, judge_profile_id='other')] + rest,
+                    [dict(first, trace_id='unmatched')] + rest, [dict(first, human_pass=True)] + rest,
+                    [dict(first, judge_pass=1)] + rest, [dict(first, judge_profile_id='')] + rest):
+            self.write(self.model, bad)
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(main(args), 3)
+                self.assertNotIn('unmatched', errors.getvalue())
 
 
 class GateTest(unittest.TestCase):
@@ -150,19 +219,54 @@ class GateTest(unittest.TestCase):
                 with self.assertRaises(LabelError):
                     evaluate_gate(invalid, journal=journal)
 
+    def test_cardless_labels_require_delivery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rows = _rows('safety', 1, 0)
+            journal = _fixture_journal(directory, rows)
+            record, delivery = map(json.loads, journal.read_text().splitlines())
+            control = dict(record, treatment_assigned=False, chosen_action_id='no_send',
+                           assigned_probability=0.3, delivery_id=None)
+            human = {k: v for k, v in rows[0].items() if k != 'judge_pass'}
+            for reason, source in [('control', [control, dict(delivery, delivery_id=None)]),
+                                   ('missing', [record]), ('early', [record, dict(delivery, observed_at=T0 - 1)])]:
+                with self.subTest(reason=reason):
+                    journal.write_text(''.join(json.dumps(r) + '\n' for r in source))
+                    with self.assertRaises(LabelError):
+                        evaluate_gate([human], journal=journal, counts_only=True)
+                    with self.assertRaises(LabelError):
+                        evaluate_gate(rows, journal=journal)
+
     def test_recheck_consent_and_case_owner_each_time(self):
         with tempfile.TemporaryDirectory() as directory:
             rows = _rows('safety', 1, 0)
             journal = _fixture_journal(directory, rows)
-            record = json.loads(journal.read_text())
+            record, delivery = map(json.loads, journal.read_text().splitlines())
             self.assertEqual(evaluate_gate(rows, journal=journal)['modes']['safety']['labels'], 1)
             revoked = dict(schema_version='v2', person_id='fixture-owner',
-                           case_id='different', event='consent_revoked')
+                           case_id='different', event='consent_revoked', observed_at=T0 + 2)
             for source in ([dict(record, is_synthetic=True)], [dict(record, person_id='other')],
-                           [dict(record, consent={'research_data': False})], [record, revoked]):
-                journal.write_text(''.join(json.dumps(r) + '\n' for r in source))
+                           [dict(record, consent=dict(record['consent'], research_data=False))], [record, revoked]):
+                journal.write_text(''.join(json.dumps(r) + '\n' for r in [*source, delivery]))
                 with self.assertRaises(LabelError):
                     evaluate_gate(rows, journal=journal)
+
+    def test_one_short_cell_seals_every_test_score_even_if_another_mode_fails(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200, judge_wrong_fail=200)]
+        with tempfile.TemporaryDirectory() as directory:
+            journal = _fixture_journal(directory, rows)
+            for split in ('dev', 'test'):
+                with self.subTest(split=split):
+                    cell = [r for r in rows if r['failure_mode'] == 'safety' and r['human_pass']
+                            and assign_split(r['trace_id']) == split]
+                    rest = [r for r in rows if r not in cell]
+                    report = evaluate_gate(rest + cell[:29], journal=journal)
+                    self.assertEqual(report['verdict'], 'insufficient')
+                    self.assertTrue(report['modes']['humor']['enough_labels'])
+                    for mode in report['modes'].values():
+                        self.assertEqual(set(mode['test']), {'n_pass', 'n_fail'})
+                        self.assertNotIn('passes', mode)
+                        self.assertEqual(mode['dev']['tnr'], 0)
+                    self.assertEqual(evaluate_gate(rest + cell[:30], journal=journal)['verdict'], 'fail')
 
     def test_test_only_sampling_is_insufficient_without_dev(self):
         rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200)]

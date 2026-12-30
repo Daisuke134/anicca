@@ -4,6 +4,11 @@ name: Anicca paywall StoreKit proof
 # simctl install does not, so the paywall stays on the offerings spinner.
 on:
   workflow_dispatch:
+    inputs:
+      test:
+        description: Use prices for JA and EN only, a single test name, or leave empty for all
+        required: false
+        default: ''
   push:
     branches: [cursor/paywall-finch-copy-proof-8823]
     paths:
@@ -46,11 +51,14 @@ jobs:
             echo "config: example placeholders" > config-source.txt
           fi
       - name: Capture ja and en paywall with StoreKit
+        id: capture
+        env:
+          PAYWALL_TEST: ${{ inputs.test }}
         run: bash scripts/capture-paywall-storekit.sh
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.capture.outputs.proof_dir != ''
         with:
           name: paywall-proof
           path: |
-            apps/mobile/anicca-ios/paywall-proof
-            apps/mobile/anicca-ios/config-source.txt
+            ${{ steps.capture.outputs.proof_dir }}/*.png
+            ${{ steps.capture.outputs.proof_dir }}/config-source.txt

@@ -1,27 +1,31 @@
 """Build localized comparison articles and compact homepage entry points."""
+import argparse
 import html, hashlib, json, re
 from pathlib import Path
+from urllib.parse import quote
 from collections import defaultdict
 BASE=Path(__file__).resolve().parents[1]
 D=BASE/'content/bench'
 e=html.escape
 css=(D/'board.css').read_text()
 extra=json.loads((D/'ampersand.json').read_text())
+CLINGING_ARCHIVE='https://github.com/Daisuke134/anicca/blob/324badcbb918019214cd5df5722d50c77ab99bc6/'
 def rank(rows):
     return [dict(name=n,v=v,rank=1+sum(x>v for _,x in rows)) for n,v in sorted(rows,key=lambda x:-x[1])]
 def getdata(lang):
     d=json.loads((D/(lang+'.json')).read_text())
     def add(key,kind,label,q,metric,sample,source,origin,info,pairs,unit):
         d[key]=dict(kind=kind,label=label,question=q,metric=metric,sample=sample,source=source,origin=origin,info=info,rows=rank(pairs),up=True,unit=unit)
+    published=CLINGING_ARCHIVE+f'apps/landing/marketing/pages/{lang}.html'
     add('clinging',t('Interventions','介入'), 'ClingingBench v2',
         t('When should Anicca stay quiet?','声をかけるか、そっとしておくか。'),
         t('Correct decisions','判断の正解数'),t('60 English scenarios · CPU','英語60場面・CPU'),
-        '/'+lang+'#clinging-v2','Anicca · ClingingBench v2',
+        published+'#L689-L704',t('Anicca · CPU scores and settings','Anicca・CPUの集計と実行条件'),
         t('Anicca wrote the cases and the reference answers. Sixteen cases overlap the earlier 18-case test. These scores measure agreement with those answers.','自社で作った問題と正解に対する一致数。16問は以前の18問と重複します。'),
         [('MIMESIS-9B',56),('Qwen3-4B',55),('Manager v2',54),('OSim-8B',53),('Halo v3',40),('UserLM-8B',35),('MIMESIS-4B',34)],'sixty')
     add('gpu',d['clinging']['kind'],'ClingingBench v2 · GPU',
         t('Did tuning improve the decision?','追加学習で判断は改善したか。'),d['clinging']['metric'],t('60 English scenarios · NVIDIA L4','英語60場面・NVIDIA L4'),
-        '/'+lang+'#gpu-v4','Anicca · ClingingBench v2',
+        published+'#L705-L715',t('Anicca · GPU scores by category','Anicca・GPUの分野別内訳'),
         t('A one-case difference on the same GPU setup. Do not pool this run with the CPU scores.','同じGPU設定での差は1問。CPU試験と合算しません。'),[('Qwen3-4B',55),('Manager v4',54)],'sixty')
     add('turn',t('Humor','笑い'),t('Live timing','発話のタイミング'),t('Can a cohost tell when it is their turn?','配信で自分の出番を見分けられるか。'),
         t('Pairs with both decisions correct','両方正解した組数'),t('24 pairs · 48 synthetic Japanese scenes','日本語の合成会話48件・24組'),
@@ -489,7 +493,7 @@ def surfaces():
     channels=[
     ('chat','live',t('iPhone conversations','iPhoneでの対話'),t('App Store · Available','App Storeで公開中'),t('When yesterday’s conversation keeps looping, talk it through or take a pause. We want to know whether the thought is easier to put down afterward.','昨日の一言が頭を離れないときに、少し話す。そっとしておく。そのあと、考えから離れやすくなったかを確かめます。'),'#app',t('See four screens','4つの画面を見る')),
     ('stage','published',t('Comedy on stage','舞台でのコント'),t('Live show · Recording','実演・映像公開中'),t('In “Fraud Call,” a human plays opposite a voice assistant. The recording had 64 views on December 15. This earlier act used ChatGPT Voice.','「詐欺電話」は人間と音声AIの掛け合いです。12月15日時点で動画は64回再生。出演した音声AIはChatGPT Voiceです。'),'https://www.youtube.com/watch?v=DUs8cyg9I7k',t('Watch the sketch · 3 min 34 s','コントを見る・3分34秒')),
-    ('stream','pilot',t('Live with an AI cohost','AIとライブ配信'),t('YouTube · In testing','YouTube・検証中'),t('We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.','相方の振りを拾い、笑いを返し、話が重なったら譲る。日本語の合成会話でManager v2が両方を正しく判断できたのは24組中2組でした。'),'https://www.youtube.com/watch?v=AxYXImQY-2o',t('Watch the episode announcement','番組の予告を見る')),
+    ('stream','pilot',t('Live with an AI cohost','AIとライブ配信'),t('YouTube · In testing','YouTube・検証中'),t('We want Anicca to pick up a cue, land a joke and stop when interrupted. In a Japanese rehearsal test, Manager v2 got both decisions right in 2 of 24 pairs.','相方の振りを拾い、笑いを返し、話が重なったら譲る。日本語の合成会話でManager v2が両方を正しく判断できたのは24組中2組でした。'),'https://www.youtube.com/watch?v=AxYXImQY-2o',t('Watch the replay','配信の録画を見る')),
     ('audio','planned',t('Radio and podcasts','ラジオとポッドキャスト'),t('Format in planning','番組を企画中'),t('Take one worry from a listener. Try a gentle reflection, then a playful reply. Ask which made the thought feel less sticky, if either.','リスナーの悩みを一つ取り上げ、寄り添う返しと、少し笑える返しを試す企画です。どちらも役に立たなかったという声も集めます。'),slug+'#comedy',t('How we test humor','笑いの評価を見る')),
     ('social','published',t('Social posts and short video','SNSとショート動画'),t('TikTok · YouTube','TikTok・YouTube'),t('A Japanese TikTok post had 630 views and 3 saves on December 13. A useful next question is what people tried after closing the app.','日本語のTikTok投稿は12月13日時点で630回閲覧、保存3件。次に知りたいのは、画面を閉じたあとに何を実践できたかです。'),'https://www.tiktok.com/@anicca.jp/photo/7718371198517660948',t('See the post','投稿を見る')),
     ('teams','research',t('Teams and public services','企業と公共サービス'),t('Research · Agents and ads','研究・AIエージェントと広告'),t('Before a team sends a reminder or an ad, could an agent predict who would benefit and who would prefer silence? We test selection against random delivery.','企業や自治体が案内を送る前に、誰に届くと役立ち、誰には負担になるか。送る相手を選ぶ方法を、無作為に届ける場合と比べます。'),slug+'#offer-words',t('Explore the notification study','通知の研究を見る'))]
@@ -566,6 +570,10 @@ def original(b):
 
 def article(d):
     comparison_email="anicca-agent@inkboxmail.com"
+    comparison_subject=t('ManagerBench paid comparison','ManagerBench 有償比較の相談')
+    comparison_body=t(
+        'Decision to compare:\nPopulation served:\nCurrent baseline method:\nTimeline:\n\nPlease leave personal or confidential data out.',
+        '比べたい判断：\n対象とする集団：\n今の比較基準：\n希望時期：\n\n個人情報や機密データは送らないでください。')
     other='/managerbench/ja' if lang=='en' else '/managerbench'
     groups=defaultdict(list)
     for i in ['um','individual','distribution','eq-humor','hbb','simbench','socsci','jp','kr','us','tact','reach',*[i for i in d if i.startswith('fdb_')],'direct','sample1','sample2','sample3','steps-ab','steps-words','humans','teams','tides','work','tutor','life','net','offer-ab','offer-words','comedy','regret','wvs66','paired','clinging','gpu','turn']:
@@ -607,12 +615,25 @@ th{{position:sticky;top:0;background:#e4ebe1;z-index:1}}td:first-child,th:first-
 td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 #guide{{padding:clamp(18px,4vw,42px);background:#e8efe4;margin:35px 0}}.mb footer{{font-size:15px;border-top:1px solid var(--line);padding:22px 0}}
 {css}
+@media(max-width:560px){{
+.mb .wide :is(th,td):not(:first-child){{white-space:normal;overflow-wrap:anywhere;min-width:min(128px,65vw);max-width:40vw}}
+}}
+@media(max-width:319px){{
+.mb .wide :is(th,td):first-child,#countries .wvs-window th:first-child{{left:auto}}
+}}
+@media(max-width:240px){{
+.mb{{overflow-wrap:anywhere}}
+.mb header{{flex-wrap:wrap}}
+.mb .ex-row{{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}}
+.mb .ex-row>div{{grid-column:1/-1;grid-row:2}}
+}}
 {(D/'explorer.css').read_text()}
 </style></head><body><main class="mb"><header><a href="/{lang}">Anicca　/　ManagerBench</a><a href="{other}">{t("日本語","English")}</a></header>
 <span class="label">Anicca Research　·　2026.12.15</span>
 <h1>{title}</h1><p class="intro">{intro}</p>
 <div class="bench-tools">
 <a href="#overview">{t("Leaders by task","課題別の一覧へ")}</a>
+<a href="https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md#replay-frozen-results">{t("Replay a separate archive of 260 rows","別集計の過去260行を再計算する")}</a>
 <a href="https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md#evaluate-your-own-local-model-on-tactbench">{t("Test your model on TactBench","自分のモデルでTactBenchを試す")}</a>
 <a href="#compare">{t("Get a comparison quote","有償比較の見積もり")}</a>
 <a id="find-download" hidden download="managerbench-{lang}.json">{t("Download all results (JSON)","全結果を保存（JSON）")}</a>
@@ -653,6 +674,9 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <p>{t('On December 15 we ran the same 144 English WVS questions with five examples per prompt, without naming a country. We compared Manager v2 and its Qwen3-4B-Instruct-2507 base on an Apple M4 using Q4_K_M weights, greedy decoding and a 256-token limit. We ran both again with a grammar that supplies the keys and punctuation. The models still choose every percentage.','12月15日、国を指定せず、英語のWVS設問144件を各5例付きで出題しました。Apple M4でManager v2とベースのQwen3-4B-Instruct-2507を比較。重みはQ4_K_M、最大256トークン、各段階で最も確率の高い候補を選びました。再試行では両モデルとも選択肢の番号と記号を固定し、各比率をモデルが決めました。')}</p>
 <div class="wide" tabindex="0" role="region" aria-label="WVS"><table><thead><tr><th scope="col">{t('Model','モデル')}</th><th scope="col">{t('First pass','初回')}</th><th scope="col">{t('Constrained format','書式を固定')}</th></tr></thead><tbody><tr><th scope="row">Manager v2</th><td>0 / 144</td><td>102 / 144</td></tr><tr><th scope="row">Qwen3 4B</th><td>104 / 144</td><td>102 / 144</td></tr></tbody></table></div>
 <p>{t('Each count requires one complete dictionary, every option exactly once, percentages in range and a sum between 99% and 101%. We accepted both kinds of quotes. This checks the output format and the total. A country score requires survey responses for that country. Among seven published models, just 104 question texts and choices matched across all seven. That overlap is independent of our format check.','余分な文章がなく、すべての選択肢に0〜100%の値が一つずつあり、合計が99〜101%の回答を数えました。引用符は一重・二重の両方を許容しています。ここで測ったのは出力形式と合計の正しさです。国別の精度には各国の調査結果との照合が必要です。また、公開7モデルのすべてで問題文と選択肢が一致するのは104問で、書式の合格数とは別の集計です。')} <a href="https://github.com/nlply/global-opinion-alignment/tree/f02672d87c1641622cd7e868580c8259ecdf0d32">{t('Question source','設問の出典')}</a> · <a href="https://huggingface.co/anicca-agent/manager-v2/tree/427dcce740385a82f7038d139268116b80b7820d">Manager v2</a></p>
+<h3>{t("Checking ClingingBench v2 scores","ClingingBench v2の集計を確かめる")}</h3>
+<p>{t("Follow the CPU chart link and compare the first count for each model (decisions). The second count checks the wording. For the GPU chart, add the six category counts in each column to get 55/60 for Qwen3 and 54/60 for Manager v4.","CPUの出典では各モデルの最初の数値が判断の一致数、次が文面の検査通過数です。GPUの出典では表の6分野を列ごとに合計すると、Qwen3は55/60、Manager v4は54/60になります。")}</p>
+<p><a href="{CLINGING_ARCHIVE}models/manager/eval/behavior_bench.py#L89-L269">{t("60 scenarios and scoring code","60問と採点コード")}</a> · {t("The linked summaries omit individual model replies, so they cannot be rescored from these totals.","リンク先の集計には各問へのモデルの回答が含まれず、合計値からの再採点はできません。")}</p>
 <h3 id="timing">{t('From the lab to a live exchange','研究を会話につなぐ')}</h3>
 <p>{t('A host says “Your turn”, then changes their mind. The cohost should wait. We paired requests and non-requests across 48 synthetic Japanese scenes about turns, quotes and withdrawals. A pair scores only when both decisions are correct. Before the time limit Qwen3 4B got 11 of 24 and Manager v2 got 2. After we expanded the instruction both models spoke every time, including all eight cancellations. Neither reached the minimum of 20 pairs and zero replies after withdrawal. We rejected the change.','「お願い」と言った相方が撤回したら、次の発話は控える。宛先・引用・取り消しを変えた日本語の合成会話48件を用意し、発話と待機の両方を当てた組だけを数えました。時間制限前でQwen3 4Bは24組中11組、Manager v2は2組。説明を増やすと両モデルとも撤回8件を含む全場面で発話しました。20組以上正解かつ撤回後の発話ゼロに届かず、変更は不採用です。')}</p>
 <p>{t('For notifications, we used past randomized offers in HeartSteps. Recording a step within 30 minutes is a proxy. Missing records can change the order. Our actual goal is less distress and clinging, measured with consent against a comparable no-intervention condition, including missed follow-ups and worsening. None of the charts establishes that effect.','通知の評価にはHeartStepsで無作為に割り付けた過去の提案を使いました。30分以内の歩数記録は代理指標で、欠測により順位が動きます。私たちが測りたいのは、同意のもとで介入しない条件と比べた苦しさや執着の変化です。悪化と未回答も数えます。以下の成績だけではその効果は分かりません。')}</p>
@@ -663,7 +687,9 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <p>{t("We propose a small, paid comparison for one market and one decision. Keep your historical results hidden until we lock the predictions from your current method and two alternatives. We will report the errors, missed cases and when to keep your existing method. Contact us to discuss scope and pricing.","一つの市場と一つの判断に絞った有償比較のご相談を受け付けています。過去の調査結果を伏せたまま、現行方式と候補2方式の予測を確定します。答え合わせの後、誤差と見落とし、現行方式を続けた方がよい条件を報告します。範囲や料金は個別にご相談ください。")}</p>
 <p>{t("If you build a model or choose one for a team, tell us which decision matters, the population you serve and the baseline you use. We welcome corrections and public run reports. Please leave personal or confidential data out of email.","モデルを開発する方、導入を検討する方へ。比べたい判断、対象とする集団、今の比較基準を教えてください。公開済みの評価結果や訂正も受け付けています。個人情報や機密データは送らないでください。")}</p>
 <p>{t("Start with four lines: the decision, the population, your current baseline, and your timeline. The email below is prefilled with those four lines; scope and pricing follow from them.","まずは4行だけ送ってください。比べたい判断、対象とする集団、今の比較基準、希望時期です。下のメールにはその4行が入力済みで、範囲と料金はその内容からご相談します。")}</p>
-<p><a href="mailto:{comparison_email}?subject=ManagerBench%20{t('paid%20comparison&body=Decision%20to%20compare%3A%0APopulation%20served%3A%0ACurrent%20baseline%20method%3A%0ATimeline%3A%0A%0APlease%20leave%20personal%20or%20confidential%20data%20out.','%E6%9C%89%E5%84%9F%E6%AF%94%E8%BC%83%E3%81%AE%E7%9B%B8%E8%AB%87&body=%E6%AF%94%E3%81%B9%E3%81%9F%E3%81%84%E5%88%A4%E6%96%AD%EF%BC%9A%0A%E5%AF%BE%E8%B1%A1%E3%81%A8%E3%81%99%E3%82%8B%E9%9B%86%E5%9B%A3%EF%BC%9A%0A%E4%BB%8A%E3%81%AE%E6%AF%94%E8%BC%83%E5%9F%BA%E6%BA%96%EF%BC%9A%0A%E5%B8%8C%E6%9C%9B%E6%99%82%E6%9C%9F%EF%BC%9A%0A%0A%E5%80%8B%E4%BA%BA%E6%83%85%E5%A0%B1%E3%82%84%E6%A9%9F%E5%AF%86%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AF%E9%80%81%E3%82%89%E3%81%AA%E3%81%84%E3%81%A7%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82')}">{t("Email the four lines (prefilled)","4行をメールする（本文入力済み）")}</a> · {comparison_email}</p>
+<p><a href="/inquiry?offer=comparison">{t("Request a comparison quote online","フォームで有償比較の見積もりを依頼する")}</a></p>
+<p><a href="mailto:{comparison_email}?subject={quote(comparison_subject)}&amp;body={quote(comparison_body)}">{t("Email the four lines (prefilled)","4行をメールする（本文入力済み）")}</a> · {comparison_email}</p>
+<p>{t("If your email app doesn’t open, use the address above and this subject","メールが開かないときは、上の宛先に次の件名でお送りください")}<br><bdi>{e(comparison_subject)}</bdi></p>
 <p><a href="/enterprise#simulation-diagnostic">{t("View paid services","有料サービス一覧")}</a></p></section>
 <footer id="credits"><p>Max Friedman · <a href="{d['tact']['source']}">TactBench</a> · {t("published predictions rescored","公表予測を再採点")} · <a href="{d['reach']['source']}">ReachOut-Bench contributors</a> (2026) v0.2.0 · {t("rounded to 0.1 percentage points","比率は小数第1位に丸めて掲載")} · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lin et al. · <a href="{d['fdb_pause_candor']['source']}">Full-Duplex-Bench v1.0</a>.</p>
 <h3>{t('Sources and reuse','出典と加工内容')}</h3>
@@ -672,18 +698,26 @@ td:first-child{{background:#faf9f5}}th:first-child{{z-index:2}}
 <a href="/{lang}#surfaces">{t('Anicca projects','アニッチャの活動')}</a>　<a href="#top">{t('Back to top','先頭に戻る')}</a></footer></main><script>{(D/'explorer.js').read_text()}</script></body></html>'''
     return body.replace('<body>','<body id="top">')
 
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--articles-only', action='store_true', help='Keep homepage files and their manifest entries unchanged.')
+articles_only=parser.parse_args().articles_only
+routes={'/managerbench','/managerbench/ja'}
+if not articles_only:
+    routes.update({'/','/en','/ja'})
+
 manifest=BASE/'route-manifest.json'
 m=json.loads(manifest.read_text())
 for lang in ['en','ja']:
     def t(en,ja):return en if lang=='en' else ja
     slug=t('/managerbench','/managerbench/ja')
     d=standards(build_data(lang))
-    home(lang,d)
+    if not articles_only:
+        home(lang,d)
     src='pages/'+t('managerbench.html','managerbench-ja.html')
     (BASE/src).write_text(article(d).replace('↑',t('higher','高')))
     if not any(x.get('public_route')==slug for x in m['files']):
         m['files'].append(dict(source=src,public_route=slug,export_path=slug[1:]+'.html'))
 for x in m['files']:
-    if x.get('public_route') in ['/','/en','/ja','/managerbench','/managerbench/ja']:
+    if x.get('public_route') in routes:
         x['sha256']=hashlib.sha256((BASE/x['source']).read_bytes()).hexdigest()
 manifest.write_text(json.dumps(m,indent=2,ensure_ascii=False)+'\n')

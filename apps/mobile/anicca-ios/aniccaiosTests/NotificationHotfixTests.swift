@@ -246,71 +246,153 @@ final class ReminderPlannerTests: XCTestCase {
         run(defaults)
     }
 
-    func testPermissionAndOpenedScreenAloneDoNotEarnReminders() async {
+    private func at(_ day: Int, _ minute: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 3, day: day, hour: minute / 60, minute: minute % 60))!
+    }
+
+    func testOneWordEveryDayForTwoWeeksWithoutAReply() async {
+        let plan = ReminderPlanner.Schedule()
+        XCTAssertEqual(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true),
+                       (6...19).map { when($0, 8) }) // crosses the DST change on the 8th
+        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: false).isEmpty)
+        XCTAssertTrue(plan.fireDates(now: when(6, 7), calendar: calendar, authorized: true, days: -1).isEmpty)
+    }
+
+    func testChosenTimesAreKeptAndNeverExceedTheChosenCount() async {
+        var plan = ReminderPlanner.Schedule()
+        let minutes = [7 * 60 + 15, 21 * 60 + 30]
+        @MainActor func fires(_ now: Date, _ days: Int = 2) -> [Date] {
+            plan.fireDates(now: now, calendar: calendar, authorized: true, minutes: minutes, days: days)
+        }
+        XCTAssertEqual(fires(when(10, 6)), [at(10, 435), at(10, 1290), at(11, 435), at(11, 1290)])
+        plan.reserved = [at(10, 435)]
+        XCTAssertEqual(fires(when(10, 9), 1), [at(10, 1290)])
+        plan.reserved = [at(10, 435), at(10, 500)] // an earlier choice already used today's two
+        XCTAssertTrue(fires(when(10, 9), 1).isEmpty)
+        XCTAssertEqual(fires(when(10, 9)), [at(11, 435), at(11, 1290)])
+        // 42 at most, below iOS's limit of 64 pending requests.
+        XCTAssertEqual(ReminderPlanner.Schedule().fireDates(now: when(6, 1), calendar: calendar, authorized: true,
+            minutes: DailyWordPlan.defaults(count: 3), days: 99).count, 42)
+    }
+
+    func testTalkingOnlySkipsTheNextHour() async {
+        var plan = ReminderPlanner.Schedule()
+        plan.conversation(at: at(10, 7 * 60 + 30))
+        let both = [8 * 60, 20 * 60]
+        XCTAssertEqual(plan.fireDates(now: at(10, 451), calendar: calendar, authorized: true, minutes: both, days: 1),
+                       [when(10, 20)])
+        plan.proactive = when(10, 19)
+        XCTAssertEqual(plan.fireDates(now: when(10, 19), calendar: calendar, authorized: true, minutes: both, days: 1),
+                       [when(10, 20)])
+        plan.proactive = at(10, 19 * 60 + 1)
+        XCTAssertTrue(plan.fireDates(now: at(10, 1142), calendar: calendar, authorized: true, minutes: both, days: 1).isEmpty)
+        // A clock moved back must not produce a burst.
+        XCTAssertTrue(plan.fireDates(now: when(9, 7), calendar: calendar, authorized: true).isEmpty)
+    }
+
+    func testPauseSurvivesConversationAndRestartUntilExplicitResume() async {
         withDefaults { defaults in
-            defaults.set(7, forKey: "v13.chat.quota.2026-03-07") // future
-            defaults.set(0, forKey: "v13.chat.quota.2026-03-06")
-            defaults.set(["opened"], forKey: ReminderPlanner.logKey)
-            let now = when(6, 7)
-            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
-                defaults: defaults, authorized: true).isEmpty)
-            defaults.set(1, forKey: "v13.chat.quota.2026-03-06")
-            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
-                defaults: defaults, authorized: false).isEmpty)
-            XCTAssertTrue(ReminderPlanner.fireDates(now: now, calendar: calendar,
-                defaults: defaults, authorized: true, days: -1).isEmpty)
+            var plan = ReminderPlanner.Schedule()
+            plan.setPaused(true, at: when(6, 8))
+            plan.save(for: "A", in: defaults)
+            var restored = ReminderPlanner.Schedule.load(for: "A", in: defaults)
+            restored.conversation(at: when(7, 6))
+            XCTAssertTrue(restored.fireDates(now: when(7, 7), calendar: calendar, authorized: true).isEmpty)
+            XCTAssertFalse(ReminderPlanner.Schedule.load(for: "B", in: defaults).paused)
+            restored.setPaused(false, at: when(7, 6))
+            XCTAssertEqual(restored.fireDates(now: when(7, 6), calendar: calendar, authorized: true, days: 2),
+                           [when(7, 8), when(8, 8)])
         }
     }
 
-    func testFiveLocalDaysAcrossDSTNeverGrowOnReopen() async {
+    /// 前の版で保存した予約に lastCall は無い。読めないと停止扱いになり、鐘が全部止まる。
+    func testScheduleSavedBeforeTheLastCallStillRings() throws {
+        let saved = try JSONDecoder().decode(ReminderPlanner.Schedule.self, from: Data(#"{"paused":false,"reserved":[]}"#.utf8))
+        XCTAssertFalse(saved.paused)
+        XCTAssertNil(saved.lastCall)
+    }
+
+    func testTimeZoneChangeCannotRepeatToday() async {
+        var tokyo = calendar
+        tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        var plan = ReminderPlanner.Schedule()
+        plan.reserved = [when(6, 8)] // Tokyo 7th, 01:00
+        let result = plan.fireDates(now: when(6, 9), calendar: tokyo, authorized: true, days: 2)
+        XCTAssertEqual(result.map { tokyo.component(.day, from: $0) }, [8])
+        XCTAssertEqual(result.map { tokyo.component(.hour, from: $0) }, [8])
+    }
+
+    func testPlanIsPersonalAndKeepsOneToThreeTimes() async {
         withDefaults { defaults in
-            defaults.set(1, forKey: "v13.chat.quota.2026-03-06")
-            @MainActor func fires(_ now: Date) -> [Date] {
-                ReminderPlanner.fireDates(now: now, calendar: calendar, defaults: defaults,
-                                          authorized: true, days: 99)
-            }
-            let expected = (6...10).flatMap { [when($0, 8), when($0, 20)] }
-            XCTAssertEqual(fires(when(6, 7)), expected)
-            XCTAssertEqual(fires(when(6, 8)), Array(expected.dropFirst()))
-            XCTAssertEqual(fires(when(10, 9)), [when(10, 20)])
-            XCTAssertTrue(fires(when(10, 20)).isEmpty)
-            XCTAssertTrue(fires(when(11, 7)).isEmpty)
-            defaults.set(1, forKey: "v13.chat.quota.2026-03-11")
-            XCTAssertEqual(fires(when(11, 7)), (11...15).flatMap { [when($0, 8), when($0, 20)] })
+            XCTAssertNil(DailyWordPlan.load(for: "A", in: defaults))
+            DailyWordPlan(theme: .anger, minutes: [1290, 435, 435, -1, 9999]).save(for: "A", in: defaults)
+            XCTAssertEqual(DailyWordPlan.load(for: "A", in: defaults), DailyWordPlan(theme: .anger, minutes: [435, 1290]))
+            XCTAssertNil(DailyWordPlan.load(for: "B", in: defaults))
+            // Saved before the elder chose times: still the person's own. A theme can be picked while the elder keeps the times.
+            XCTAssertEqual(DailyWordPlan.load(for: "A", in: defaults)?.own, [435, 1290])
+            DailyWordPlan(theme: .anger, minutes: [435], auto: true).save(for: "A", in: defaults)
+            let trusted = DailyWordPlan.load(for: "A", in: defaults)
+            XCTAssertNil(trusted?.own)
+            var memory = ElderMemory()
+            memory.practise(at: when(6, 8), day: "2026-03-06", minute: 455, sat: true)
+            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [425, 750, 1200]))
+            XCTAssertEqual(DailyWordPlan(minutes: []).minutes, [480])
+            XCTAssertEqual(DailyWordPlan(minutes: [1, 2, 3, 4]).minutes, [1, 2, 3])
         }
     }
 
-    func testAllSixLocalesOfferOptionalCheckIns() async {
-        let previous = L10n.lang
-        defer { L10n.lang = previous }
-        var mornings = Set<String>()
-        var evenings = Set<String>()
-        for lang in ["en", "ja", "es", "fr", "de", "pt-BR"] {
-            L10n.lang = lang
-            let morning = ReminderPlanner.morningPool(name: "", goal: "").joined()
-            let evening = ReminderPlanner.eveningPool(name: "", goal: "").joined()
-            mornings.insert(morning)
-            evenings.insert(evening)
-            if lang == "ja" {
-                XCTAssertEqual(morning, "おはよう。ひと息ついてみる？")
-                XCTAssertEqual(evening, "今夜、話したくなったらここにいるよ。")
-            } else {
-                XCTAssertNil((morning + evening).range(of: "[ぁ-んァ-ヶ一-龠]", options: .regularExpression))
+    func testWordsFollowTheThemeAndDoNotRepeatWithinAWeek() async {
+        XCTAssertEqual(DailyWord.all.count, 63)
+        for theme in DailyWordTheme.allCases {
+            for count in DailyWordPlan.countChoices {
+                let plan = DailyWordPlan(theme: theme, minutes: DailyWordPlan.defaults(count: count))
+                var seen: [String] = []
+                for day in 1...7 {
+                    for (slot, minute) in plan.minutes.enumerated() {
+                        let word = plan.word(at: at(day, minute), calendar: calendar, seed: 12_345)
+                        XCTAssertEqual(word, plan.word(at: at(day, minute), calendar: calendar, seed: 12_345))
+                        if slot > 0, minute >= DailyWordPlan.eveningStart { XCTAssertEqual(word?.theme, "review") }
+                        else if slot > 0 { XCTAssertTrue(["aware", "common"].contains(word?.theme)) }
+                        else if theme != .any { XCTAssertEqual(word?.theme, theme.rawValue) }
+                        else { XCTAssertNotEqual(word?.theme, "common") }
+                        seen.append(word?.id ?? "")
+                    }
+                }
+                XCTAssertFalse(seen.contains(""))
+                XCTAssertEqual(Set(seen).count, seen.count, "\(theme) \(count)")
             }
         }
-        XCTAssertEqual(mornings.count, 6)
-        XCTAssertEqual(evenings.count, 6)
+        for minutes in [[480, 720, 900], [480, 1080, 1290], [1200]] {
+            let plan = DailyWordPlan(theme: .worry, minutes: minutes)
+            let ids = (1...7).flatMap { day in plan.minutes.compactMap { plan.word(at: at(day, $0), calendar: calendar, seed: 5)?.id } }
+            XCTAssertEqual(ids.count, minutes.count * 7)
+            XCTAssertEqual(Set(ids).count, ids.count, "\(minutes)")
+        }
+        // Without a choice of their own, a person hears from the elder morning, midday and evening.
+        XCTAssertEqual(DailyWordPlan().minutes, DailyWordPlan.defaults(count: 3))
+        let worry = DailyWordPlan(theme: .worry)
+        XCTAssertNotEqual(worry.word(at: at(3, 480), calendar: calendar, seed: 0),
+                          worry.word(at: at(3, 480), calendar: calendar, seed: 1))
+    }
+}
+
+@MainActor
+final class CrisisSupportTests: XCTestCase {
+    func testHintsInSixLanguagesAndOrdinaryTalk() {
+        for text in ["もう死にたい", "消えたいです", "I want to die", "I don’t want to live", "quiero morir",
+                     "J’ai envie de mourir", "Ich will sterben", "Quero morrer"] {
+            XCTAssertTrue(CrisisSupport.matches(text), text)
+        }
+        for text in ["死にたくない", "死ぬほど疲れた", "祖母が死んで悲しい", "I am dying to see it", "怒りが消えない"] {
+            XCTAssertFalse(CrisisSupport.matches(text), text)
+        }
     }
 
-    func testNoPrivateFreeTextOnLockScreen() async {
-        let name = "SECRET_NAME", goal = "SECRET_GOAL"
-        let morning = ReminderPlanner.morningPool(name: name, goal: goal)
-        let evening = ReminderPlanner.eveningPool(name: name, goal: goal)
-        XCTAssertEqual(morning, ReminderPlanner.morningPool(name: "", goal: ""))
-        XCTAssertEqual(evening, ReminderPlanner.eveningPool(name: "", goal: ""))
-        for body in morning + evening {
-            XCTAssertFalse(body.isEmpty || body.contains(name) || body.contains(goal))
-        }
+    func testNumbersFollowTheCountryAndCanBeDialled() {
+        XCTAssertEqual(CrisisSupport.lines(region: "JP").map(\.number), ["0120-279-338", "0120-061-338"])
+        XCTAssertEqual(CrisisSupport.lines(region: "US").first?.url?.absoluteString, "tel:988")
+        XCTAssertEqual(CrisisSupport.lines(region: "GB").first?.url?.absoluteString, "tel:116123")
+        XCTAssertTrue(CrisisSupport.lines(region: nil).isEmpty)
     }
 }
 
@@ -320,17 +402,19 @@ import UserNotifications
 @MainActor
 final class ReminderRequestTests: XCTestCase {
     func testOwnPendingRequestsOnlyAndUniqueDeliveryIDs() async {
-        let unrelated = ["daily-other", "trial-expiring"]
-        XCTAssertEqual(ReminderPlanner.pendingIDs(in: unrelated + ["anicca-dmold", "anicca-deold"]),
-                       ["anicca-dmold", "anicca-deold"])
+        let unrelated = ["daily-other", "trial-expiring", "anicca-daily-setting", "anicca-device-setting"]
+        let old = ["anicca-dm" + UUID().uuidString, "anicca-de" + UUID().uuidString]
+        XCTAssertEqual(ReminderPlanner.pendingIDs(in: unrelated + old), old)
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        let word = DailyWord.all[0]
         for hour in [8, 20] {
             let fire = cal.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: hour))!
-            let request = ReminderPlanner.request(for: fire, calendar: cal)
-            let other = ReminderPlanner.request(for: fire, calendar: cal)
+            let request = ReminderPlanner.request(for: fire, calendar: cal, word: word)
+            let other = ReminderPlanner.request(for: fire, calendar: cal, word: word)
             XCTAssertNotEqual(request.identifier, other.identifier)
             XCTAssertTrue(request.identifier.hasPrefix(hour == 8 ? "anicca-dm" : "anicca-de"))
+            XCTAssertEqual(request.content.body, word.text)
             XCTAssertTrue(request.content.userInfo.isEmpty)
             let trigger = request.trigger as? UNCalendarNotificationTrigger
             XCTAssertEqual(trigger?.repeats, false)

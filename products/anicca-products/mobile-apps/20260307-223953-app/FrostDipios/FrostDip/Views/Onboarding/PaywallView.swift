@@ -49,24 +49,8 @@ struct PaywallView: View {
                 }
                 .padding(.horizontal, Theme.Spacing.xl)
 
-                // Social proof
-                VStack(spacing: Theme.Spacing.xxs) {
-                    HStack(spacing: 2) {
-                        ForEach(0..<5, id: \.self) { _ in
-                            Image(systemName: "star.fill")
-                                .foregroundStyle(Theme.Colors.warning)
-                                .font(.caption)
-                        }
-                    }
-                    Text("Join 1,000+ cold plungers")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Colors.secondaryLabel)
-                }
-
-                // Pricing grid (3 plans)
-                if viewModel.packages.isEmpty && !viewModel.isLoading {
-                    staticPricingGrid()
-                } else {
+                // Pricing grid (3 plans), only from RevenueCat offerings
+                if !viewModel.packages.isEmpty {
                     dynamicPricingGrid()
                 }
 
@@ -155,40 +139,6 @@ struct PaywallView: View {
         .onChange(of: viewModel.isPurchased) { _, purchased in
             if purchased { onDismiss() }
         }
-    }
-
-    // MARK: - Static Pricing (fallback when packages not loaded)
-
-    private func staticPricingGrid() -> some View {
-        HStack(spacing: Theme.Spacing.sm) {
-            pricingCard(
-                title: "Weekly",
-                price: "$1.99",
-                period: "/week",
-                badge: nil,
-                isSelected: viewModel.selectedPlanIndex == 0,
-                id: AccessibilityID.paywallPlanWeekly
-            ) { viewModel.selectPlan(at: 0) }
-
-            pricingCard(
-                title: "Monthly",
-                price: "$6.99",
-                period: "/month",
-                badge: nil,
-                isSelected: viewModel.selectedPlanIndex == 1,
-                id: AccessibilityID.paywallPlanMonthly
-            ) { viewModel.selectPlan(at: 1) }
-
-            pricingCard(
-                title: "Annual",
-                price: "$29.99",
-                period: "/year",
-                badge: "Save 64%",
-                isSelected: viewModel.selectedPlanIndex == 2,
-                id: AccessibilityID.paywallPlanAnnual
-            ) { viewModel.selectPlan(at: 2) }
-        }
-        .padding(.horizontal, Theme.Spacing.lg)
     }
 
     // MARK: - Dynamic Pricing (from RevenueCat)

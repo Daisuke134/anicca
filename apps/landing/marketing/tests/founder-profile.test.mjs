@@ -61,3 +61,14 @@ test('full public track record retains verified growth, shipped products and res
 test('historical founder revenue is preserved with period and attribution, not recurring profit',()=>{
  const html=read('pages/about.html');assert.doesNotMatch(html,/Life Manager/);assert.doesNotMatch(html,/JPY200,000 (?:MRR|profit)/);
 });
+
+test('public introductions preserve the project history without implying accelerator admission', () => {
+ const facts = JSON.parse(read('content/founder.json'));
+ for (const [lang, path] of [['en','pages/about.html'], ['ja','pages/about-ja.html']]) {
+  const intro = facts[lang].intro;
+  const html = read(path);
+  assert.match(intro, /Everfocus/);
+  for (const source of [intro, html]) assert.doesNotMatch(source, /Everfocus[\s(（]*YC\b/i);
+  assert.equal(html.split(intro).length - 1, 4, path);
+ }
+});

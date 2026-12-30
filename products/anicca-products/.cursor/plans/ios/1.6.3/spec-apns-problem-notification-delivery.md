@@ -361,50 +361,17 @@ fail-closed（固定）:
 
 ### 5.3 送信抽出（ユーザーTZ基準）
 
-ルール（固定）:
-- “今”のUTC時刻から、対象ユーザーごとに `user_settings.timezone` でローカル時刻へ変換する。
-- ローカル時刻の `HH:MM` がスロットに一致する場合に送る（cronは毎分推奨）。
-- cron遅延/ドリフトに備えて **due window** を持つ（固定: `now_local` が `slot_time` 以上かつ `slot_time + 30min` 未満）。
-  - window内での重複実行は、DBのunique + insert-first戦略で抑止する。
-- DST取り扱い:
-  - spring forward（存在しない時刻）: 次の有効時刻へ前倒しではなく **後ろ倒し**（例: 02:30が存在しない→03:00に送る）
-  - fall back（同じ時刻が2回）: **最初の出現で1回だけ送る**（冪等キーが同一のため2回目は送られない）
+現行の Manager 通知は端末設定の時間帯で指定した分だけを対象にする。開始時の時刻だけで比較せず、判断の取得と送信直前に時計を読み直す。過去の枠を補送しない。判断待ちは最長15秒、かつ当該分の残りまでとする。既存の無料上限と時刻を保つ。
 
-対象ProblemType集合（固定）:
-- SSOTは `mobile_profiles.profile->'struggles'`（fallback: `profile->'problems'`）。
-- sender job は「そのユーザーが選択しているProblemType」に対してのみ送信する。
+同じプロセスの同じ分で本人・現地日・時刻が同じ判断は全端末で一度だけ取得する。失敗や見送りを含めて再照会せず、別の文に置換しない。送信前に本人と許諾、通知の有効性、時間帯、宛先の登録と有効性を再確認する。撤回・削除・無効化・期限切れ・確認失敗では送らない。送信中に宛先が変わった場合、同じトークンを再登録した場合も含め、旧宛先の失敗で新しい登録を無効にしない。保存した通知を再利用する際は、元の許諾範囲、言語、時間帯、宛先の本人、配信枠と決定内容が一致することを読み直す。
 
-#### 5.3.1 free: 1日3通の選択ロジック（固定 / 決定論）
+初回から推論入力の取得、送信権の確保前後まで、同意範囲を集合として比較する。明示された保存範囲が空または不正なら送らず、未指定の旧利用者は未指定が続く場合に限り従来の登録条件を使う。設定行の有無は UTC・en の既定値と区別する。本人の許諾・設定の変化を一度でも観測したら、その実行では他端末にも同じ判断を使わない。
 
-目的:
-- freeでも「通知が止まらない」を満たしつつ、1日合計3通に抑える（server-sideで強制）。
+#### 5.3.1 Manager の定時枠と表示言語
 
-入力:
-- `problemTypes = struggles`（ユーザーが選んだProblemType）
-- `scheduleMap = NEW_SCHEDULE_MAP`
-- `timezone`
-- `effective_delivery_day_local`（dayIndex計算に使用）
-
-アルゴリズム（固定）:
-1. `allSlots = buildFlattenedSlotTable(problemTypes, scheduleMap)` を作る（`scheduleMap.js` の helperをSSOTとして利用）
-2. その日のターゲット時刻を `["09:00","14:00","20:00"]`（local）として定義する
-3. 各ターゲット時刻に対して `allSlots` から「その時刻に最も近いスロット」を1つ選ぶ（重複は除外）
-   - tie-break: `abs(minutesDiff)` が同じなら `scheduledTime` が早い方、さらに同じなら `problemType` のalphabet順
-4. 3つ未満しか選べない場合は、残りを `allSlots` の時刻順で埋める（重複除外）
-5. 選ばれたスロット（最大3）に対してのみ、以降の `nudge_deliveries` / `nudge_delivery_sends` の作成・送信を行う
-
-保証:
-- 選択されるスロットはユーザーの選択ProblemType群のスロットから選ばれる（無関係な固定文面にならない）
-- 端末ローカルpendingに依存しない（アプリ非起動でも毎日届く）
-
-lang（SSOT / 固定）:
-- SSOT: `user_settings.language`（許容: `en|ja|es|fr|de|pt-BR`）
-- `POST /mobile/push/token` で `x-lang`（推奨）を受け取り、whitelist正規化して `user_settings.language` を更新する（不正/欠損は `en`）
-- sender job は `catalog[lang]` を使用し、欠損時は `en` へfallbackする
-
-title（SSOT / 固定）:
-- SSOT: `catalog[lang].titles[problemType]`
-- sender job は `message_title=title`、`message_body=hook`、`message_detail=detail` を `nudge_deliveries` にスナップショット保存する
+- 無料は現地の 09:00、14:00、20:00 の一日最大3枠。有料は 08:00、12:30、17:30、21:30。権利確認に失敗した場合は無料上限を適用する。存在しない時刻は補送しない。同じ時刻が再び来ても本人・現地日・時刻の既存配信を重複作成しない。
+- `user_settings.language` の対応言語（en、ja、es、fr、de、pt-BR）を使い、未設定は en とする。タイトルはアプリ名、本文は Manager が採用した提案を使う。決定を取得できない場合はカタログへ代替しない。
+- 旧版の問題別選択関数 `selectFreeDailySlots` は現行の送信枠を決めない。
 
 ### 5.4 冪等・並列安全（実装ルール）
 
@@ -413,7 +380,7 @@ title（SSOT / 固定）:
 1. due候補（profile×problem×slot）を列挙
 2. `nudge_deliveries` を **スナップショットとして** upsert（不変。二重作成しない）
 3. 各 `push_tokens`（端末）ごとに `nudge_delivery_sends` を upsert（`unique(delivery_id, push_token_id)`）
-4. 送信は `nudge_delivery_sends` を `updateMany` で claim してから実行（並列起動でも二重送信しない）
+4. 親の送信権はその枠を獲得した実行だけで共有し、端末別に `nudge_delivery_sends` を一度ずつ確保する。同じ枠で APNs の受理を初めて確認した時だけ Manager に伝える。受理報告は送信と並行して有界で進め、実行終了時に回収する。受理後の記録失敗は送信失敗に変えず、報告も送信もやり直さない。未送信が確定した場合は送信中に残さず、APNs受理が不明な送信は送信中のまま再送を防ぐ。失敗の計上、端末の無効化、受理報告は行わない。
 5. 成功→`nudge_delivery_sends.status=sent`、失敗→`failed + nextAttemptAt`（config/authは短いbackoff + runを停止）
 
 これにより、cronが二重起動/並列化されても二重送信が発生しない。
@@ -444,6 +411,8 @@ dev/staging/prod マッピング:
 - `apns-priority: 10`（即時表示）
 
 ### 5.6 APNs エラー処理（固定）
+
+`ApnsClient.sendAlert` のHTTP/2通信は接続開始から10秒以内で打ち切る。2xx応答は受理、非2xxの確定応答はステータスとIDを保ち、理由は本文完了時だけ使う。応答未確定の切断・期限超過は `APNS_ACCEPTANCE_UNKNOWN` とし、再送・端末無効化・受理報告をしない。旧版の通信例外でも応答を確認できない場合は同様に扱う。
 
 APNsレスポンスの `reason` に応じて処理を分岐する。
 

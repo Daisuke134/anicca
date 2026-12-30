@@ -1,0 +1,50 @@
+name: Compliance guard (pre-submit gate)
+
+# Pre-submit gate: Maestro E2E PASS + compliance guard PASS records are
+# required before any App Store submission (anicca-ops
+# files/pre-submit-gate-violations-2026-11-28.md). This workflow runs the
+# app-store-compliance guard on ubuntu (no Mac runner needed) so the
+# compliance half can always be executed and recorded before submitting.
+# Usage: dispatch with ref = the release branch being submitted, then record
+# the run URL + verdict in anicca-ops files/compliance-gate-records/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: "Branch/tag/SHA to scan (default: the branch this workflow runs from)"
+        required: false
+        default: ""
+      app_path:
+        description: "Path to scan inside the repo"
+        required: false
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout app
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_ref }}
+          path: app
+      - name: Checkout compliance guard
+        uses: actions/checkout@v4
+        with:
+          repository: Daisuke134/app-store-compliance
+          path: guard
+      - name: Run compliance guard
+        run: |
+          set -o pipefail
+          bash guard/agent-os/hooks/app-store-compliance-guard.sh "app/${{ inputs.app_path }}" 2>&1 | tee guard-output.txt
+      - name: Upload guard output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-guard-output
+          path: guard-output.txt

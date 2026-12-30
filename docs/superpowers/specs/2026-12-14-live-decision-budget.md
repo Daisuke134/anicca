@@ -33,3 +33,20 @@ Differences in speed cannot be attributed to a single factor.
 ### 判断前のチャット反応
 
 配信判断ごとに window_id と、判断前の集計終了秒、窓幅、投稿件数、笑い表現を含む件数、質問・緊張表現を含む件数を残す。送信と見送りで同じ定義を使う。区間は両端を含み、未来の投稿は次の窓まで保留する。同じ投稿内の複数の同種表現は1件。異種の重なりは許す。モデル入力と記録は同じ集計を使い、生成中に届いた投稿を遡って加えない。本文と投稿者IDは出力しない。投稿0件の窓は反応率の評価から除く。これは発話前の文脈であり、発話後の笑いや本人の便益とは別に扱う。
+
+## Speech timings and invalid clocks
+
+The YouTube world and arena both enforce the unrounded, exclusive 2,000 ms
+deadline. A window with neither speech stage is a text decision only. If
+either speech stage is supplied, require all three durations (STT, decision,
+TTS) to be finite nonnegative numbers. Missing or invalid timing must not
+become permission to speak. Separate those blocked requests from late ones.
+Keep the p95 for executed sends, and report the requested p95 and its budget
+verdict only when every requested send has complete stage timings. An
+intentional pass is not a speech request. A simulated sum is never evidence
+of live microphone input or audible playback.
+
+The offline CPU probe reports an invalid outer duration as null and excludes
+it from on-time credit. If any window lacks a valid duration, the overall
+median is unknown and the probe cannot pass. This does not change the
+policy's accuracy score.

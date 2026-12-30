@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -33,7 +34,7 @@ test("16, 32, 48 and 128 icons are declared and the PNG files match their size",
 });
 
 test("the packaged code carries no remote code and no eval", () => {
-  const files = ["background.js", "intervention_policy.js", "sidepanel.js", "sidepanel.html"];
+  const files = ["background.js", "intervention_policy.js", "sidepanel.js", "sidepanel.html", "anicca.tokens.css"];
   const remote = [
     /(?:src|href)\s*=\s*["']https?:\/\//,
     /\bfetch\s*\(\s*["']https?:\/\//,
@@ -58,4 +59,44 @@ test("the extension asks only for sidePanel and no page access", () => {
 
 test("the store builder validates the current extension without packaging it", () => {
   execFileSync("python3", ["store/build_store_zip.py", "--check"], { cwd: ROOT });
+});
+
+function copyExtension(t) {
+  const repo = mkdtempSync(join(tmpdir(), "aside-store-"));
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  const cwd = join(repo, "apps", "anicca-aside");
+  cpSync(ROOT, cwd, { recursive: true, filter: path => path !== join(ROOT, "store/dist") });
+  return { repo, cwd };
+}
+
+test("local-only package rejects request APIs with variable destinations without running them", (t) => {
+  const { repo, cwd } = copyExtension(t);
+  cpSync(join(ROOT, "../../LICENSE"), join(repo, "LICENSE"));
+  const script = join(cwd, "sidepanel.js");
+  const original = readFileSync(script, "utf8");
+  for (const call of ["fetch(url)", "navigator.sendBeacon(url, data)", "new XMLHttpRequest()", "new WebSocket(url)", "new EventSource(url)"]) {
+    writeFileSync(script, original + "\n" + call);
+    assert.throws(() => execFileSync("python3", ["store/build_store_zip.py", "--check"], { cwd }),
+      error => /sidepanel.js: network request API/.test(error.stdout), call);
+  }
+});
+
+test("the store ZIP requires and includes the repository LICENSE verbatim", (t) => {
+  const { repo, cwd } = copyExtension(t);
+  const license = join(repo, "LICENSE");
+  const source = join(ROOT, "../../LICENSE");
+  const build = (...args) => execFileSync("python3", ["store/build_store_zip.py", ...args], { cwd });
+  const rejectsLicense = () => assert.throws(() => build("--check"), error => /LICENSE/.test(error.stdout));
+  rejectsLicense();
+  symlinkSync(source, license);
+  rejectsLicense();
+  rmSync(license);
+  writeFileSync(license, "  \n");
+  rejectsLicense();
+  cpSync(source, license);
+  build();
+  const zip = join(cwd, "store/dist", `anicca-aside-${manifest.version}.zip`);
+  const entry = execFileSync("python3", ["-c",
+    "import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read('LICENSE'))", zip]);
+  assert.deepEqual(entry, readFileSync(source));
 });

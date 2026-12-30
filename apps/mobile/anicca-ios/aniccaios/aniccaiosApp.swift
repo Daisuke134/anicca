@@ -29,19 +29,8 @@ struct aniccaiosApp: App {
                 // so the backend can stop nudges after 7 inactive days (#1004).
                 .task(id: scenePhase) {
                     guard scenePhase == .active else { return }
+                    ReviewPromptCoordinator.shared.recordAppOpen()
                     await PushTokenService.shared.recordAppOpen()
-                }
-                .onOpenURL { url in
-                    guard url.scheme == "anicca" else { return }
-
-                    // 4-daily affirmation deep link: anicca://quote/<qid>
-                    if url.host == "quote" {
-                        let qid = url.lastPathComponent
-                        if !qid.isEmpty && qid != "quote" {
-                            QuoteNavigationCoordinator.shared.request(quoteID: qid, alertBody: nil)
-                        }
-                        return
-                    }
                 }
         }
     }

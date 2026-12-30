@@ -26853,3 +26853,11 @@ flowchart TD
 **現在cursor:** LC04（sourceと本番配備の対応を公式readbackで棚卸し）→LC05（契約内の必要機能）→LC06（提供の適用範囲）。Naïve担当はLC58、Maritime大会参加の確認はLC63を独立して進められる。顧客課金はLC27以降、外部顧客の有料成果はLC54以降で未完。文書上のLC01–03のみ完了、実装・運用の63項目は未完。優勝・YC採択・外部SaaS売上・利用者の黒字は未達/未確認のまま。
 
 **一次資料の取得証跡:** `docs/research/cloud-market-20261106/single-runtime-sources.json`。以前の市場比較API証跡は同directoryの`public-readbacks.json`に残すが、本商品の一般提供/顧客課金の成功証拠にはしない。現行の「二本番runtime」TODO/N01–N12/M01–M06はこの66項目へ置換し、並行した別の実行キューにしない。
+
+## Security Scan の macOS 実行環境
+
+[macOS 15 の割り当て失敗](https://github.com/Daisuke134/anicca/actions/runs/51028223820/job/157587907635)が [26 の4並列でも3件再発](https://github.com/Daisuke134/anicca/actions/runs/51052283532)した。[GitHub が報告した容量不足](https://github.com/actions/runner-images/issues/15291#issuecomment-7035028373)に対し、[変更範囲を先に判定する実例](https://github.com/toeverything/AFFiNE/blob/canary/.github/workflows/build-test.yml)に沿って既存の Linux 検査で PR の実マージ差分を調べる。iOS 配下、ストア掲載文、Manager API ルート（認証・位置情報・音声を含む）、音声中継テストと仕様、Manager の製品用コード（`models/manager/product/`）、列挙した長老の計画・iOS 用の検査・仕様・ワークフロー・進行表に閉じた PR では無関係な Loop の Mac を要求しない。全社の仕様や他アプリをディレクトリ単位で一括除外しない。Manager の研究・評価と製品開発では、`models/manager/`、`docs/research/manager/`、`evals/promptfoo/`、`products/anicca-products/` と、`docs/superpowers/specs/` 内で列挙した関連仕様だけの PR も対象とする。この追加判定は通常ファイル（100644）の追加・内容変更だけを許し、削除・移動・リンク・実行権限変更、進行表との混在、Git エラーでは省略しない。名前の一部が似ていても、未登録のワークフローと社内仕様は全件検査する。混在、未知の変更、比較できない場合は全件を実行する。[26 でも単独の ARM ジョブが割り当て待ち](https://github.com/Daisuke134/anicca/actions/runs/51065428252/job/157672720967)で、[Intel の割り当てが実際に進んだ](https://github.com/Daisuke134/anicca/actions/runs/51066934631)ため、[既存の両 CPU 用構成](https://github.com/Daisuke134/anicca/commit/c94e7125f3)から、PR は標準 macOS 15 Intel、main と手動実行は標準 macOS 26 Apple Silicon を使う。1台で CPU を照合し、レジストリ A・B、ストレージ、プラットフォーム契約を順に実行する。Python 3.14、全試験命令、既存の Linux 検査と iOS 専用検査を維持する。
+
+合格条件は変更範囲の両分岐、削除・移動・判定失敗時の扱い、実機の全試験と集約結果の照合。製品限定・混在・改名・親の不一致を実際の Git 比較で検査する。待機数は同じ条件で再取得し、既存の待機ジョブを短縮の実績に含めない。集約は対象 CPU または製品限定の判定を表示し、Linux の成功と、対象時の Mac 成功または対象外の明示的な判定を必要とする。引き続き必須の検査で失敗・未着手・取消を合格と扱わない。
+
+[ロードマップ更新の待機例](https://github.com/Daisuke134/anicca/pull/10532)を受け、`docs/superpowers/specs/roadmap-status.json`、`docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md`、`apps/anicca-aside/README.md` の通常ファイルの内容だけを更新する PR も製品限定とする。追加・削除・改名・種類や実行権限の変更、他のパスとの混在、空の差分、比較失敗はこの対象に含めない。main と手動実行では従来どおり Mac で検査する。

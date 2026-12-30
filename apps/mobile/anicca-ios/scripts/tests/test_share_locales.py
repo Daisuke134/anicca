@@ -4,7 +4,7 @@ import re
 import unittest
 
 V13 = Path(__file__).resolve().parents[2] / "aniccaios" / "V13"
-LANGS = ("ja", "en", "es", "fr", "de", "ptBR")
+LANGS = ("ko", "ja", "en", "es", "fr", "de", "ptBR")
 STRINGS = re.compile(r'(\w+):\s*"((?:\\.|[^"\\])*)"')
 
 
@@ -22,7 +22,7 @@ class ShareLocaleTests(unittest.TestCase):
             with self.subTest(english=label.get("en")):
                 self.assertEqual(tuple(label), LANGS)
                 self.assertTrue(all(value.strip() for value in label.values()))
-                self.assertEqual(len(set(label.values())), 6,
+                self.assertEqual(len(set(label.values())), 7,
                                  "Do not copy English fallback into another locale slot")
 
     def test_production_resolver_dispatches_to_the_reviewed_locale_slots(self):

@@ -14,6 +14,20 @@ gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 
 
+class WorkflowTest(unittest.TestCase):
+    def test_verifiers_gate_runs_real_sdk_and_rejects_skips(self):
+        workflow = (gate.ROOT / ".github/workflows/managerbench-smoke-gate.yml").read_text()
+        job = workflow.partition("\n  verifiers:\n")[2]
+        self.assertIn("runs-on: ubuntu-latest", job)
+        self.assertIn('python-version: "3.13"', job)
+        self.assertIn("python -m pip install verifiers==0.5.2", job)
+        self.assertIn("import verifiers.v1", job)
+        self.assertIn('discover("models/manager/rl/tests")', job)
+        self.assertIn("not result.testsRun or result.skipped or not result.wasSuccessful()", job)
+        self.assertIn("raise SystemExit(1)", job)
+        self.assertNotIn("continue-on-error", job)
+
+
 class SmokeGateTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

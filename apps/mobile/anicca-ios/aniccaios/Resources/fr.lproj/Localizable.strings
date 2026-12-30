@@ -1302,8 +1302,11 @@
 "paywall_trial_timeline_charge" = "Fin de l'essai — %@ sauf annulation avant";
 "paywall_trial_timeline_promise" = "Nous vous préviendrons toujours avant tout prélèvement.";
 "paywall_b_trial_badge" = "3 JOURS GRATUITS";
-"paywall_b_retry" = "Recharger les offres";
-"paywall_b_load_failed" = "Impossible de charger les offres. Vérifiez votre connexion et réessayez.";
+"paywall_b_retry" = "Réessayer";
+"paywall_b_load_failed" = "Je n’ai pas pu lire le prix";
+"paywall_b_purchase_failed" = "Impossible de finaliser l'achat. Si vous avez été débité, touchez « Restaurer les achats ».";
+"paywall_b_restore_empty" = "Aucun achat sur ce compte Apple. Si vous avez acheté avec un autre compte, connectez-vous avec celui-là.";
+"paywall_b_restore_failed" = "Impossible de restaurer les achats. Vérifiez votre connexion et réessayez.";
 "paywall_b_lifetime_badge" = "UNIQUE";
 "paywall_b_per_lifetime" = " · paiement unique";
 "paywall_b_plan_yearly" = "Abonnement annuel";
@@ -1324,7 +1327,7 @@
 "paywall_b_feature_personalized" = "Anicca apprend à vous connaître par de courtes questions";
 "paywall_b_feature_nudges" = "Petits objectifs du jour";
 "paywall_b_subtitle" = "Questions courtes et petits objectifs du jour";
-"paywall_b_title" = "Parlez avec Anicca,\nqui apprend à vous connaître";
+"paywall_b_title" = "S’asseoir plus profondément";
 "paywall_plan_cta_trial" = "Commencer gratuitement";
 "paywall_plan_cta_no_trial" = "Commencer le voyage";
 "paywall_plan_trust_trial" = "3 jours gratuits, puis %@. Annulez à tout moment.";
@@ -1400,8 +1403,6 @@
 "growth_notification_settings" = "Gérer les autorisations de notification";
 
 /* Optional Premium after the free experience. */
-"soft_paywall_free_benefit" = "Gratuit : courtes questions, parler avec Anicca et petits objectifs du jour";
-"soft_paywall_premium_benefit" = "Premium : continuer à parler avec Anicca après 5 messages par jour";
 // Phase 1 personalization (2026-11-14)
 "growth_goal_focus" = "Concentration";
 "growth_name_title" = "Comment pouvons-nous t'appeler ?";

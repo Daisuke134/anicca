@@ -52,6 +52,26 @@ def test_youtube_live_arena_separates_accuracy_misses_unwanted_speech_and_mic_to
     assert summary["end_to_end_latency_measured"] is True
     assert summary["mic_to_audio_p95_ms"] == 1100.0
     assert summary["end_to_end_under_budget"] is True
+    assert summary["requested_total"] == 3
+    assert summary["requested_mic_to_audio_p95_ms"] == 2300.0
+
+
+def test_requested_latency_requires_complete_measurements_only_for_requests():
+    valid = LiveChatWindow("ok", 30, 0.8, 0.2, "Hi", 450, True, 300, 350)
+    silent = YouTubeLiveArena().run_paired_ab([valid], policy=lambda _: False)
+    assert silent["requested_total"] == 0
+    assert silent["requested_mic_to_audio_p95_ms"] is None
+
+    for stt, model, tts in [(None, 2100, 10), (20, 2100, None), (-1, 2100, 10),
+                            (float("nan"), 450, 10), (10, float("inf"), 20),
+                            (10, 450, float("inf")), (10, None, 20)]:
+        invalid = LiveChatWindow("bad", 30, 0.8, 0.2, "Hi", model, True, stt, tts)
+        report = YouTubeLiveArena().run_paired_ab([valid, invalid])
+        assert report["requested_total"] == 2
+        assert report["requested_mic_to_audio_p95_ms"] is None
+        assert report["mic_to_audio_p95_ms"] == 1100.0
+        skipped = YouTubeLiveArena().run_paired_ab([valid, invalid], policy=lambda w: w is valid)
+        assert skipped["requested_mic_to_audio_p95_ms"] == 1100.0
 
 
 def test_crn_counterfactual_suite_proves_indirect_catalyst_ripple_over_direct():
@@ -94,3 +114,48 @@ def test_a_human_reference_must_name_its_source():
     res = run_crn_counterfactual_suite(n_seeds=4, n_nodes=6, human_reference_std=0.05,
                                        human_reference_source="fixture")
     assert res.human_reference_source == "fixture"
+
+
+def test_partial_or_invalid_speech_timings_cannot_fall_back_to_a_fast_decision():
+    arena = YouTubeLiveArena()
+    good = LiveChatWindow("ok", 30, 0.8, 0.2, "Hi", 300, True, 100, 400)
+    for stt, tts in [(None, 100), (100, None), (-1, 100), (False, 100),
+                     (100, float("nan")), (100, float("inf")), (100, "100")]:
+        invalid = LiveChatWindow("bad", 30, 0.8, 0.2, "Hi", 300, True, stt, tts)
+        assert invalid.effective_end_to_end_ms() is None
+        assert not arena.evaluate_window(invalid, send=True).latency_ok
+        report = arena.run_paired_ab([good, invalid])
+        assert report["invalid_timing_blocked"] == 1
+        assert report["late_sends_blocked"] == 0
+        assert report["missed_interventions"] == 1
+        assert report["requested_total"] == 2
+        assert report["requested_mic_to_audio_p95_ms"] is None
+        assert report["requested_end_to_end_under_budget"] is None
+        assert report["mic_to_audio_p95_ms"] == 800
+        assert arena.run_paired_ab([invalid], policy=lambda _: False)["invalid_timing_blocked"] == 0
+
+
+def test_requested_budget_includes_late_sends_and_uses_unrounded_timings():
+    arena = YouTubeLiveArena()
+    fast = LiveChatWindow("fast", 30, 0.8, 0.2, "Hi", 1998.99999, True, 0.5, 0.5)
+    late = LiveChatWindow("late", 30, 0.8, 0.2, "Hi", 1999, True, 0.5, 0.5)
+    report = arena.run_paired_ab([fast, late])
+    assert report["requested_total"] == 2 and report["late_sends_blocked"] == 1
+    assert report["end_to_end_under_budget"] is True
+    assert report["mic_to_audio_p95_ms"] < 2000
+    assert report["requested_mic_to_audio_p95_ms"] == 2000
+    assert report["requested_end_to_end_under_budget"] is False
+    assert arena.run_paired_ab([late])["requested_end_to_end_under_budget"] is False
+    text = LiveChatWindow("text", 30, 0.8, 0.2, "Hi", 300, True)
+    report = arena.run_paired_ab([text])
+    assert report["decision_accuracy"] == 1
+    assert report["requested_end_to_end_under_budget"] is None
+
+
+def test_decimal_stage_boundary_and_out_of_range_durations():
+    arena = YouTubeLiveArena()
+    exact = LiveChatWindow("exact", 30, 0.8, 0.2, "Hi", 632.16, True, 1126.12, 241.72)
+    assert exact.effective_end_to_end_ms() == 2000.0
+    assert arena.run_paired_ab([exact])["late_sends_blocked"] == 1
+    oversized = LiveChatWindow("large", 30, 0.8, 0.2, "Hi", 10**1000, True, 1, 1)
+    assert arena.run_paired_ab([oversized])["invalid_timing_blocked"] == 1

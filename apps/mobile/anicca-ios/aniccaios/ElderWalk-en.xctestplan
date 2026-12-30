@@ -1,0 +1,36 @@
+{
+  "configurations": [
+    {
+      "id": "A1A1A1A1-0000-0000-0000-000000000101",
+      "name": "en",
+      "options": {
+        "environmentVariableEntries": [
+          {
+            "key": "ANICCA_SCREENS_LOCALE",
+            "value": "en"
+          }
+        ]
+      }
+    }
+  ],
+  "defaultOptions": {
+    "storeKitConfigurationFileReference": {
+      "identifier": "Anicca.storekit"
+    }
+  },
+  "testTargets": [
+    {
+      "parallelizable": false,
+      "selectedTests": [
+        "OfflineScreensTests/testScreens()",
+        "OfflineScreensTests/testStoreGate()"
+      ],
+      "target": {
+        "containerPath": "container:aniccaios.xcodeproj",
+        "identifier": "5A38FE013FDF38087656B01B",
+        "name": "aniccaiosUITests"
+      }
+    }
+  ],
+  "version": 1
+}

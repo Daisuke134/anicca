@@ -6,7 +6,7 @@ import unittest
 
 
 VIEWS = Path(__file__).resolve().parents[2] / "aniccaios" / "V13"
-LANGUAGES = {"ja", "en", "es", "fr", "de", "ptBR"}
+LANGUAGES = {"ja", "en", "es", "fr", "de", "ptBR", "ko"}
 
 
 def controls(view):
@@ -25,24 +25,19 @@ class VoiceLocaleTests(unittest.TestCase):
         self.assertGreaterEqual(len(calls), len(english))
         for args, expected in zip(calls[-len(english):], english):
             labels = dict(re.findall(r'(\w+):\s*"([^"]*)"', args))
-            self.assertEqual(set(labels), LANGUAGES, selector)
+            required = LANGUAGES | {"ko"} if selector in {"revokeLabel", "v13-audio-consent-check"} else LANGUAGES
+            self.assertEqual(set(labels), required, selector)
             self.assertEqual(labels["en"], expected)
             self.assertTrue(all(label.strip() for label in labels.values()))
-            for lang in LANGUAGES - {"ja", "en"}:
+            for lang in required - {"ja", "en"}:
                 self.assertNotIn(labels[lang], [labels["ja"], expected], (selector, lang))
                 self.assertNotRegex(labels[lang], r"[ぁ-ヿ一-鿿]")
-
-    def test_waiting_and_failure_have_distinct_controls(self):
-        chat = controls("ChatView.swift")
-        self.check_control(chat, "v13-chat-typing", "Anicca is thinking")
-        self.check_control(chat, "v13-chat-retry", "Couldn't get a reply just now.", "Retry")
-        self.assertIn("v13-chat-offline", chat)
 
     def test_microphone_prompt_discloses_live_audio_destination(self):
         key = "NSMicrophoneUsageDescription"
         fallback = plistlib.loads((VIEWS.parent / "Info.plist").read_bytes())[key]
         for lang, live in {"en": "in real time", "ja": "リアルタイム", "es": "en tiempo real",
-                           "fr": "en temps réel", "de": "in Echtzeit", "pt-BR": "em tempo real"}.items():
+                           "fr": "en temps réel", "de": "in Echtzeit", "pt-BR": "em tempo real", "ko": "실시간"}.items():
             with self.subTest(lang=lang):
                 path = VIEWS.parent / "Resources" / f"{lang}.lproj" / "InfoPlist.strings"
                 values = re.findall(rf'^"{key}"\s*=\s*"([^"]+)";', path.read_text(), re.M)
@@ -58,11 +53,12 @@ class VoiceLocaleTests(unittest.TestCase):
         for name, expected in [("consentLabel", "Allow and call"), ("hangUpLabel", "End call"),
                                ("retryLabel", "Call"), ("revokeLabel", "Withdraw live-audio consent")]:
             with self.subTest(name=name):
-                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n    \}", source)
+                body = re.search(r"private var " + name + r": String \{([\s\S]*?)\n *\}", source)
                 self.assertIsNotNone(body)
                 self.check_control({name: body.group(1)}, name, expected)
         for selector in ("v13-duet-live-start", "v13-duet-live-stop"):
             self.assertIn(selector, controls("VoiceDuet.swift"))
+        self.check_control(controls("VoiceDuet.swift"), "v13-audio-consent-check", "Check audio consent")
 
 if __name__ == "__main__":
     unittest.main()

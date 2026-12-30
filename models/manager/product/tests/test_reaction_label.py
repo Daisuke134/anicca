@@ -2,6 +2,8 @@ import json
 import sqlite3
 import time
 
+import pytest
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -48,6 +50,51 @@ def test_label_delivery_unconfirmed_is_never_negative():
 def test_out_of_window_reaction_does_not_count():
     d = _decision(('notification_delivered', True), ('responded', False))
     assert reaction_label(d, T0 + 5000) == (0.0, 'no_reaction_after_delivery')
+
+
+@pytest.mark.parametrize('origin', [None, 'app', 'sender'])
+def test_sender_requires_a_verified_handoff_before_reaction(origin):
+    d = _decision(('notification_delivered', True), ('responded', True))
+    d.update(send=True, context={'source': 'notification', 'push_state': {}})
+    if origin:
+        d['observations'][0]['origin'] = origin
+    if origin != 'sender':
+        assert reaction_label(d, T0 + 5000) == (None, 'delivery_unconfirmed')
+        return
+    assert reaction_label(d, T0 + 10) == (1.0, 'responded_in_window')
+    d['send'] = False
+    assert reaction_label(d, T0 + 5000) == (None, 'delivery_unconfirmed')
+
+
+@pytest.mark.parametrize('offset', [-1, 1801, float('nan')])
+def test_receipt_outside_window_cannot_create_a_negative(offset):
+    d = _decision(('notification_delivered', True))
+    d.update(send=True, context={'source': 'notification', 'push_state': {}})
+    d['observations'][0].update(origin='sender', observed_at=T0 + offset)
+    assert reaction_label(d, T0 + 5000) == (None, 'delivery_unconfirmed')
+
+
+def test_rewind_uses_earliest_sender_receipt_and_ignores_future_response(tmp_path):
+    d = _decision(('responded', True), ('notification_delivered', True),
+                  ('skipped', True), ('notification_delivered', True), ('saved', True))
+    for event, offset in zip(d['observations'], (1800, 60, 1, 20, 1801)):
+        event['observed_at'] = T0 + offset
+        if event['event'] == 'notification_delivered':
+            event['origin'] = 'sender'
+    d.update(send=True, context={'source': 'notification', 'push_state': {}},
+             managerbench_case={'response': {'responded': True}})
+    path = tmp_path / 'fixture.db'
+    with sqlite3.connect(path) as db:
+        db.execute('CREATE TABLE cases(subject, id, body)')
+        db.execute('INSERT INTO cases VALUES (?, ?, ?)', ('fixture', 1, json.dumps(d)))
+    full, = export_cases(path, T0 + 5000)
+    assert full['label'] == 1.0 and 'saved' not in full['response']
+    early, = export_cases(path, T0 + 20)
+    assert early['label'] is None and early['label_basis'] == 'window_open'
+    assert set(early['response']) == {'notification_delivered', 'notification_delivered_at'}
+    previous, = export_cases(path, T0 + 19)
+    assert previous['label_basis'] == 'delivery_unconfirmed' and previous['response'] == {}
+    assert list(export_cases(path, T0 - 1)) == []
 
 
 def _client(tmp_path, companion):

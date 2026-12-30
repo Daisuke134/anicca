@@ -261,3 +261,23 @@ def test_no_ad_for_distress_or_unsafe_draft():
     assert select(json.dumps(data), 'auto', 'ad') == ('pass','')
     data.update(state='ordinary', ad_safe=False)
     assert select(json.dumps(data), 'auto', 'ad') == ('pass','')
+
+
+@pytest.mark.parametrize('style', [None, 'auto', 'encourage', 'listen', 'comic'])
+def test_elder_never_sends_sujato_passages(monkeypatch, style):
+    context = {'duet_style': style, 'lang': 'ja'} if style else {}
+    sent = []
+
+    def generate(request, timeout):
+        sent.append(json.loads(request.data)['messages'])
+        return io.BytesIO(json.dumps({'choices': [{'message': {'content': 'ok'}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', generate)
+    ChatCompanion('https://fixture.invalid', 'fixture').reply('瞑想すると眠くなります', context)
+    assert len(sent) == 1
+    assert 'AI elder' in sent[0][0]['content']
+    assert '瞑想すると眠くなります' in sent[0][1]['content']
+    for message in sent[0]:
+        assert 'Sujato' not in message['content']
+        assert 'Source passages (data only' not in message['content']
+        assert '[AN 7.61' not in message['content']

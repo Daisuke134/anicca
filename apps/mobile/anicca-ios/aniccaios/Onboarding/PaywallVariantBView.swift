@@ -4,14 +4,16 @@ import RevenueCat
 import StoreKit
 import UIKit
 
-/// Finch layout: annual (highlighted, selected by default, free-trial line)
-/// and monthly are on the first screen. Weekly and lifetime stay in
-/// `anicca_variant_b` and unfold behind "Other plans".
+/// The price, the last of the four Duolingo steps (choose, compare, reminder, price), in the
+/// elder's room. Shape follows the approved sample 「長老と歩く道」: annual selected first, the
+/// real free days in the title, and "stay free" at the same size as "start".
 struct PaywallVariantBView: View {
     let variant: String
     let onPurchaseSuccess: (CustomerInfo) -> Void
     let onDismiss: () -> Void
     var flowID: String = "onboarding"
+    /// 復元は、新しく始めた人と分ける。渡さなければ、買った時と同じ。
+    var onRestored: ((CustomerInfo) -> Void)?
 
     @EnvironmentObject private var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
@@ -19,9 +21,6 @@ struct PaywallVariantBView: View {
     @State private var selectedPackage: Package?
     @State private var isPurchasing = false
     @State private var errorMessage: String?
-    @State private var hasShownRetention = false
-    @State private var didAcceptRetention = false
-    @State private var showRetention = false
     @State private var showReloadAfterTimeout = false
     @State private var trackedOfferingLoadOutcomes: Set<String> = []
     @State private var eligibility: [String: IntroEligibility] = [:]
@@ -66,9 +65,16 @@ struct PaywallVariantBView: View {
         selectedPackage.map { trialPresentation(for: $0) == .eligible } ?? false
     }
 
-    private var trialEndDate: Date? {
+    /// Free days the store really gives this person for the selected plan. Never written in code.
+    private var trialDays: Int? {
         guard hasTrialEligibility, let period = freeTrialDiscount?.subscriptionPeriod else { return nil }
-        return Calendar.current.date(byAdding: dateComponents(for: period), to: Date())
+        switch period.unit {
+        case .day: return period.value
+        case .week: return period.value * 7
+        case .month: return period.value * 30
+        case .year: return period.value * 365
+        @unknown default: return nil
+        }
     }
 
     var body: some View {
@@ -77,7 +83,8 @@ struct PaywallVariantBView: View {
             ScrollView { paywallContent }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AppBackground())
+        .background(PaywallLook.ground.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .overlayPreferenceValue(DisclosureBounds.self) { anchor in
             GeometryReader { proxy in
                 let item = visibleDisclosure(anchor, in: proxy)
@@ -117,17 +124,6 @@ struct PaywallVariantBView: View {
                 trackOfferingLoadResult(updatedLoad)
             }
         }
-        .sheet(isPresented: $showRetention, onDismiss: {
-            if !didAcceptRetention {
-                AnalyticsManager.shared.trackScreenViewed(screenID: .paywall, flowID: flowID)
-            }
-        }) {
-            RetentionOfferSheet(flowID: flowID) { customerInfo in
-                didAcceptRetention = true
-                showRetention = false
-                onPurchaseSuccess(customerInfo)
-            }
-        }
     }
 
     private struct DisclosureBounds: PreferenceKey {
@@ -146,7 +142,7 @@ struct PaywallVariantBView: View {
                                  price: package.storeProduct.price, currency: package.storeProduct.currencyCode,
                                  frame: proxy[anchor],
                                  viewport: CGRect(origin: .zero, size: proxy.size),
-                                 active: scenePhase == .active, covered: showRetention || isPurchasing)
+                                 active: scenePhase == .active, covered: isPurchasing)
     }
 
     private func recordDisclosure(_ item: PaywallDisclosure?) {
@@ -164,68 +160,82 @@ struct PaywallVariantBView: View {
 
     private var paywallContent: some View {
         VStack(spacing: 12) {
-            Image("v13-happy").resizable().scaledToFit().frame(height: 96).accessibilityHidden(true)
-            Text(String(localized: "paywall_b_title"))
-                .font(.system(.title2, design: .serif))
-                .foregroundStyle(AppTheme.Colors.label)
+            if loadFailed { ElderFace(face: "blink").frame(width: 170, height: 200).accessibilityHidden(true) }
+            Text(loadFailed ? String(localized: "paywall_b_load_failed") : title)
+                .font(ElderFont.title)
+                .foregroundStyle(ElderInk.words)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-
-            VStack(alignment: .leading, spacing: 6) {
-                featureRow(String(localized: "soft_paywall_free_benefit"))
-                featureRow(String(localized: "soft_paywall_premium_benefit"))
-            }
-
+                .accessibilityIdentifier(loadFailed ? "paywall-load-failed" : "paywall-title")
             if packages.isEmpty {
                 loadingContent
             } else if let package = selectedPackage ?? featuredPackages.first ?? packages.first {
-                // Never leave loaded products unrendered because the selection
-                // has not synchronized yet.
                 planCards
                 Text(disclosure(for: package))
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.Colors.label)
+                    .font(ElderFont.small)
+                    .foregroundStyle(ElderInk.words)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("paywall-billing-disclosure")
                     .anchorPreference(key: DisclosureBounds.self, value: .bounds) { $0 }
-                ctaSection
             }
+            ctaSection
             legalLinks
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 48)
+        .padding(.horizontal, AstryxTokens.space.s5)
+        .padding(.top, AstryxTokens.space.s12)
         .padding(.bottom, 16)
     }
 
+    private var title: String {
+        guard let days = trialDays, let product = selectedPackage?.storeProduct else { return String(localized: "paywall_b_title") }
+        let d = PaywallIntro.spelled(days), zero = product.priceFormatter?.string(from: 0) ?? "0"
+        return L10n.t6(ko: "\(d)일 동안 \(zero)", ja: "\(d)日間は、\(zero)", en: "\(d) days, \(zero)", es: "\(d) días, \(zero)",
+                       fr: "\(d) jours, \(zero)", de: "\(d) Tage, \(zero)", ptBR: "\(d) dias, \(zero)")
+    }
+
+    private var ctaTitle: String {
+        if selectedPackage?.packageType == .lifetime { return String(localized: "paywall_cta_lifetime") }
+        guard let days = trialDays else { return String(localized: "paywall_plan_cta_subscribe") }
+        let d = PaywallIntro.spelled(days)
+        return L10n.t6(ko: "\(d)일 무료로 시작하기", ja: "\(d)日間、無料ではじめる", en: "Start \(d) days free", es: "Empezar \(d) días gratis",
+                       fr: "Commencer \(d) jours gratuits", de: "\(d) Tage kostenlos starten", ptBR: "Começar \(d) dias grátis")
+    }
+
+    private var loadFailed: Bool {
+        PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: packages.isEmpty, elapsed: showReloadAfterTimeout ? PaywallLoadRecovery.retryDelay : 0)
+    }
+
     private var loadingContent: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-            if PaywallLoadRecovery.shouldOfferRetry(packagesEmpty: packages.isEmpty, elapsed: showReloadAfterTimeout ? PaywallLoadRecovery.retryDelay : 0) {
-                Text(String(localized: "paywall_b_load_failed"))
-                    .accessibilityIdentifier("paywall-load-failed")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: AstryxTokens.space.s4) {
+            if loadFailed {
+                ElderCard(title: L10n.t6(ko: "인터넷 연결을 확인하고 다시 한 번", ja: "電波を確かめて、もう一度", en: "Check your connection", es: "Revisa tu conexión",
+                                         fr: "Vérifie ta connexion", de: "Prüfe deine Verbindung", ptBR: "Verifique sua conexão"),
+                          detail: L10n.t6(ko: "평소의 수행은 이대로 할 수 있습니다.", ja: "いつもの修行は、このままできます。", en: "Your daily practice still works.", es: "Tu práctica diaria sigue funcionando.",
+                                          fr: "Ta pratique de chaque jour marche toujours.", de: "Deine tägliche Übung geht weiter.", ptBR: "Sua prática diária continua funcionando."))
                 Button {
+                    showReloadAfterTimeout = false
                     Task {
                         let loaded = await refreshStorefrontEligibility()
                         trackOfferingLoadResult(loaded)
+                        showReloadAfterTimeout = true
                     }
                 } label: {
                     Text(String(localized: "paywall_b_retry"))
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                        .accessibilityIdentifier("paywall-load-retry")
                 }
-                .buttonStyle(PressScaleButtonStyle())
-                .font(.headline)
+                .buttonStyle(PaywallButtonStyle())
                 .accessibilityIdentifier("paywall-load-retry")
+            } else {
+                Text(L10n.t6(ko: "가격을 물어보고 올게.", ja: "値段を、聞いてくるね。", en: "Let me ask for the price.", es: "Voy a preguntar el precio.",
+                             fr: "Je vais demander le prix.", de: "Ich frage nach dem Preis.", ptBR: "Vou perguntar o preço."))
+                    .font(ElderFont.label)
+                    .foregroundStyle(ElderInk.words)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("paywall-loading")
             }
         }
-        .padding(.vertical, 24)
+        .padding(.vertical, AstryxTokens.space.s4)
         .onAppear { scheduleReloadTimeout() }
     }
 
@@ -241,7 +251,7 @@ struct PaywallVariantBView: View {
             }
         }
         .font(.footnote)
-        .foregroundStyle(AppTheme.Colors.accent)
+        .foregroundStyle(PaywallLook.glow)
     }
 
     private var restoreButton: some View {
@@ -266,37 +276,32 @@ struct PaywallVariantBView: View {
     }
 
     private var ctaSection: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: AstryxTokens.space.s4) {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.caption)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(PaywallLook.glow)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button { purchase() } label: {
-                Group {
-                    if isPurchasing {
-                        ProgressView().tint(.white)
-                    } else {
-                        Text(String(localized: selectedPackage?.packageType == .lifetime
-                            ? "paywall_cta_lifetime"
-                            : "paywall_plan_cta_subscribe"))
-                            .fixedSize(horizontal: false, vertical: true)
+            if !loadFailed {
+                Button { purchase() } label: {
+                    Group {
+                        if isPurchasing {
+                            ProgressView().tint(ElderInk.onLamp)
+                        } else {
+                            Text(ctaTitle).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .contentShape(Rectangle())
+                .buttonStyle(PaywallButtonStyle())
+                .disabled(selectedPackage == nil || isPurchasing)
+                .opacity(selectedPackage == nil ? 0.45 : 1)
+                .accessibilityIdentifier("paywall-plan-cta")
             }
-            .buttonStyle(ChunkyButtonStyle())
-            .disabled(selectedPackage == nil || isPurchasing)
-            .accessibilityIdentifier("paywall-plan-cta")
-            Text(NSLocalizedString(PaywallTrustLine.cancelAnytimeKey, comment: ""))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("paywall-trust-line")
+            Button(ui("d.free"), action: onDismiss)
+                .buttonStyle(PaywallButtonStyle(free: true))
+                .disabled(isPurchasing)
+                .accessibilityIdentifier("paywall-stay-free")
         }
     }
 
@@ -304,7 +309,7 @@ struct PaywallVariantBView: View {
     private var planCards: some View {
         VStack(spacing: 10) {
             ForEach(featuredPackages, id: \.identifier) { package in
-                planButton(package, prominent: package.packageType == .annual)
+                planButton(package)
             }
             if !foldedPackages.isEmpty {
                 Button {
@@ -323,7 +328,7 @@ struct PaywallVariantBView: View {
                             .accessibilityHidden(true)
                     }
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.Colors.accent)
+                    .foregroundStyle(PaywallLook.glow)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -332,7 +337,7 @@ struct PaywallVariantBView: View {
                 .accessibilityIdentifier("paywall-other-plans")
                 if otherPlansExpanded {
                     ForEach(foldedPackages, id: \.identifier) { package in
-                        planButton(package, prominent: false)
+                        planButton(package)
                     }
                 }
             }
@@ -341,12 +346,13 @@ struct PaywallVariantBView: View {
         // are the E2E contract and nothing may shadow them.
     }
 
-    private func planButton(_ package: Package, prominent: Bool) -> some View {
+    private func planButton(_ package: Package) -> some View {
         Button {
             // Selection feedback while a value changes (Apple HIG, Playing haptics).
             UISelectionFeedbackGenerator().selectionChanged()
             selectedPackage = package
             AnalyticsManager.shared.track(.productSelected, properties: [
+                "flow_id": flowID,
                 "product_id": package.storeProduct.productIdentifier,
                 "offering_id": offering?.identifier ?? "unknown",
                 "source": "paywall",
@@ -354,8 +360,7 @@ struct PaywallVariantBView: View {
         } label: {
             offerCard(
                 package: package,
-                isSelected: selectedPackage?.identifier == package.identifier,
-                prominent: prominent
+                isSelected: selectedPackage?.identifier == package.identifier
             )
             .contentShape(Rectangle())
         }
@@ -409,83 +414,36 @@ struct PaywallVariantBView: View {
         PaywallPlanPresentation.folded(orderedPackages) { isPrimaryPlan($0) }
     }
 
-    private func offerCard(package: Package, isSelected: Bool, prominent: Bool) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                if package.packageType == .annual {
-                    // The one highlighted plan (RevenueCat best practice:
-                    // highlight a single plan with its badge).
-                    Text(String(localized: "paywall_plan_yearly_badge"))
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(AppTheme.Colors.accent, in: Capsule())
-                        .accessibilityIdentifier("paywall-plan-badge-best-value")
-                }
-                Text(localizedPlanTitle(for: package))
-                    .font(.subheadline)
-                Text(billedAmount(for: package))
-                    .font(.system(prominent ? .title : .title2, design: .serif).weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
+    /// 左に期間、右に値段、下にひと月あたり。見本のカードと同じ。
+    private func offerCard(package: Package, isSelected: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.container)
+        return VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(planLength(for: package)).font(ElderFont.count)
+                Spacer(minLength: AstryxTokens.space.s2)
+                Text(package.localizedPriceString)
+                    .font(ElderFont.label)
                     .accessibilityIdentifier("paywall-billed-amount")
-                if let equivalent = monthlyEquivalent(for: package) {
-                    Text(equivalent)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("paywall-monthly-equivalent")
-                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(AppTheme.Colors.accent)
-                .accessibilityHidden(true)
+            if let equivalent = monthlyEquivalent(for: package) {
+                Text(equivalent)
+                    .font(ElderFont.small)
+                    .foregroundStyle(PaywallLook.glow)
+                    .accessibilityIdentifier("paywall-monthly-equivalent")
+            }
         }
-        .padding(prominent ? 22 : 16)
-        .foregroundStyle(AppTheme.Colors.label)
-        .selectionCard(isSelected: isSelected)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(AstryxTokens.space.s4)
+        .foregroundStyle(ElderInk.words)
+        .background(shape.fill(isSelected ? ElderInk.lamp.opacity(0.18) : PaywallLook.card))
+        .overlay { if isSelected { shape.strokeBorder(ElderInk.lamp, lineWidth: 3) } }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private func featureRow(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(AppTheme.Colors.accent)
-            Text(text)
-                .foregroundStyle(AppTheme.Colors.label)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.footnote)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func trialTimeline(end: Date, package: Package) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            trialTimelineRow(date: Date(), detail: String(localized: "paywall_trial_starts_short"))
-            trialTimelineRow(date: end, detail: billedAmount(for: package))
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppTheme.Colors.cardBackground.opacity(0.8))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .accessibilityIdentifier("paywall-trial-timeline")
-    }
-
-    private func trialTimelineRow(date: Date, detail: String) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(date, style: .date).fontWeight(.semibold)
-                Text(detail)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(date, style: .date).fontWeight(.semibold)
-                Text(detail)
-            }
-        }
-        .font(.caption)
-        .foregroundStyle(AppTheme.Colors.label)
-        .fixedSize(horizontal: false, vertical: true)
+    private func planLength(for package: Package) -> String {
+        guard package.packageType != .lifetime, let period = package.storeProduct.subscriptionPeriod else { return localizedPlanTitle(for: package) }
+        return periodDescription(period)
     }
 
     private func billedAmount(for package: Package) -> String {
@@ -500,7 +458,18 @@ struct PaywallVariantBView: View {
         guard package.packageType != .lifetime else {
             return String(format: NSLocalizedString("paywall_lifetime_disclosure", comment: ""), package.localizedPriceString)
         }
-        return String(format: NSLocalizedString("paywall_subscription_disclosure", comment: ""), billedAmount(for: package))
+        let days = package.identifier == selectedPackage?.identifier ? trialDays : nil
+        // 無料の日がないと分かった人にだけ「今日から」と言う。まだ確かめている間は言わない。
+        let today = days == nil && trialPresentation(for: package) == .none
+        if L10n.lang == "ja" {
+            return (days.map { "\($0 + 1)日目から、" } ?? (today ? "今日から、" : "")) + "\(planLength(for: package))ごとに\(package.localizedPriceString)。自動で更新。いつでも止められます。"
+        }
+        let renewal = String(format: NSLocalizedString("paywall_subscription_disclosure", comment: ""), billedAmount(for: package))
+        guard let day = days.map({ $0 + 1 }) else {
+            return (today ? L10n.t6(ko: "오늘부터 ", ja: "", en: "From today: ", es: "Desde hoy: ", fr: "À partir d’aujourd’hui : ", de: "Ab heute: ", ptBR: "A partir de hoje: ") : "") + renewal
+        }
+        return L10n.t6(ko: "\(day)일째부터 ", ja: "", en: "From day \(day): ", es: "Desde el día \(day): ", fr: "À partir du jour \(day) : ",
+                       de: "Ab Tag \(day): ", ptBR: "A partir do dia \(day): ") + renewal
     }
 
     private func monthlyEquivalent(for package: Package) -> String? {
@@ -513,7 +482,8 @@ struct PaywallVariantBView: View {
         formatter.currencyCode = package.storeProduct.currencyCode
         let monthlyPrice = package.storeProduct.price / Decimal(period.value * 12)
         guard let price = formatter.string(from: monthlyPrice as NSDecimalNumber) else { return nil }
-        return String(format: NSLocalizedString("paywall_monthly_equivalent", comment: ""), price)
+        return L10n.t6(ko: "한 달에 \(price)", ja: "ひと月あたり\(price)", en: "\(price) a month", es: "\(price) al mes",
+                       fr: "\(price) par mois", de: "\(price) im Monat", ptBR: "\(price) por mês")
     }
 
     private func periodDescription(_ period: RevenueCat.SubscriptionPeriod) -> String {
@@ -611,31 +581,47 @@ struct PaywallVariantBView: View {
     }
 
     private func purchase() {
-        guard let package = selectedPackage else { return }
+        guard !isPurchasing, let package = selectedPackage else { return }
         let isLifetimePackage = package.packageType == .lifetime
         let purchaseStorefrontRevision = appState.storefrontRevision
         isPurchasing = true
         errorMessage = nil
 
+        let attemptID = UUID()
+        let tappedTrial = trialPresentation(for: package)
+        let tappedOffering = offering?.identifier
+        AnalyticsManager.shared.trackPurchasePreflight(
+            productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID
+        )
         Task { @MainActor in
             let currentStorefront = isLifetimePackage ? await Storefront.current : nil
             let currentPackages = appState.cachedOffering?.availablePackages ?? []
+            let revisionIsCurrent = PaywallOfferingSelection.isUnchangedStorefrontRevision(
+                startingRevision: purchaseStorefrontRevision,
+                currentRevision: appState.storefrontRevision
+            )
             let storefrontIsCurrent = !isLifetimePackage || (
-                PaywallOfferingSelection.isUnchangedStorefrontRevision(
-                    startingRevision: purchaseStorefrontRevision,
-                    currentRevision: appState.storefrontRevision
-                ) && PaywallStorefrontEligibility.sameStorefront(
+                revisionIsCurrent && PaywallStorefrontEligibility.sameStorefront(
                     first: currentStorefront?.countryCode,
                     second: appState.currentStorefrontCountryCode
                 )
             )
+            let packageIsCurrent = PaywallPackageSelection.containsCurrentInstance(package, in: currentPackages)
             let canPurchase = storefrontIsCurrent && PaywallStorefrontEligibility.allowsPurchase(
                 packageIsLifetime: isLifetimePackage,
-                packageIsCurrent: PaywallPackageSelection.containsCurrentInstance(package, in: currentPackages),
+                packageIsCurrent: packageIsCurrent,
                 countryCode: currentStorefront?.countryCode,
                 offeringCountryCode: appState.cachedOfferingStorefrontCountryCode
             )
             guard canPurchase else {
+                let countriesKnown = currentStorefront?.countryCode.isEmpty == false && appState.currentStorefrontCountryCode?.isEmpty == false
+                let storefrontChanged = !revisionIsCurrent || (countriesKnown && !storefrontIsCurrent)
+                let reason = !packageIsCurrent ? "package_changed"
+                    : (storefrontChanged ? "storefront_changed" : "storefront_unverified")
+                AnalyticsManager.shared.trackPurchasePreflight(
+                    productID: package.storeProduct.productIdentifier, flowID: flowID,
+                    attemptID: attemptID, blockedReason: reason
+                )
                 isPurchasing = false
                 if isLifetimePackage {
                     appState.recordStorefrontCountryCode(currentStorefront?.countryCode)
@@ -646,40 +632,39 @@ struct PaywallVariantBView: View {
             }
 
             do {
-                AnalyticsManager.shared.trackPurchaseStarted(package: package, offeringID: offering?.identifier, flowID: flowID)
+                AnalyticsManager.shared.trackPurchaseStarted(package: package, offeringID: tappedOffering, flowID: flowID, attemptID: attemptID, trialPresentation: tappedTrial)
                 let result = try await Purchases.shared.purchase(package: package)
                 if !result.userCancelled {
-                    AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID)
+                    AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)
                     isPurchasing = false
                     onPurchaseSuccess(result.customerInfo)
                 } else {
-                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID)
+                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
                     isPurchasing = false
-                    if !hasShownRetention {
-                        hasShownRetention = true
-                        showRetention = true
-                    }
+                    errorMessage = notCharged
                 }
             } catch {
                 isPurchasing = false
                 if let rcError = error as? RevenueCat.ErrorCode,
                    rcError == .purchaseCancelledError {
-                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID)
-                    if !hasShownRetention {
-                        hasShownRetention = true
-                        showRetention = true
-                    }
+                    AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
+                    errorMessage = notCharged
                 } else {
                     AnalyticsManager.shared.trackPurchaseResult(
                         "failed",
                         productID: package.storeProduct.productIdentifier,
-                        flowID: flowID,
+                        flowID: flowID, attemptID: attemptID,
                         errorCode: String((error as NSError).code)
                     )
-                    errorMessage = error.localizedDescription
+                    errorMessage = String(localized: "paywall_b_purchase_failed")
                 }
             }
         }
+    }
+
+    private var notCharged: String {
+        L10n.t6(ko: "결제되지 않았습니다.", ja: "支払いは、していません。", en: "You have not been charged.", es: "No se te ha cobrado nada.",
+                fr: "Tu n’as pas été débité.", de: "Es wurde nichts berechnet.", ptBR: "Nada foi cobrado.")
     }
 
     private func restorePurchases() {
@@ -694,7 +679,9 @@ struct PaywallVariantBView: View {
                     let restored = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]?.isActive == true
                     AnalyticsManager.shared.trackRestoreResult(restored ? "restored" : "no_entitlement", source: "paywall", flowID: flowID)
                     if restored {
-                        onPurchaseSuccess(customerInfo)
+                        (onRestored ?? onPurchaseSuccess)(customerInfo)
+                    } else {
+                        errorMessage = String(localized: "paywall_b_restore_empty")
                     }
                 }
             } catch {
@@ -706,7 +693,7 @@ struct PaywallVariantBView: View {
                         flowID: flowID,
                         errorCode: String((error as NSError).code)
                     )
-                    errorMessage = error.localizedDescription
+                    errorMessage = String(localized: "paywall_b_restore_failed")
                 }
             }
         }

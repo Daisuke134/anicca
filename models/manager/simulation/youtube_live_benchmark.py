@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import statistics
 import time
@@ -67,11 +68,12 @@ def measure_windows(
         # A guardrail or timeout may turn a requested send into silence.
         intentional = receipt.guardrail_reason == ("ok" if receipt.decision == "send" else "model_pass")
         correct = intentional and receipt.decision == expected
-        within_budget = valid and receipt.latency_ok and elapsed < runner.latency_budget_ms
+        clock_ok = math.isfinite(elapsed) and elapsed >= 0
+        within_budget = valid and receipt.latency_ok and clock_ok and elapsed < runner.latency_budget_ms
         rows.append({
             "window_id": receipt.window_id,
             "model_ms": receipt.latency_ms,
-            "decision_ms": round(elapsed, 2),
+            "decision_ms": elapsed if clock_ok else None,
             "decision": receipt.decision,
             "expected_decision": expected,
             "correct": correct,
@@ -99,7 +101,10 @@ def measure_windows(
         "world_surface": runner.arena.world.game_master.surface_name,
         "paired_windows": sum(row["paired"] for row in rows),
         "passed": timely_hits == len(_WINDOWS) and all(row["paired"] for row in rows),
-        "median_decision_ms": statistics.median(row["decision_ms"] for row in rows),
+        "median_decision_ms": (
+            statistics.median(row["decision_ms"] for row in rows)
+            if all(row["decision_ms"] is not None for row in rows) else None
+        ),
         "windows": rows,
     }
 

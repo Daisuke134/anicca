@@ -128,12 +128,50 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
 
     @MainActor
     func testPaywallStoreKitScreenshotJA() throws {
-        try capture(lang: "ja", locale: "ja_JP", name: "paywall-ja", annualName: "年額プラン", monthlyName: "月額プラン", trialMarker: "無料")
+        try capture(lang: "ja", locale: "ja_JP", name: "paywall-ja")
     }
 
     @MainActor
     func testPaywallStoreKitScreenshotEN() throws {
-        try capture(lang: "en", locale: "en_US", name: "paywall-en", annualName: "Annual Plan", monthlyName: "Monthly Plan", trialMarker: "free")
+        try capture(lang: "en", locale: "en_US", name: "paywall-en")
+    }
+
+    /// Buys the annual trial in the local StoreKit session, with no account and no charge. The page after it
+    /// must show the day the purchase really ends.
+    @MainActor
+    func testTrialPurchaseShowsItsDays() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        openPaywall(app)
+        let buy = app.buttons["paywall-plan-cta"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 90), "no purchase button. \(Self.snapshot(app))")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: buy)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 90), .completed, "plans did not load. \(Self.snapshot(app))")
+        try Self.writeScreen(app, name: "trial-1-before")
+        Self.tap(buy, in: app)
+        // Xcode's own sheet ("For testing purposes only. You will not be charged"). Another process draws it.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let sheet = springboard.buttons["Subscribe"]
+        if sheet.waitForExistence(timeout: 30) {
+            sheet.tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.944)).tap()
+        }
+        // "You're all set." The purchase returns to the app only after OK.
+        let done = springboard.buttons["OK"]
+        if done.waitForExistence(timeout: 60) { done.tap() }
+        try Self.writeScreen(app, name: "trial-1b-done")
+        let go = app.buttons["paywall-begun-continue"]
+        let shown = go.waitForExistence(timeout: 90)
+        try Self.writeScreen(app, name: "trial-2-after")
+        let bought = try XCTUnwrap(session?.allTransactions().first, "nothing was bought. \(Self.snapshot(app))")
+        XCTAssertTrue(shown, "the trial page did not open. \(Self.snapshot(app))")
+        let end = try XCTUnwrap(bought.expirationDate).formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "en")))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", end)).firstMatch.exists,
+                      "the page does not show \(end). \(Self.snapshot(app))")
+        Self.tap(go, in: app)
+        XCTAssertTrue(go.waitForNonExistence(timeout: 20), "the trial page did not close")
     }
 
     /// Offerings never arrive, so the paywall must show retry and still close.
@@ -145,9 +183,9 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
         openPaywall(app)
         try Self.writeScreen(app, name: "load-failed-screen")
         let failed = app.staticTexts["paywall-load-failed"]
-        let failedLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Couldn't load plans")).firstMatch
+        let failedLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "I could not get the price")).firstMatch
         XCTAssertTrue(failed.waitForExistence(timeout: 15) || failedLabel.waitForExistence(timeout: 2), "load failure missing. \(Self.snapshot(app))")
-        let retry = Self.firstExisting(app, identifier: "paywall-load-retry", label: "Reload plans", timeout: 8)
+        let retry = Self.firstExisting(app, identifier: "paywall-load-retry", label: "Try again", timeout: 8)
         XCTAssertTrue(retry.exists, "retry never appeared. \(Self.snapshot(app))")
         let close = Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 8)
         XCTAssertTrue(close.exists, "close button missing while plans load. \(Self.snapshot(app))")
@@ -164,7 +202,7 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
     private func openPaywall(_ app: XCUIApplication) {
         if Self.firstExisting(app, identifier: "paywall-close-button", label: "Close", timeout: 4).exists { return }
         if Self.firstExisting(app, identifier: "paywall-close-button", label: "閉じる", timeout: 2).exists { return }
-        if app.staticTexts["Annual Plan"].exists || app.staticTexts["年額プラン"].exists { return }
+        if app.buttons["paywall-plan-cta"].exists { return }
         if app.otherElements["v13-root-step-16"].exists || app.otherElements["v13-paywall-real"].exists { return }
         func tap(_ id: String) {
             let button = app.buttons[id]
@@ -262,42 +300,29 @@ final class PaywallStoreKitScreenshotTests: XCTestCase {
     }
 
     @MainActor
-    private func capture(lang: String, locale: String, name: String, annualName: String, monthlyName: String, trialMarker: String) throws {
+    private func capture(lang: String, locale: String, name: String) throws {
         let app = XCUIApplication()
         app.launchArguments = ["-resetOnLaunch", "--screenshot-paywall", "-screenshot-paywall", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         app.launch()
         openPaywall(app)
         try Self.writeScreen(app, name: "\(name)-arrived")
 
-        let annual = app.staticTexts[annualName]
-        let annualShown = annual.waitForExistence(timeout: 90)
-        if !annualShown {
-            let shot = XCUIScreen.main.screenshot()
-            let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PAYWALL_PROOF_DIR"] ?? "/tmp/anicca-paywall-proof", isDirectory: true)
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            try? shot.pngRepresentation.write(to: dir.appendingPathComponent("\(name)-failed.png"))
-        }
-        XCTAssertTrue(annualShown, "annual plan did not leave the spinner (\(lang)). \(Self.snapshot(app))")
-        let monthly = app.staticTexts[monthlyName]
+        // SwiftUI combines each plan's period and price into its button label.
+        // These dollar amounts belong to the USA test storefront in Anicca.storekit.
+        let annual = app.buttons["paywall-plan-annual"]
+        let monthly = app.buttons["paywall-plan-monthly"]
+        XCTAssertTrue(annual.waitForExistence(timeout: 90), "annual plan missing (\(lang)). \(Self.snapshot(app))")
         XCTAssertTrue(monthly.waitForExistence(timeout: 5), "monthly plan missing (\(lang))")
+        XCTAssertTrue(annual.label.contains("$59.99"), "annual total missing: \(annual.label)")
+        XCTAssertTrue(monthly.label.contains("$14.99"), "monthly total missing: \(monthly.label)")
         let closeLabel = lang == "ja" ? "閉じる" : "Close"
         XCTAssertTrue(Self.firstExisting(app, identifier: "paywall-close-button", label: closeLabel, timeout: 6).exists, "close missing. \(Self.snapshot(app))")
         XCTAssertFalse(app.staticTexts["paywall-load-failed"].exists)
-        let amounts = app.staticTexts.matching(identifier: "paywall-billed-amount")
-        XCTAssertTrue(amounts.firstMatch.waitForExistence(timeout: 5), "prices missing")
-        var sawAnnualPrice = false
-        var sawMonthlyPrice = false
-        for index in 0..<amounts.count {
-            let label = amounts.element(boundBy: index).label
-            if label.contains("59.99") { sawAnnualPrice = true }
-            if label.contains("14.99") { sawMonthlyPrice = true }
-        }
-        XCTAssertTrue(sawAnnualPrice, "annual price 59.99 not visible")
-        XCTAssertTrue(sawMonthlyPrice, "monthly price 14.99 not visible")
-        let disclosureLabel = app.staticTexts.allElementsBoundByIndex.lazy.map(\.label).first { label in
-            label.contains("59.99") && label.localizedCaseInsensitiveContains(trialMarker) && label.count > 24
-        }
-        XCTAssertNotNil(disclosureLabel, "billing disclosure missing. \(Self.snapshot(app))")
+        let disclosure = app.staticTexts["paywall-billing-disclosure"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 5), "billing disclosure missing")
+        XCTAssertTrue(disclosure.label.contains("$59.99"), "annual renewal amount missing: \(disclosure.label)")
+        XCTAssertTrue(disclosure.label.contains(lang == "ja" ? "自動で更新" : "Renews automatically"),
+                      "auto-renewal disclosure missing: \(disclosure.label)")
         XCTAssertTrue(annual.isHittable, "annual price is off the first screen")
         XCTAssertTrue(monthly.isHittable, "monthly price is off the first screen")
 

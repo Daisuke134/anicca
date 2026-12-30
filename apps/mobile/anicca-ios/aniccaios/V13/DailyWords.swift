@@ -1,0 +1,602 @@
+import SwiftUI
+import UIKit
+import UserNotifications
+
+/// 毎日のひとこと。本人が選んだ気がかりに合わせて、長老の短い言葉を通知で届ける。
+/// 文は daily-words.json の書き下ろしで、ref は考えのもとにした教えの場所。経典の引用や訳文ではない。
+struct DailyWord: Codable, Equatable, Identifiable {
+    let id: String
+    let theme: String
+    let ref: String
+    let ja, en, es, fr, de, ptBR: String
+    let ko: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, theme, ref, ja, en, es, fr, de, ko
+        case ptBR = "pt-BR"
+    }
+
+    var text: String { L10n.t6(ko: ko, ja: ja, en: en, es: es, fr: fr, de: de, ptBR: ptBR) }
+
+    /// AIの長老が、その人のために書いた鐘の文。
+    static func planned(_ text: String) -> DailyWord {
+        DailyWord(id: "plan", theme: "plan", ref: "", ja: text, en: text, es: text, fr: text, de: text, ptBR: text, ko: text)
+    }
+
+    /// 「法句経 5」のような、教えの場所の読み方。
+    var source: String { Self.source(of: ref) }
+
+    /// 話の名前。定まった訳のある物だけ。
+    private static let names: [String: (ja: String, en: String)] = [
+        "AN 3.99": ("塩のかたまり", "A Lump of Salt"), "SN 36.6": ("矢", "The Arrow"), "SN 56.31": ("シンサパーの葉", "Simsapa Leaves"),
+        "MN 22": ("蛇のたとえ", "The Simile of the Snake"), "Snp 1.8": ("慈しみ", "Loving-Kindness")]
+
+    static func source(of ref: String) -> String {
+        let parts = ref.split(separator: " ", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return ref }
+        let japanese = ["Dhp": "法句経", "MN": "中部", "SN": "相応部", "AN": "増支部",
+                        "DN": "長部", "Snp": "スッタニパータ", "Iti": "如是語経"]
+        if L10n.lang == "ja" { return (japanese[parts[0]] ?? parts[0]) + " " + parts[1] + (names[ref].map { "「\($0.ja)」" } ?? "") }
+        if L10n.lang == "ko" {
+            let korean = ["Dhp": "법구경", "MN": "맛지마 니까야", "SN": "상윳따 니까야", "AN": "앙굿따라 니까야",
+                          "DN": "디가 니까야", "Snp": "숫따니빠따", "Iti": "이띠붓따까"]
+            return (korean[parts[0]] ?? parts[0]) + " " + parts[1]
+        }
+        return parts[0] == "Dhp" ? "Dhammapada " + parts[1] : ref + (L10n.lang == "en" ? names[ref].map { " · \($0.en)" } ?? "" : "")
+    }
+
+    static let all: [DailyWord] = {
+        guard let url = Bundle.main.url(forResource: "daily-words", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let words = try? JSONDecoder().decode([DailyWord].self, from: data) else { return [] }
+        return words
+    }()
+}
+
+enum DailyWordTheme: String, CaseIterable, Codable, Identifiable {
+    case worry, anger, regret, clinging, lonely, any
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .worry:
+            return L10n.t6(ko: "걱정이 많고 생각이 꼬리를 물 때", ja: "不安・考えすぎ", en: "Worry and overthinking", es: "Preocupación y darle vueltas a todo",
+                           fr: "Inquiétude et ruminations", de: "Sorgen und Grübeln", ptBR: "Preocupação e pensar demais")
+        case .anger:
+            return L10n.t6(ko: "화가 나고 짜증이 날 때", ja: "怒り・いらいら", en: "Anger and irritation", es: "Ira e irritación",
+                           fr: "Colère et agacement", de: "Wut und Gereiztheit", ptBR: "Raiva e irritação")
+        case .regret:
+            return L10n.t6(ko: "후회하며 나를 탓할 때", ja: "後悔・自分を責める", en: "Regret and self-blame", es: "Arrepentimiento y culpa",
+                           fr: "Regrets et culpabilité", de: "Reue und Selbstvorwürfe", ptBR: "Arrependimento e culpa")
+        case .clinging:
+            return L10n.t6(ko: "마음을 놓기 어려울 때", ja: "手放せない気持ち", en: "Things I can’t let go of", es: "Lo que no consigo soltar",
+                           fr: "Ce que je n’arrive pas à lâcher", de: "Was ich nicht loslassen kann", ptBR: "O que não consigo soltar")
+        case .lonely:
+            return L10n.t6(ko: "외롭거나 관계가 힘들 때", ja: "さみしさ・人との関係", en: "Loneliness and relationships", es: "Soledad y relaciones",
+                           fr: "Solitude et relations", de: "Einsamkeit und Beziehungen", ptBR: "Solidão e relacionamentos")
+        case .any:
+            return L10n.t6(ko: "여러 가지 이야기를 듣고 싶어요", ja: "いろいろ聞きたい", en: "A bit of everything", es: "Un poco de todo",
+                           fr: "Un peu de tout", de: "Von allem etwas", ptBR: "Um pouco de tudo")
+        }
+    }
+
+    /// 既存の「選んだ希望の区分」。チャットを開いたときの長老のひとことも、同じ気がかりに合わせる。
+    var preference: String? {
+        switch self {
+        case .worry, .anger: return "calm"
+        case .regret: return "self_love"
+        case .clinging: return "letting_go"
+        case .lonely, .any: return nil
+        }
+    }
+}
+
+/// 本人が選んだテーマ、回数、時刻と、時刻を長老にまかせるか。この端末に本人別で保存し、サーバーには送らない。
+struct DailyWordPlan: Codable, Equatable {
+    static let countChoices = 1...3
+
+    var theme: DailyWordTheme = .any
+    /// 0時からの分。小さい順で、重複なし。
+    private(set) var minutes: [Int] = DailyWordPlan.defaults(count: 3)
+    /// 時刻を長老にまかせるか。前の版で保存した人は nil で、自分で決めた時刻のまま。
+    var auto: Bool?
+
+    /// 自分で決めた時刻。長老にまかせた人は nil。
+    var own: [Int]? { auto == true ? nil : minutes }
+
+    init(theme: DailyWordTheme = .any, minutes: [Int] = DailyWordPlan.defaults(count: 3), auto: Bool? = nil) {
+        self.theme = theme
+        self.auto = auto
+        self.minutes = Self.normalized(minutes)
+    }
+
+    static func defaults(count: Int) -> [Int] {
+        switch count {
+        case ...1: return [8 * 60]
+        case 2: return [8 * 60, 20 * 60]
+        default: return [8 * 60, 12 * 60 + 30, 20 * 60]
+        }
+    }
+
+    static func normalized(_ values: [Int]) -> [Int] {
+        let valid = Array(Set(values.filter { (0..<1440).contains($0) })).sorted().prefix(countChoices.upperBound)
+        return valid.isEmpty ? defaults(count: 1) : Array(valid)
+    }
+
+    private static func key(_ owner: String) -> String {
+        "v13.dailyWords." + DecisionRecordBuilder.sha256Hex(owner)
+    }
+
+    static func load(for owner: String, in defaults: UserDefaults = .standard) -> DailyWordPlan? {
+        guard let data = defaults.data(forKey: key(owner)),
+              let plan = try? JSONDecoder().decode(DailyWordPlan.self, from: data) else { return nil }
+        return DailyWordPlan(theme: plan.theme, minutes: plan.minutes, auto: plan.auto)
+    }
+
+    func save(for owner: String, in defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key(owner)) }
+    }
+
+    @MainActor static var current: DailyWordPlan? {
+        DecisionRecorder.shared.account().flatMap { load(for: $0) }
+    }
+
+    /// 実際に鳴る鐘。本人が決めていれば、そのまま。決めていなければ、悩みに合う題と、長老が決めた時刻。
+    static func effective(saved: DailyWordPlan?, memory: ElderMemory) -> DailyWordPlan {
+        DailyWordPlan(theme: saved?.theme ?? DailyWordTheme(rawValue: ElderPath.theme(for: memory.worry)) ?? .any,
+                      minutes: ElderPath.minutes(chosen: saved?.own, usual: defaults(count: 3), memory: memory))
+    }
+
+    /// 夜の最後の1通は、五戒・善行・瞑想の振り返りに使う。
+    static let eveningStart = 17 * 60
+
+    /// その時刻に届ける言葉。最初の1通は選んだ気がかりの教え、夕方以降の最後の1通は振り返り、
+    /// 間の時刻は「いま、気づいていますか」と共通の言葉を交互に出す。
+    /// 日付と枠だけで決まるので、予約を作り直しても同じ日の文は変わらない。どの回数でも7日は同じ文を出さない。
+    func word(at fire: Date, calendar: Calendar, seed: Int, in words: [DailyWord] = DailyWord.all) -> DailyWord? {
+        var plain = Calendar(identifier: .gregorian)
+        plain.timeZone = calendar.timeZone
+        guard let origin = plain.date(from: DateComponents(year: 2026, month: 1, day: 1)),
+              let day = plain.dateComponents([.day], from: origin, to: plain.startOfDay(for: fire)).day else { return nil }
+        let parts = plain.dateComponents([.hour, .minute], from: fire)
+        let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        let slot = minutes.firstIndex(of: minute) ?? 0
+        let pool: [DailyWord]
+        let index: Int
+        if slot == 0 {
+            pool = theme == .any ? Self.mixed(words) : words.filter { $0.theme == theme.rawValue }
+            index = day + seed
+        } else if slot == minutes.count - 1, minute >= Self.eveningStart {
+            pool = words.filter { $0.theme == "review" }
+            index = day + seed
+        } else {
+            pool = Self.interleaved(["aware", "common"], words)
+            let evening = (minutes.last ?? 0) >= Self.eveningStart
+            index = day * max(1, minutes.count - (evening ? 2 : 1)) + slot - 1 + seed
+        }
+        guard !pool.isEmpty else { return nil }
+        return pool[((index % pool.count) + pool.count) % pool.count]
+    }
+
+    /// テーマを選んでいない人には、日ごとに違うテーマの言葉を順に出す。
+    private static func mixed(_ words: [DailyWord]) -> [DailyWord] {
+        interleaved(DailyWordTheme.allCases.map(\.rawValue), words)
+    }
+
+    private static func interleaved(_ themes: [String], _ words: [DailyWord]) -> [DailyWord] {
+        let groups = themes.map { theme in words.filter { $0.theme == theme } }
+        let longest = groups.map(\.count).max() ?? 0
+        return (0..<longest).flatMap { row in groups.compactMap { row < $0.count ? $0[row] : nil } }
+    }
+
+    /// 同じ日に全員が同じ文にならないようにする、本人ごとのずれ。
+    static func seed(for owner: String) -> Int {
+        Int(DecisionRecordBuilder.sha256Hex(owner).prefix(6), radix: 16) ?? 0
+    }
+}
+
+/// 長老が決めた鐘と、その理由。設定の画面と、長老が話す画面の両方で使う。
+struct ElderBellList: View {
+    let memory: ElderMemory
+
+    /// AIの会社へ送ることと、鐘が休む日があること。「まかせる」の前に、一行だけ見せる（App Review Guidelines 5.1.2(i)）。
+    /// くわしくはプライバシーポリシー。送るものを変える時は、そちらも直す。
+    static var note: String {
+        L10n.t6(ko: "네게 맞는 시간을 찾으려고 네 답변과 수행 기록을 AI에 보낸단다.", ja: "あなたに合わせて考えるために、答えと修行の記録をAIに送るよ。",
+                en: "To fit it to you, I send your answers and practice record to an AI.",
+                es: "Para adaptarlo a ti, envío tus respuestas y tu registro de práctica a una IA.",
+                fr: "Pour l’adapter à toi, j’envoie tes réponses et ton suivi de pratique à une IA.",
+                de: "Damit es zu dir passt, schicke ich deine Antworten und Übungsdaten an eine KI.",
+                ptBR: "Para combinar com você, envio suas respostas e seu registro de prática a uma IA.")
+    }
+
+    /// 送る先の会社の名前。「まかせる」と同じ画面に、いつも出す（App Review Guidelines 5.1.2(i)）。
+    static var sentTo: String {
+        L10n.t6(ko: "OpenRouter와 Anthropic에 보내는 거란다. 가끔은 종을 울리지 않는 날도 있어.", ja: "送り先：OpenRouter、Anthropic。鐘は、ときどき休む。",
+                en: "Sent to OpenRouter and Anthropic. Some bells will rest.",
+                es: "Se envía a OpenRouter y Anthropic. Alguna campana descansará.",
+                fr: "Envoyé à OpenRouter et Anthropic. Certaines cloches se reposeront.",
+                de: "Geht an OpenRouter und Anthropic. Manche Glocken ruhen.",
+                ptBR: "Enviado a OpenRouter e Anthropic. Alguns sinos vão descansar.")
+    }
+
+    /// 明日の分をAIの長老が考えていれば、それを見せる。
+    private var plan: ElderPlan? {
+        Calendar.current.date(byAdding: .day, value: 1, to: Date()).flatMap {
+            ElderPath.planned(memory, on: ElderRecord.dayKey($0), lang: L10n.lang)
+        }
+    }
+
+    var body: some View {
+        if plan?.bells.isEmpty == true {
+            Text(L10n.t6(
+                ko: "내일은 정기 알림이 없어. 밤 10시 알림은 따로 설정할 수 있어.",
+                ja: "明日の予定に、いつもの鐘はないよ。夜10時のひとことは別に設定できるよ。",
+                en: "No regular bells are planned for tomorrow. The 10 pm reminder has a separate setting.",
+                es: "Mañana no están previstas las campanas habituales. El aviso de las 22:00 se configura aparte.",
+                fr: "Les cloches habituelles ne sont pas prévues demain. Le rappel de 22 h se règle séparément.",
+                de: "Für morgen sind keine regulären Glocken geplant. Den Hinweis um 22 Uhr stellst du getrennt ein.",
+                ptBR: "Não há sinos habituais previstos para amanhã. O lembrete das 22h é configurado à parte."))
+        }
+        ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3), plan: plan), id: \.slot) { bell in
+            HStack(spacing: AstryxTokens.space.s2) {
+                VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                    Text(title(bell))
+                    Text(reason(bell)).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: AstryxTokens.space.s2)
+                Text(bell.why.silent ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
+                    .accessibilityHidden(bell.why.silent)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("v13-daily-bell-\(bell.slot)")
+        }
+    }
+
+    /// 最初の日に「明日の朝、会いに行く」と約束した日。
+    static let promisedKey = "elder.promisedMorning"
+
+    private func promised(_ bell: ElderPath.Bell) -> Bool {
+        bell.slot == 0 && bell.why == .new && UserDefaults.standard.string(forKey: Self.promisedKey) == ElderRecord.dayKey()
+    }
+
+    private func title(_ bell: ElderPath.Bell) -> String {
+        if promised(bell) {
+            return L10n.t6(ko: "아침 약속", ja: "朝の約束", en: "Our morning promise", es: "La promesa de la mañana", fr: "La promesse du matin",
+                           de: "Unser Versprechen am Morgen", ptBR: "A promessa da manhã")
+        }
+        switch bell.why {
+        case .practice: return ElderScript.ui("k.seat")
+        case .rest, .own:
+            return [L10n.t6(ko: "아침 종은 쉬어 가요", ja: "朝の鐘は、休み", en: "No morning bell", es: "Sin campana por la mañana", fr: "Pas de cloche le matin", de: "Keine Morgenglocke", ptBR: "Sem sino de manhã"),
+                    L10n.t6(ko: "한낮의 종은 쉬어 가요", ja: "昼の鐘は、休み", en: "No midday bell", es: "Sin campana a mediodía", fr: "Pas de cloche à midi", de: "Keine Mittagsglocke", ptBR: "Sem sino ao meio-dia"),
+                    L10n.t6(ko: "저녁 종은 쉬어 가요", ja: "夜の鐘は、休み", en: "No evening bell", es: "Sin campana por la noche", fr: "Pas de cloche le soir", de: "Keine Abendglocke", ptBR: "Sem sino à noite")][bell.slot]
+        default:
+            return L10n.t6(ko: "알아차림의 종", ja: "気づきの鐘", en: "Noticing bell", es: "Campana para darte cuenta", fr: "Cloche de l’attention",
+                           de: "Achtsamkeitsglocke", ptBR: "Sino da atenção")
+        }
+    }
+
+    /// その時刻にした理由。端末に残っている記録だけから言う。
+    private func reason(_ bell: ElderPath.Bell) -> String {
+        if promised(bell) {
+            return L10n.t6(ko: "오늘 약속했으니까요", ja: "今日、約束したから", en: "Because I promised you today", es: "Porque te lo prometí hoy",
+                           fr: "Parce que je te l’ai promis aujourd’hui", de: "Weil ich es dir heute versprochen habe", ptBR: "Porque prometi a você hoje")
+        }
+        switch bell.why {
+        case .plan:
+            return L10n.t6(ko: "AI가 내 기록을 바탕으로 정한 시간", ja: "あなたの記録から、AIで考えた時刻", en: "Chosen by AI from your record", es: "Elegida por la IA según tu registro",
+                           fr: "Choisie par l’IA d’après ton suivi", de: "Von der KI nach deinen Daten gewählt", ptBR: "Escolhido pela IA a partir do seu registro")
+        case .practice: return memory.practised.map { practiceReason($0, bell: bell.minute) } ?? ""
+        case .own:
+            return L10n.t6(ko: "스스로 알아차리고 있으니 종을 줄였어요", ja: "自分で気づけているから、鐘をへらした", en: "You notice on your own, so I ring less", es: "Ya te das cuenta por tu cuenta, así que toco menos",
+                           fr: "Tu remarques par toi-même, alors je sonne moins", de: "Du merkst es von selbst, darum läute ich weniger", ptBR: "Você percebe por conta própria, então toco menos")
+        case .often where bell.minute < 660:
+            return L10n.t6(ko: "아침에 답이 많아서요", ja: "朝の返事が多いから", en: "You often answer in the morning", es: "Sueles responder por la mañana",
+                           fr: "Tu réponds souvent le matin", de: "Du antwortest oft am Morgen", ptBR: "Você costuma responder de manhã")
+        case .often where bell.minute >= 1020:
+            return L10n.t6(ko: "저녁에 답이 많아서요", ja: "夕方の返事が多いから", en: "You often answer in the evening", es: "Sueles responder por la tarde",
+                           fr: "Tu réponds souvent le soir", de: "Du antwortest oft am Abend", ptBR: "Você costuma responder à noite")
+        case .often:
+            return L10n.t6(ko: "이 시간에 자주 알아차렸거든요", ja: "この時刻に、よく気づいているから", en: "You often notice at this hour", es: "A esta hora te das cuenta a menudo",
+                           fr: "À cette heure, tu remarques souvent", de: "Um diese Zeit merkst du es oft", ptBR: "Neste horário você percebe com frequência")
+        case .moved:
+            let usual = ElderPath.clock(DailyWordPlan.defaults(count: 3)[bell.slot])
+            return L10n.t6(ko: "\(usual)에는 답이 없어서 45분 옮겨 볼게요", ja: "\(usual)は、返事がなかった。45分ずらして試す", en: "No answer at \(usual). I try 45 minutes later",
+                           es: "Sin respuesta a las \(usual). Pruebo 45 minutos después", fr: "Pas de réponse à \(usual). J’essaie 45 minutes plus tard",
+                           de: "Keine Antwort um \(usual). Ich versuche es 45 Minuten später", ptBR: "Sem resposta às \(usual). Tento 45 minutos depois")
+        case .watching:
+            return L10n.t6(ko: "이 시간이 잘 맞는지 살펴보고 있어요", ja: "この時刻の返事を、見ているところ", en: "I am still watching how you answer at this hour", es: "Aún miro cómo respondes a esta hora",
+                           fr: "J’observe encore tes réponses à cette heure", de: "Ich schaue noch, wie du um diese Zeit antwortest", ptBR: "Ainda observo como você responde neste horário")
+        case .new:
+            return L10n.t6(ko: "아직 서로 알아 가는 중이니 이 시간부터 시작할게요", ja: "まだ、あなたのことを知らない。ここから始める", en: "I do not know you yet. I start here", es: "Aún no te conozco. Empiezo aquí",
+                           fr: "Je ne te connais pas encore. Je commence ici", de: "Ich kenne dich noch nicht. Ich fange hier an", ptBR: "Ainda não conheço você. Começo por aqui")
+        case .rest:
+            return L10n.t6(ko: "다섯 번 연달아 답이 없었네요. 종을 덜 울리는 것도 제 몫이지요", ja: "五回続けて、返事がなかった。へらすのも、わたしの仕事", en: "Five with no answer. Sending less is my job too", es: "Cinco sin respuesta. Enviar menos también es mi tarea",
+                           fr: "Cinq sans réponse. En envoyer moins, c’est aussi mon rôle", de: "Fünfmal keine Antwort. Weniger zu senden ist auch meine Aufgabe", ptBR: "Cinco sem resposta. Enviar menos também é minha tarefa")
+        }
+    }
+
+    private func practiceReason(_ practised: ElderMemory.Practised, bell: Int) -> String {
+        let time = ElderPath.clock(practised.minute), today = ElderRecord.dayKey()
+        let day = practised.day == today
+            ? L10n.t6(ko: "오늘", ja: "今日", en: "today", es: "Hoy", fr: "Aujourd’hui", de: "Heute", ptBR: "Hoje")
+            : ElderPath.seatIsOpen(memory, on: today)
+            ? L10n.t6(ko: "어제", ja: "昨日", en: "yesterday", es: "Ayer", fr: "Hier", de: "Gestern", ptBR: "Ontem")
+            : L10n.t6(ko: "지난번", ja: "このまえ", en: "last time", es: "La última vez", fr: "La dernière fois", de: "Letztes Mal", ptBR: "Da última vez")
+        let why = practised.sat
+            ? L10n.t6(ko: "\(day) \(time)에 앉아 명상하셨지요", ja: "\(day)、\(time)に座ったから", en: "You sat at \(time) \(day)", es: "\(day) te sentaste a las \(time)",
+                      fr: "\(day), tu as médité à \(time)", de: "\(day) hast du um \(time) gesessen", ptBR: "\(day) você se sentou às \(time)")
+            : L10n.t6(ko: "\(day) \(time)에 수행하셨지요", ja: "\(day)、\(time)に修行したから", en: "You practised at \(time) \(day)", es: "\(day) practicaste a las \(time)",
+                      fr: "\(day), tu as pratiqué à \(time)", de: "\(day) hast du um \(time) geübt", ptBR: "\(day) você praticou às \(time)")
+        // 5時や21時半に丸めた時は、30分前とは言わない。
+        guard bell == practised.minute - 30 else { return why }
+        return why + L10n.t6(ko: ". 그보다 30분 먼저 종을 울려요", ja: "。その30分前", en: ". Half an hour before that", es: ". Media hora antes", fr: ". Une demi-heure avant",
+                             de: ". Eine halbe Stunde davor", ptBR: ". Meia hora antes")
+    }
+}
+
+/// 「明日、声をかける時刻」と、その理由。はじめての次の日から、最初の修行のあとに一度だけ。
+struct ElderTimesView: View {
+    @ObservedObject var record: ElderRecord
+    let onDone: () -> Void
+
+    var body: some View {
+        ElderPanel(title: L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you tomorrow", es: "Cuándo te llamaré mañana",
+                                  fr: "Quand je t’appellerai demain", de: "Wann ich dich morgen rufe", ptBR: "Quando vou chamar você amanhã")) {
+            ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
+            VStack(spacing: AstryxTokens.space.s3) { ElderBellList(memory: record.memory) }
+                .padding(AstryxTokens.space.s3)
+                .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
+            Text(ElderBellList.note).font(ElderFont.small).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
+        } footer: {
+            Button(L10n.t6(ko: "맡길게요", ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
+                record.remember { $0.lots = true }
+                ReminderPlanner.scheduleNextDays()
+                onDone()
+            }
+            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-times-keep")
+            // AIの会社へ送る前に、本人の「はい」がいる（App Review Guidelines 5.1.2(i)）。時刻やテーマは、選ばせない。
+            Button(L10n.t6(ko: "지금은 안 할게요", ja: "今はしない", en: "Not now", es: "Ahora no", fr: "Pas maintenant", de: "Jetzt nicht", ptBR: "Agora não")) {
+                record.remember { $0.lots = false }
+                onDone()
+            }
+            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-times-later")
+            Text(ElderBellList.sentTo).font(.caption2).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
+        }
+        .onAppear { record.remember { $0.timesDay = ElderRecord.dayKey() } }
+    }
+}
+
+/// 長老が決めた時刻と理由、次に届く文を見る画面。テーマや時刻は選ばせない。前の版で時刻を決めた人にだけ、その時刻を残す。
+struct DailyWordsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    private let theme: DailyWordTheme
+    @State private var minutes: [Int]
+    @State private var auto: Bool
+    /// AIの長老に考えてもらうか。くじも、いっしょに始まり、いっしょに止まる。
+    @State private var lets: Bool
+    private let memory: ElderMemory
+    @State private var authorization: UNAuthorizationStatus?
+    @State private var saving = false
+    /// 受け取ると決めた直後。長老がひとこと答えて、画面が閉じる。
+    @State private var agreed = false
+    private let generation = AppState.shared.chatGeneration
+
+    private let byHand: Bool
+
+    @MainActor init() {
+        let saved = DailyWordPlan.current
+        memory = ElderMemory.load(for: ChatClient.currentOwner())
+        let plan = DailyWordPlan.effective(saved: saved, memory: memory)
+        byHand = saved?.own != nil
+        _auto = State(initialValue: saved?.own == nil)
+        _lets = State(initialValue: memory.lots == true)
+        theme = plan.theme
+        _minutes = State(initialValue: plan.minutes)
+    }
+
+    private var plan: DailyWordPlan { DailyWordPlan(theme: theme, minutes: minutes, auto: auto) }
+
+    private var bells: [ElderPath.Bell] { ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)) }
+
+    private var preview: DailyWord? {
+        guard let owner = DecisionRecorder.shared.account() else { return nil }
+        let calendar = Calendar.current
+        let now = Date()
+        if auto, lets {
+            let minute = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
+            for (offset, after) in [(0, minute), (1, -1)] {
+                guard let day = calendar.date(byAdding: .day, value: offset, to: now),
+                      let made = ElderPath.planned(memory, on: ElderRecord.dayKey(day), lang: L10n.lang) else { continue }
+                if let bell = made.bells.first(where: { $0.minute > after }) { return .planned(bell.text) }
+            }
+        }
+        let plan = DailyWordPlan.effective(saved: self.plan, memory: memory)
+        let first = plan.minutes[0]
+        let next = (0...1).compactMap { offset -> Date? in
+            calendar.date(byAdding: .day, value: offset, to: now).flatMap {
+                calendar.date(bySettingHour: first / 60, minute: first % 60, second: 0, of: $0)
+            }
+        }.first { $0 > now }
+        return next.flatMap { fire in
+            let today = auto ? ReminderPlanner.menu(on: fire, memory: memory, last: plan.minutes.last) : nil
+            return (today?.id.contains("sermon.") == true ? today : nil) ?? ReminderPlanner.seat(for: auto ? bells.first { $0.minute == first } : nil, on: fire, memory: memory)
+                ?? today ?? plan.word(at: fire, calendar: calendar, seed: DailyWordPlan.seed(for: owner))
+        }
+    }
+
+    private func date(_ minute: Int) -> Date {
+        Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+    }
+
+    private func pickable(_ index: Int) -> ClosedRange<Date> {
+        let range = ElderPath.shown(index, in: minutes)
+        return date(range.lowerBound)...date(range.upperBound)
+    }
+
+    /// 三つの時は、朝・昼・夜。
+    private func bellName(_ index: Int) -> String {
+        guard minutes.count == 3 else {
+            return L10n.t6(ko: "\(index + 1)번째 알림", ja: "\(index + 1)回目", en: "Time \(index + 1)", es: "Hora \(index + 1)",
+                           fr: "Heure \(index + 1)", de: "Uhrzeit \(index + 1)", ptBR: "Horário \(index + 1)")
+        }
+        return [L10n.t6(ko: "아침 종", ja: "朝の鐘", en: "Morning bell", es: "Campana de la mañana", fr: "Cloche du matin", de: "Morgenglocke", ptBR: "Sino da manhã"),
+                L10n.t6(ko: "한낮의 종", ja: "昼の鐘", en: "Midday bell", es: "Campana del mediodía", fr: "Cloche de midi", de: "Mittagsglocke", ptBR: "Sino do meio-dia"),
+                L10n.t6(ko: "저녁 종", ja: "夜の鐘", en: "Evening bell", es: "Campana de la noche", fr: "Cloche du soir", de: "Abendglocke", ptBR: "Sino da noite")][index]
+    }
+
+    private func time(_ index: Int) -> Binding<Date> {
+        Binding(get: {
+            date(minutes.indices.contains(index) ? minutes[index] : 0)
+        }, set: { date in
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+            minutes = ElderPath.move(index, to: (parts.hour ?? 0) * 60 + (parts.minute ?? 0), in: minutes)
+        })
+    }
+
+    @MainActor private func save() async {
+        guard !saving, generation == AppState.shared.chatGeneration,
+              let owner = DecisionRecorder.shared.account() else { return }
+        saving = true
+        defer { saving = false }
+        plan.save(for: owner)
+        ElderRecord.remember {
+            $0.lots = auto && lets
+            if $0.lots != true { $0.plan = nil }
+        }
+        // 動いている鐘を再開し直さない。再開は「いま話した」と数え、選んだ直後の一時間の鐘を控えてしまう。
+        if ReminderPlanner.isPaused { ReminderPlanner.setPaused(false) }
+        let granted = await NotificationScheduler.shared.requestAuthorizationIfNeeded()
+        guard generation == AppState.shared.chatGeneration else { return }
+        authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        guard granted else { return }   // 許可がないときは画面を残し、設定への行き方を見せる
+        ReminderPlanner.scheduleNextDays()
+        agreed = true
+        try? await Task.sleep(nanoseconds: 1_800_000_000)
+        dismiss()
+    }
+
+    private var title: String {
+        L10n.t6(ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
+                fr: "Mot du jour", de: "Wort des Tages", ptBR: "Palavra do dia")
+    }
+
+    private var back: some View {
+        Button(L10n.t6(ko: "돌아가기", ja: "もどる", en: "Back", es: "Volver", fr: "Retour", de: "Zurück", ptBR: "Voltar")) { dismiss() }
+            .accessibilityIdentifier("v13-daily-close")
+    }
+
+    /// 通知がオフの人には、時刻の表を見せない。先に、とどくようにする道だけを出す。
+    private var silent: some View {
+        ElderPanel(title: title, face: "blink") {
+            Text(L10n.t6(
+                ko: "알림이 꺼져 있어요. iPhone 설정에서 켜면 받아 보실 수 있어요.", ja: "通知がオフです。iPhoneの設定でオンにすると、とどきます。",
+                en: "Notifications are off. Turn them on in iPhone Settings to receive them.",
+                es: "Las notificaciones están desactivadas. Actívalas en los ajustes del iPhone para recibirlas.",
+                fr: "Les notifications sont désactivées. Active-les dans les réglages de l’iPhone pour les recevoir.",
+                de: "Mitteilungen sind aus. Schalte sie in den iPhone-Einstellungen ein, um sie zu erhalten.",
+                ptBR: "As notificações estão desativadas. Ative-as nos Ajustes do iPhone para recebê-las."))
+                .font(ElderFont.words).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        } footer: {
+            Button(L10n.t6(ko: "설정 열기", ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
+                           fr: "Ouvrir les réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("v13-daily-settings")
+            back.buttonStyle(ElderButtonStyle(quiet: true))
+        }
+    }
+
+    var body: some View {
+        Group {
+            if agreed {
+                ElderPanel(title: L10n.t6(ko: "알겠어요. 그 시간에 갈게요.", ja: "わかった。その時刻に行くよ。", en: "All right. I will come at those times.",
+                                          es: "De acuerdo. Vendré a esas horas.", fr: "D’accord. Je viendrai à ces heures.",
+                                          de: "Gut. Ich komme zu diesen Zeiten.", ptBR: "Certo. Virei nesses horários."), face: "happy") {} footer: {}
+            } else if authorization == .denied {
+                silent
+            } else {
+                times
+            }
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        }
+        // Without this the name of the page replaces the names of the two buttons at the bottom.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("v13-daily")
+    }
+
+    private var times: some View {
+        ElderPanel(title: title) {
+            part(L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
+                                fr: "Quand je t’appellerai", de: "Wann ich dich rufe", ptBR: "Quando vou chamar você")) {
+                    if byHand {
+                        Toggle(isOn: $auto) {
+                            Text(L10n.t6(ko: "알림 시간을 노스님께 맡기기", ja: "時刻は、長老にまかせる", en: "Let the elder choose the time", es: "Que el anciano elija la hora",
+                                         fr: "Laisser l’ancien choisir l’heure", de: "Der Alte wählt die Uhrzeit", ptBR: "Deixar o ancião escolher o horário"))
+                        }
+                        .accessibilityIdentifier("v13-daily-auto")
+                    }
+                    if auto {
+                        ElderBellList(memory: memory)
+                        Toggle(isOn: $lets) {
+                            VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
+                                Text(L10n.t6(ko: "AI로 매일 나에게 맞는 알림 시간 정하기", ja: "AIで、毎日あなたに合わせる", en: "Fit each day to you with AI", es: "Adaptar cada día a ti con IA",
+                                             fr: "Adapter chaque jour à toi avec l’IA", de: "Jeden Tag mit KI auf dich abstimmen", ptBR: "Adaptar cada dia a você com IA"))
+                                Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .accessibilityIdentifier("v13-daily-ai")
+                    } else {
+                        Picker(L10n.t6(ko: "하루 알림 횟수", ja: "1日の回数", en: "Times a day", es: "Veces al día",
+                                       fr: "Fois par jour", de: "Mal am Tag", ptBR: "Vezes por dia"),
+                               selection: Binding(get: { minutes.count }, set: { minutes = DailyWordPlan.defaults(count: $0) })) {
+                            ForEach(DailyWordPlan.countChoices, id: \.self) { Text("\($0)").tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("v13-daily-count")
+                        ForEach(minutes.indices, id: \.self) { index in
+                            DatePicker(bellName(index), selection: time(index), in: pickable(index), displayedComponents: .hourAndMinute)
+                                .accessibilityIdentifier("v13-daily-time-\(index)")
+                        }
+                    }
+            }
+            if let preview {
+                part(L10n.t6(ko: "다음에 받을 한마디", ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
+                                    fr: "Ton prochain mot", de: "Dein nächstes Wort", ptBR: "Sua próxima mensagem")) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(preview.text).fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("v13-daily-preview")
+                            if !preview.ref.isEmpty {
+                                Text(L10n.t6(ko: "바탕이 된 가르침 · ", ja: "もとにした教え：", en: "Based on: ", es: "Basado en: ",
+                                             fr: "D’après : ", de: "Nach: ", ptBR: "Baseado em: ") + preview.source)
+                                    .font(ElderFont.small).foregroundStyle(ElderInk.soft)
+                            }
+                        }
+                }
+            }
+        } footer: {
+            Button(L10n.t6(ko: "매일 받기", ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
+                                     fr: "Les recevoir chaque jour", de: "Täglich erhalten", ptBR: "Receber todos os dias")) { Task { await save() } }
+                .buttonStyle(ElderButtonStyle()).disabled(saving).accessibilityIdentifier("v13-daily-save")
+            back.buttonStyle(ElderButtonStyle(quiet: true))
+        }
+    }
+
+    /// 緑の画面の、題つきのまとまり。
+    private func part<Content: View>(_ name: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
+            Text(name).font(ElderFont.small).foregroundStyle(ElderInk.soft)
+            content()
+        }
+        .tint(Theme.green)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(AstryxTokens.space.s4)
+        .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.container).fill(ElderInk.veil))
+    }
+}

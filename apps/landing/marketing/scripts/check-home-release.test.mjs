@@ -16,8 +16,8 @@ test('accept current pages and reject a stale locale or missing comparison', t =
     writeFileSync(join(out, path + '.html'), readFileSync(new URL('../pages/' + page + '.html', import.meta.url)));
   }
   for (const [path, mutate] of [
-    ['ja', html => html.replaceAll('href="/managerbench/ja"', 'href="/managerbench"')],
-    ['en', html => html.replace('id="leaderboard"', 'id="missing"')],
+    ['ja', html => html.replaceAll('href="/buddhism/"', 'href="/letting-go-of-clinging/"')],
+    ['en', html => html.replace('id="reviews"', 'id="missing"')],
     ['index', html => html + '<figure data-bench="um"></figure>'],
   ]) {
     const file = join(out, path + '.html');

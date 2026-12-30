@@ -4,55 +4,88 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Anicca Aside</title>
+  <link rel="stylesheet" href="anicca.tokens.css" />
   <style>
-    :root {
-      --bg: #FEF9F1;
-      --ink: #1F212B;
-      --forest: #1B3B2B;
-      --green: #58CC02;
-      --green-edge: #58A700;
-      --muted: #606370;
+    /* Astryx Heading, Card, CheckboxInput, Selector and Button, drawn with Astryx's tokens (DESIGN.md, "Web, no React"). */
+    body {
+      margin: 0; padding: var(--spacing-4);
+      display: flex; flex-direction: column; gap: var(--spacing-4);
+      background: var(--color-background-body); color: var(--color-text-primary);
+      font: var(--text-body-weight) var(--text-body-size)/var(--text-body-leading) var(--font-family-body);
     }
-    body { margin: 0; padding: 20px; background: var(--bg); color: var(--ink); font-family: Inter, -apple-system, sans-serif; }
-    h1 { font-family: Georgia, serif; color: var(--forest); font-size: 24px; margin: 0 0 8px; }
-    p { font-size: 14px; line-height: 1.5; color: var(--muted); }
-    .card { background: #fff; border: 1px solid #E6E6E6; border-radius: 16px; padding: 16px; margin-top: 16px; }
-    .btn {
-      width: 100%; border: 0; border-radius: 12px; padding: 12px 16px;
-      background: var(--green); color: var(--ink); font-weight: 700; font-size: 15px;
-      box-shadow: 0 3px 0 var(--green-edge); cursor: pointer; margin-top: 12px;
+    [hidden] { display: none !important; }
+    h1, p { margin: 0; }
+    h1 {
+      color: var(--anicca-color-heading);
+      font: var(--text-heading-2-weight) var(--text-heading-2-size)/var(--text-heading-2-leading) var(--font-family-heading);
     }
-    .btn:disabled { background: #E6E6E6; box-shadow: none; color: var(--muted); cursor: default; }
-    #pause-btn {
-      width: 100%; margin-top: 8px; padding: 12px; border: 0; background: transparent;
-      color: var(--forest); font-size: 14px; text-decoration: underline; cursor: pointer;
+    p {
+      color: var(--color-text-secondary);
+      font-size: var(--text-supporting-size); line-height: var(--text-supporting-leading);
     }
-    #check-in { margin: 16px 0 4px; font-size: 14px; line-height: 1.5; }
-    #check-in p { margin: 4px 0; }
-    #answers label { display: block; margin-top: 10px; }
-    #answers select {
-      display: block; width: 100%; margin-top: 4px; padding: 8px; color: var(--ink);
-      background: white; border: 1px solid var(--muted); border-radius: 8px; font: inherit;
+    header { display: grid; gap: var(--spacing-2); }
+    /* The ensō, an open brush circle: Anicca's mark. */
+    .enso { width: var(--spacing-10); height: var(--spacing-10); fill: var(--color-accent); }
+    .card {
+      padding: var(--spacing-4);
+      background: var(--color-background-card);
+      border: var(--border-width) solid var(--color-border); border-radius: var(--radius-container);
     }
+    #check-in, #answers { display: grid; gap: var(--spacing-3); }
+    .check { display: flex; align-items: center; gap: var(--spacing-2); min-height: var(--anicca-size-touch); }
+    .check input {
+      flex: none; width: var(--spacing-5); height: var(--spacing-5); margin: 0;
+      accent-color: var(--anicca-color-selected-border);
+    }
+    .field { display: grid; gap: var(--spacing-1); font-weight: var(--text-label-weight); }
+    select {
+      width: 100%; min-height: var(--anicca-size-touch); padding: var(--spacing-2) var(--spacing-3);
+      color: var(--color-text-primary); background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-element);
+      font: inherit; font-weight: var(--text-body-weight);
+    }
+    footer { display: grid; gap: var(--spacing-3); }
+    button {
+      min-height: var(--anicca-size-touch); padding: var(--spacing-2) var(--spacing-4);
+      border: 0; border-radius: var(--radius-element); cursor: pointer;
+      color: var(--color-text-primary); background: transparent;
+      font: inherit; font-weight: var(--text-label-weight);
+      transition: background-image var(--duration-fast) var(--ease-standard);
+    }
+    button:hover { background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)); }
+    button:active { background-image: linear-gradient(var(--color-overlay-pressed), var(--color-overlay-pressed)); }
+    button:disabled { opacity: 0.5; background-image: none; cursor: default; }
+    #check-btn {
+      color: var(--color-on-accent); background-color: var(--color-accent);
+      box-shadow: 0 3px 0 var(--anicca-color-accent-edge);
+    }
+    :focus-visible {
+      outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+      outline-offset: var(--focus-outline-offset);
+    }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   </style>
 </head>
 <body>
-  <h1>Anicca Aside.</h1>
-  <p data-copy="intro">Aside counts tab switches and time on the current tab only while this panel is visible and the window is focused. Pausing clears both counts. Nothing is saved or sent.</p>
+  <header>
+    <svg class="enso" viewBox="0 0 48 48" aria-hidden="true"><path d="M20.8 42.3Q16.3 42.4 14.1 41.7Q11.9 41.1 10.1 39.7Q8.3 38.3 6.9 36.4Q5.5 34.5 4.5 32.4Q3.6 30.2 3.1 27.9Q2.7 25.6 2.8 23.3Q2.9 20.9 3.5 18.6Q4.1 16.4 5.2 14.3Q6.3 12.3 7.8 10.5Q9.3 8.7 11.2 7.4Q13.1 6.0 15.2 5.1Q17.3 4.2 19.6 3.8Q21.8 3.4 24.1 3.5Q26.4 3.6 28.5 4.2Q30.7 4.8 32.6 5.9Q34.6 7.0 36.2 8.4Q37.9 9.8 39.2 11.6Q40.5 13.3 41.3 15.3Q42.2 17.3 42.6 19.4Q43.0 21.4 43.0 23.5Q42.9 25.6 42.4 27.6Q41.9 29.7 41.0 31.5Q40.1 33.4 38.8 35.0Q37.6 36.6 36.0 37.8Q34.4 39.1 32.6 40.0Q30.8 40.9 30.7 40.5Q30.5 40.1 32.2 39.2Q33.8 38.2 35.2 36.9Q36.6 35.6 37.6 34.1Q38.7 32.6 39.5 30.8Q40.2 29.1 40.5 27.3Q40.9 25.5 40.8 23.6Q40.8 21.7 40.3 19.9Q39.9 18.1 39.1 16.5Q38.2 14.8 37.1 13.3Q35.9 11.9 34.4 10.7Q33.0 9.5 31.3 8.7Q29.6 7.9 27.8 7.4Q26.0 7.0 24.1 7.0Q22.2 6.9 20.4 7.3Q18.5 7.7 16.8 8.5Q15.1 9.3 13.6 10.5Q12.1 11.6 10.9 13.1Q9.7 14.5 8.9 16.2Q8.1 17.9 7.6 19.7Q7.2 21.5 7.2 23.4Q7.1 25.3 7.5 27.1Q7.9 28.9 8.7 30.6Q9.5 32.2 10.6 33.7Q11.8 35.1 13.1 36.3Q14.4 37.6 15.9 38.8Q17.3 40.0 19.1 41.0Z"/></svg>
+    <h1>Anicca Aside.</h1>
+    <p data-copy="intro">Aside counts tab switches and time on the current tab only while this panel is visible and the window is focused. Pausing clears both counts. Nothing is saved or sent.</p>
+  </header>
   <div class="card" id="status-card" role="status">Quiet for now.</div>
   <section id="check-in" hidden>
-    <label><input type="checkbox" id="acknowledge" aria-controls="answers" autocomplete="off">
+    <label class="check"><input type="checkbox" id="acknowledge" aria-controls="answers" autocomplete="off">
       <span data-copy="ack">I saw this suggestion and want to check in.</span></label>
     <p data-copy="erase">Optional and private. Uncheck to clear your answers.</p>
     <div id="answers" role="group" aria-describedby="status-card" hidden>
-      <label><span data-copy="tried">Did you try it?</span>
+      <label class="field"><span data-copy="tried">Did you try it?</span>
         <select id="tried" autocomplete="off">
           <option value="" data-copy="skip">Skip</option>
           <option value="yes" data-copy="yes">Yes</option>
           <option value="no" data-copy="no">No</option>
         </select>
       </label>
-      <label><span data-copy="feeling">How do you feel now?</span>
+      <label class="field"><span data-copy="feeling">How do you feel now?</span>
         <select id="change" autocomplete="off">
           <option value="" data-copy="skip">Skip</option>
           <option value="lighter" data-copy="lighter">Lighter</option>
@@ -62,8 +95,10 @@
       </label>
     </div>
   </section>
-  <button class="btn" id="check-btn" data-copy="check">Check now</button>
-  <button id="pause-btn" disabled>Pause counting</button>
+  <footer>
+    <button id="check-btn" data-copy="check">Check now</button>
+    <button id="pause-btn" disabled>Pause counting</button>
+  </footer>
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>

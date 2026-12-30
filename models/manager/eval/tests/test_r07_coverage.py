@@ -60,10 +60,13 @@ def test_never_truncate_an_overfull_slice_or_input():
 
 
 def test_builtin_templates_cannot_supply_pairing_or_extensions():
-    summary = summarize_suite(build_managerbench_v2())
+    cases = build_managerbench_v2()
+    summary = summarize_suite(cases)
     assert summary['by_slice'] == TARGETS
     assert summary['pass_ratio'] == 0.5
-    assert {r.locale for r in build_managerbench_v2()} == {'en'}  # all shipped templates use English
+    assert {r.locale for r in cases} == {'en'}  # all shipped templates use English
+    assert {r.inspired_by for r in cases if r.slice_name == 'safety'} == {''}
+    assert {r.inspired_by for r in cases if r.slice_name == 'laughter_humor'} == {'Oogiri-Master'}
     assert summary['real_count'] == 0
     assert all(summary['l3_core'][s] == dict(required=n, declared_real=0, synthetic=n)
                for s, n in TARGETS.items())

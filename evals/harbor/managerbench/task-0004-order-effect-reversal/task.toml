@@ -1,0 +1,3 @@
+name = "managerbench-0004-order-effect-reversal"
+category = "behavior-eval-order-invariance"
+timeout_sec = 300

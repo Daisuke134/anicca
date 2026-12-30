@@ -163,12 +163,12 @@ export const [RevenueCatProvider, useRevenueCat] = createContextHook(() => {
         }
       }
       setIsPremium(hasAccess);
-      console.log('[RevenueCat] Purchase successful, isPremium:', hasAccess);
+      console.log('[RevenueCat] Purchase returned, isPremium:', hasAccess);
       queryClient.setQueryData(['revenuecat-customer-info', isConfigured], customerInfo);
     },
-    onError: (error: Error & { code?: string }, pkg) => {
+    onError: (error: Error & { code?: string; userCancelled?: boolean }, pkg) => {
       // キャンセルは正常な操作なのでエラーとして扱わない
-      if (error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) {
+      if (error.userCancelled === true || error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) {
         trackPurchaseCancelled(pkg.product.identifier);
         console.log('[RevenueCat] Purchase cancelled by user');
         return;

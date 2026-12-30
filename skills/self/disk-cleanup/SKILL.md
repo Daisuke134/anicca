@@ -144,6 +144,9 @@ and log root, including its concurrent writer lock. Native launchd
 fallback streams go to `/dev/null`; legacy `watchdog.{out,err}.log` are retained.
 The Python dispatcher uses -c without a temporary script. Capture startup or
 import failure does not block recovery or change the governor's exit code.
+親の終了後もログの転送が続くことがある。隔離試験では両ストリームの末尾を
+最長5秒待ち、同じ時点のファイルで容量と権限も確認する。転送されなければ
+試験を失敗させる。親プロセスの終了時間と実運用の保存量は変えない。
 The installer prepares and lints its plist before bootout, so preparation
 failure retains the loaded cleanup job. RunAtLoad and the 60-second cadence trigger runs without a manual wake.
 

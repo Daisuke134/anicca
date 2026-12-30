@@ -7,7 +7,7 @@ import SwiftUI
 /// 「買うビットコインを持っていない」という声から Buy ボタンを足した話。
 /// - 使い始めて数日たった人に、こちらから一度だけお願いする(受け身のメニューだけにしない)。
 /// - メールアプリ未設定のユーザーでも1タップで感想を送れるアプリ内シートを用意しつつ、
-///   詳しい話や15分インタビュー希望者はそのまま創業者メール下書きへ繋ぐ。
+///   書いた言葉は、そのまま作っている人へのメールの下書きへ繋ぐ。
 /// 連絡先は Anicca の公開窓口(サイト・SECURITY.md と同じ)。
 enum FeedbackInvite {
     static let contactEmail = "contact@aniccaai.com"
@@ -25,19 +25,19 @@ enum FeedbackInvite {
 
         var id: String { rawValue }
 
-        var emoji: String {
+        var face: String {
             switch self {
-            case .helpful: return "😊"
-            case .okay: return "😐"
-            case .frustrated: return "😕"
+            case .helpful: return "laughing"
+            case .okay: return "blink"
+            case .frustrated: return "sad"
             }
         }
 
         var label: String {
             switch self {
-            case .helpful: return L10n.t("よかった", "Helpful")
-            case .okay: return L10n.t("ふつう", "So-so")
-            case .frustrated: return L10n.t("改善してほしい", "Needs work")
+            case .helpful: return L10n.t6(ko: "좋았어요", ja: "よかった", en: "Good", es: "Bien", fr: "Bien", de: "Gut", ptBR: "Bom")
+            case .okay: return L10n.t6(ko: "보통이에요", ja: "ふつう", en: "Okay", es: "Normal", fr: "Moyen", de: "Okay", ptBR: "Normal")
+            case .frustrated: return L10n.t6(ko: "개선해 주세요", ja: "改善してほしい", en: "Needs work", es: "Mejorable", fr: "À améliorer", de: "Ausbaufähig", ptBR: "Pode melhorar")
             }
         }
     }
@@ -53,11 +53,13 @@ enum FeedbackInvite {
 
         var label: String {
             switch self {
-            case .replies: return L10n.t("返答の内容", "Replies")
-            case .timing: return L10n.t("通知のタイミング", "Timing")
-            case .design: return L10n.t("使いやすさ", "UI / UX")
-            case .bug: return L10n.t("不具合", "Bug")
-            case .other: return L10n.t("その他", "Other")
+            case .replies: return L10n.t6(ko: "노스님의 말", ja: "長老の言葉", en: "The elder’s words", es: "Las palabras del anciano",
+                                          fr: "Les mots de l’ancien", de: "Die Worte des Alten", ptBR: "As palavras do ancião")
+            case .timing: return L10n.t6(ko: "알림 시각", ja: "知らせの時刻", en: "Notification times", es: "La hora de los avisos",
+                                         fr: "L’heure des notifications", de: "Zeit der Mitteilungen", ptBR: "Horário dos avisos")
+            case .design: return L10n.t6(ko: "사용 편의성", ja: "使いやすさ", en: "Ease of use", es: "Facilidad de uso", fr: "Facilité d’usage", de: "Bedienung", ptBR: "Facilidade de uso")
+            case .bug: return L10n.t6(ko: "오류", ja: "不具合", en: "A bug", es: "Un fallo", fr: "Un bug", de: "Ein Fehler", ptBR: "Um erro")
+            case .other: return L10n.t6(ko: "기타", ja: "その他", en: "Other", es: "Otro", fr: "Autre", de: "Sonstiges", ptBR: "Outro")
             }
         }
     }
@@ -86,52 +88,19 @@ enum FeedbackInvite {
         defaults.set(true, forKey: closedKey)
     }
 
-    /// 件名と、YC式の質問を入れたメール下書き。
-    static var mailURL: URL? {
-        mailURL(sentiment: nil, topic: nil, note: "")
-    }
-
-    /// アプリ内シートで選んだ評価・トピック・メモを引き継いだ創業者メール下書き。
-    static func mailURL(sentiment: Sentiment?, topic: Topic?, note: String) -> URL? {
+    /// 書いたメモと、三つの見出しを入れたメールの下書き。
+    static func mailURL(note: String) -> URL? {
         var c = URLComponents()
         c.scheme = "mailto"
         c.path = contactEmail
-        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        var headerLines: [String] = []
-        if let sentiment {
-            headerLines.append(L10n.t("評価: \(sentiment.label)", "Rating: \(sentiment.label)"))
-        }
-        if let topic {
-            headerLines.append(L10n.t("カテゴリ: \(topic.label)", "Topic: \(topic.label)"))
-        }
-        if !trimmedNote.isEmpty {
-            headerLines.append(L10n.t("メモ: \(trimmedNote)", "Note: \(trimmedNote)"))
-        }
-        let prefix = headerLines.isEmpty ? "" : headerLines.joined(separator: "\n") + "\n\n---\n\n"
-        let template = L10n.t(
-            """
-            1. 最後にアニッチャを開いたのは、いつ、何をしようとしたときですか?
-
-            2. そのとき、いちばん困ったこと・物足りなかったことは何ですか?
-
-            3. 同じことのために、ほかに試したもの(アプリや方法)はありますか?
-
-            4. 15分ほど話を聞かせてもらえる場合は、都合のよい日時を書いてください。
-
-            """,
-            """
-            1. When did you last open Anicca, and what were you trying to do?
-
-            2. What was the hardest or most disappointing part of that?
-
-            3. What else have you tried for the same thing (apps or other ways)?
-
-            4. If you are open to a 15-minute chat, tell us a time that works.
-
-            """)
+        let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let template = L10n.t6(ko: "좋았던 점:\n\n불편했던 점:\n\n있었으면 하는 것:\n", ja: "よかった所：\n\nこまった所：\n\nほしい物：\n",
+                               en: "What was good:\n\nWhat was hard:\n\nWhat you want:\n", es: "Lo bueno:\n\nLo difícil:\n\nLo que quieres:\n",
+                               fr: "Ce qui était bien :\n\nCe qui était difficile :\n\nCe que tu voudrais :\n", de: "Was gut war:\n\nWas schwierig war:\n\nWas du dir wünschst:\n",
+                               ptBR: "O que foi bom:\n\nO que foi difícil:\n\nO que você quer:\n")
         c.queryItems = [
-            URLQueryItem(name: "subject", value: L10n.t("アニッチャの感想", "Anicca feedback")),
-            URLQueryItem(name: "body", value: prefix + template),
+            URLQueryItem(name: "subject", value: L10n.t("アニッチャの感想", "Anicca feedback", ko: "아니짜 사용 후기")),
+            URLQueryItem(name: "body", value: note.isEmpty ? template : note + "\n\n" + template),
         ]
         return c.url
     }
@@ -145,7 +114,7 @@ enum FeedbackInvite {
     }
 }
 
-/// 1タップで感想を送れるアプリ内フィードバックシート(メール未設定でも完結)。
+/// 長老の顔をひとつ押すだけで送れる感想の画面（メール未設定でも終わる）。
 struct V13FeedbackSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -153,10 +122,12 @@ struct V13FeedbackSheet: View {
     let surface: String
     let onSubmitted: (() -> Void)?
 
-    @State private var selectedSentiment: FeedbackInvite.Sentiment?
-    @State private var selectedTopic: FeedbackInvite.Topic = .replies
+    @State private var sentiment: FeedbackInvite.Sentiment?
+    @State private var topics: Set<FeedbackInvite.Topic> = []
     @State private var note = ""
     @State private var submitted = false
+
+    private var hasNote: Bool { !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     init(surface: String, onSubmitted: (() -> Void)? = nil) {
         self.surface = surface
@@ -164,213 +135,117 @@ struct V13FeedbackSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    if submitted {
-                        thankYouSection
-                    } else {
-                        formSection
-                    }
-                }
-                .padding(20)
-            }
-            .navigationTitle(L10n.t("感想を送る", "Send feedback"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.t("閉じる", "Close")) {
-                        if !submitted {
-                            V13Analytics.feedbackSkipped(surface: surface)
-                        }
-                        dismiss()
-                    }
-                    .accessibilityIdentifier("v13-feedback-sheet-close")
-                }
-            }
+        ZStack {
+            if submitted { thanks } else { form }
         }
-        .accessibilityIdentifier("v13-feedback-sheet")
+        .background(Color.clear.accessibilityIdentifier("v13-feedback-sheet"))
     }
 
-    private var formSection: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(L10n.t("使ってみて、どうでしたか?", "How is Anicca feeling so far?"))
-                    .font(.headline)
-                    .foregroundStyle(Theme.ink)
-                Text(L10n.t("1タップで届きます。やめたくなった理由や小さな違和感も大歓迎です。",
-                            "Takes one tap. Honest reactions—including anything frustrating—help most."))
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.grey)
-            }
-
-            HStack(spacing: 10) {
+    private var form: some View {
+        ElderPanel(title: L10n.t6(ko: "써 보니 어땠니?", ja: "使ってみて、どうだった？", en: "How has it been?", es: "¿Qué tal te ha ido?", fr: "Comment ça s’est passé ?",
+                                  de: "Wie war es bisher?", ptBR: "Como tem sido?")) {
+            HStack(alignment: .top, spacing: AstryxTokens.space.s2) {
                 ForEach(FeedbackInvite.Sentiment.allCases) { item in
-                    let active = selectedSentiment == item
-                    Button {
-                        selectedSentiment = item
-                    } label: {
-                        VStack(spacing: 6) {
-                            Text(item.emoji).font(.title2)
-                            Text(item.label)
-                                .font(.caption.bold())
-                                .foregroundStyle(active ? .white : Theme.ink)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                    Button { sentiment = item } label: {
+                        VStack(spacing: AstryxTokens.space.s2) {
+                            ElderFace(face: item.face).frame(height: 90)
+                            Text(item.label).font(ElderFont.small).elderThick().multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(active ? Theme.greenBright : Theme.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14)
-                                .stroke(active ? Theme.greenEdge : Theme.edge, lineWidth: active ? 2 : 1)
-                        )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(FeedbackChoice(on: sentiment == item))
                     .accessibilityIdentifier("v13-feedback-sentiment-\(item.rawValue)")
                 }
             }
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text(L10n.t("いちばん関係あること", "What is it mostly about?"))
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.ink)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
-                    ForEach(FeedbackInvite.Topic.allCases) { topic in
-                        let active = selectedTopic == topic
-                        Button {
-                            selectedTopic = topic
-                        } label: {
-                            Text(topic.label)
-                                .font(.caption.bold())
-                                .foregroundStyle(active ? .white : Theme.ink)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 9)
-                                .padding(.horizontal, 8)
-                                .background(active ? Theme.greenBright : Theme.card)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .stroke(active ? Theme.greenEdge : Theme.edge, lineWidth: 1)
-                                )
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("v13-feedback-topic-\(topic.rawValue)")
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: AstryxTokens.space.s2)], spacing: AstryxTokens.space.s2) {
+                ForEach(FeedbackInvite.Topic.allCases) { topic in
+                    Button { topics.formSymmetricDifference([topic]) } label: {
+                        Text(topic.label).font(ElderFont.small).elderThick().multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: AstryxTokens.space.s5)
                     }
+                    .buttonStyle(FeedbackChoice(on: topics.contains(topic)))
+                    .accessibilityIdentifier("v13-feedback-topic-\(topic.rawValue)")
                 }
             }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.t("ひとことメモ (任意)", "Quick note (optional)"))
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.ink)
-                TextField(
-                    L10n.t("最後に使ったとき、何がよかった・困りましたか?", "What worked well or felt frustrating last time?"),
-                    text: $note,
-                    axis: .vertical
-                )
+            TextField(L10n.t6(ko: "짧은 메모(없어도 괜찮아)", ja: "ひとことメモ（なくてもいい）", en: "A short note (optional)", es: "Una nota breve (opcional)",
+                              fr: "Un petit mot (facultatif)", de: "Eine kurze Notiz (freiwillig)", ptBR: "Uma nota curta (opcional)"), text: $note, axis: .vertical)
+                .font(ElderFont.label)
                 .lineLimit(3...6)
-                .padding(12)
-                .background(Theme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.edge, lineWidth: 1))
+                .padding(AstryxTokens.space.s3)
+                .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
+                .accessibilityLabel(L10n.t6(ko: "짧은 메모", ja: "ひとことメモ", en: "Note", es: "Nota", fr: "Note", de: "Notiz", ptBR: "Nota"))
                 .accessibilityIdentifier("v13-feedback-note")
+            Text(L10n.t6(ko: "앱에는 평가, 항목, 메모 작성 여부만 기록됩니다. 메모 내용은 이메일을 보내야 전달됩니다.",
+                         ja: "アプリでは評価・項目・メモの有無を記録します。メモの本文は、次の画面のメールで届きます。",
+                         en: "The app records your rating, topics and whether you wrote a note. The note itself reaches us by email, on the next screen.",
+                         es: "La app registra tu valoración, los temas y si escribiste una nota. La nota nos llega por correo, en la siguiente pantalla.",
+                         fr: "L’app note ton avis, les sujets et si tu as écrit un mot. Le mot lui-même nous parvient par e-mail, à l’écran suivant.",
+                         de: "Die App speichert deine Bewertung, die Themen und ob du etwas notiert hast. Die Notiz selbst kommt per E-Mail, auf der nächsten Seite.",
+                         ptBR: "O app registra sua avaliação, os temas e se você escreveu uma nota. A nota em si chega por e-mail, na próxima tela."))
+                .font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
+        } footer: {
+            Button(L10n.t6(ko: "의견 보내기", ja: "感想を送る", en: "Send", es: "Enviar", fr: "Envoyer", de: "Senden", ptBR: "Enviar"), action: submit)
+                .buttonStyle(ElderButtonStyle())
+                .disabled(sentiment == nil)
+                .opacity(sentiment == nil ? 0.45 : 1)
+                .accessibilityIdentifier("v13-feedback-submit")
+            Button(V13MenuSheet.back) {
+                V13Analytics.feedbackSkipped(surface: surface)
+                dismiss()
             }
-
-            Button {
-                submit()
-            } label: {
-                Text(L10n.t("感想を送る", "Submit feedback"))
-                    .font(.headline)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background(selectedSentiment == nil ? Theme.grey : Theme.greenBright)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
-            .buttonStyle(.plain)
-            .disabled(selectedSentiment == nil)
-            .accessibilityIdentifier("v13-feedback-submit")
-
-            if let mail = FeedbackInvite.mailURL(sentiment: selectedSentiment, topic: selectedTopic, note: note) {
-                Button {
-                    openURL(mail)
-                } label: {
-                    Label(
-                        L10n.t("つくっている人にメールで詳しく送る", "Email the founders directly"),
-                        systemImage: "envelope"
-                    )
-                    .font(.footnote.bold())
-                    .foregroundStyle(Theme.grey)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("v13-feedback-email-fallback")
-            }
+            .buttonStyle(ElderButtonStyle(quiet: true))
+            .accessibilityIdentifier("v13-feedback-sheet-close")
         }
+        .scrollDismissesKeyboard(.interactively)
     }
 
-    private var thankYouSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(L10n.t("ありがとうございます!", "Thank you!"))
-                .font(.title3.bold())
-                .foregroundStyle(Theme.ink)
-            Text(L10n.t("いただいた反応は、次のアップデートに活かします。もし詳しいエピソードや15分ほどお話しいただける場合は、下のボタンからそのままメールを送れます。",
-                        "Your feedback goes straight into our next update. If you have more details or are open to a 15-minute chat with the founders, tap below."))
-                .font(.subheadline)
-                .foregroundStyle(Theme.grey)
-
-            if let mail = FeedbackInvite.mailURL(sentiment: selectedSentiment, topic: selectedTopic, note: note) {
-                Button {
-                    openURL(mail)
-                } label: {
-                    Label(
-                        L10n.t("創業者にメールで詳しく伝える", "Send details by email"),
-                        systemImage: "envelope.fill"
-                    )
-                    .font(.subheadline.bold())
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(Theme.greenBright)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("v13-feedback-thankyou-email")
+    private var thanks: some View {
+        ElderPanel(title: L10n.t6(ko: "고맙구나. 잘 받았단다", ja: "ありがとう。とどいたよ", en: "Thank you. It arrived", es: "Gracias. Ha llegado", fr: "Merci. C’est bien arrivé",
+                                  de: "Danke. Es ist angekommen", ptBR: "Obrigado. Chegou"),
+                   // 書いた言葉は、メールを送った時だけ届く。届いていない言葉を「読む」とは言わない。
+                   text: hasNote ? L10n.t6(ko: "쓴 말은 이메일로 보내면 만드는 사람들이 모두 읽는단다.", ja: "書いてくれた言葉は、メールで送ると、作っている人が全部読むよ。",
+                                           en: "Send your note by email, and the people who make this read every word.", es: "Envía tu nota por correo y quienes hacen esto leerán cada palabra.",
+                                           fr: "Envoie ton mot par e-mail : ceux qui font l’app en lisent chaque ligne.", de: "Schick deine Notiz per E-Mail. Die Menschen hinter der App lesen jedes Wort.",
+                                           ptBR: "Envie sua nota por e-mail, e quem faz o app lê cada palavra.") : "",
+                   face: "laughing") {
+        } footer: {
+            Button(L10n.t6(ko: "메뉴로 돌아가기", ja: "メニューにもどる", en: "Back to the menu", es: "Volver al menú", fr: "Retour au menu", de: "Zurück zum Menü", ptBR: "Voltar ao menu")) { dismiss() }
+                .buttonStyle(ElderButtonStyle())
+                .accessibilityIdentifier("v13-feedback-thankyou-done")
+            if let mail = FeedbackInvite.mailURL(note: note) {
+                Button(L10n.t6(ko: "이메일로 자세히 알리기", ja: "メールで、くわしく伝える", en: "Write more by email", es: "Contar más por correo", fr: "En dire plus par e-mail",
+                               de: "Mehr per E-Mail schreiben", ptBR: "Contar mais por e-mail")) { openURL(mail) }
+                    .buttonStyle(ElderButtonStyle(faint: true))
+                    .accessibilityIdentifier("v13-feedback-thankyou-email")
             }
-
-            Button {
-                dismiss()
-            } label: {
-                Text(L10n.t("チャットに戻る", "Back to chat"))
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.ink)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(Theme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.edge, lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("v13-feedback-thankyou-done")
         }
-        .accessibilityIdentifier("v13-feedback-thankyou")
     }
 
     private func submit() {
-        guard let sentiment = selectedSentiment else { return }
-        let hasNote = !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        guard let sentiment else { return }
         V13Analytics.feedbackSubmitted(
             sentiment: sentiment.rawValue,
-            topic: selectedTopic.rawValue,
+            topic: topics.isEmpty ? "none" : topics.map(\.rawValue).sorted().joined(separator: ","),
             hasNote: hasNote,
             surface: surface
         )
         FeedbackInvite.close()
         submitted = true
         onSubmitted?()
+    }
+}
+
+/// 感想の、押して選ぶ札。選んだ物は灯の色の枠で見せる。
+private struct FeedbackChoice: ButtonStyle {
+    let on: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: AstryxTokens.radius.element)
+        configuration.label
+            .padding(AstryxTokens.space.s3)
+            .background(shape.fill(ElderInk.veil))
+            .overlay { if on { shape.strokeBorder(ElderInk.lamp, lineWidth: AstryxTokens.size.selectedBorderWidth) } }
+            .contentShape(shape)
+            .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -383,11 +258,12 @@ struct FeedbackInviteCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.t("使ってみて、どうだった?", "How is Anicca going for you?"))
+                    Text(L10n.t("使ってみて、どうだった?", "How is Anicca going for you?", ko: "사용해 보니 어땠나요?"))
                         .font(.subheadline.bold())
                         .foregroundStyle(Theme.ink)
                     Text(L10n.t("つくっている人に、正直な感想を教えてください。やめたくなった理由も大歓迎です。",
-                                "Tell the people who make it what you honestly think, including anything that made you want to stop."))
+                                "Tell the people who make it what you honestly think, including anything that made you want to stop.",
+                                ko: "개발팀에 솔직한 의견을 들려주세요. 그만 쓰고 싶었던 이유도 알려 주세요."))
                         .font(.caption)
                         .foregroundStyle(Theme.grey)
                 }
@@ -402,13 +278,13 @@ struct FeedbackInviteCard: View {
                         .padding(6)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L10n.t("閉じる", "Close"))
+                .accessibilityLabel(L10n.t("閉じる", "Close", ko: "닫기"))
                 .accessibilityIdentifier("v13-feedback-close")
             }
             Button {
                 showSheet = true
             } label: {
-                Text(L10n.t("感想を送る", "Send feedback"))
+                Text(L10n.t("感想を送る", "Send feedback", ko: "의견 보내기"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)

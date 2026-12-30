@@ -1,15 +1,13 @@
 # Start here — Anicca
 
-Anicca is an open company. Its mission is to end suffering. This repository is the public flagship: everything we can open lives here — product code, research, and evaluations. Credentials, raw operations records, and customer data are kept in a separate private repository and are never published here.
+Anicca is a Buddhist company. Our mission is to ease the suffering that comes from clinging. We make an iPhone app for practicing letting go.
 
-## The names
+## The app and the research
 
-- **Bible**: **One Bible** — https://github.com/Daisuke134/anicca-ops/blob/main/team/BIBLE.md
-- **Company**: Anicca, the OpenAI of behavior
-- **Model**: **Manager** — understands how a person responds to a stimulus (a notification, a reply, a deliverable) and chooses the input that maximizes the response people actually want. It learns from measured stimulus → response data (post-training, not pre-training). https://huggingface.co/anicca-agent/manager-v0
-- **Eval**: **ManagerBench** — one benchmark: the ability of AI to make something people want. One case is always *situation → what the AI made (stimulus) → the person's measured response* (accepted, paid, rated, continued — never impressions). https://github.com/Daisuke134/anicca/blob/main/benchmarks/managerbench/README.md
-- **Product (flagship)**: **Anicca** — an affirmation and nudge app. Affirmation is the entry; the product is behavior intervention that reduces suffering. https://apps.apple.com/us/app/daily-affirmations-anicca/id6755129214
-- **Many products, one engine**: six live iOS apps, Capafy, services on every platform, data sales, and client work, all on Manager + ManagerBench + the data flywheel. The goal is a monopoly on every platform, App Store included. **Life Manager**, the system that runs client work with no human in the loop, also lives in this repository and is not the company identity.
+- **[Anicca for iPhone](https://apps.apple.com/us/app/id6755129214)** explores how Buddhist teachings apply to everyday concerns.
+- **[Manager](https://huggingface.co/anicca-agent/manager-v0)** is a research model for predicting how people respond to messages.
+- **[ManagerBench](benchmarks/managerbench/README.md)** compares model predictions with observed responses.
+- **[Life Manager](README.md#life-manager)** is a project for automating work. The setup guide covers the local Mac edition.
 
 ## Where things are
 

@@ -70,16 +70,15 @@ jobs:
           echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
           echo "Building $MARKETING_VERSION build ${BUILD_NUMBER}"
           KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          # No development certificate here: a fresh runner would create one every time until the team hits
+          # Apple's limit. Export signs with the team's cloud-managed distribution certificate.
           xcodebuild archive \
             -project STUDIOCHERIE.xcodeproj \
             -scheme STUDIOCHERIE \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$PWD/build/STUDIOCHERIE.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES \
             DEVELOPMENT_TEAM=S5U8UH3JLJ \
             MARKETING_VERSION=${MARKETING_VERSION} \
             CURRENT_PROJECT_VERSION=${BUILD_NUMBER} \

@@ -160,4 +160,86 @@ class OwnedCheckpointTests(unittest.TestCase):
             self.assertFalse(missing.exists())
 
 
+    def test_frozen_history_is_inert_and_byte_bound(self):
+        import json
+        from unittest.mock import patch
+        from manager_core import digital_handoff as handoff, owned_checkpoint as cp
+
+        def digest(text):
+            return sha256(text.encode()).hexdigest()
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            store = CycleStore(root/'seed')
+            fingerprints = {}
+            with sqlite3.connect(store.db) as db, patch.multiple(
+                    handoff, REPOSITORY='Daisuke134/life-manager',
+                    PUBLIC_BASE='https://daisuke134.github.io/life-manager/manager-support/'):
+                for i in range(10):
+                    p = handoff.plan_release(manifest('a'*40, 'old'), manifest(f'{i:040x}', 'new'),
+                                             NOW, schema=f'manager.digital-handoff.v{1 if i < 7 else 2}')
+                    key = p['effect_key']
+                    effect = (key, json.dumps(p), 'c'*40, 'PRESENT', f'{i+20:040x}')
+                    delivery = ('VERIFIED', json.dumps(dict(status='VERIFIED', proof_level='P2',
+                        receipt_ref=effect[-1], effect_key=key, candidate_sha256=p['candidate_sha256'],
+                        human_outcome='NOT_MEASURED')))
+                    db.execute('INSERT INTO owned_effects VALUES(?,?,?,?,?)', effect)
+                    db.execute('INSERT INTO owned_deliveries VALUES(?,?,?)', (key, *delivery))
+                    fingerprints[key] = digest(''.join(map(digest, effect + delivery)))
+            with self.assertRaises(ValueError):
+                handoff.validate_intent(p)
+            with self.assertRaises(ValueError):
+                cp._validate_database(store.db)
+            pin = digest(''.join(fingerprints[k] for k in sorted(fingerprints)))
+            with patch.object(cp, '_HISTORICAL_RELEASES_SHA256', pin, create=True):
+                gateway = MemoryGateway(store.db.read_bytes())
+                gateway.value["revision"] = 101
+                for name in ('restore', 'again'):
+                    checkpoint = cp.PrivateCheckpoint(gateway, run_id='123', run_attempt='1')
+                    journal = CycleStore(checkpoint.acquire(root/name).parent).journal
+                    self.assertEqual(journal.pending_records(), ())
+                    self.assertEqual(journal.pending_deliveries(), ())
+                    self.assertFalse(journal.record(key).dispatch)
+                    with self.assertRaises(ValueError):
+                        handoff.validate_intent(p)
+                    checkpoint.save()
+                    checkpoint.release()
+                with sqlite3.connect(db_path := root/'again/cycle.sqlite') as db:
+                    db.execute("DELETE FROM owned_effects")
+                    db.execute("DELETE FROM owned_deliveries")
+                empty = MemoryGateway(db_path.read_bytes())
+                empty.value['revision'] = 101
+                with self.assertRaises(cp.CheckpointUnavailable):
+                    cp.PrivateCheckpoint(empty, run_id='123', run_attempt='1').acquire(root/'empty')
+                empty = MemoryGateway(db_path.read_bytes())
+                empty.value['revision'] = 100
+                boundary = cp.PrivateCheckpoint(empty, run_id='123', run_attempt='1')
+                boundary.acquire(root/'boundary')
+                with self.assertRaises(cp.CheckpointUnavailable):
+                    boundary.save()
+                self.assertEqual(empty.calls, ['acquire'])
+                session = cp.PrivateCheckpoint(gateway, run_id='123', run_attempt='1')
+                with sqlite3.connect(session.acquire(root/'lost')) as db:
+                    db.execute("DELETE FROM owned_effects")
+                    db.execute("DELETE FROM owned_deliveries")
+                calls = list(gateway.calls)
+                with self.assertRaises(cp.CheckpointUnavailable):
+                    session.save()
+                self.assertEqual(gateway.calls, calls)
+                for change in ("DELETE FROM owned_effects WHERE rowid=1",
+                               "UPDATE owned_effects SET status='DISPATCHING', receipt_ref=NULL",
+                               "UPDATE owned_effects SET expected_parent=receipt_ref",
+                               "UPDATE owned_effects SET packet_json=packet_json||' '",
+                               "UPDATE owned_deliveries SET status='PENDING'",
+                               "UPDATE owned_deliveries SET evidence_json='{}'",
+                               "DELETE FROM owned_deliveries"):
+                    with self.subTest(change=change), sqlite3.connect(store.db) as db:
+                        db.execute(change)
+                        path = root/'changed.sqlite'
+                        path.write_bytes(db.serialize())
+                        db.rollback()
+                        with self.assertRaises(ValueError):
+                            cp._validate_database(path)
+
+
 if __name__ == '__main__': unittest.main()

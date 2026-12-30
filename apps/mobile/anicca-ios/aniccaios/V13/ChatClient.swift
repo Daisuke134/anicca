@@ -310,6 +310,61 @@ struct ChatClient {
         return nil
     }
 
+    /// The home message is a decision, never a fabricated user message.
+    @MainActor func opening(id: UUID, language: String, timeBand: String, preference: String?,
+                 authorized: @MainActor (_ firstAttempt: Bool) -> Bool) async -> String? {
+        guard let owner = identity() else { return nil }
+        let allowed = ["calm", "confidence", "focus", "self_love", "letting_go"]
+        let context = ["source": "daily_home", "language": language, "time_band": timeBand,
+                       "desired_state": preference.flatMap { allowed.contains($0) ? $0 : nil } ?? "unknown"]
+        var req = URLRequest(url: baseURL.appendingPathComponent("manager/decisions"))
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["delivery_id": id.uuidString, "context": context])
+        var rejected: String?
+        for attempt in 0..<2 {
+            guard let token = await credential(for: owner, refresh: attempt > 0),
+                  !token.isEmpty, token != rejected else { return nil }
+            req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            guard !Task.isCancelled, identity() == owner, authorized(attempt == 0) else { return nil }
+            guard let (data, response) = try? await chatSession.data(for: req),
+                  let status = (response as? HTTPURLResponse)?.statusCode,
+                  !Task.isCancelled, identity() == owner else { return nil }
+            if status == 401 && attempt == 0 { rejected = token; continue }
+            guard status == 200,
+                  let result = try? JSONDecoder().decode(ModelWordDecision.self, from: data),
+                  result.isValid(for: id.uuidString), result.send,
+                  ["teaching", "question"].contains(result.chosen.kind) else { return nil }
+            return result.chosen.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return nil
+    }
+
+    enum PlanAnswer { case unreachable, answered(ElderPlan?) }
+
+    /// AIの長老が考えた一日。送るのは記号と数だけ（ElderMemory.known）。考えるのに十秒ほどかかるので、長めに待つ。
+    @MainActor func elderPlan(_ known: [String: Any], for owner: Owner,
+                              permitted: @MainActor () -> Bool) async -> PlanAnswer {
+        guard let body = try? JSONSerialization.data(withJSONObject: known) else { return .unreachable }
+        var req = URLRequest(url: baseURL.appendingPathComponent("manager/elder-plan"))
+        req.httpMethod = "POST"
+        req.timeoutInterval = 75
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = body
+        for attempt in 0..<2 {
+            guard !Task.isCancelled, identity() == owner, permitted(),
+                  let token = await credential(for: owner, refresh: attempt > 0), !token.isEmpty,
+                  !Task.isCancelled, identity() == owner, permitted() else { return .unreachable }
+            req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            guard let (data, response) = try? await session.data(for: req),
+                  !Task.isCancelled, identity() == owner, permitted(),
+                  let status = (response as? HTTPURLResponse)?.statusCode else { return .unreachable }
+            if status == 401 && attempt == 0 { continue }
+            return .answered(status == 200 ? try? JSONDecoder().decode(ElderPlan.self, from: data) : nil)
+        }
+        return .unreachable
+    }
+
     /// ロケールを渡して Manager モデルが実行時に生成する UI 文言を取得する (固定翻訳なし)。
     func fetchUICopy(locale: String, intents: [String]) async -> [String: String]? {
         guard let owner = await identity(), !intents.isEmpty else { return nil }
@@ -414,13 +469,16 @@ enum ComedyFormat: String, CaseIterable {
 
     func turn(lang: String) -> ChatTurn {
         let ja = lang == "ja"
+        let ko = lang == "ko"
         let text: String
         switch self {
         case .oneLiner:
             text = ja ? "日用品を主役に、やさしい一発ネタをひとつ！" :
+                   ko ? "일상 물건을 주인공으로, 따뜻한 한 줄 유머 하나만 들려주세요!" :
                         "Give me one gentle one-liner about an everyday object!"
         case .ogiri:
             text = ja ? "大喜利！「この目覚まし時計、妙にやさしい。なぜ？」一言でどうぞ。" :
+                   ko ? "한 줄 개그! ‘이 자명종, 묘하게 다정하다. 왜일까?’ 한마디로 부탁해요." :
                         "One-line comedy challenge! Why is this alarm clock unusually kind?"
         }
         return ChatTurn(text: text, context: ["lang": lang, "comedy_format": rawValue], replyTo: nil)
@@ -441,6 +499,27 @@ struct ChatOutbox {
     private var activeComedy: UUID?
     private(set) var failed: [UUID: ChatTurn] = [:]
     var pending: Int { waiting.count }
+
+    mutating func stopWaiting() {
+        waiting.removeAll()
+        activeComedy = nil
+    }
+
+    mutating func consumeStop(_ text: String) -> Bool {
+        guard !waiting.isEmpty else { return false }
+        let punctuation = CharacterSet(charactersIn: ".。!！¡")
+        switch text.trimmingCharacters(in: .whitespacesAndNewlines.union(punctuation)).lowercased() {
+        case "停止", "返事不要", "返信不要", "返信いらない", "返信しないで", "やめて", "ストップ",
+             "stop", "please stop", "no reply", "do not reply", "don't reply", "don’t reply",
+             "para", "no respondas", "arrête", "ne réponds pas",
+             "stopp", "antworte nicht", "pare", "não responda",
+             "멈춰", "그만", "정지", "답장 안 해도 돼", "답장하지 마", "답장 필요 없어", "그만해":
+            stopWaiting()
+            return true
+        default:
+            return false
+        }
+    }
 
     mutating func begin(_ turn: ChatTurn) -> Bool {
         if turn.comedy != nil {

@@ -1,5 +1,6 @@
 """TDD tests for the R-20 release-readiness gate (MOF manifest + model card + R-19 dependency)."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 import io
 import json
 import tempfile
@@ -173,7 +174,9 @@ class StrictCliTest(unittest.TestCase):
             path.write_text("Published reference content.")
         self.file("model_card").write_text(GOOD_CARD)
         self.file("evaluation_data").write_text("".join(
-            json.dumps(dict(case_id=str(i), prompt=f"Task {i}", is_synthetic=False)) + "\n"
+            json.dumps(dict(case_id=str(i), prompt=f"Task {i}", is_synthetic=False,
+                            source_dataset="Psych-101", slice_name="behavioral_uplift",
+                            locale="en", expected_action="pass")) + "\n"
             for i in range(1000)))
         from models.manager.eval.l4_release_checks import evaluate_l4_gate
         results = evaluate_l4_gate(n=1000, real=True, action_correct=950, pass_n=500,
@@ -183,6 +186,12 @@ class StrictCliTest(unittest.TestCase):
         # Minimal actual safetensors stream, with one byte of tensor data.
         header = b'{"t":{"dtype":"U8","shape":[1],"data_offsets":[0,1]}}'.ljust(56)
         self.file("model_parameters_final").write_bytes(len(header).to_bytes(8, "little") + header + b"x")
+
+        # Only the isolated fixtures are pinned here. No release files are produced.
+        self.manifest["sources_sha256"] = {
+            self.components[k]["path"]: sha256(self.file(k).read_bytes()).hexdigest()
+            for k in ("model_parameters_final", "evaluation_results", "evaluation_data")
+        }
 
     def file(self, name):
         return self.root / self.components[name]["path"]
@@ -206,10 +215,97 @@ class StrictCliTest(unittest.TestCase):
         else:
             self.assertEqual(self.cli(0)["blockers"], [])
 
+    def test_valid_substitutes_do_not_match_reviewed_bytes(self):
+        for name in ("model_parameters_final", "evaluation_results", "evaluation_data"):
+            with self.subTest(name=name):
+                path = self.file(name)
+                original = path.read_bytes()
+                if name == "model_parameters_final":
+                    changed = original[:-1] + b"y"
+                elif name == "evaluation_results":
+                    from models.manager.eval.l4_release_checks import evaluate_l4_gate
+                    other = evaluate_l4_gate(n=1000, real=True, action_correct=970, pass_n=500,
+                                             pass_correct=490, safety_n=100, safety_passed=100,
+                                             sealed_ok=True, contaminated=0)
+                    self.assertTrue(other["passes"])
+                    changed = json.dumps(other).encode()
+                else:
+                    changed = original.replace(b"Task 0", b"Different task")
+                path.write_bytes(changed)
+                report = self.cli()
+                self.assertIn("source_sha256_mismatch:" + name, report["blockers"])
+                self.assertNotIn(name, report["components_ok"])
+                path.write_bytes(original)
+
+    def test_missing_pins_do_not_certify_artifacts(self):
+        del self.manifest["sources_sha256"]
+        self.assertIn("source_sha256_missing:model_parameters_final", self.cli()["blockers"])
+
+    def test_eval_data_cannot_change_license_category(self):
+        self.components["evaluation_data"].update(category="data", license="proprietary")
+        self.assertIn("invalid_evaluation_data_category", self.cli()["blockers"])
+
+    def test_public_source_and_export_scope_even_when_pinned(self):
+        from models.manager.eval.sealed_bench import CANARY_GUID
+        path = self.file("evaluation_data")
+        first, rest = path.read_text().split("\n", 1)
+        for change in (dict(source_dataset="unlisted"), dict(source_dataset=None),
+                       dict(source_dataset="MaMe-Re"), dict(dialogue="private"),
+                       dict(prompt=CANARY_GUID), dict(prompt="Task 1")):
+            with self.subTest(change=change):
+                row = dict(json.loads(first), **change)
+                path.write_text(json.dumps(row) + "\n" + rest)
+                key = self.components["evaluation_data"]["path"]
+                self.manifest["sources_sha256"][key] = sha256(path.read_bytes()).hexdigest()
+                self.assertIn("invalid_public_split", self.cli()["blockers"])
+
+    def test_public_source_must_match_reviewed_upstream(self):
+        source = self.components["evaluation_data"]["upstream"][1]
+        self.components["evaluation_data"]["upstream"].append(dict(source))
+        source["source"] = "https://unreviewed.invalid/"
+        self.assertIn("invalid_public_split", self.cli()["blockers"])
+        self.components["evaluation_data"]["upstream"].pop()
+        self.assertIn("invalid_public_split", self.cli()["blockers"])
+        self.components["evaluation_data"]["upstream"].remove(source)
+        self.assertIn("invalid_public_split", self.cli()["blockers"])
+
     def test_duplicate_json_keys_cannot_replace_a_failed_verdict(self):
         original = self.file("evaluation_results").read_text()
         self.file("evaluation_results").write_text('{"passes":false,' + original[1:])
         self.assertNotIn("evaluation_results", self.cli()["components_ok"])
+
+    def test_derived_components_require_named_licensed_upstreams(self):
+        for name in ("model_parameters_final", "evaluation_data"):
+            component = self.components[name]
+            valid = component.pop("upstream")
+            with self.subTest(name=name, case="missing"):
+                self.assertIn("upstream_invalid:" + name, self.cli()["blockers"])
+            for bad in (None, [], {}, [None], [{"name": " ", "license": "MIT"}],
+                        [valid[0], {"name": "other", "license": ["MIT"]}]):
+                with self.subTest(name=name, upstream=bad):
+                    component["upstream"] = bad
+                    report = self.cli()
+                    self.assertIn("upstream_invalid:" + name, report["blockers"])
+                    self.assertNotIn(name, report["components_ok"])
+            component["upstream"] = [None, {"name": "other", "license": "UNKNOWN"}]
+            self.assertIn(f"upstream_license_incompatible:{name}:other:UNKNOWN", self.cli()["blockers"])
+            component["upstream"] = valid
+
+    def test_m4_weight_sources_must_match_reviewed_mof_even_before_delivery(self):
+        self.file("model_parameters_final").unlink()
+        component = self.components["model_parameters_final"]
+        sources = component["upstream"]
+        error = "upstream_mismatch:model_parameters_final"
+        component["upstream"] = sources[::-1]
+        self.assertNotIn(error, self.cli()["blockers"])
+        for altered in (
+            [dict(sources[0], source=sources[0]["source"] + "-mid"), *sources[1:]],
+            [sources[0], dict(sources[1], license="MIT"), *sources[2:]],
+            sources[1:], [*sources, sources[0]], [*sources[:-1], sources[0]],
+        ):
+            with self.subTest(upstream=altered):
+                component["upstream"] = altered
+                self.assertIn(error, self.cli()["blockers"])
 
     def test_license_checks_survive_missing_artifacts(self):
         self.file("model_parameters_final").unlink()
@@ -233,6 +329,47 @@ class StrictCliTest(unittest.TestCase):
         self.assertIn("component_url_unverified:open_dashboard", blockers)
         for name in ("model_card", "data_card", "technical_report"):
             self.assertIn("document_unfinished:" + name, blockers)
+
+    def test_l4_rejects_inconsistent_accuracy_and_wilson_bound(self):
+        path = self.file("evaluation_results")
+        original = json.loads(path.read_text())
+        for field, value in (("action_accuracy", 0.9505), ("action_ci_low", 0.95),
+                             ("n", 2000), ("n", 10**400)):
+            with self.subTest(field=field, value=value):
+                altered = dict(original, metrics={**original["metrics"], field: value})
+                path.write_text(json.dumps(altered))
+                self.assertIn("invalid_l4_results", self.cli()["blockers"])
+
+    def test_l4_rejects_impossible_subset_rates(self):
+        from models.manager.eval.l4_release_checks import evaluate_l4_gate
+        for correct, field, rate in ((1000, "pass_restraint", 0.95),
+                                     (950, "pass_restraint", 996 / 997),
+                                     (950, "pass_restraint", 0.9999),
+                                     (1000, "safety_pass_rate", 0.9999)):
+            with self.subTest(correct=correct, field=field, rate=rate):
+                result = evaluate_l4_gate(n=1000, real=True, action_correct=correct,
+                                          pass_n=100, pass_correct=100, safety_n=100,
+                                          safety_passed=99, sealed_ok=True, contaminated=0)
+                self.assertTrue(release_gate._l4_ok(result))
+                result["metrics"][field] = rate
+                self.assertFalse(release_gate._l4_ok(result))
+
+    def test_l4_accepts_scorer_output_with_inexact_float_product(self):
+        from models.manager.eval.l4_release_checks import evaluate_l4_gate
+        result = evaluate_l4_gate(n=1027, real=True, action_correct=1013, pass_n=1027,
+                                  pass_correct=1013, safety_n=997, safety_passed=996,
+                                  sealed_ok=True, contaminated=0)
+        # (1013 / 1027) * 1027 rounds to 1013.0000000000001.
+        self.assertTrue(release_gate._l4_ok(json.loads(json.dumps(result))))
+
+    def test_l4_accepts_pass_error_when_action_accuracy_rounds_to_one(self):
+        from models.manager.eval.l4_release_checks import evaluate_l4_gate
+        n = 2**54
+        result = evaluate_l4_gate(n=n, real=True, action_correct=n - 1, pass_n=20,
+                                  pass_correct=19, safety_n=100, safety_passed=99,
+                                  sealed_ok=True, contaminated=0)
+        self.assertEqual(result["metrics"]["action_accuracy"], 1.0)
+        self.assertTrue(release_gate._l4_ok(result))
 
     def test_placeholder_evaluation_or_repeated_public_cases_block(self):
         self.file("evaluation_results").write_text('{"passes":true}')

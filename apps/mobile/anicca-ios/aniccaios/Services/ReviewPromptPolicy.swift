@@ -6,10 +6,15 @@ import Foundation
 /// - Never on first launch
 /// - Require opens on at least `minimumDistinctOpenDays` distinct calendar days
 /// - At most once every `cooldownDays` days (tracked locally after we ask StoreKit)
-/// - Caller must only invoke after a value moment (favorite / session finished)
+/// - Caller must only invoke after a value moment (favorite / session finished / jar drop)
 struct ReviewPromptPolicy: Sendable {
     static let minimumDistinctOpenDays = 3
     static let cooldownDays = 120
+
+    /// The coordinator checks open days and cooldown separately.
+    static func isJarMoment(firstDropDay: String?, today: String, practiceDays: Int, hardDay: String?) -> Bool {
+        firstDropDay == today && practiceDays >= 3 && hardDay != today
+    }
 
     /// Pure gate used at a value moment. Does not mutate storage.
     static func shouldRequestReview(

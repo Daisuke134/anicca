@@ -1272,7 +1272,9 @@ def _assert_entrypoint_terminal_fixture(
         "import json,os,pathlib,signal,sys,time; "
         "from runtime.host.resource_admission import process_start; "
         f"signal.signal(signal.SIGTERM, {'signal.SIG_IGN' if ignore_term else 'lambda *_: sys.exit(0)'}); "
-        "pathlib.Path(sys.argv[1]).write_text(json.dumps([os.getpid(),process_start(os.getpid())])); "
+        "path=pathlib.Path(sys.argv[1]); pending=path.with_suffix('.tmp'); "
+        "pending.write_text(json.dumps([os.getpid(),process_start(os.getpid())])); "
+        "pending.replace(path); "
         "time.sleep(60)"
     )
     parent_term_handler = (
@@ -1297,6 +1299,22 @@ def _assert_entrypoint_terminal_fixture(
     signal_trace = []
     forward = loop_runner._forward_process_group_signal
     killpg = os.killpg
+
+    # on_started runs before exec is allowed. Release the real gate first,
+    # then wait for both TERM handlers and identities before timing the drain.
+    write = os.write
+    ready = False
+
+    def release_gate(fd, data):
+        nonlocal ready
+        written = write(fd, data)
+        if data == b"G":
+            while time.monotonic() - started < 5:
+                if owned.exists() and detached.exists():
+                    ready = True
+                    break
+                time.sleep(.01)
+        return written
 
     def forward_owned_group(pgid, signum):
         assert pgid == leader[0]
@@ -1330,7 +1348,8 @@ def _assert_entrypoint_terminal_fixture(
     )
     try:
         started = time.monotonic()
-        with (group_observation,
+        gate = patch.object(os, "write", release_gate) if terminal_kind == "timeout" else nullcontext()
+        with (group_observation, gate,
               patch("runtime.loop.lm_loop_run._forward_process_group_signal",
                     side_effect=forward_owned_group),
               patch("runtime.loop.lm_loop_run.os.killpg", side_effect=signal_owned_group)):
@@ -1340,6 +1359,8 @@ def _assert_entrypoint_terminal_fixture(
                 termination_grace_seconds=.05, on_started=leader.append,
                 cancelled=lambda: terminal_kind == "cancel" and owned.exists() and detached.exists(),
             )
+        if terminal_kind == "timeout":
+            assert ready, "exec gate did not observe both child identities before timeout"
         assert result == {"normal": 0, "timeout": 124, "cancel": 75}[terminal_kind]
         # Leave room for the real 2-second macOS process-group probe on loaded CI hosts,
         # while still catching an accidental wait through the 15-second grace period.

@@ -85,6 +85,17 @@ final class ManagerBenchCaseTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testAudienceKeepsTestersAndFirstDownloadApart() {
+        XCTAssertEqual(AnalyticsManager.downloadDay(instant), "2023-11-14")
+        let known = AnalyticsManager.audience(ranTestBuild: true, firstDownloadDay: "2023-11-14")
+        XCTAssertEqual(known["ran_test_build"] as? Bool, true)
+        XCTAssertEqual(known["first_download_day"] as? String, "2023-11-14")
+        let unknown = AnalyticsManager.audience(ranTestBuild: false, firstDownloadDay: nil)
+        XCTAssertEqual(unknown["ran_test_build"] as? Bool, false)
+        XCTAssertNil(unknown["first_download_day"])
+    }
+
     func testResponseJoinsSameRowSurvivesReloadAndDoesNotOverwriteEarlierEvents() throws {
         let (store, dir) = makeStore()
         defer { try? FileManager.default.removeItem(at: dir) }

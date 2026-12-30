@@ -165,7 +165,7 @@ class NotificationService: UNNotificationServiceExtension {
     /// language hint when present, else the device locale.
     static func defaultWord(for userInfo: [AnyHashable: Any]) -> String {
         let language = (userInfo["language"] as? String) ?? Locale.current.language.languageCode?.identifier ?? "en"
-        let words = language.hasPrefix("ja") ? jaWords : enWords
+        let words = language.hasPrefix("ja") ? jaWords : language.hasPrefix("ko") ? koWords : enWords
         let dayOfYear = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
         return words[(dayOfYear - 1) % words.count]
     }
@@ -186,6 +186,15 @@ class NotificationService: UNNotificationServiceExtension {
         "これまでのつらい日を、全部越えてきた。今日も同じように越えられる。",
         "大切な人に接するように、今日は自分にもやさしくしてみよう。",
         "この瞬間はずっと続かない。通過させよう、押しつぶされずに。"
+    ]
+
+    private static let koWords = [
+        "오늘 인생 전부를 고치지 않아도 괜찮아요. 다음 한 걸음만 다정하게 내디뎌요.",
+        "힘든 순간은 날씨일 뿐 하늘 자체가 아니에요. 곧 지나가고 당신도 나아갈 거예요.",
+        "천천히 들이쉬고 더 천천히 내쉬어 보세요. 지금 여기 있다는 것만으로 충분해요.",
+        "지금까지의 힘든 날을 모두 건너왔어요. 오늘도 똑같이 지나갈 수 있어요.",
+        "사랑하는 사람을 대하듯 오늘은 나 자신에게도 다정해져 보세요.",
+        "이 순간은 영원하지 않아요. 짓눌리지 말고 그저 지나가게 두세요."
     ]
 
     // MARK: - Poyo attachment

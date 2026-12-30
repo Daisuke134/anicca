@@ -114,6 +114,21 @@ class R10CountTest(unittest.TestCase):
         self.assertEqual((current.unique_people, current.by_surface['push']), (100, 1))
         self.assertEqual(current.excluded['excluded_future'], 0)
         self.assertEqual(current.followup_by_arm['send'].delivery_confirmed, 1)
+        self.assertEqual(current.as_dict()['followup_evidence'], {
+            'delivery_confirmed': 'client_reported_event',
+            'independent_delivery_verification': 'unmeasured',
+            'manager_verification_scope': 'not_assessed',
+        })
+
+    def test_unobserved_control_does_not_count_as_linked(self):
+        self._ingest('p', _v2_decision(_rid(1), 'control', is_synthetic=False,
+                                      treatment_assigned=False, chosen_action_id='no_send',
+                                      delivery_id=None))
+        result = count_journal(self.path, now=T0 + WINDOW_SEC)
+        self.assertEqual(result.real_consented, 1)
+        self.assertEqual(result.linked_to_outcome, 0)
+        self._ingest('p', _v2_event(_rid(2), 'control', 'dismissed', T0 + 1, delivery_id=None))
+        self.assertEqual(count_journal(self.path, now=T0 + WINDOW_SEC).linked_to_outcome, 1)
 
     def test_withdrawal_precedes_future_exclusion_even_on_historical_readout(self):
         self._ingest('p', _v2_decision(_rid(1), 'past', is_synthetic=False))

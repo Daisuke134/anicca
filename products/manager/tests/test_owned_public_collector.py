@@ -370,6 +370,81 @@ class PublicCollectorTests(unittest.TestCase):
                 if expected != 'REGRESSION':
                     self.assertNotIn(result['status'],('REGRESSION',))
 
+    def test_adjacent_demo_keeps_original_receipt_only_with_current_proof(self):
+        from manager_core import owned_public_collector as collector
+        from manager_core.outbox import OwnedEffectRecord
+        from manager_core.digital_handoff import digest
+        from unittest.mock import Mock
+
+        head = '4cd97f8e79c6af08c65b2c63ace42f43606532d8'
+        release = 'faf18b39207be69af89d9b10389a294731288a20'
+        key = collector._PRE_RENAME_EFFECT_SHA256
+        parent = 'c6d5de029e91142ef3e0c965f4ef800d37a0f515'
+        candidate = manifest('a'*40, 'demo')
+        bodies = {n: (n+'demo').encode() for n in PAGES}
+        raw = json.dumps(candidate).encode()
+        packet = json.dumps(dict(candidate=candidate, candidate_sha256=digest(candidate)))
+        journal = Mock()
+        journal.record_for_receipt.return_value = journal.rollback_for_receipt.return_value = None
+        journal.record.return_value = OwnedEffectRecord(key, packet, parent, 'PRESENT', release)
+        journal.delivery_record.return_value = dict(status='VERIFIED', proof_level='P2',
+            effect_key=key, receipt_ref=release, candidate_sha256=digest(candidate))
+        api = f'https://api.github.com/repos/{REPOSITORY}/'
+        ref = api+'git/ref/heads/gh-pages'
+        for failure in ('', 'parent', 'tree', 'truncated', 'run', 'event', 'deployment',
+                        'status', 'manifest', 'body', 'move', 'saved', 'packet', 'redeploy', 'revoked'):
+            reads = []
+            def get(url):
+                reads.append(url)
+                if url == ref:
+                    sha = 'e'*40 if failure == 'move' and reads.count(ref)>1 else head
+                    value = dict(ref='refs/heads/gh-pages', object=dict(type='commit', sha=sha))
+                elif url.startswith(api+'git/commits/'):
+                    sha = url.split('/')[-1]
+                    base = release if sha == head else parent
+                    value = dict(sha=sha, parents=[dict(sha='e'*40 if failure=='parent' else base)],
+                                 committer=dict(date='2026-01-01T00:00:00Z'))
+                elif url.startswith(api+'git/trees/'):
+                    tree = 'a'*40 if failure=='tree' and url.endswith(head) else 'b'*40
+                    value = dict(truncated=failure=='truncated', tree=[
+                        dict(type='tree', mode='040000', path='manager-support', sha=tree)])
+                elif url.startswith(api+'actions/workflows/'):
+                    sha = head if head in url else release
+                    event = 'push' if sha==head or failure=='event' else 'workflow_dispatch'
+                    value = dict(workflow_runs=[dict(workflow_id=307239134, path=collector.PAGES_WORKFLOW_PATH,
+                        head_sha=sha, head_repository=dict(full_name=REPOSITORY), head_branch='gh-pages',
+                        event=event, status='completed', conclusion='failure' if failure=='run' else 'success',
+                        created_at='2026-01-01T00:00:02Z')])
+                elif url == api+'deployments?environment=github-pages&per_page=1':
+                    deployment_id = 124 if failure=='redeploy' and reads.count(url)>1 else 123
+                    value = [dict(id=deployment_id, sha=release if failure=='deployment' else head,
+                                  environment='github-pages')]
+                elif url in (api+'deployments/123/statuses', api+'deployments/124/statuses'):
+                    failed = failure=='status' or (failure=='revoked' and reads.count(url)>1)
+                    value = [dict(state='failure' if failed else 'success',
+                        environment_url='https://daisuke134.github.io/anicca/')]
+                elif url == PUBLIC_BASE+'manifest.json':
+                    return raw + (b' ' if failure=='manifest' else b'')
+                elif url.startswith(PUBLIC_BASE):
+                    return bodies[url[len(PUBLIC_BASE):]] + (b'!' if failure=='body' else b'')
+                else:
+                    self.fail(url)
+                return json.dumps(value).encode()
+
+            journal.delivery_record.return_value['status'] = 'PENDING' if failure=='saved' else 'VERIFIED'
+            with self.subTest(failure=failure), patch.multiple(collector, create=True,
+                    _PRE_RENAME_PACKET='0'*64 if failure=='packet' else sha256(packet.encode()).hexdigest(),
+                    _PRE_RENAME_MANIFEST=sha256(raw).hexdigest()):
+                result = collector.collect_current_owned_delivery(journal, NOW, get=get)
+                self.assertEqual(result['evidence']['status'], 'UNKNOWN' if failure else 'VERIFIED')
+                self.assertEqual(result['evidence']['proof_level'], 'P0')
+                if not failure:
+                    self.assertEqual(result['receipt_ref'], release)
+                    self.assertEqual(result['evidence']['observed_head'], head)
+                    self.assertEqual(reads.count(ref), 2)
+        journal.save_delivery.assert_not_called()
+        journal.reserve.assert_not_called()
+
     def test_current_target_resamples_candidate_even_when_historical_delivery_is_verified(self):
         collector=importlib.import_module('manager_core.owned_public_collector')
         from manager_core.outbox import OwnedEffectJournal

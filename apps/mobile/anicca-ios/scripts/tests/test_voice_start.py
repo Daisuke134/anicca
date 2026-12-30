@@ -16,7 +16,7 @@ enum UIApplication {
 extension UIApplication.State { var applicationState: Self { self } }
 enum L10n {
     static func resolveLocale(_ s: String) -> String { s }
-    static func t6(ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String { en }
+    static func t6(ko: String? = nil, ja: String, en: String, es: String, fr: String, de: String, ptBR: String) -> String { en }
 }
 enum DuetLocale { static func identifier(_ s: String) -> String { s } }
 struct AVSpeechSynthesisVoice {

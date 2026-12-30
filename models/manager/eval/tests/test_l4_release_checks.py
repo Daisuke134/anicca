@@ -20,6 +20,12 @@ class ContaminationTest(unittest.TestCase):
         training = ['some unrelated sentence', 'logs: ' + ' '.join(f'w2x{k}' for k in range(16)) + ' ok']
         self.assertEqual(contaminated_cases(cases, training), ['c2'])
 
+    def test_short_full_matches_ignore_case_and_whitespace_but_not_partial_text(self):
+        cases = [{'id': i, 'prompt': text} for i, text in enumerate(
+            ['今日は休みます。', 'Plan A', '今日は休みます', '   ', ''])]
+        training = ['今日は休みます。', '  PLAN\t a\n', ' ']
+        self.assertEqual(contaminated_cases(cases, training), ['0', '1'])
+
     def test_short_overlap_is_not_contamination(self):
         cases = _cases(3)
         self.assertEqual(contaminated_cases(cases, [' '.join(f'w0x{k}' for k in range(12))]), [])
