@@ -66,6 +66,15 @@ final class SubscriptionInfoTests: XCTestCase {
         }
     }
 
+    func test_statusFromAnActiveGrantDependsOnThePeriodNotTheProductName() {
+        XCTAssertEqual(SubscriptionInfo.accessStatus(isActive: true, isTrial: false, willRenew: false, expiresAt: nil), "canceled")
+        XCTAssertEqual(SubscriptionInfo.accessStatus(isActive: true, isTrial: false, willRenew: false, expiresAt: nil, permanentGrant: true), "active")
+        XCTAssertEqual(SubscriptionInfo.accessStatus(isActive: true, isTrial: false, willRenew: false, expiresAt: .distantPast, permanentGrant: true), "canceled")
+        XCTAssertEqual(SubscriptionInfo.accessStatus(isActive: true, isTrial: false, willRenew: false, expiresAt: .distantFuture), "canceled")
+        XCTAssertEqual(SubscriptionInfo.accessStatus(isActive: true, isTrial: true, willRenew: false, expiresAt: nil), "trialing")
+        XCTAssertEqual(SubscriptionInfo.accessStatus(isActive: false, isTrial: false, willRenew: true, expiresAt: nil), "expired")
+    }
+
     func test_nonRenewingLifetimeStillHasAccessWithoutDeadline() {
         var info = SubscriptionInfo.free
         info.plan = .pro

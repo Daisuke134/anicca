@@ -50,6 +50,10 @@ final class SubscriptionManager: NSObject {
         Task { await self.refreshOfferings() }
     }
 
+    var purchaseOwner: SubscriptionOwner? {
+        isConfigured ? syncContext.owner : nil
+    }
+
     private var syncContext: SubscriptionSyncContext {
         let owner = SubscriptionOwner(session: AppState.shared.chatGeneration, appUserID: Purchases.shared.appUserID)
         return SubscriptionSyncContext(owner: owner, subscription: AppState.shared.subscriptionInfo)
@@ -223,10 +227,7 @@ extension SubscriptionManager: PurchasesDelegate {
 @MainActor
 extension SubscriptionInfo {
     init(info: CustomerInfo) {
-        let configuredId = AppConfig.revenueCatEntitlementId
-        let primaryEntitlement = info.entitlements[configuredId]
-        let fallbackEntitlement = info.entitlements.active.values.first
-        let entitlement = primaryEntitlement ?? fallbackEntitlement
+        let entitlement = info.entitlements[AppConfig.revenueCatEntitlementId]
 
         let plan: Plan
         if entitlement?.isActive == true {
@@ -254,15 +255,17 @@ extension SubscriptionInfo {
         }()
 
         let willRenew = entitlement?.willRenew ?? false
-        // 2026-06-23: 買い切り(lifetime)は willRenew=false でも有効なので "active" 扱い
-        let isLifetime = productId == "ai.anicca.app.ios.lifetime"
-        let isTrial = entitlement?.periodType == .trial
-        let statusString: String
-        if entitlement?.isActive == true {
-            statusString = isTrial ? "trialing" : (willRenew || isLifetime ? "active" : "canceled")
-        } else {
-            statusString = "expired"
-        }
+        let permanentGrant = entitlement.map { grant in
+            grant.expirationDate == nil && (
+                grant.productIdentifier == "ai.anicca.app.ios.lifetime" ||
+                grant.store == .promotional ||
+                info.nonSubscriptions.contains { $0.productIdentifier == grant.productIdentifier }
+            )
+        } ?? false
+        let statusString = Self.accessStatus(
+            isActive: entitlement?.isActive == true, isTrial: entitlement?.periodType == .trial,
+            willRenew: willRenew, expiresAt: entitlement?.expirationDate, permanentGrant: permanentGrant
+        )
         self.init(
             plan: plan,
             status: statusString,

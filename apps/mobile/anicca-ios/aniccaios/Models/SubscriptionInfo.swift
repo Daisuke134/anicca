@@ -21,6 +21,15 @@ struct SubscriptionInfo: Codable, Equatable {
         status == "canceled" || (status == "trialing" && willRenew == false)
     }
 
+    // Only RevenueCat can establish a grant without an expiry. A saved
+    // canceled period with a missing date still fails closed.
+    static func accessStatus(isActive: Bool, isTrial: Bool, willRenew: Bool,
+                             expiresAt: Date?, permanentGrant: Bool = false) -> String {
+        guard isActive else { return "expired" }
+        if isTrial { return "trialing" }
+        return willRenew || (permanentGrant && expiresAt == nil) ? "active" : "canceled"
+    }
+
     var isEntitled: Bool {
         if isNonRenewingPeriod {
             guard plan == .pro, let currentPeriodEnd else { return false }

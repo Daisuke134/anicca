@@ -9,6 +9,7 @@ struct RetentionOfferSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var retentionPackage: Package?
     @State private var isPurchasing = false
+    @State private var awaitingVerification = false
     @State private var errorMessage: String?
     @State private var loadFailed = false
 
@@ -63,7 +64,7 @@ struct RetentionOfferSheet: View {
                         .foregroundStyle(AppTheme.Colors.accent)
                     PrimaryButton(
                         title: String(localized: "retention_cta_accept"),
-                        isEnabled: retentionPackage != nil,
+                        isEnabled: retentionPackage != nil && !awaitingVerification,
                         isLoading: isPurchasing
                     ) {
                         Task { await acceptOffer() }
@@ -84,11 +85,13 @@ struct RetentionOfferSheet: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(String(localized: "common_close")) { dismiss() }
+                        .disabled(isPurchasing)
                         .accessibilityIdentifier("retention-close")
                 }
             }
         }
         .tint(AppTheme.Colors.accent)
+        .interactiveDismissDisabled(isPurchasing)
         .analyticsScreen(.retentionOffer, flowID: flowID)
         .task { await loadOffer() }
         .alert(String(localized: "common_error"), isPresented: Binding(
@@ -119,21 +122,41 @@ struct RetentionOfferSheet: View {
 
     @MainActor
     private func acceptOffer() async {
-        guard !isPurchasing, let pkg = retentionPackage else { return }
+        guard !isPurchasing, !awaitingVerification, let pkg = retentionPackage else { return }
+        guard let purchaseOwner = SubscriptionManager.shared.purchaseOwner else {
+            errorMessage = String(localized: "paywall_b_load_failed")
+            return
+        }
         isPurchasing = true
         defer { isPurchasing = false }
+        let refreshed = await SubscriptionManager.shared.refreshCustomerInfo()
+        guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else { return }
+        guard refreshed != true && AppState.shared.shouldShowPaywall else {
+            dismiss()
+            return
+        }
         let attemptID = UUID()
         do {
             AnalyticsManager.shared.trackPurchaseStarted(package: pkg, offeringID: "anicca_retention", flowID: flowID, attemptID: attemptID, trialPresentation: nil)
             let result = try await Purchases.shared.purchase(package: pkg)
+            guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else { return }
             if !result.userCancelled {
-                AnalyticsManager.shared.observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)
-                onAccepted(result.customerInfo)
-                dismiss()
+                switch AnalyticsManager.shared.observePurchase(package: pkg, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID) {
+                case .confirmed:
+                    onAccepted(result.customerInfo)
+                    dismiss()
+                case .existingAccess:
+                    AppState.shared.updateSubscriptionInfo(from: result.customerInfo)
+                    dismiss()
+                case .unverified:
+                    awaitingVerification = true
+                    errorMessage = String(localized: "paywall_b_purchase_failed")
+                }
             } else {
                 AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: pkg.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
             }
         } catch {
+            guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else { return }
             if let rcError = error as? RevenueCat.ErrorCode, rcError == .purchaseCancelledError {
                 AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: pkg.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
             } else {

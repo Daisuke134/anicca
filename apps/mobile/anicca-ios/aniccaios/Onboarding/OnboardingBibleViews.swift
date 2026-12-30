@@ -104,6 +104,7 @@ struct PaywallFlowContainer: View {
     /// (2026-12-25, owner: follow Duolingo). `paywallStage` counts where people leave.
     @State private var stage: V13Analytics.PaywallStage
     @State private var didDismiss = false
+    @State private var checkedAccess = false
     @State private var trialDays: Int?
     /// お試しがいま始まった人にだけ、いつ何が起きるかを1枚見せてから進む。
     @State private var begun: (trial: PaywallBegunStepView.Trial, info: CustomerInfo?)?
@@ -132,6 +133,36 @@ struct PaywallFlowContainer: View {
     }
 
     var body: some View {
+        if flowID.hasPrefix("v13-") && !checkedAccess && begun == nil {
+            VStack {
+                ProgressView()
+                // No offer has been displayed yet. Leaving must not count as declining a plan.
+                Button(ui("d.free")) {
+                    guard !didDismiss else { return }
+                    didDismiss = true
+                    onDismiss()
+                }
+                    .frame(minHeight: 44)
+            }
+            .task {
+                let refreshed = await SubscriptionManager.shared.refreshCustomerInfo()
+                guard !Task.isCancelled, !didDismiss else { return }
+                guard PaywallPresentationPolicy.shouldPresent(
+                    refreshedIsEntitled: refreshed, cachedIsEntitled: appState.subscriptionInfo.isEntitled
+                ) else {
+                    didDismiss = true
+                    onDismiss()
+                    return
+                }
+                checkedAccess = true
+                if flowID == "v13-onboarding" { V13Analytics.onboardingPaywallArrived() }
+            }
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         ZStack(alignment: .topTrailing) {
             AppBackground()
 

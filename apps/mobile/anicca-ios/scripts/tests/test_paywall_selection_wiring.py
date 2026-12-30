@@ -107,11 +107,43 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         for forbidden in ("Purchases.", "purchase()", "isPurchasing =", "onDismiss(", "onPurchaseSuccess("):
             self.assertNotIn(forbidden, body)
 
+    def test_existing_access_is_checked_before_display_and_both_product_purchases(self):
+        manager = SUBSCRIPTION_MANAGER.read_text()
+        self.assertNotIn("entitlements.active.values.first", manager)
+        self.assertIn("info.nonSubscriptions.contains", manager)
+        self.assertIn("grant.store == .promotional", manager)
+        self.assertIn("let entitlement = info.entitlements[AppConfig.revenueCatEntitlementId]", manager)
+        container = PAYWALL_CONTAINER.read_text().split("struct PaywallFlowContainer", 1)[1]
+        self.assertIn("await SubscriptionManager.shared.refreshCustomerInfo()", container)
+        self.assertIn("PaywallPresentationPolicy.shouldPresent(", container)
+        self.assertIn("guard !Task.isCancelled", container)
+        for source in (self.source, RETENTION_SHEET.read_text()):
+            buy = source.split("try await Purchases.shared.purchase(", 1)
+            self.assertIn("await SubscriptionManager.shared.refreshCustomerInfo()", buy[0])
+            self.assertIn("purchaseOwner == SubscriptionManager.shared.purchaseOwner", buy[0])
+            self.assertIn("purchaseOwner == SubscriptionManager.shared.purchaseOwner", buy[1])
+            self.assertIn("case .unverified:", buy[1])
+            self.assertIn("case .confirmed:", buy[1])
+            self.assertIn("case .existingAccess:", buy[1])
+
+    def test_purchase_and_restore_results_never_cross_account_switches(self):
+        guard = "guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else"
+        for source in (self.source, RETENTION_SHEET.read_text()):
+            result = source.split("try await Purchases.shared.purchase(", 1)[1]
+            self.assertIn(guard, result.split("} catch {", 1)[1].split("trackPurchaseResult", 1)[0])
+        restore = self.source.split("private func restorePurchases()", 1)[1]
+        before, result = restore.split("try await Purchases.shared.restorePurchases()", 1)
+        self.assertIn("let purchaseOwner = SubscriptionManager.shared.purchaseOwner", before)
+        for branch in result.split("} catch {", 1):
+            self.assertIn(guard, branch.split("trackRestoreResult", 1)[0])
+        self.assertIn("let restored = SubscriptionInfo(info: customerInfo).isEntitled", result)
+        self.assertIn(".interactiveDismissDisabled(isPurchasing)", RETENTION_SHEET.read_text())
+
     def test_purchase_requires_selection_and_blocks_repeated_cta_taps(self):
-        self.assertIn(".disabled(selectedPackage == nil || isPurchasing)", self.source)
+        self.assertIn(".disabled(selectedPackage == nil || isPurchasing || awaitingVerification)", self.source)
         self.assertRegex(
             self.source,
-            r"private func purchase\(\)\s*\{\s*guard !isPurchasing, let package = selectedPackage else \{ return \}",
+            r"private func purchase\(\)\s*\{\s*guard !isPurchasing, !awaitingVerification, let package = selectedPackage else \{ return \}",
         )
         self.assertIn("Button { purchase() } label:", self.source)
 
@@ -220,7 +252,10 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn("let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier", observer)
         self.assertIn("let isActive = matchesProduct && entitlement?.isActive == true", observer)
         self.assertIn("let isTrial = isActive && entitlement?.periodType == .trial", observer)
-        self.assertIn('isTrial ? "trial" : (isActive ? "active" : "unknown")', observer)
+        self.assertIn('isTrial ? "trial" : "active"', observer)
+        self.assertLess(observer.index("guard isActive else"), observer.index("guard purchaseObservations.record("))
+        self.assertLess(observer.index("return .unverified"), observer.index('"result": "success"'))
+        self.assertLess(observer.index("return .existingAccess"), observer.index('"result": "success"'))
         self.assertIn('"flow_id": flowID', observer)
         self.assertIn('track(.onboardingPaywallPurchased, properties: ["flow_id": flowID])', observer)
         self.assertIn('trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)', observer)

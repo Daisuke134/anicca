@@ -505,21 +505,28 @@ final class AnalyticsManager {
         track(.restoreResult, properties: properties)
     }
     
-    /// 購入完了
-    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String, attemptID: UUID) {
-        guard purchaseObservations.record(transaction?.transactionIdentifier) else {
-            trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
-                                flowID: flowID, attemptID: attemptID)
-            return
-        }
+    enum PurchaseConfirmation { case unverified, existingAccess, confirmed }
+
+    // Access belongs to the entitlement. A conversion also needs a new transaction.
+    func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String, attemptID: UUID) -> PurchaseConfirmation {
         let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]
         let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier
         let isActive = matchesProduct && entitlement?.isActive == true
+        guard isActive else {
+            trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
+                                flowID: flowID, attemptID: attemptID)
+            return .unverified
+        }
+        guard purchaseObservations.record(transaction?.transactionIdentifier) else {
+            trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
+                                flowID: flowID, attemptID: attemptID)
+            return .existingAccess
+        }
         let isTrial = isActive && entitlement?.periodType == .trial
         var properties: [String: MixpanelType] = [
             "product_id": package.storeProduct.productIdentifier,
             "result": "success",
-            "entitlement_state": isTrial ? "trial" : (isActive ? "active" : "unknown"),
+            "entitlement_state": isTrial ? "trial" : "active",
             "flow_id": flowID,
             "purchase_attempt_id": attemptID.uuidString,
         ]
@@ -532,6 +539,7 @@ final class AnalyticsManager {
         if isTrial { trackTrialStarted(productId: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID) }
         // Actual amounts/renewals/refunds are reconciled from RevenueCat and Apple.
         updateSKANConversionValue(3)
+        return .confirmed
     }
 
     /// SKAdNetwork conversion value 更新
