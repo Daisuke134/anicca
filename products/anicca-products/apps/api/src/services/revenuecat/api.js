@@ -4,124 +4,43 @@ import logger from '../../utils/logger.js';
 
 // V2 APIを使用（PROJECT_ID必須）
 const BASE_URL = 'https://api.revenuecat.com/v2';
-const PROJECT_ID = BILLING_CONFIG.REVENUECAT_PROJECT_ID;
 
 function parseActiveEntitlements(json) {
-  // 専用エンドポイントのレスポンス形式: { object: "list", items: [...] }
-  // CustomerEntitlementスキーマ: { object: "customer.active_entitlement", entitlement_id: string, expires_at: integer (ms) }
-  if (json?.object === 'list' && Array.isArray(json.items)) {
-    const result = {};
-    const now = Date.now(); // ミリ秒単位の現在時刻
-    
-    logger.debug('[RevenueCat] Parsing active entitlements', { 
-      itemsCount: json.items.length,
-      firstItem: json.items[0] // デバッグ用
-    });
-    
-    for (const item of json.items) {
-      // entitlement_id が必須
-      if (!item.entitlement_id) {
-        logger.warn('[RevenueCat] Invalid entitlement item: missing entitlement_id', { item });
-        continue;
-      }
-      
-      // object フィールドのチェック（存在する場合のみ）
-      if (item.object && item.object !== 'customer.active_entitlement') {
-        logger.warn('[RevenueCat] Unexpected object type', { 
-          expected: 'customer.active_entitlement',
-          actual: item.object,
-          entitlement_id: item.entitlement_id
-        });
-        // 警告のみで続行
-      }
-      
-      const entitlementId = item.entitlement_id;
-      const expiresAt = item.expires_at; // ミリ秒単位のタイムスタンプ（nullable）
-      
-      // 専用エンドポイントは「アクティブな」エンタイトルメントのみを返すため、
-      // expires_at が現在時刻より後であることを確認（念のため）
-      const isActive = expiresAt == null || expiresAt > now;
-      
-      result[entitlementId] = {
-        entitlement_id: entitlementId,
-        is_active: isActive,
-        expires_at: expiresAt,
-        expires_date: expiresAt ? new Date(expiresAt).toISOString() : null,
-      };
-    }
-    
-    logger.info('[RevenueCat] Parsed active entitlements', { 
-      count: Object.keys(result).length,
-      entitlementIds: Object.keys(result)
-    });
-    return result;
+  if (json?.object !== 'list' || !Array.isArray(json.items) || json.next_page !== null) {
+    throw new Error('Incomplete RevenueCat response');
   }
-  
-  logger.warn('[RevenueCat] Unexpected response format', { 
-    object: json?.object,
-    hasItems: !!json?.items,
-    itemsCount: json?.items?.length ?? 0
-  });
-  return {};
+  const result = Object.create(null);
+  const now = Date.now();
+  for (const item of json.items) {
+    const id = item?.entitlement_id;
+    const expires = item?.expires_at;
+    if (typeof id !== 'string' || !id.trim() || id !== id.trim() || Object.hasOwn(result, id) ||
+        item.object !== 'customer.active_entitlement' ||
+        (expires !== null && (!Number.isSafeInteger(expires) || expires <= 0))) {
+      throw new Error('Invalid RevenueCat entitlement');
+    }
+    result[id] = {
+      entitlement_id: id,
+      is_active: expires === null || expires > now,
+      expires_at: expires,
+      expires_date: expires === null ? null : new Date(expires).toISOString(),
+    };
+  }
+  return result;
 }
 
 export async function fetchCustomerEntitlements(appUserId) {
   const key = BILLING_CONFIG.REVENUECAT_REST_API_KEY;
   const projectId = BILLING_CONFIG.REVENUECAT_PROJECT_ID;
-  
-  if (!key || !projectId) {
-    logger.error('[RevenueCat] Missing API Key or Project ID', { 
-      hasKey: !!key, 
-      hasProjectId: !!projectId 
-    });
-    return {};
+  if (!key.trim() || !projectId.trim() || !BILLING_CONFIG.REVENUECAT_ENTITLEMENT_ID) {
+    throw new Error('Missing RevenueCat configuration');
   }
-  
-  // 修正: 専用の active_entitlements エンドポイントを使用
-  // GET /v2/projects/{project_id}/customers/{customer_id}/active_entitlements
   const url = `${BASE_URL}/projects/${projectId}/customers/${encodeURIComponent(appUserId)}/active_entitlements`;
-  
-  logger.info('[RevenueCat] Fetching active entitlements (V2)', { appUserId, url });
-  
-  try {
-    const resp = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${key}`,
-        Accept: 'application/json'
-      }
-    });
-    
-    if (!resp.ok) {
-      const txt = await resp.text().catch(() => '');
-      logger.warn('[RevenueCat] API error', { 
-        status: resp.status, 
-        appUserId, 
-        error: txt 
-      });
-      // 404/403は未購読として扱う（エラーをthrowしない）
-      if (resp.status === 403 || resp.status === 404) {
-        return {};
-      }
-      throw new Error(`RevenueCat API error: ${resp.status} ${txt}`);
-    }
-    
-    const json = await resp.json();
-    logger.debug('[RevenueCat] API response (V2 active_entitlements)', { 
-      appUserId, 
-      object: json.object,
-      itemsCount: json.items?.length ?? 0
-    });
-    
-    // 専用エンドポイントのレスポンス形式: { object: "list", items: [...] }
-    return parseActiveEntitlements(json);
-    
-  } catch (err) {
-    logger.error('[RevenueCat] Network/Parse error', { 
-      error: err.message, 
-      appUserId 
-    });
-    return {};
-  }
+  const resp = await fetch(url, {
+    headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' }
+  });
+  if (resp.status !== 200) throw new Error(`RevenueCat API error: ${resp.status}`);
+  return parseActiveEntitlements(await resp.json());
 }
 
 // Guideline 5.1.1(v)対応: アカウント削除時にRevenueCatのSubscriberを削除
