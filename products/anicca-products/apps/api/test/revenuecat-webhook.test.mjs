@@ -36,6 +36,7 @@ async function exercise(payload, asBuffer = false, options = {}) {
   const config = new vm.SourceTextModule(await fs.readFile(new URL('config/environment.js', dir), 'utf8'), { context });
   const db = synthetic({ query: async (sql, params) => {
     if (options.query) return options.query(sql, params);
+    if (sql.includes('select * from user_subscriptions')) return { rows: [options.storedRow] };
     if (sql.includes('pg_current_xact_id')) {
       if (options.orderError) throw new Error('order unavailable');
       return { rows: options.emptyOrder ? [] : [{ refresh_order: '1' }] };
@@ -53,12 +54,20 @@ async function exercise(payload, asBuffer = false, options = {}) {
     if (specifier.endsWith('/environment.js')) return config;
     throw new Error('Unmocked API dependency');
   });
-  const store = synthetic({
-    fetchSubscriptionRow() {},
-    normalizePlanForResponse: x => x,
-    getEntitlementState: async () => 'existing',
-    ENTITLEMENT_SOURCE: { REVENUECAT: 'revenuecat' },
-  });
+  const store = options.storedRow
+    ? new vm.SourceTextModule(await fs.readFile(new URL('services/subscriptionStore.js', dir), 'utf8'), { context })
+    : synthetic({
+        fetchSubscriptionRow() {},
+        normalizePlanForResponse: x => x,
+        getEntitlementState: async () => 'existing',
+        ENTITLEMENT_SOURCE: { REVENUECAT: 'revenuecat' },
+      });
+  if (options.storedRow) {
+    await store.link(specifier => {
+      if (specifier.endsWith('/db.js')) return db;
+      throw new Error('Unmocked store dependency');
+    });
+  }
   const handler = new vm.SourceTextModule(await fs.readFile(new URL('services/revenuecat/webhookHandler.js', dir), 'utf8'), { context });
 
   await handler.link(specifier => {
@@ -358,3 +367,27 @@ test('an event retry can have different body bytes but the same event identity',
     assert.deepEqual(JSON.parse(result.queries[0].params[3]), payload);
   }
 });
+
+const past = new Date(Date.now() - 60000);
+const future = new Date(Date.now() + 60000);
+for (const [name, end, payload, plan, status] of [
+  ['expired stored period', past, null, 'free', 'expired'],
+  ['expired period with unreadable payload', past, '{', 'free', 'expired'],
+  ['expired period with incomplete payload', past, { is_active: true }, 'free', 'expired'],
+  ['expired millisecond deadline', null, { is_active: true, expires_at: past.getTime() }, 'free', 'expired'],
+  ['expired ISO deadline', null, { is_active: true, expires_date: past.toISOString() }, 'free', 'expired'],
+  ['active stored period', future, null, 'pro', 'active'],
+  ['permanent entitlement', null, { is_active: true, expires_date: null }, 'pro', 'active'],
+  ['active trial', future, { is_active: true, period_type: 'trial' }, 'pro', 'trialing'],
+  ['grace period', future, { is_active: false, expires_date: future.toISOString() }, 'pro', 'grace_period'],
+]) {
+  test('sync outage reads ' + name + ' from storage', async () => {
+    const storedRow = {
+      entitlement_source: 'revenuecat', status: 'active', current_period_end: end, entitlement_payload: payload,
+    };
+    const result = await syncPlan({ storedRow, networkError: true });
+    assert.equal(result.entitlement.plan, plan);
+    assert.equal(result.entitlement.status, status);
+    assert.deepEqual(writes(result), []);
+  });
+}

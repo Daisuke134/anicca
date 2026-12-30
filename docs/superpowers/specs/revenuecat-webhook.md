@@ -52,3 +52,12 @@ The audit key identifies exact body bytes. Different serializations of the same
 event can produce separate audit rows. Count logical events using the scoped event
 ID, checking event_timestamp_ms and payload consistency across retries. The original
 event timestamp does not order fresh entitlement lookups.
+
+## Stored rights during outages
+
+A RevenueCat row marked active cannot extend access beyond an explicit expiration.
+Use the payload's expiration (ISO date or milliseconds), falling back to the stored
+period end when the payload is absent, unreadable or has no expiration. A past
+deadline yields free/expired without writing the row. Keep active access with no
+deadline, current trials and the existing grace-period behavior for future deadlines.
+This read path is shared by the sync fallback, mobile entitlement and notification jobs.
