@@ -137,7 +137,9 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertIn("CrisisSupportCard()", hard_section)
         for step in ("grounding", "teaching"):
             self.assertIn("crisisButton", hard_section.split(f"case .{step}:")[1].split("case .")[0])
-        self.assertIn("record.notice()", hard_section)
+        # Visiting support (including from a negative check-in) is not practice.
+        self.assertIn("record.remember { $0.hardDay = ElderRecord.dayKey() }", hard_section)
+        self.assertNotIn("record.notice(", hard_section)
 
     def test_work_notices_update_home_noticed_count(self):
         """Menu-launched and home-launched awareness works must increment Home's Noticed count on completion."""

@@ -548,7 +548,6 @@ struct ElderHardView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
     @State private var step = Step.grounding
-    @State private var counted = false
 
     private var teachingTitle: String {
         L10n.t6(ko: "짧은 설법 듣기", ja: "短い説法を聞く", en: "Hear a short teaching", es: "Escuchar una enseñanza",
@@ -597,10 +596,6 @@ struct ElderHardView: View {
         }
         .onAppear {
             record.remember { $0.hardDay = ElderRecord.dayKey() }
-            if !counted {
-                counted = true
-                record.notice()
-            }
         }
         .onDisappear { ElderVoice.shared.hush() }
     }
