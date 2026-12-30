@@ -19,6 +19,8 @@ only human label counts and no per-mode verdicts.
 
 Rows must declare labeler_kind="human" and use only allowed fields.
 Operators must supply independently collected labels and a trusted journal.
+The gate requires participant-device delivery reports for every label.
+They cannot establish independent exposure verification or text review permission.
 The gate cannot authenticate the annotator or the files.
 
 Best practice followed: Hamel Husain, validate-evaluator
@@ -155,16 +157,16 @@ def _join_judges(humans: list[dict], path: Path) -> list[dict]:
     return joined
 
 
-def _check_source(rows: list[dict], journal: Path | None, *, delivered=False) -> None:
+def _check_source(rows: list[dict], journal: Path | None) -> None:
     if journal is None or not Path(journal).is_file():
         raise LabelError('unverifiable labels: provide the current decision journal with --journal')
     # Re-export on every evaluation so revocation invalidates even old labels.
     try:
-        export = export_journal_cases(journal, include_synthetic=False)
+        export = export_journal_cases(journal, include_synthetic=False, require_decisions=True)
         eligible = {
             trace_key(c['person_id'], c['case_id'])
             for c in export['cases'] if c['is_synthetic'] is False
-            and (not delivered or c['delivery_confirmed'])
+            and c['delivery_confirmed']
         }
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         raise LabelError('cannot verify decision journal') from None
@@ -235,7 +237,7 @@ def _collect(a):
         _validate(rows, human_only=True)
         _verify_votes(rows, cards)
         if rows:
-            _check_source(rows, a.journal, delivered=True)
+            _check_source(rows, a.journal)
         done = {(r['failure_mode'], r['trace_id']) for r in rows}
         if out.tell():
             out.seek(out.tell() - 1)
@@ -243,7 +245,7 @@ def _collect(a):
                 raise LabelError('incomplete label file')
 
         def recheck(card):
-            _check_source([card], a.journal, delivered=True)
+            _check_source([card], a.journal)
             if _cards(a.review_cards).get((card['failure_mode'], card['trace_id'])) != card:
                 raise LabelError('review assignment changed')
 
@@ -296,7 +298,7 @@ def evaluate_gate(rows: list[dict], *, journal: Path | None = None,
     _validate(rows, human_only=counts_only)
     if rows:
         bound = any(str(r.get('note_code', '')).startswith('review-v1-') for r in rows)
-        _check_source(rows, journal, delivered=bound or review_cards is not None)
+        _check_source(rows, journal)
         if bound or review_cards is not None:
             _verify_votes(rows, _cards(review_cards))
     modes, held_out = {}, {}

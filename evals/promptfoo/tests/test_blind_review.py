@@ -72,6 +72,12 @@ class BlindReview(unittest.TestCase):
         self.source(self.decision, self.delivery, _v2_event('three', 'case', 'consent_revoked', T0 + 2)['record'])
         self.assertNotIn('example', self.collect([], 3))
 
+    def test_invalid_v2_assignment_or_consent_blocks_review(self):
+        for change in (dict(treatment_assigned='false'), dict(consent={'research_data': True})):
+            with self.subTest(change=change):
+                self.source(dict(self.decision, **change), self.delivery)
+                self.assertNotIn('example', self.collect(['q'], 3))
+
     def test_no_display_on_ineligible_inputs(self):
         for change in (dict(review_allowed=False), dict(expires_at=0), dict(judge_pass=True),
                        dict(context='a\x1b[2J'), dict(response='person@example.org')):
