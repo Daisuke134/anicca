@@ -126,6 +126,25 @@ class PaywallSelectionWiringTests(unittest.TestCase):
             self.assertIn("case .confirmed:", buy[1])
             self.assertIn("case .existingAccess:", buy[1])
 
+    def test_purchase_state_also_controls_the_outer_close_button(self):
+        screen = PAYWALL_CONTAINER.read_text().split("struct PaywallFlowContainer", 1)[1]
+        close = screen.split("Button(action: { dismissPaywall(.close) })", 1)[1]
+        self.assertIn("@Binding var isPurchasing: Bool", self.source)
+        self.assertIn("isPurchasing: $isPurchasing", LEGACY_PAYWALL.read_text())
+        self.assertIn("isPurchasing: $isPurchasing", screen)
+        self.assertIn(".disabled(isPurchasing)", close)
+        self.assertIn(".interactiveDismissDisabled(isPurchasing)", close)
+        self.assertIn("guard !isPurchasing", screen.split("private func dismissPaywall(", 1)[1].split("onDismiss()", 1)[0])
+
+    def test_access_and_delayed_notifications_require_the_current_account_environment(self):
+        manager = (APP_ROOT / "aniccaios/Services/SubscriptionManager.swift").read_text()
+        self.assertIn("entitlement?.isActiveInCurrentEnvironment == true", manager)
+        self.assertIn("subscription.isSandbox == grant.isSandbox", manager)
+        self.assertIn("subscription.gracePeriodExpiresDate", manager)
+        delegate = manager.split("receivedUpdated customerInfo: CustomerInfo", 1)[1]
+        for write in ("RenewalNotice.update(", "AppState.shared.updateSubscriptionInfo("):
+            self.assertIn("guard purchases.cachedCustomerInfo == customerInfo else", delegate.split(write, 1)[0])
+
     def test_purchase_and_restore_results_never_cross_account_switches(self):
         guard = "guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else"
         for source in (self.source, RETENTION_SHEET.read_text()):
@@ -250,7 +269,7 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         self.assertIn("guard purchaseObservations.record(transaction?.transactionIdentifier)", observer)
         self.assertIn("let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]", observer)
         self.assertIn("let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier", observer)
-        self.assertIn("let isActive = matchesProduct && entitlement?.isActive == true", observer)
+        self.assertIn("let isActive = matchesProduct && SubscriptionInfo(info: customerInfo).isEntitled", observer)
         self.assertIn("let isTrial = isActive && entitlement?.periodType == .trial", observer)
         self.assertIn('isTrial ? "trial" : "active"', observer)
         self.assertLess(observer.index("guard isActive else"), observer.index("guard purchaseObservations.record("))

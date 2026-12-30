@@ -19,7 +19,7 @@ struct PaywallVariantBView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var seenDisclosures = Set<PaywallDisclosure>()
     @State private var selectedPackage: Package?
-    @State private var isPurchasing = false
+    @Binding var isPurchasing: Bool
     @State private var awaitingVerification = false
     @State private var errorMessage: String?
     @State private var showReloadAfterTimeout = false

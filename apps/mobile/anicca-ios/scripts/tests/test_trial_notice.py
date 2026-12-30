@@ -58,7 +58,7 @@ enum L10n { static func t(_ a: String, _ b: String, ko: String) -> String { b } 
 enum ElderScript { static func notice(_ key: String) -> (text: String, id: Int)? { (key, 0) } }
 enum Period { case trial }
 struct Plan {
-    let isActive = true, willRenew = true, periodType = Period.trial
+    let isActiveInCurrentEnvironment = true, willRenew = true, periodType = Period.trial
     var latestPurchaseDate: Date? = Date()
     let expirationDate: Date?
 }

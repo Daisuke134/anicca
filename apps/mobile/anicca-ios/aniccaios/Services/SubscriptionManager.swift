@@ -197,7 +197,8 @@ final class SubscriptionManager: NSObject {
 
 extension SubscriptionManager: PurchasesDelegate {
     func purchases(_ purchases: Purchases, receivedUpdated customerInfo: CustomerInfo) {
-        print("[RevenueCat] Delegate received update. Active entitlements: \(customerInfo.entitlements.active.keys)")
+        // RevenueCat can enqueue this callback just before an account change.
+        guard purchases.cachedCustomerInfo == customerInfo else { return }
         // 受信と保存の間で別のアカウントに切り替わる隙間を作らない。
         RenewalNotice.update(customerInfo)
         AppState.shared.updateSubscriptionInfo(from: customerInfo)
@@ -229,14 +230,15 @@ extension SubscriptionInfo {
     init(info: CustomerInfo) {
         let entitlement = info.entitlements[AppConfig.revenueCatEntitlementId]
 
-        let plan: Plan
-        if entitlement?.isActive == true {
-            plan = .pro
-        } else if let expiration = entitlement?.expirationDate,
-                  expiration > Date() {
-            plan = .grace
-        } else {
-            plan = .free
+        let isActive = entitlement?.isActiveInCurrentEnvironment == true
+        let plan: Plan = isActive ? .pro : .free
+        let graceEnd = entitlement.flatMap { grant -> Date? in
+            guard isActive,
+                  let subscription = info.subscriptionsByProductIdentifier[grant.productIdentifier],
+                  subscription.isSandbox == grant.isSandbox,
+                  let end = subscription.gracePeriodExpiresDate,
+                  end > Date(), end > (grant.expirationDate ?? .distantPast) else { return nil }
+            return end
         }
 
         let productId = entitlement?.productIdentifier
@@ -262,14 +264,14 @@ extension SubscriptionInfo {
                 info.nonSubscriptions.contains { $0.productIdentifier == grant.productIdentifier }
             )
         } ?? false
-        let statusString = Self.accessStatus(
-            isActive: entitlement?.isActive == true, isTrial: entitlement?.periodType == .trial,
+        let statusString = graceEnd != nil ? "in_grace_period" : Self.accessStatus(
+            isActive: isActive, isTrial: entitlement?.periodType == .trial,
             willRenew: willRenew, expiresAt: entitlement?.expirationDate, permanentGrant: permanentGrant
         )
         self.init(
             plan: plan,
             status: statusString,
-            currentPeriodEnd: entitlement?.expirationDate,
+            currentPeriodEnd: graceEnd ?? entitlement?.expirationDate,
             managementURL: info.managementURL,
             lastSyncedAt: .now,
             productIdentifier: productId,

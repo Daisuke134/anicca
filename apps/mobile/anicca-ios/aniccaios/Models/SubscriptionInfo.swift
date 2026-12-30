@@ -17,8 +17,10 @@ struct SubscriptionInfo: Codable, Equatable {
     
     // RevenueCat can report an active period with renewal disabled. A cached
     // purchase must not outlive that period, even before the next refresh.
-    private var isNonRenewingPeriod: Bool {
-        status == "canceled" || (status == "trialing" && willRenew == false)
+    private var requiresCurrentPeriod: Bool {
+        // Older grace records have neither a renewal flag nor a deadline.
+        status == "canceled" || (status == "trialing" && willRenew == false) ||
+            (status == "in_grace_period" && (willRenew != nil || currentPeriodEnd != nil))
     }
 
     // Only RevenueCat can establish a grant without an expiry. A saved
@@ -31,7 +33,7 @@ struct SubscriptionInfo: Codable, Equatable {
     }
 
     var isEntitled: Bool {
-        if isNonRenewingPeriod {
+        if requiresCurrentPeriod {
             guard plan == .pro, let currentPeriodEnd else { return false }
             return currentPeriodEnd > Date()
         }
@@ -62,7 +64,7 @@ struct SubscriptionInfo: Codable, Equatable {
 
     /// 更新停止後も、有効な期間が残っていれば利用できる。
     var isSubscriptionExpiredOrCanceled: Bool {
-        if isNonRenewingPeriod { return !isEntitled }
+        if requiresCurrentPeriod { return !isEntitled }
         // セキュリティ: plan=.free は status に関わらず常にブロック
         if plan == .free { return true }
         // fail-close: allowedStatuses にないステータスはブロック

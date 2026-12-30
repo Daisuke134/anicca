@@ -82,7 +82,7 @@ enum RenewalNotice {
         let store = UserDefaults.standard
         store.removeObject(forKey: Saved.end)
         // 始まりの1枚と同じ契約だけを見る。ほかの権利の期限で知らせない。
-        guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew, let end = plan.expirationDate else { return }
+        guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActiveInCurrentEnvironment, plan.willRenew, let end = plan.expirationDate else { return }
         let trial = plan.periodType == .trial
         let yearly = (plan.latestPurchaseDate.map { end.timeIntervalSince($0) } ?? 0) > 300 * 86_400
         guard trial || yearly else { return }
@@ -360,7 +360,7 @@ struct PaywallBegunStepView: View {
 
         init?(_ info: CustomerInfo) {
             // 更新を止めてある人に「ここから有料」と言わない。
-            guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActive, plan.willRenew,
+            guard let plan = info.entitlements[AppConfig.revenueCatEntitlementId], plan.isActiveInCurrentEnvironment, plan.willRenew,
                   ElderPath.trialJustBegan(trial: plan.periodType == .trial, bought: plan.latestPurchaseDate, end: plan.expirationDate),
                   let start = plan.latestPurchaseDate, let end = plan.expirationDate else { return nil }
             self.init(start: start, end: end)

@@ -511,7 +511,7 @@ final class AnalyticsManager {
     func observePurchase(package: Package, transaction: StoreTransaction?, customerInfo: CustomerInfo, flowID: String, attemptID: UUID) -> PurchaseConfirmation {
         let entitlement = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]
         let matchesProduct = entitlement?.productIdentifier == package.storeProduct.productIdentifier
-        let isActive = matchesProduct && entitlement?.isActive == true
+        let isActive = matchesProduct && SubscriptionInfo(info: customerInfo).isEntitled
         guard isActive else {
             trackPurchaseResult("unverified", productID: package.storeProduct.productIdentifier,
                                 flowID: flowID, attemptID: attemptID)

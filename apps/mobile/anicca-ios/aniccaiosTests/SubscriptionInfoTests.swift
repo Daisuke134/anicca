@@ -46,7 +46,7 @@ final class SubscriptionInfoTests: XCTestCase {
     }
 
     func test_nonRenewingPaidAndTrialAccessEndsAtTheStoredDeadline() {
-        for status in ["canceled", "trialing"] {
+        for status in ["canceled", "trialing", "in_grace_period"] {
             var info = SubscriptionInfo.free
             info.plan = .pro
             info.status = status
