@@ -47,6 +47,7 @@ check(ElderLook(hour: 7, done: false) == .morning && ElderLook(hour: 15, done: f
 check(ElderLook(hour: 21, done: false) == .night && ElderLook(hour: 2, done: false) == .night, "night")
 check((0..<24).allSatisfy { ElderLook(hour: $0, done: true) == .done }, "after practice")
 check(Set(ElderLook.allCases.map(\.face)).count == 4, "four faces")
+check([7, 15, 21, 2].map(ElderLook.room) == ["elder-room-morning", "elder-room-outdoors", "elder-room-night", "elder-room-night"], "the room keeps to the hour")
 let turns = ElderLook.turns(after: at(10, 12), calendar: .current)
 check(turns == [at(10, 18), at(11, 0), at(11, 4), at(11, 10)], "a new entry whenever the face or the day turns")
 print("ok")
@@ -81,6 +82,16 @@ class ElderWidget(unittest.TestCase):
         for face in faces:
             self.assertTrue((APP / f"aniccaios/V13/Assets.xcassets/{face}.imageset").is_dir())
             folder = catalog / f"{face}.imageset"
+            name = json.loads((folder / "Contents.json").read_text())["images"][0]["filename"]
+            self.assertLess((folder / name).stat().st_size, 60_000)
+
+    def test_every_room_is_a_small_copy_of_a_picture_in_the_app(self):
+        source = (APP / "AniccaWidget/ElderCounts.swift").read_text()
+        rooms = re.findall(r'return "(elder-room-[a-z]+)"', source)
+        self.assertEqual(sorted(rooms), ["elder-room-morning", "elder-room-night", "elder-room-outdoors"])
+        for room in rooms:
+            self.assertTrue((APP / f"aniccaios/V13/Assets.xcassets/{room}.imageset").is_dir())
+            folder = APP / f"AniccaWidget/Assets.xcassets/{room}.imageset"
             name = json.loads((folder / "Contents.json").read_text())["images"][0]["filename"]
             self.assertLess((folder / name).stat().st_size, 60_000)
 

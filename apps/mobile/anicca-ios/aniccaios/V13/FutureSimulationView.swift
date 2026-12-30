@@ -12,7 +12,7 @@ struct TwinLevelMilestone: Equatable {
             return TwinLevelMilestone(
                 level: 4,
                 minPercent: 100,
-                title: L10n.t6(
+                title: L10n.t6(ko: "레벨 4 · 모두 답했어요",
                     ja: "レベル４・ぜんぶ答えた",
                     en: "Lv.4 All Answered",
                     es: "Nv.4 Todo Respondido",
@@ -26,7 +26,7 @@ struct TwinLevelMilestone: Equatable {
             return TwinLevelMilestone(
                 level: 3,
                 minPercent: 75,
-                title: L10n.t6(
+                title: L10n.t6(ko: "레벨 3 · 조금 남았어요",
                     ja: "レベル３・あと少し",
                     en: "Lv.3 Almost There",
                     es: "Nv.3 Ya Casi",
@@ -40,7 +40,7 @@ struct TwinLevelMilestone: Equatable {
             return TwinLevelMilestone(
                 level: 2,
                 minPercent: 50,
-                title: L10n.t6(
+                title: L10n.t6(ko: "레벨 2 · 절반 왔어요",
                     ja: "レベル２・半分まで来た",
                     en: "Lv.2 Halfway",
                     es: "Nv.2 A la Mitad",
@@ -54,7 +54,7 @@ struct TwinLevelMilestone: Equatable {
             return TwinLevelMilestone(
                 level: 1,
                 minPercent: 0,
-                title: L10n.t6(
+                title: L10n.t6(ko: "레벨 1 · 첫걸음",
                     ja: "レベル１・はじめの一歩",
                     en: "Lv.1 First Step",
                     es: "Nv.1 Primer Paso",
@@ -299,7 +299,7 @@ private struct FutureRoutineEditor: View {
     @FocusState private var typing: Bool
 
     private func t(_ ja: String, _ en: String, _ es: String, _ fr: String, _ de: String, _ pt: String) -> String {
-        L10n.t6(ja: ja, en: en, es: es, fr: fr, de: de, ptBR: pt)
+        L10n.t6(ko: L10n.koJourney[ja], ja: ja, en: en, es: es, fr: fr, de: de, ptBR: pt)
     }
 
     var body: some View {

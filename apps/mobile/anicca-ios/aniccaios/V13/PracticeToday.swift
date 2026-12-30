@@ -30,18 +30,18 @@ enum PracticeCheckIn {
 
 enum PracticeCopy {
     static var allKept: String {
-        L10n.t6(ja: "五つとも守れた", en: "I kept all five", es: "Seguí los cinco", fr: "J’ai suivi les cinq", de: "Alle fünf eingehalten", ptBR: "Segui os cinco")
+        L10n.t6(ko: "다섯 가지 모두 지켰어요", ja: "五つとも守れた", en: "I kept all five", es: "Seguí los cinco", fr: "J’ai suivi les cinq", de: "Alle fünf eingehalten", ptBR: "Segui os cinco")
     }
     static var awareCount: String {
-        L10n.t6(ja: "気づきに戻った（回）", en: "Moments of awareness", es: "Momentos de atención", fr: "Moments d’attention", de: "Achtsame Momente", ptBR: "Momentos de atenção")
+        L10n.t6(ko: "알아차림으로 돌아온 횟수 (회)", ja: "気づきに戻った（回）", en: "Moments of awareness", es: "Momentos de atención", fr: "Moments d’attention", de: "Achtsame Momente", ptBR: "Momentos de atenção")
     }
 
     static func name(_ kind: PracticeProgress.Kind) -> String {
         switch kind {
-        case .aware: return L10n.t6(ja: "気づき", en: "Awareness", es: "Atención", fr: "Attention", de: "Achtsamkeit", ptBR: "Atenção")
-        case .precepts: return L10n.t6(ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Regeln", ptBR: "Preceitos")
-        case .deeds: return L10n.t6(ja: "善行", en: "Kind acts", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações")
-        case .meditation: return L10n.t6(ja: "瞑想", en: "Meditation", es: "Meditación", fr: "Méditation", de: "Meditation", ptBR: "Meditação")
+        case .aware: return L10n.t6(ko: "알아차림", ja: "気づき", en: "Awareness", es: "Atención", fr: "Attention", de: "Achtsamkeit", ptBR: "Atenção")
+        case .precepts: return L10n.t6(ko: "오계", ja: "五戒", en: "Precepts", es: "Preceptos", fr: "Préceptes", de: "Regeln", ptBR: "Preceitos")
+        case .deeds: return L10n.t6(ko: "선행", ja: "善行", en: "Kind acts", es: "Buenas acciones", fr: "Bonnes actions", de: "Gute Taten", ptBR: "Boas ações")
+        case .meditation: return L10n.t6(ko: "명상", ja: "瞑想", en: "Meditation", es: "Meditación", fr: "Méditation", de: "Meditation", ptBR: "Meditação")
         }
     }
 
@@ -55,7 +55,7 @@ enum PracticeCopy {
     }
 
     static func days(_ count: Int) -> String {
-        L10n.t6(ja: "\(count)日連続", en: count == 1 ? "1 day in a row" : "\(count) days in a row",
+        L10n.t6(ko: "\(count)일 연속", ja: "\(count)日連続", en: count == 1 ? "1 day in a row" : "\(count) days in a row",
                 es: count == 1 ? "1 día seguido" : "\(count) días seguidos", fr: count == 1 ? "1 jour de suite" : "\(count) jours de suite",
                 de: count == 1 ? "1 Tag in Folge" : "\(count) Tage in Folge", ptBR: count == 1 ? "1 dia seguido" : "\(count) dias seguidos")
     }
@@ -63,7 +63,7 @@ enum PracticeCopy {
     /// 途切れた日を責めない。続いていない時は「今日から」とだけ言う。
     static func status(_ streak: PracticeProgress.Streak) -> String {
         streak.current > 0 ? days(streak.current)
-            : L10n.t6(ja: "今日から", en: "Start today", es: "Empieza hoy", fr: "Dès aujourd’hui", de: "Ab heute", ptBR: "Comece hoje")
+            : L10n.t6(ko: "오늘부터", ja: "今日から", en: "Start today", es: "Empieza hoy", fr: "Dès aujourd’hui", de: "Ab heute", ptBR: "Comece hoje")
     }
 }
 
@@ -172,16 +172,16 @@ struct PracticeCheckInCard: View {
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(L10n.t6(ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar"))
+            .accessibilityLabel(L10n.t6(ko: "닫기", ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar"))
             .accessibilityIdentifier("v13-checkin-close")
         }
     }
 
     @ViewBuilder private var aware: some View {
         if (day.aware ?? 0) == 0 {
-            title(L10n.t6(ja: "いま、気づいていますか。", en: "Are you aware right now?", es: "¿Estás presente ahora?",
+            title(L10n.t6(ko: "지금, 알아차리고 있나요?", ja: "いま、気づいていますか。", en: "Are you aware right now?", es: "¿Estás presente ahora?",
                           fr: "Es-tu présent, là ?", de: "Bist du gerade achtsam?", ptBR: "Você está presente agora?"))
-            Text(L10n.t6(ja: "足の裏、息、肩。どれか一つ感じたら、もう戻れています。",
+            Text(L10n.t6(ko: "발바닥, 숨, 어깨. 그중 하나라도 느끼면 이미 돌아온 거예요.", ja: "足の裏、息、肩。どれか一つ感じたら、もう戻れています。",
                          en: "Feet, breath, shoulders. Feel any one of them and you are back.",
                          es: "Pies, respiración, hombros. Siente uno y ya has vuelto.",
                          fr: "Pieds, souffle, épaules. Sens l’un d’eux et te voilà de retour.",
@@ -189,21 +189,21 @@ struct PracticeCheckInCard: View {
                          ptBR: "Pés, respiração, ombros. Sinta um deles e você já voltou."))
                 .font(.subheadline).fixedSize(horizontal: false, vertical: true)
             Button { record { $0.aware = ($0.aware ?? 0) + 1 } } label: {
-                Text(L10n.t6(ja: "いま、気づいた", en: "I’m aware now", es: "Ya estoy presente", fr: "Je suis présent",
+                Text(L10n.t6(ko: "지금 알아차렸어요", ja: "いま、気づいた", en: "I’m aware now", es: "Ya estoy presente", fr: "Je suis présent",
                              de: "Jetzt bin ich da", ptBR: "Estou presente"))
             }
             .buttonStyle(ChunkyButtonStyle())
             .padding(.bottom, AstryxTokens.space.s1)
             .accessibilityIdentifier("v13-checkin-aware")
         } else {
-            title(L10n.t6(ja: "おかえりなさい。", en: "Welcome back.", es: "Qué bueno que volviste.", fr: "Te revoilà.",
+            title(L10n.t6(ko: "잘 돌아왔어요.", ja: "おかえりなさい。", en: "Welcome back.", es: "Qué bueno que volviste.", fr: "Te revoilà.",
                           de: "Willkommen zurück.", ptBR: "Que bom que você voltou."))
             if let streak = streaks[.aware] { result(.aware, streak) }
         }
     }
 
     @ViewBuilder private var review: some View {
-        title(L10n.t6(ja: "今日を一緒に振り返りましょう。", en: "Let’s look back on today.", es: "Repasemos el día de hoy.",
+        title(L10n.t6(ko: "오늘을 함께 돌아봐요.", ja: "今日を一緒に振り返りましょう。", en: "Let’s look back on today.", es: "Repasemos el día de hoy.",
                       fr: "Revoyons cette journée.", de: "Schauen wir auf den Tag zurück.", ptBR: "Vamos rever o dia de hoje."))
         row(.precepts) {
             if (0..<5).allSatisfy({ day.precepts[$0] != nil }) {
@@ -214,7 +214,7 @@ struct PracticeCheckInCard: View {
                     pill(PracticeCopy.allKept, id: "kept") {
                         record { entry in for index in 0..<5 where entry.precepts[index] == nil { entry.precepts[index] = true } }
                     }
-                    pill(L10n.t6(ja: "一つずつ", en: "One by one", es: "Uno a uno", fr: "Un par un", de: "Einzeln", ptBR: "Um a um"),
+                    pill(L10n.t6(ko: "하나씩", ja: "一つずつ", en: "One by one", es: "Uno a uno", fr: "Un par un", de: "Einzeln", ptBR: "Um a um"),
                          id: "details", action: onDetails)
                 }
             }
@@ -230,7 +230,7 @@ struct PracticeCheckInCard: View {
         Divider()
         row(.meditation) {
             HStack(spacing: AstryxTokens.space.s2) {
-                Text(L10n.t6(ja: "\(day.minutes ?? 0)分", en: "\(day.minutes ?? 0) min", es: "\(day.minutes ?? 0) min",
+                Text(L10n.t6(ko: "\(day.minutes ?? 0)분", ja: "\(day.minutes ?? 0)分", en: "\(day.minutes ?? 0) min", es: "\(day.minutes ?? 0) min",
                              fr: "\(day.minutes ?? 0) min", de: "\(day.minutes ?? 0) Min.", ptBR: "\(day.minutes ?? 0) min"))
                     .font(.headline.monospacedDigit())
                 ForEach([5, 15, 60], id: \.self) { minutes in
@@ -242,7 +242,7 @@ struct PracticeCheckInCard: View {
             }
         }
         Button(action: onClose) {
-            Text(L10n.t6(ja: "今日はここまで", en: "Done for today", es: "Listo por hoy", fr: "C’est tout pour ce soir",
+            Text(L10n.t6(ko: "오늘은 여기까지", ja: "今日はここまで", en: "Done for today", es: "Listo por hoy", fr: "C’est tout pour ce soir",
                          de: "Fertig für heute", ptBR: "Por hoje é só"))
         }
         .buttonStyle(ChunkyButtonStyle())
@@ -251,11 +251,11 @@ struct PracticeCheckInCard: View {
     }
 
     private var none: String {
-        L10n.t6(ja: "なし", en: "None", es: "Nada", fr: "Aucune", de: "Keine", ptBR: "Nenhuma")
+        L10n.t6(ko: "없음", ja: "なし", en: "None", es: "Nada", fr: "Aucune", de: "Keine", ptBR: "Nenhuma")
     }
 
     private var done: some View {
-        Label(L10n.t6(ja: "記録しました", en: "Saved", es: "Guardado", fr: "Enregistré", de: "Gespeichert", ptBR: "Salvo"),
+        Label(L10n.t6(ko: "기록했어요", ja: "記録しました", en: "Saved", es: "Guardado", fr: "Enregistré", de: "Gespeichert", ptBR: "Salvo"),
               systemImage: "checkmark.circle.fill")
             .font(.subheadline).foregroundStyle(Theme.green)
     }

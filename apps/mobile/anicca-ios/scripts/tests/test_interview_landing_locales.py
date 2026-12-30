@@ -4,7 +4,7 @@ import re
 import unittest
 
 V13 = Path(__file__).resolve().parents[2] / "aniccaios" / "V13"
-LOCALES = ("ja", "en", "es", "fr", "de", "ptBR")
+LOCALES = ("ko", "ja", "en", "es", "fr", "de", "ptBR")
 ARG = re.compile(r'(\w+):\s*"((?:\\.|[^"\\])*)"')
 
 
@@ -22,7 +22,7 @@ class InterviewLandingLocalesTests(unittest.TestCase):
             with self.subTest(en=label.get("en")):
                 self.assertEqual(tuple(label), LOCALES)
                 self.assertTrue(all(value.strip() for value in label.values()))
-                self.assertEqual(len(set(label.values())), 6)
+                self.assertEqual(len(set(label.values())), 7)
 
     def test_landing_does_not_promise_more_than_real_session_length_or_verified_accuracy(self):
         bank = (V13 / "InterviewBank.swift").read_text()

@@ -46,10 +46,10 @@ enum ClingingSurvey {
 
         var label: String {
             switch self {
-            case .love: return L10n.t("とても良い", "Love it")
-            case .like: return L10n.t("良い", "Like it")
-            case .okay: return L10n.t("ふつう", "Okay")
-            case .dontLike: return L10n.t("合わない", "Don't like")
+            case .love: return L10n.t("とても良い", "Love it", ko: "아주 좋아요")
+            case .like: return L10n.t("良い", "Like it", ko: "좋아요")
+            case .okay: return L10n.t("ふつう", "Okay", ko: "보통")
+            case .dontLike: return L10n.t("合わない", "Don't like", ko: "맞지 않아요")
             }
         }
     }
@@ -64,10 +64,10 @@ enum ClingingSurvey {
 
         var label: String {
             switch self {
-            case .reallyHelped: return L10n.t("とても手放せた", "Really helped")
-            case .somewhat: return L10n.t("少し楽になった", "Somewhat")
-            case .notReally: return L10n.t("あまり変わらない", "Not really")
-            case .madeWorse: return L10n.t("逆につらくなった", "Made it worse")
+            case .reallyHelped: return L10n.t("とても手放せた", "Really helped", ko: "많이 내려놓았어요")
+            case .somewhat: return L10n.t("少し楽になった", "Somewhat", ko: "조금 가벼워졌어요")
+            case .notReally: return L10n.t("あまり変わらない", "Not really", ko: "별로 달라지지 않았어요")
+            case .madeWorse: return L10n.t("逆につらくなった", "Made it worse", ko: "오히려 힘들어졌어요")
             }
         }
     }
@@ -82,10 +82,10 @@ enum ClingingSurvey {
 
         var label: String {
             switch self {
-            case .reallyWell: return L10n.t("よく分かっている", "Really well")
-            case .prettyWell: return L10n.t("だいたい良い", "Pretty well")
-            case .sometimes: return L10n.t("ときどき外す", "Sometimes")
-            case .tooMuch: return L10n.t("話しかけすぎ", "Talks too much")
+            case .reallyWell: return L10n.t("よく分かっている", "Really well", ko: "잘 알고 있어요")
+            case .prettyWell: return L10n.t("だいたい良い", "Pretty well", ko: "대체로 좋아요")
+            case .sometimes: return L10n.t("ときどき外す", "Sometimes", ko: "가끔 놓쳐요")
+            case .tooMuch: return L10n.t("話しかけすぎ", "Talks too much", ko: "너무 자주 말을 걸어요")
             }
         }
     }
@@ -253,11 +253,11 @@ struct V13ClingingSurveySheet: View {
                 }
                 .padding(20)
             }
-            .navigationTitle(L10n.t("3問アンケート", "3-question check-in"))
+            .navigationTitle(L10n.t("3問アンケート", "3-question check-in", ko: "3문항 설문"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.t("閉じる", "Close")) {
+                    Button(L10n.t("閉じる", "Close", ko: "닫기")) {
                         dismiss()
                     }
                     .accessibilityIdentifier("v13-clinging-survey-close")
@@ -276,10 +276,10 @@ struct V13ClingingSurveySheet: View {
     private var questionsView: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(L10n.t("7日間使ってみて、どうでしたか？", "How has your first week felt?"))
+                Text(L10n.t("7日間使ってみて、どうでしたか？", "How has your first week felt?", ko: "7일 써 보니 어떠셨어요?"))
                     .font(.headline)
                     .foregroundStyle(Theme.ink)
-                Text(L10n.t6(ja: "回答は任意です。端末だけに保存できます。",
+                Text(L10n.t6(ko: "답변은 선택입니다. 기기에만 저장할 수 있어요.", ja: "回答は任意です。端末だけに保存できます。",
                              en: "Answering is optional. You can save only on this device.",
                              es: "Responder es opcional. Puedes guardar solo en este dispositivo.",
                              fr: "Répondre est facultatif. Vous pouvez enregistrer sur cet appareil uniquement.",
@@ -290,7 +290,7 @@ struct V13ClingingSurveySheet: View {
             }
 
             questionGrid(
-                title: L10n.t("1. 全体の体験はどうですか？", "1. Overall experience with Anicca?"),
+                title: L10n.t("1. 全体の体験はどうですか？", "1. Overall experience with Anicca?", ko: "1. 전반적인 경험은 어떠셨나요?"),
                 options: ClingingSurvey.OverallRating.allCases,
                 selected: overall,
                 label: { $0.label },
@@ -298,7 +298,7 @@ struct V13ClingingSurveySheet: View {
             ) { overall = $0 }
 
             questionGrid(
-                title: L10n.t("2. 執着や考えすぎを手放す助けになりましたか？", "2. Did Anicca help you let go of clinging?"),
+                title: L10n.t("2. 執着や考えすぎを手放す助けになりましたか？", "2. Did Anicca help you let go of clinging?", ko: "2. 집착과 지나친 생각을 내려놓는 데 도움이 되었나요?"),
                 options: ClingingSurvey.ClingingRelief.allCases,
                 selected: clingingRelief,
                 label: { $0.label },
@@ -306,7 +306,7 @@ struct V13ClingingSurveySheet: View {
             ) { clingingRelief = $0 }
 
             questionGrid(
-                title: L10n.t("3. 黙るべきタイミングを分かっていますか？", "3. Does it know when to stay silent?"),
+                title: L10n.t("3. 黙るべきタイミングを分かっていますか？", "3. Does it know when to stay silent?", ko: "3. 조용히 있어야 할 때를 알고 있나요?"),
                 options: ClingingSurvey.SilenceAwareness.allCases,
                 selected: silenceAwareness,
                 label: { $0.label },
@@ -316,7 +316,7 @@ struct V13ClingingSurveySheet: View {
             Button {
                 if isCurrentOwner { submit(share: false) }
             } label: {
-                Text(L10n.t6(ja: "端末だけに保存", en: "Save on this device only",
+                Text(L10n.t6(ko: "기기에만 저장", ja: "端末だけに保存", en: "Save on this device only",
                              es: "Guardar solo en este dispositivo", fr: "Enregistrer sur cet appareil uniquement",
                              de: "Nur auf diesem Gerät speichern", ptBR: "Salvar só neste dispositivo"))
                     .font(.headline)
@@ -331,7 +331,7 @@ struct V13ClingingSurveySheet: View {
             .accessibilityIdentifier("v13-clinging-survey-submit")
 
             if permission != nil {
-                Text(L10n.t6(
+                Text(L10n.t6(ko: "공유를 선택하면 개선을 위해 이번 3개 답변과 분석용 ID, 기기 정보를 Mixpanel로 보냅니다. 연구 참여를 꺼도 이미 보낸 답변은 삭제되지 않습니다.",
                     ja: "共有を選ぶと、改善のため今回の3回答と分析用ID・端末情報をMixpanelに送ります。研究参加をオフにしても送信済みの回答は消えません。",
                     en: "Sharing sends these three answers, analytics IDs and device details to Mixpanel to improve Anicca. Leaving research does not delete answers already shared.",
                     es: "Al compartir, enviamos las tres respuestas, identificadores de análisis y datos del dispositivo a Mixpanel para mejorar Anicca. Dejar el estudio no borra lo enviado.",
@@ -340,7 +340,7 @@ struct V13ClingingSurveySheet: View {
                     ptBR: "Ao compartilhar, enviamos as três respostas, IDs de análise e dados do dispositivo ao Mixpanel para melhorar o Anicca. Sair da pesquisa não apaga o que foi enviado."
                 ))
                 .font(.footnote)
-                Button(L10n.t6(ja: "保存して今回だけ共有", en: "Save and share this time",
+                Button(L10n.t6(ko: "저장하고 이번만 공유", ja: "保存して今回だけ共有", en: "Save and share this time",
                                es: "Guardar y compartir esta vez", fr: "Enregistrer et partager cette fois",
                                de: "Speichern und dieses Mal teilen", ptBR: "Salvar e compartilhar desta vez")) {
                     if isCurrentOwner { submit(share: true) }
@@ -391,13 +391,13 @@ struct V13ClingingSurveySheet: View {
 
     private var thankYouView: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(L10n.t("回答を保存しました", "Answers saved"))
+            Text(L10n.t("回答を保存しました", "Answers saved", ko: "답변을 저장했어요"))
                 .font(.title3.bold())
                 .foregroundStyle(Theme.ink)
             Button {
                 dismiss()
             } label: {
-                Text(L10n.t("チャットに戻る", "Back to chat"))
+                Text(L10n.t("チャットに戻る", "Back to chat", ko: "채팅으로 돌아가기"))
                     .font(.subheadline.bold())
                     .foregroundStyle(Theme.ink)
                     .frame(maxWidth: .infinity)
@@ -439,11 +439,11 @@ struct ClingingSurveyCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.t("3問だけ教えてください（15秒）", "Quick 3-question check-in (15s)"))
+                    Text(L10n.t("3問だけ教えてください（15秒）", "Quick 3-question check-in (15s)", ko: "3가지만 알려 주세요 (15초)"))
                         .font(.subheadline.bold())
                         .foregroundStyle(Theme.ink)
                     Text(L10n.t("執着を手放す助けになっているか、正直な実感を聞かせてください。",
-                                "Help us measure whether Anicca truly helps you let go of clinging."))
+                                "Help us measure whether Anicca truly helps you let go of clinging.", ko: "집착을 내려놓는 데 도움이 되는지 솔직하게 들려주세요."))
                         .font(.caption)
                         .foregroundStyle(Theme.grey)
                 }
@@ -457,13 +457,13 @@ struct ClingingSurveyCard: View {
                         .padding(6)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L10n.t("閉じる", "Close"))
+                .accessibilityLabel(L10n.t("閉じる", "Close", ko: "닫기"))
                 .accessibilityIdentifier("v13-clinging-card-close")
             }
             Button {
                 if let owner, owner == ClingingSurvey.currentOwner { showSheet = true }
             } label: {
-                Text(L10n.t("3問に答える", "Answer 3 questions"))
+                Text(L10n.t("3問に答える", "Answer 3 questions", ko: "3문항에 답하기"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)

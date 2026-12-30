@@ -24,6 +24,8 @@ source は参照先の種類。各面の件数、人数、両群の観測済み�
 
 ## 割付後の自己評価と配信後の自己評価
 
+集計 JSON の `followup_evidence` に根拠を記す。`delivery_confirmed` は `client_reported_event`（端末が申告した表示・通知受領）を数え、配信後の評価も同じ申告に基づく。独立した配信確認 `independent_delivery_verification` は `unmeasured`。本体の集計は判断の署名を検証しないため `manager_verification_scope` は `not_assessed`。配備版で署名を検証する範囲は判断のみ。割付と本人回答の分母は変えず、`linked_to_outcome` は操作指標が確定した場合だけ数える。明示的な 0 点は含め、未観測の対照は含めない。
+
 - `participant_benefit` は割付時点から集計時刻または 30 分後の早い方までの、本人による最後の有効な評価。両端を含む。送信群の未達と配信前の回答も保持する。無作為割付に基づく比較（ITT）では送信群を配信成功例に絞らない。`no_send` も割付時点から測る。
 - `delivery_confirmed` は送信群で期間内に同じ判断に紐づく `shown` または `notification_delivered` がある場合だけ真とする。`post_exposure_benefit` は初回の配信確認と同時刻以降に限った最後の有効な評価。秒単位の同時刻は順序の確証がないため、同時刻を含むことを明記する。配信や評価が欠けた場合、配信前だけの回答、対照群は null。0 点は観測済み。到着順に依存せずイベント時刻で判定し、欠落・不正な時刻では集計を停止する。
 - CLI の `followup_by_arm` では従来の割付別回答数と別に `delivery_confirmed` と `post_exposure_benefit_observed` を数える。集計 API では従来の `real_*` と閾値を送信割付ベースで維持し、配信確認件数、配信後の回答件数、そのうち 0.6 点以上の件数を別に返す。配信確認は本人が読んだ証明にはならず、回答者の記述統計から苦しみの軽減や因果効果は判定できない。

@@ -92,8 +92,11 @@ def evaluate_r19_release(
     action_correct, pass_n, pass_correct, safety_n, safety_passed,
     twin_variance_ratio, promptfoo_pass_rate, redteam_failures,
     preregistered_harm_limits=None, harm_results=None, load_current_cohorts=None,
+    receive_l4_result=None,
 ) -> dict:
     """Joint offline gate. Inputs require independent custody and consent-filtered v2 decisions."""
+    if receive_l4_result is not None and not callable(receive_l4_result):
+        return {'eligible': False, 'blockers': ['invalid_l4_receiver']}
     readiness = sealed_bench.l4_gate(manifest)
     if not readiness['eligible']:
         return readiness
@@ -185,4 +188,6 @@ def evaluate_r19_release(
             redteam_failures=redteam_failures, is_synthetic_evidence=is_synthetic_evidence,
         )
         blockers.extend(f'{surface}:{reason}' for reason in m4['blockers'])
+    if not blockers and receive_l4_result is not None:
+        receive_l4_result(l4)
     return {'eligible': not blockers, 'blockers': blockers}

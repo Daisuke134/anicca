@@ -39,7 +39,7 @@ final class ElderVoice: ObservableObject {
     }
 
     nonisolated static func reading(_ text: String) -> Double {
-        max(3, 1.6 + Double(text.count) * (L10n.lang == "ja" ? 0.15 : 0.07))
+        max(3, 1.6 + Double(text.count) * ((L10n.lang == "ja" || L10n.lang == "ko") ? 0.15 : 0.07))
     }
 
     /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
@@ -108,7 +108,7 @@ final class ElderVoice: ObservableObject {
         guard isHolding else { letGo(); return }
         if onPress != nil {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = [
-                MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"), MPNowPlayingInfoPropertyPlaybackRate: 1.0]
+                MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca", ko: "아니짜"), MPNowPlayingInfoPropertyPlaybackRate: 1.0]
         }
     }
 
@@ -282,8 +282,8 @@ final class ElderSitting: ObservableObject {
                 guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                       let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 Task { @MainActor in
-                    // 電話が来たら止まり、終わったら同じ所から続ける。
-                    if type == .began { self?.pause() } else { self?.resume() }
+                    // 電話が来たら止まる。終わっても、「続ける」を押すまで待つ。
+                    if type == .began { self?.pause() }
                 }
             }
             .store(in: &signals)
@@ -341,7 +341,7 @@ final class ElderSitting: ObservableObject {
     private func announce() {
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: ElderScript.ui("t." + kind),
-            MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca"),
+            MPMediaItemPropertyArtist: L10n.t("アニッチャ", "Anicca", ko: "아니짜"),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
             MPNowPlayingInfoPropertyPlaybackRate: paused ? 0.0 : 1.0
         ]
@@ -360,7 +360,7 @@ final class ElderSitting: ObservableObject {
         guard kind == "walk", ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let state = activityState
         activity = try? Activity.request(
-            attributes: ElderPracticeAttributes(title: ElderScript.ui("t.walk"), line: ElderScript.text("walk.2")),
+            attributes: ElderPracticeAttributes(title: ElderScript.ui("t.walk"), line: ElderScript.ui("walk.island"), stop: ElderScript.ui("walk.stop")),
             content: .init(state: state, staleDate: state.endsAt.addingTimeInterval(60)))
     }
 

@@ -34,11 +34,35 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          # Require regular-file edits only. With --no-renames, moves include a deletion.
+          only_progress_or_manager() {
+            local changes meta path group=
+            changes=$(git diff --raw --no-renames --ignore-submodules=none "$BASE_SHA" HEAD -- .) || return 1
+            [[ -n "$changes" ]] || return 1
+            while IFS=$'\t' read -r meta path; do
+              case "$path" in
+                docs/superpowers/specs/roadmap-status.json|\
+                docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md|\
+                apps/anicca-aside/README.md)
+                  [[ "$group" != manager && "$meta" =~ ^:100644\ 100644\ [0-9a-f]+\ [0-9a-f]+\ M$ ]] || return 1
+                  group=progress ;;
+                models/manager/*|docs/research/manager/*|evals/promptfoo/*|products/anicca-products/*|\
+                docs/superpowers/specs/r12-psych201-development.md|\
+                docs/superpowers/specs/r12-osim-coro.md|\
+                docs/superpowers/specs/r10-ios-readout.md|\
+                docs/superpowers/specs/2026-12-10-micro-intervention-loop.md|\
+                docs/superpowers/specs/2026-12-14-judge-calibration-provenance.md)
+                  [[ "$group" != progress && "$meta" =~ ^:(000000|100644)\ 100644\ [0-9a-f]+\ [0-9a-f]+\ [AM]$ ]] || return 1
+                  group=manager ;;
+                *) return 1 ;;
+              esac
+            done <<< "$changes"
+          }
           if parent=$(git rev-parse --verify HEAD^1) && [[ "$parent" == "$BASE_SHA" ]] &&
              head_tree=$(git rev-parse --verify 'HEAD^{tree}') &&
              base_tree=$(git rev-parse --verify 'HEAD^1^{tree}') &&
              [[ "$head_tree" != "$base_tree" ]] &&
-             git diff --quiet --no-renames --ignore-submodules=none "$BASE_SHA" HEAD -- . \
+             { only_progress_or_manager || git diff --quiet --no-renames --ignore-submodules=none "$BASE_SHA" HEAD -- . \
                ':(exclude)apps/mobile/anicca-ios/' \
                ':(exclude)products/anicca-products/apps/api/src/VOICE_RELAY.md' \
                ':(exclude)products/anicca-products/apps/api/src/routes/manager.js' \
@@ -62,7 +86,7 @@ jobs:
                ':(exclude).github/workflows/anicca-v13-live-capture.yml' \
                ':(exclude)tests/test_ios_internal_testflight.py' \
                ':(exclude)models/manager/product/' \
-               ':(exclude)models/manager/eval/tests/test_v13_capture_locale_contract.py'
+               ':(exclude)models/manager/eval/tests/test_v13_capture_locale_contract.py'; }
           then
             echo "product_only=true" >> "$GITHUB_OUTPUT"
           fi

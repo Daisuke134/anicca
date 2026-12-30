@@ -53,3 +53,15 @@ def test_fit_and_predict_accept_only_visible_history():
     contexts = ["cue <<X>> now <<Y>> end <<Y>>", "cue <<A>> now <<B>> end <<A>>"]
     model = fit(cases_from_rows([row(str(i), ctx) for i, ctx in enumerate(contexts)], 2))
     assert predict(model, "cue <<V>> now <<T>> end") in {"V", "T"}
+
+
+def test_replay_matches_ordered_failures_and_per_study_counts():
+    from models.manager.eval import psych101_history_model as history
+
+    cases = cases_from_rows([row(str(i), f"case {i} <<A>> <<B>>") for i in range(2)], 2)
+    run = dict(summarize(cases, ["A", "A"]), n_train=3)
+    archive = dict(run, other_baselines={})
+    assert history.matches_archive(run, archive)
+    assert not history.matches_archive(dict(run, misses=run["misses"][::-1]), archive)
+    assert not history.matches_archive(dict(run, by_experiment={}), archive)
+    assert not history.matches_archive(dict(run, n_train=4), archive)

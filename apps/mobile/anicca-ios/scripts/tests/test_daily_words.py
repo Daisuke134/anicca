@@ -18,6 +18,10 @@ class DailyWords(unittest.TestCase):
         self.words = json.loads((V13 / "daily-words.json").read_text())
         self.swift = (V13 / "DailyWords.swift").read_text()
 
+    def test_the_name_of_the_page_does_not_replace_the_names_of_its_buttons(self):
+        page = (Path(__file__).resolve().parents[2] / "aniccaios/V13/DailyWords.swift").read_text()
+        self.assertIn('.accessibilityElement(children: .contain)\n        .accessibilityIdentifier("v13-daily")', page)
+
     def test_empty_plan_distinguishes_the_separate_night_reminder(self):
         empty = self.swift.split("if plan?.bells.isEmpty == true {", 1)[1].split("ForEach(", 1)[0]
         copy = dict(re.findall(r'(ja|en|es|fr|de|ptBR): "([^"]+)"', empty))

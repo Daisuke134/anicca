@@ -24,18 +24,25 @@ struct DailyWord: Codable, Equatable, Identifiable {
     }
 
     /// 「法句経 5」のような、教えの場所の読み方。
-    var source: String {
+    var source: String { Self.source(of: ref) }
+
+    /// 話の名前。定まった訳のある物だけ。
+    private static let names: [String: (ja: String, en: String)] = [
+        "AN 3.99": ("塩のかたまり", "A Lump of Salt"), "SN 36.6": ("矢", "The Arrow"), "SN 56.31": ("シンサパーの葉", "Simsapa Leaves"),
+        "MN 22": ("蛇のたとえ", "The Simile of the Snake"), "Snp 1.8": ("慈しみ", "Loving-Kindness")]
+
+    static func source(of ref: String) -> String {
         let parts = ref.split(separator: " ", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return ref }
         let japanese = ["Dhp": "法句経", "MN": "中部", "SN": "相応部", "AN": "増支部",
                         "DN": "長部", "Snp": "スッタニパータ", "Iti": "如是語経"]
-        if L10n.lang == "ja" { return (japanese[parts[0]] ?? parts[0]) + " " + parts[1] }
+        if L10n.lang == "ja" { return (japanese[parts[0]] ?? parts[0]) + " " + parts[1] + (names[ref].map { "「\($0.ja)」" } ?? "") }
         if L10n.lang == "ko" {
             let korean = ["Dhp": "법구경", "MN": "맛지마 니까야", "SN": "상윳따 니까야", "AN": "앙굿따라 니까야",
                           "DN": "디가 니까야", "Snp": "숫따니빠따", "Iti": "이띠붓따까"]
             return (korean[parts[0]] ?? parts[0]) + " " + parts[1]
         }
-        return parts[0] == "Dhp" ? "Dhammapada " + parts[1] : ref
+        return parts[0] == "Dhp" ? "Dhammapada " + parts[1] : ref + (L10n.lang == "en" ? names[ref].map { " · \($0.en)" } ?? "" : "")
     }
 
     static let all: [DailyWord] = {
@@ -236,23 +243,32 @@ struct ElderBellList: View {
             HStack(spacing: AstryxTokens.space.s2) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                     Text(title(bell))
-                    if bell.why != .new {
-                        Text(reason(bell)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(reason(bell)).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: AstryxTokens.space.s2)
-                Text(bell.why == .rest ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
-                    .accessibilityHidden(bell.why == .rest)
+                Text(bell.why.silent ? "—" : ElderPath.clock(bell.minute)).font(.body.monospacedDigit().bold())
+                    .accessibilityHidden(bell.why.silent)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("v13-daily-bell-\(bell.slot)")
         }
     }
 
+    /// 最初の日に「明日の朝、会いに行く」と約束した日。
+    static let promisedKey = "elder.promisedMorning"
+
+    private func promised(_ bell: ElderPath.Bell) -> Bool {
+        bell.slot == 0 && bell.why == .new && UserDefaults.standard.string(forKey: Self.promisedKey) == ElderRecord.dayKey()
+    }
+
     private func title(_ bell: ElderPath.Bell) -> String {
+        if promised(bell) {
+            return L10n.t6(ko: "아침 약속", ja: "朝の約束", en: "Our morning promise", es: "La promesa de la mañana", fr: "La promesse du matin",
+                           de: "Unser Versprechen am Morgen", ptBR: "A promessa da manhã")
+        }
         switch bell.why {
         case .practice: return ElderScript.ui("k.seat")
-        case .rest:
+        case .rest, .own:
             return [L10n.t6(ko: "아침 종은 쉬어 가요", ja: "朝の鐘は、休み", en: "No morning bell", es: "Sin campana por la mañana", fr: "Pas de cloche le matin", de: "Keine Morgenglocke", ptBR: "Sem sino de manhã"),
                     L10n.t6(ko: "한낮의 종은 쉬어 가요", ja: "昼の鐘は、休み", en: "No midday bell", es: "Sin campana a mediodía", fr: "Pas de cloche à midi", de: "Keine Mittagsglocke", ptBR: "Sem sino ao meio-dia"),
                     L10n.t6(ko: "저녁 종은 쉬어 가요", ja: "夜の鐘は、休み", en: "No evening bell", es: "Sin campana por la noche", fr: "Pas de cloche le soir", de: "Keine Abendglocke", ptBR: "Sem sino à noite")][bell.slot]
@@ -264,11 +280,24 @@ struct ElderBellList: View {
 
     /// その時刻にした理由。端末に残っている記録だけから言う。
     private func reason(_ bell: ElderPath.Bell) -> String {
+        if promised(bell) {
+            return L10n.t6(ko: "오늘 약속했으니까요", ja: "今日、約束したから", en: "Because I promised you today", es: "Porque te lo prometí hoy",
+                           fr: "Parce que je te l’ai promis aujourd’hui", de: "Weil ich es dir heute versprochen habe", ptBR: "Porque prometi a você hoje")
+        }
         switch bell.why {
         case .plan:
             return L10n.t6(ko: "AI가 내 기록을 바탕으로 정한 시간", ja: "あなたの記録から、AIで考えた時刻", en: "Chosen by AI from your record", es: "Elegida por la IA según tu registro",
                            fr: "Choisie par l’IA d’après ton suivi", de: "Von der KI nach deinen Daten gewählt", ptBR: "Escolhido pela IA a partir do seu registro")
         case .practice: return memory.practised.map { practiceReason($0, bell: bell.minute) } ?? ""
+        case .own:
+            return L10n.t6(ko: "스스로 알아차리고 있으니 종을 줄였어요", ja: "自分で気づけているから、鐘をへらした", en: "You notice on your own, so I ring less", es: "Ya te das cuenta por tu cuenta, así que toco menos",
+                           fr: "Tu remarques par toi-même, alors je sonne moins", de: "Du merkst es von selbst, darum läute ich weniger", ptBR: "Você percebe por conta própria, então toco menos")
+        case .often where bell.minute < 660:
+            return L10n.t6(ko: "아침에 답이 많아서요", ja: "朝の返事が多いから", en: "You often answer in the morning", es: "Sueles responder por la mañana",
+                           fr: "Tu réponds souvent le matin", de: "Du antwortest oft am Morgen", ptBR: "Você costuma responder de manhã")
+        case .often where bell.minute >= 1020:
+            return L10n.t6(ko: "저녁에 답이 많아서요", ja: "夕方の返事が多いから", en: "You often answer in the evening", es: "Sueles responder por la tarde",
+                           fr: "Tu réponds souvent le soir", de: "Du antwortest oft am Abend", ptBR: "Você costuma responder à noite")
         case .often:
             return L10n.t6(ko: "이 시간에 자주 알아차렸거든요", ja: "この時刻に、よく気づいているから", en: "You often notice at this hour", es: "A esta hora te das cuenta a menudo",
                            fr: "À cette heure, tu remarques souvent", de: "Um diese Zeit merkst du es oft", ptBR: "Neste horário você percebe com frequência")
@@ -308,15 +337,18 @@ struct ElderBellList: View {
     }
 }
 
-/// 「いつ声をかけるかは、わたしが決めるよ」。はじめての次の日から、最初の修行のあとに一度だけ。
+/// 「明日、声をかける時刻」と、その理由。はじめての次の日から、最初の修行のあとに一度だけ。
 struct ElderTimesView: View {
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
 
     var body: some View {
-        ElderPanel(title: L10n.t6(ko: "언제 말을 건넬지는 내가 정해 보마", ja: "いつ声をかけるかは、わたしが決めるよ", en: "I will choose when to call you", es: "Yo elegiré cuándo llamarte",
-                                  fr: "C’est moi qui choisirai quand t’appeler", de: "Ich wähle, wann ich dich rufe", ptBR: "Eu escolho quando chamar você")) {
+        ElderPanel(title: L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you tomorrow", es: "Cuándo te llamaré mañana",
+                                  fr: "Quand je t’appellerai demain", de: "Wann ich dich morgen rufe", ptBR: "Quando vou chamar você amanhã")) {
             ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
+            VStack(spacing: AstryxTokens.space.s3) { ElderBellList(memory: record.memory) }
+                .padding(AstryxTokens.space.s3)
+                .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
             Text(ElderBellList.note).font(ElderFont.small).foregroundStyle(ElderInk.soft).multilineTextAlignment(.center)
         } footer: {
             Button(L10n.t6(ko: "맡길게요", ja: "まかせる", en: "I leave it to you", es: "Lo dejo en tus manos", fr: "Je te laisse faire", de: "Ich überlasse es dir", ptBR: "Deixo com você")) {
@@ -349,6 +381,8 @@ struct DailyWordsView: View {
     private let memory: ElderMemory
     @State private var authorization: UNAuthorizationStatus?
     @State private var saving = false
+    /// 受け取ると決めた直後。長老がひとこと答えて、画面が閉じる。
+    @State private var agreed = false
     private let generation = AppState.shared.chatGeneration
 
     private let byHand: Bool
@@ -440,13 +474,66 @@ struct DailyWordsView: View {
         authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         guard granted else { return }   // 許可がないときは画面を残し、設定への行き方を見せる
         ReminderPlanner.scheduleNextDays()
+        agreed = true
+        try? await Task.sleep(nanoseconds: 1_800_000_000)
         dismiss()
     }
 
+    private var title: String {
+        L10n.t6(ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
+                fr: "Mot du jour", de: "Wort des Tages", ptBR: "Palavra do dia")
+    }
+
+    private var back: some View {
+        Button(L10n.t6(ko: "돌아가기", ja: "もどる", en: "Back", es: "Volver", fr: "Retour", de: "Zurück", ptBR: "Voltar")) { dismiss() }
+            .accessibilityIdentifier("v13-daily-close")
+    }
+
+    /// 通知がオフの人には、時刻の表を見せない。先に、とどくようにする道だけを出す。
+    private var silent: some View {
+        ElderPanel(title: title, face: "blink") {
+            Text(L10n.t6(
+                ko: "알림이 꺼져 있어요. iPhone 설정에서 켜면 받아 보실 수 있어요.", ja: "通知がオフです。iPhoneの設定でオンにすると、とどきます。",
+                en: "Notifications are off. Turn them on in iPhone Settings to receive them.",
+                es: "Las notificaciones están desactivadas. Actívalas en los ajustes del iPhone para recibirlas.",
+                fr: "Les notifications sont désactivées. Active-les dans les réglages de l’iPhone pour les recevoir.",
+                de: "Mitteilungen sind aus. Schalte sie in den iPhone-Einstellungen ein, um sie zu erhalten.",
+                ptBR: "As notificações estão desativadas. Ative-as nos Ajustes do iPhone para recebê-las."))
+                .font(ElderFont.words).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        } footer: {
+            Button(L10n.t6(ko: "설정 열기", ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
+                           fr: "Ouvrir les réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("v13-daily-settings")
+            back.buttonStyle(ElderButtonStyle(quiet: true))
+        }
+    }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                Section(L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
+        Group {
+            if agreed {
+                ElderPanel(title: L10n.t6(ko: "알겠어요. 그 시간에 갈게요.", ja: "わかった。その時刻に行くよ。", en: "All right. I will come at those times.",
+                                          es: "De acuerdo. Vendré a esas horas.", fr: "D’accord. Je viendrai à ces heures.",
+                                          de: "Gut. Ich komme zu diesen Zeiten.", ptBR: "Certo. Virei nesses horários."), face: "happy") {} footer: {}
+            } else if authorization == .denied {
+                silent
+            } else {
+                times
+            }
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        }
+        // Without this the name of the page replaces the names of the two buttons at the bottom.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("v13-daily")
+    }
+
+    private var times: some View {
+        ElderPanel(title: title) {
+            part(L10n.t6(ko: "내일 말을 건넬 시간", ja: "明日、声をかける時刻", en: "When I will call you", es: "Cuándo te llamaré",
                                 fr: "Quand je t’appellerai", de: "Wann ich dich rufe", ptBR: "Quando vou chamar você")) {
                     if byHand {
                         Toggle(isOn: $auto) {
@@ -461,7 +548,7 @@ struct DailyWordsView: View {
                             VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
                                 Text(L10n.t6(ko: "AI로 매일 나에게 맞는 알림 시간 정하기", ja: "AIで、毎日あなたに合わせる", en: "Fit each day to you with AI", es: "Adaptar cada día a ti con IA",
                                              fr: "Adapter chaque jour à toi avec l’IA", de: "Jeden Tag mit KI auf dich abstimmen", ptBR: "Adaptar cada dia a você com IA"))
-                                Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .accessibilityIdentifier("v13-daily-ai")
@@ -478,9 +565,9 @@ struct DailyWordsView: View {
                                 .accessibilityIdentifier("v13-daily-time-\(index)")
                         }
                     }
-                }
-                if let preview {
-                    Section(L10n.t6(ko: "다음에 받을 한마디", ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
+            }
+            if let preview {
+                part(L10n.t6(ko: "다음에 받을 한마디", ja: "次に届くひとこと", en: "Your next word", es: "Tu próximo mensaje",
                                     fr: "Ton prochain mot", de: "Dein nächstes Wort", ptBR: "Sua próxima mensagem")) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(preview.text).fixedSize(horizontal: false, vertical: true)
@@ -488,55 +575,28 @@ struct DailyWordsView: View {
                             if !preview.ref.isEmpty {
                                 Text(L10n.t6(ko: "바탕이 된 가르침 · ", ja: "もとにした教え：", en: "Based on: ", es: "Basado en: ",
                                              fr: "D’après : ", de: "Nach: ", ptBR: "Baseado em: ") + preview.source)
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(ElderFont.small).foregroundStyle(ElderInk.soft)
                             }
                         }
-                        .padding(.vertical, AstryxTokens.space.s1)
-                    }
-                }
-                Section {
-                    if authorization == .denied {
-                        Text(L10n.t6(
-                            ko: "iOS 설정에서 알림이 꺼져 있어요. 알림을 켜면 받아 보실 수 있어요.", ja: "iOSの設定で通知がオフです。オンにすると届きます。",
-                            en: "Notifications are off in iOS Settings. Turn them on to receive these.",
-                            es: "Las notificaciones están desactivadas en Ajustes de iOS. Actívalas para recibirlos.",
-                            fr: "Les notifications sont désactivées dans les réglages iOS. Active-les pour les recevoir.",
-                            de: "Mitteilungen sind in den iOS-Einstellungen aus. Schalte sie ein, um sie zu erhalten.",
-                            ptBR: "As notificações estão desativadas nos Ajustes do iOS. Ative-as para receber."))
-                            .font(.footnote)
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            Link(L10n.t6(ko: "설정 열기", ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
-                                         fr: "Ouvrir les réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes"),
-                                 destination: url)
-                                .accessibilityIdentifier("v13-daily-settings")
-                        }
-                    }
-                    Button { Task { await save() } } label: {
-                        Text(L10n.t6(ko: "매일 받기", ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
-                                     fr: "Les recevoir chaque jour", de: "Täglich erhalten", ptBR: "Receber todos os dias"))
-                            .font(.body.bold())
-                    }
-                    .buttonStyle(ChunkyButtonStyle())
-                    .disabled(saving)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: AstryxTokens.space.s2, leading: 0, bottom: AstryxTokens.space.s3, trailing: 0))
-                    .accessibilityIdentifier("v13-daily-save")
                 }
             }
-            .navigationTitle(L10n.t6(ko: "매일의 한마디", ja: "毎日のひとこと", en: "Daily word", es: "Palabra del día",
-                                     fr: "Mot du jour", de: "Wort des Tages", ptBR: "Palavra do dia"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.t6(ko: "닫기", ja: "閉じる", en: "Close", es: "Cerrar", fr: "Fermer", de: "Schließen", ptBR: "Fechar")) { dismiss() }
-                        .accessibilityIdentifier("v13-daily-close")
-                }
-            }
-            .task(id: scenePhase) {
-                guard scenePhase == .active else { return }
-                authorization = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-            }
+        } footer: {
+            Button(L10n.t6(ko: "매일 받기", ja: "毎日受け取る", en: "Send me these daily", es: "Recibirlos cada día",
+                                     fr: "Les recevoir chaque jour", de: "Täglich erhalten", ptBR: "Receber todos os dias")) { Task { await save() } }
+                .buttonStyle(ElderButtonStyle()).disabled(saving).accessibilityIdentifier("v13-daily-save")
+            back.buttonStyle(ElderButtonStyle(quiet: true))
         }
-        .accessibilityIdentifier("v13-daily")
+    }
+
+    /// 緑の画面の、題つきのまとまり。
+    private func part<Content: View>(_ name: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
+            Text(name).font(ElderFont.small).foregroundStyle(ElderInk.soft)
+            content()
+        }
+        .tint(Theme.green)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(AstryxTokens.space.s4)
+        .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.container).fill(ElderInk.veil))
     }
 }

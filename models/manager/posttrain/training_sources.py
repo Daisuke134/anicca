@@ -112,8 +112,8 @@ SOURCES: tuple[TrainingSource, ...] = (
         license='first-party-consented',
         license_evidence='anicca#9786 (consented v2 records from iOS V13)',
         read_at='2026-12-12',
-        note='Real production records = 0 until 1.12.4+ reaches users (R-10).',
-        rows_available=0,
+        note='R-10 research consent alone does not authorize training. Count unverified.',
+        rows_available=None,
     ),
 )
 
@@ -132,7 +132,9 @@ class LaneReport:
 
 
 def _first_party_usable(src: TrainingSource) -> tuple[bool, str]:
-    if not src.rows_available:
+    if src.rows_available is None:
+        return False, 'training consent count unmeasured (R-10)'
+    if type(src.rows_available) is not int or src.rows_available <= 0:
         return False, 'no consented real records yet (R-10)'
     return True, ''
 

@@ -331,16 +331,6 @@
         }
       }
     },
-    "Save 64%" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "64%お得"
-          }
-        }
-      }
-    },
     "Best Value" : {
       "localizations" : {
         "ja" : {

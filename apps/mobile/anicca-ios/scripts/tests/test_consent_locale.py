@@ -12,7 +12,7 @@ V13 = Path(__file__).resolve().parents[2] / "aniccaios/V13"
 # Match static strings, including parentheses in the consent copy.
 CALL = r'L10n\.t6?\((?:[^()"]|"[^"]*")*\)'
 AUDIO = r'(?:errorMessage|let unavailable)\s*=\s*(' + CALL + r'|lang == "ja"\s*\? "[^"]*"\s*: "[^"]*")'
-LOCALES = ["ja-JP", "en-US", "es-ES", "fr-FR", "de-DE", "pt_BR"]
+LOCALES = ["ja-JP", "en-US", "es-ES", "fr-FR", "de-DE", "pt_BR", "ko-KR"]
 
 
 class ConsentLocaleTests(unittest.TestCase):
