@@ -186,26 +186,39 @@ struct PracticeLog {
         }
     }
 
+    /// 未記録と読めない記録を区別する。後者を空の日誌で上書きしない。
+    private static func read(_ key: String, from defaults: UserDefaults) -> [String: Day]? {
+        guard let value = defaults.object(forKey: key) else { return [:] }
+        guard let data = value as? Data else { return nil }
+        return try? JSONDecoder().decode([String: Day].self, from: data)
+    }
+
     init?(owner: ChatClient.Owner?, generation: UUID, defaults: UserDefaults = .standard) {
-        guard let key = Self.storageKey(for: owner) else { return nil }
+        guard let key = Self.storageKey(for: owner), let saved = Self.read(key, from: defaults) else { return nil }
         self.generation = generation
         self.defaults = defaults
         self.key = key
-        if let data = defaults.data(forKey: key) {
-            guard let saved = try? JSONDecoder().decode([String: Day].self, from: data) else { return nil }
-            days = saved
-        } else {
-            days = [:]
-        }
+        days = saved
     }
 
-    mutating func save(_ day: Day, for date: String, current: UUID) {
-        guard current == generation else { return }
-        days[date] = day == Day() ? nil : day
-        if days.isEmpty { defaults.removeObject(forKey: key) }
-        else if let data = try? JSONEncoder().encode(days) { defaults.set(data, forKey: key) }
+    @discardableResult
+    mutating func save(_ day: Day, for date: String, current: UUID) -> Bool {
+        // 振り返りを開いている間の変更や消去を、古い写しから戻さない。
+        guard current == generation, Self.read(key, from: defaults) == days else { return false }
+        var updated = days
+        updated[date] = day == Day() ? nil : day
+        if updated.isEmpty {
+            defaults.removeObject(forKey: key)
+            guard defaults.object(forKey: key) == nil else { return false }
+        } else {
+            guard let data = try? JSONEncoder().encode(updated) else { return false }
+            defaults.set(data, forKey: key)
+            guard defaults.data(forKey: key) == data else { return false }
+        }
+        days = updated
         // 保存の途中で読み直さないよう、次の実行に回す。
         DispatchQueue.main.async { NotificationCenter.default.post(name: Self.changed, object: nil) }
+        return true
     }
 
     /// 今日もう閉じた声かけ。「2026-12-25.aware」の形で、その日の分だけ残す。
