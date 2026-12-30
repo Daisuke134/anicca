@@ -20,6 +20,15 @@ to check wiring. Never use estimated TTS timestamps as proof of audio.
 These are synthetic simulator measurements. They do not measure speech,
 video, naturalness, real audience response or the separate P2-3 pilot.
 
+## R-14 chat input to the runner
+
+A YouTube tombstone identifies a deleted message by its resource ID.
+Exclude that ID from the entire page regardless of order and suppress
+replays on later pages of the same poller. Keep other messages eligible.
+This prevents new delivery only. It cannot retract an earlier sink call
+or stop audio already playing. The streaming receiver handles pending
+speech separately.
+
 ## Reproduction
 
 Run `python -m models.manager.simulation.youtube_live_benchmark MODEL.gguf`
