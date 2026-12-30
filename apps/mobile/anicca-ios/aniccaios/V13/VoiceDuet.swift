@@ -118,7 +118,7 @@ struct VoiceDuet: View {
                     MemberRecoveryButton()
                 }
                 if currentMember == nil {
-                    Text(L10n.t6(ja: "通話にはサインインが必要です。チャットはそのまま使えます。",
+                    Text(L10n.t6(ko: "통화에는 로그인이 필요합니다. 채팅은 그대로 쓸 수 있어요.", ja: "通話にはサインインが必要です。チャットはそのまま使えます。",
                                  en: "Sign in to call. You can still chat without signing in.",
                                  es: "Inicia sesión para llamar. Puedes seguir usando el chat sin iniciar sesión.",
                                  fr: "Connectez-vous pour appeler. Le chat reste disponible sans connexion.",
@@ -206,7 +206,7 @@ struct VoiceDuet: View {
             .frame(maxWidth: .infinity)
         }
         .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle(L10n.t6(ja: "アニッチャと通話", en: "Call Anicca", es: "Llama a Anicca",
+        .navigationTitle(L10n.t6(ko: "아니짜와 통화", ja: "アニッチャと通話", en: "Call Anicca", es: "Llama a Anicca",
                                 fr: "Appeler Anicca", de: "Anicca anrufen", ptBR: "Ligar para a Anicca"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -335,13 +335,13 @@ struct VoiceDuet: View {
     }
 
     private var checkingLabel: String {
-        L10n.t6(ja: "通話の許可を確認中", en: "Checking call permission",
+        L10n.t6(ko: "통화 권한 확인 중", ja: "通話の許可を確認中", en: "Checking call permission",
                 es: "Comprobando el permiso de llamada", fr: "Vérification de l’accord pour l’appel",
                 de: "Anrufberechtigung wird geprüft", ptBR: "Verificando a permissão de chamada")
     }
 
     private var callsUnavailable: String {
-        L10n.t6(ja: "今は通話できません。チャットは使えます。", en: "Calls are unavailable right now. You can still chat.",
+        L10n.t6(ko: "지금은 통화할 수 없습니다. 채팅은 쓸 수 있어요.", ja: "今は通話できません。チャットは使えます。", en: "Calls are unavailable right now. You can still chat.",
                 es: "Las llamadas no están disponibles por ahora. Puedes seguir chateando.",
                 fr: "Les appels sont indisponibles pour le moment. Tu peux continuer par écrit.",
                 de: "Anrufe sind gerade nicht möglich. Du kannst weiter chatten.",
@@ -352,14 +352,14 @@ struct VoiceDuet: View {
         switch failure {
         case .service: return callsUnavailable
         case .connection:
-            return L10n.t6(ja: "接続できませんでした。通信環境を確認して、もう一度お試しください。",
+            return L10n.t6(ko: "연결하지 못했습니다. 통신 상태를 확인하고 다시 시도해 주세요.", ja: "接続できませんでした。通信環境を確認して、もう一度お試しください。",
                            en: "Couldn’t connect. Check your connection and try again.",
                            es: "No se pudo conectar. Comprueba tu conexión y vuelve a intentarlo.",
                            fr: "Connexion impossible. Vérifie ta connexion et réessaie.",
                            de: "Verbindung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
                            ptBR: "Não foi possível conectar. Verifique a conexão e tente novamente.")
         default:
-            return L10n.t6(ja: "通話の許可を確認できませんでした。",
+            return L10n.t6(ko: "통화 권한을 확인하지 못했습니다.", ja: "通話の許可を確認できませんでした。",
                            en: "We couldn’t verify call permission.",
                            es: "No se pudo verificar el permiso de llamada.",
                            fr: "Impossible de vérifier ton accord pour l’appel.",
@@ -369,7 +369,7 @@ struct VoiceDuet: View {
     }
 
     private var disclosure: String {
-        L10n.t6(
+        L10n.t6(ko: "통화 중 음성은 대화에 응답하기 위해 OpenAI로 실시간 전송됩니다. 카메라는 사용하지 않습니다. 주변 사람의 목소리가 들어갈 수 있으니 미리 동의를 받아 주세요. 동의는 언제든 취소할 수 있습니다.",
             ja: "通話中の音声は、会話に応答するためOpenAIにリアルタイムで送信されます。カメラは使いません。周りの人の声が入ることがあるので、事前に同意を得てください。同意はいつでも取り消せます。",
             en: "Your microphone audio is sent live to OpenAI for this conversation. The camera stays off. The microphone may pick up people nearby; get their permission first. You can withdraw consent at any time.",
             es: "El micrófono envía tu audio en directo a OpenAI para esta conversación. La cámara no se usa. Pide permiso a quienes puedan oírse cerca. Puedes retirar tu consentimiento en cualquier momento.",
@@ -379,29 +379,29 @@ struct VoiceDuet: View {
     }
 
     private var consentLabel: String {
-        L10n.t6(ja: "同意して通話", en: "Allow and call", es: "Aceptar y llamar",
+        L10n.t6(ko: "동의하고 통화", ja: "同意して通話", en: "Allow and call", es: "Aceptar y llamar",
                 fr: "Accepter et appeler", de: "Zustimmen und anrufen", ptBR: "Aceitar e ligar")
     }
 
     private var hangUpLabel: String {
-        L10n.t6(ja: "通話を終了", en: "End call", es: "Colgar",
+        L10n.t6(ko: "통화 종료", ja: "通話を終了", en: "End call", es: "Colgar",
                 fr: "Raccrocher", de: "Anruf beenden", ptBR: "Encerrar chamada")
     }
 
     private var availabilityLabel: String {
-        L10n.t6(ja: "通話できるか再確認", en: "Check call availability",
+        L10n.t6(ko: "통화 가능 여부 다시 확인", ja: "通話できるか再確認", en: "Check call availability",
                 es: "Comprobar disponibilidad de llamadas", fr: "Vérifier la disponibilité des appels",
                 de: "Anrufverfügbarkeit prüfen", ptBR: "Verificar disponibilidade de chamadas")
     }
 
     private var recheckLabel: String {
-        L10n.t6(ja: "許可を再確認して通話", en: "Check permission and call",
+        L10n.t6(ko: "권한을 다시 확인하고 통화", ja: "許可を再確認して通話", en: "Check permission and call",
                 es: "Verificar el permiso y llamar", fr: "Vérifier l’accord et appeler",
                 de: "Berechtigung prüfen und anrufen", ptBR: "Verificar permissão e ligar")
     }
 
     private var retryLabel: String {
-        L10n.t6(ja: "通話する", en: "Call", es: "Llamar",
+        L10n.t6(ko: "통화하기", ja: "通話する", en: "Call", es: "Llamar",
                 fr: "Appeler", de: "Anrufen", ptBR: "Ligar")
     }
 
@@ -409,24 +409,24 @@ struct VoiceDuet: View {
         switch live.phase {
         case .idle: return ""
         case .permission:
-            return L10n.t6(ja: "マイクの許可を確認中", en: "Checking microphone access", es: "Comprobando el micrófono",
+            return L10n.t6(ko: "마이크 권한 확인 중", ja: "マイクの許可を確認中", en: "Checking microphone access", es: "Comprobando el micrófono",
                            fr: "Vérification du micro", de: "Mikrofonzugriff wird geprüft", ptBR: "Verificando o microfone")
         case .connecting:
-            return L10n.t6(ja: "接続中", en: "Connecting", es: "Conectando",
+            return L10n.t6(ko: "연결 중", ja: "接続中", en: "Connecting", es: "Conectando",
                            fr: "Connexion", de: "Verbindung wird aufgebaut", ptBR: "Conectando")
         case .connected:
-            return L10n.t6(ja: "つながりました。話してください", en: "Connected. Go ahead.",
+            return L10n.t6(ko: "연결되었습니다. 말씀하세요.", ja: "つながりました。話してください", en: "Connected. Go ahead.",
                            es: "Conectado. Adelante.", fr: "Connecté. À toi.",
                            de: "Verbunden. Du kannst sprechen.", ptBR: "Conectado. Pode falar.")
         case .expired:
-            return L10n.t6(ja: "通話時間の上限に達しました。もう一度かけるか、チャットを続けられます。",
+            return L10n.t6(ko: "통화 시간 한도에 도달했습니다. 다시 걸거나 채팅을 이어 갈 수 있어요.", ja: "通話時間の上限に達しました。もう一度かけるか、チャットを続けられます。",
                            en: "This call reached its time limit. You can call again or keep chatting.",
                            es: "La llamada alcanzó su límite de tiempo. Puedes volver a llamar o seguir chateando.",
                            fr: "La durée maximale de cet appel est atteinte. Tu peux rappeler ou continuer par écrit.",
                            de: "Die maximale Anrufdauer ist erreicht. Du kannst erneut anrufen oder weiter chatten.",
                            ptBR: "A chamada atingiu o limite de tempo. Você pode ligar de novo ou continuar no chat.")
         case .stopPending:
-            return L10n.t6(ja: "前の通話を終了しています。少し待ってから「通話する」を押してください。",
+            return L10n.t6(ko: "이전 통화를 종료하는 중입니다. 잠시 후 \"통화하기\"를 눌러 주세요.", ja: "前の通話を終了しています。少し待ってから「通話する」を押してください。",
                            en: "The previous call is still ending. Wait a moment, then tap Call.",
                            es: "La llamada anterior aún está terminando. Espera un momento y pulsa Llamar.",
                            fr: "L’appel précédent se termine. Attends un instant, puis touche Appeler.",
@@ -438,12 +438,12 @@ struct VoiceDuet: View {
     }
 
     private var settingsLabel: String {
-        L10n.t6(ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
+        L10n.t6(ko: "설정 열기", ja: "設定を開く", en: "Open Settings", es: "Abrir Ajustes",
                 fr: "Ouvrir Réglages", de: "Einstellungen öffnen", ptBR: "Abrir Ajustes")
     }
 
     private var microphoneHelp: String {
-        L10n.t6(ja: "通話にはマイクの許可が必要です。端末の設定で変更できます。",
+        L10n.t6(ko: "통화에는 마이크 권한이 필요합니다. 기기 설정에서 바꿀 수 있어요.", ja: "通話にはマイクの許可が必要です。端末の設定で変更できます。",
                            en: "Calls need microphone access. You can change it in Settings.",
                            es: "Las llamadas requieren el micrófono. Puedes cambiarlo en Ajustes.",
                            fr: "Les appels nécessitent le micro. Tu peux l’autoriser dans Réglages.",

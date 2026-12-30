@@ -29,7 +29,7 @@ struct RoomStageView: View {
                             Text("\(done)/\(total)")
                                 .font(.footnote.bold())
                                 .foregroundStyle(Theme.ink)
-                            Text(L10n.t("今日", "Today"))
+                            Text(L10n.t("今日", "Today", ko: "오늘"))
                                 .font(.footnote)
                                 .foregroundStyle(Theme.grey)
                         }
@@ -58,6 +58,6 @@ struct RoomStageView: View {
         // 枠線・角丸カード・左右パディングは付けない (フルブリード。勝者の実UIの型)
         .accessibilityIdentifier("v13-mascot-stage")
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(L10n.t("アニッチャ。今日のゴール \(done) / \(total)", "Anicca. Today's goals \(done) of \(total)"))
+        .accessibilityLabel(L10n.t("アニッチャ。今日のゴール \(done) / \(total)", "Anicca. Today's goals \(done) of \(total)", ko: "아니짜. 오늘의 목표 \(done) / \(total)"))
     }
 }

@@ -352,6 +352,9 @@ class PaywallSelectionWiringTests(unittest.TestCase):
         analytics = ANALYTICS.read_text(encoding="utf-8")
         self.assertIn('case paywallShown = "paywall_shown"', analytics)
         self.assertIn('case productSelected = "product_selected"', analytics)
+        plan_button = self.source.split("private func planButton(", 1)[1].split("} label:", 1)[0]
+        selection = plan_button.split(".track(.productSelected, properties: [", 1)[1].split("])", 1)[0]
+        self.assertIn('"flow_id": flowID', selection)
         self.assertIn('case purchaseStarted = "purchase_started"', analytics)
         self.assertIn('case purchaseResult = "purchase_result"', analytics)
         self.assertIn('case paywallOtherPlansExpanded = "paywall_other_plans_expanded"', analytics)

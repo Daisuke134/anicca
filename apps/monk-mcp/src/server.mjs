@@ -9,7 +9,7 @@ const RO = { readOnlyHint: true, openWorldHint: false, destructiveHint: false };
 
 export const tools = [
   { name: 'search_teachings', title: 'Search Buddhist teachings',
-    description: 'Full-text search over source-linked public-domain Buddhist teachings (currently the full Dhammapada, 423 verses, Bhikkhu Sujato CC0 translation). Filter by collection, chapter/topic tag or teacher. Returns id, title, text and source URL.',
+    description: 'Full-text search over source-linked public-domain Buddhist teachings (currently the full Dhammapada, 423 verses, F. Max Müller’s 1881 public-domain translation). Filter by collection, chapter/topic tag or teacher. Returns id, title, text and source URL.',
     inputSchema: { type: 'object', properties: {
       query: { type: 'string', description: 'Words to search for, e.g. "anger", "impermanence"' },
       tag: { type: 'string', description: 'Topic/chapter tag, e.g. "mind", "anger"' },

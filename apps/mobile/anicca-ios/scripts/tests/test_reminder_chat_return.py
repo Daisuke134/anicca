@@ -120,7 +120,8 @@ MainActor.assumeIsolated {
         branch = PLANNER[PLANNER.index("    @MainActor static func answerBell("):]
         later = branch[:branch.index("        let minute = calendar.component")] + "    }"
         source = self.planner_fixture().replace("// INSERT_LATER", """
-    enum BellAction { case later }
+    enum BellAction { case later, fewer }
+    @MainActor static func skipNextAway() async {}
     static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
         precondition(abs(fire.timeIntervalSinceNow - 3600) < 10)
         return .init(identifier: evening, trigger: UNCalendarNotificationTrigger(fire: fire))

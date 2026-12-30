@@ -469,13 +469,16 @@ enum ComedyFormat: String, CaseIterable {
 
     func turn(lang: String) -> ChatTurn {
         let ja = lang == "ja"
+        let ko = lang == "ko"
         let text: String
         switch self {
         case .oneLiner:
             text = ja ? "日用品を主役に、やさしい一発ネタをひとつ！" :
+                   ko ? "일상 물건을 주인공으로, 따뜻한 한 줄 유머 하나만 들려주세요!" :
                         "Give me one gentle one-liner about an everyday object!"
         case .ogiri:
             text = ja ? "大喜利！「この目覚まし時計、妙にやさしい。なぜ？」一言でどうぞ。" :
+                   ko ? "한 줄 개그! ‘이 자명종, 묘하게 다정하다. 왜일까?’ 한마디로 부탁해요." :
                         "One-line comedy challenge! Why is this alarm clock unusually kind?"
         }
         return ChatTurn(text: text, context: ["lang": lang, "comedy_format": rawValue], replyTo: nil)
@@ -509,7 +512,8 @@ struct ChatOutbox {
         case "停止", "返事不要", "返信不要", "返信いらない", "返信しないで", "やめて", "ストップ",
              "stop", "please stop", "no reply", "do not reply", "don't reply", "don’t reply",
              "para", "no respondas", "arrête", "ne réponds pas",
-             "stopp", "antworte nicht", "pare", "não responda":
+             "stopp", "antworte nicht", "pare", "não responda",
+             "멈춰", "그만", "정지", "답장 안 해도 돼", "답장하지 마", "답장 필요 없어", "그만해":
             stopWaiting()
             return true
         default:

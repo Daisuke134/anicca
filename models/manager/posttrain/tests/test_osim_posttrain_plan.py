@@ -119,6 +119,11 @@ class DrWeightedCoroTest(unittest.TestCase):
         self.assertAlmostEqual(out[0], 1.0)  # adv +1, ratio 1
         self.assertAlmostEqual(out[1], -5.0)  # adv -1, ratio 10 clipped to 5
 
+    def test_requires_support_for_both_arms(self):
+        for q in (1., .951, True, .049, float("nan")):
+            with self.subTest(q=q), self.assertRaises(ValueError):
+                dr_weighted_coro_targets([1., 0.], [.5, .5], [.5, q])
+
     def test_broken_logs_refused(self):
         with self.assertRaises(ValueError):
             dr_weighted_coro_targets([1.0, 0.0], [0.5, 0.5], [0.5, 0.0])
@@ -133,6 +138,15 @@ class PreflightTest(unittest.TestCase):
         self.assertEqual(len(pf.blockers), 2)
         self.assertTrue(any('GPU' in b for b in pf.blockers))
         self.assertTrue(any('consented real cases' in b for b in pf.blockers))
+
+    def test_unknown_counts_are_not_zero_and_cannot_bypass_minimum(self):
+        self.assertIsNone(SOURCES[-1].rows_available)
+        self.assertIn("unmeasured", " ".join(preflight("commercial").blockers))
+        for n in (0, 99):
+            pf = preflight("commercial", sources=SOURCES[:-1] + (replace(SOURCES[-1], rows_available=n),),
+                           min_real_cases_for_stage2=0, gpu_available=True)
+            self.assertFalse(pf.ok)
+            self.assertIn(f"have {n}", " ".join(pf.blockers))
 
     def test_passes_when_gpu_and_real_cases_exist(self):
         real = replace(SOURCES[-1], rows_available=120)

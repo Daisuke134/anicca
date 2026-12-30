@@ -44,15 +44,15 @@ for tag in ["ko", "ko_KR", "KO-kr"] {
         paywall = (APP / "Onboarding/PaywallIntroSteps.swift").read_text()
         self.assertRegex(paywall, r'content\.title = .*"아니짜"')
 
-    def test_silent_start_without_recorded_narration(self):
+    def test_start_offers_voice_and_silence(self):
         first = (V13 / "Elder/ElderFirstMinuteView.swift").read_text()
         starts = first.split('Button(ui("start.voice"))')[1].split('Button(ui("start.quiet"))')[0]
         self.assertNotIn("if ElderVoice.speaks", starts)
         self.assertIn('Button(ui("start.quiet")) { onStart(false) }', first)
 
-    def test_no_promises_of_missing_recordings_or_local_numbers_abroad(self):
+    def test_promises_recorded_narration_and_no_local_numbers_abroad(self):
         rows = {r["id"]: r["ko"] for r in json.loads((V13 / "Elder/elder-script.json").read_text())}
-        self.assertNotIn("목소리", rows["ui.start.voice"])
-        self.assertNotIn("듣기", rows["ui.listen"])
+        self.assertIn("목소리", rows["ui.start.voice"])
+        self.assertIn("듣기", rows["ui.listen"])
         crisis = (V13 / "CrisisSupport.swift").read_text()
         self.assertNotRegex(crisis, r'ko:\s*"[^"]*(?:119|112)')

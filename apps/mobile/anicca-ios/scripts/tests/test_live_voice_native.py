@@ -188,9 +188,10 @@ await checkRelease()
         self.assertNotIn("DuetAudio()", chat)
         self.assertNotIn("v13-chat-dictate", chat)
 
-    def test_dynamic_menu_keeps_settings_and_no_second_call(self):
+    def test_menu_keeps_settings_and_no_second_call(self):
         menu = read("MenuSheet.swift")
-        self.assertIn("UICopyStore.shared", menu)
+        # The words of the menu are the approved ones. Written copy from the server must not replace them.
+        self.assertNotIn("UICopy", menu)
         self.assertIn('accessibilityIdentifier("v13-menu-reminders")', menu)
         self.assertIn('accessibilityIdentifier("v13-menu-pro")', menu)
         self.assertNotIn("VoiceDuet()", menu)

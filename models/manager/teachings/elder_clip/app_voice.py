@@ -1,9 +1,10 @@
-"""Reproduce the earlier voice: ``python3 app_voice.py ja|en|es|fr|de|pt-BR IN.json OUT``. IN.json is ``{"name": "text"}``.
+"""The elder's lines for the app: ``python3 app_voice.py en|es|fr|de|pt-BR IN.json OUT``. IN.json is ``{"name": "text"}``.
 
-This script reproduces the earlier monk for comparisons. Keep its output separate from the current
-app narration. The Japanese comparison uses VOICEVOX speaker 53 (VOICEVOX:麒ヶ島宗麟). Start the engine
-on port 50021 first. The other languages are the same monk: cloned with Qwen3-TTS (Apache-2.0) from voices/app-en.flac, a voice designed from a
-written description and not copied from a person. Needs ffmpeg. Existing files in OUT are kept, so a stopped run goes on.
+The voice is the elder that is in the app: cloned with Qwen3-TTS (Apache-2.0) from voices/elder-1227-en.flac, a voice designed from a
+written description and not copied from a person. pitch.py listens to every line, and a line in another voice is never handed over.
+``ja`` makes the earlier monk (VOICEVOX:麒ヶ島宗麟, speaker 53, engine on port 50021) and only runs with EARLIER_MONK=1, for comparisons:
+the app's Japanese lines are made with anicca-ops team/growth/elder-agent/voice/add_lines.py.
+Needs ffmpeg. Existing files in OUT are kept, so a stopped run goes on.
 """
 import json
 import os
@@ -12,11 +13,17 @@ import sys
 import urllib.parse
 import urllib.request
 
+import numpy as np
+
+import pitch
 import voice
 
 ENGINE = os.environ.get('VOICEVOX_URL', 'http://127.0.0.1:50021')
 SPEAKER = 53
 CLEAR, TRIES = .93, 6  # a line is spoken again until it is heard as written, at most this often
+# what voices/elder-1227-en.flac says
+ELDER_SAID = ('There you are. I am Ahneecha, an A.I. elder who speaks from the teachings of the Buddha. Today, let us put down just one thing.'
+              ' One breath. There. Well done.')
 # a little warmth and a small room, then even loudness
 ROOM = ('equalizer=f=220:t=q:w=1:g=2,equalizer=f=6500:t=q:w=1:g=-3,aecho=0.9:0.5:28|47:0.10|0.06,'
         'loudnorm=I=-18:TP=-2')
@@ -56,17 +63,28 @@ def japanese(lines, out):
         print(name, query['kana'], flush=True)  # read this: a wrong reading shows here
 
 
-LANGUAGES = {'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt-BR': 'Portuguese'}
-NAME = {'en': 'Ahneecha', 'es': 'Anicha', 'fr': 'Anitcha', 'de': 'Anitscha', 'pt-BR': 'Anitcha'}  # how Anicca is said
+LANGUAGES = {'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'pt-BR': 'Portuguese', 'ko': 'Korean'}
+NAME = {'en': 'Ahneecha', 'es': 'Anicha', 'fr': 'Anitcha', 'de': 'Anitscha', 'pt-BR': 'Anitcha', 'ko': '아니짜'}  # how Anicca is said
 
 
 def spoken(text, lang):
-    return voice.spoken(text, 'en') if lang == 'en' else text.replace('Anicca', NAME[lang])
+    if lang == 'en':
+        return voice.spoken(text, 'en')
+    out = text.replace('Anicca', NAME[lang])
+    return out.replace('AI', '에이아이') if lang == 'ko' else out
 
 
 def number(cpuinfo):
     """Half precision only where the processor has it: without it one shard ran three hours instead of ten minutes."""
     return 'bfloat16' if 'avx512_bf16' in cpuinfo else 'float32'
+
+
+def judged(result, sound, rate, lang):
+    """The right words in another person's voice are not the elder. On 2026-12-30 194 of 237 Korean lines were a deep man (146 Hz),
+    and only their words had been checked. Such a line counts as not heard, so it is said again."""
+    at = np.arange(0, len(sound), rate / pitch.RATE)
+    why = pitch.elder(np.interp(at, np.arange(len(sound)), sound), lang)
+    return dict(result, same=0, voice=why) if why else result
 
 
 def cloned(lines, out, lang):
@@ -80,7 +98,7 @@ def cloned(lines, out, lang):
     model = Qwen3TTSModel.from_pretrained(os.environ.get('ELDER_VOICE_MODEL', 'Qwen/Qwen3-TTS-12Hz-0.6B-Base'),
                                           device_map='cuda' if torch.cuda.is_available() else 'cpu',
                                           dtype=torch.bfloat16 if torch.cuda.is_available() else getattr(torch, number(cpuinfo)))
-    ref = dict(ref_audio=f'{voice.HERE}/voices/app-en.flac', ref_text=voice.SAID['en'])
+    ref = dict(ref_audio=f'{voice.HERE}/voices/elder-1227-en.flac', ref_text=ELDER_SAID)
     # The reference speaks English. When a line comes out with its accent, only the voice itself is taken from it.
     prompts = [model.create_voice_clone_prompt(**ref), model.create_voice_clone_prompt(**ref, x_vector_only_mode=True)]
     hear, best = ear(lang), {}
@@ -92,10 +110,10 @@ def cloned(lines, out, lang):
             torch.manual_seed(5 + attempt)
             sounds, rate = model.generate_voice_clone(text=texts, language=[LANGUAGES[lang]] * len(batch),
                                                       voice_clone_prompt=prompts[attempt % 2],
-                                                      max_new_tokens=max(int(12.5 * (4 + len(t) * .12)) for t in texts))
+                                                      max_new_tokens=max(int(12.5 * (4 + len(t) * (.12 if t.isascii() else .35))) for t in texts))
             for name, sound in zip(batch, sounds):
                 soundfile.write(f'{out}/{name}.try.wav', sound, rate)
-                result = hear(f'{out}/{name}.try.wav', lines[name], spoken(lines[name], lang))
+                result = judged(hear(f'{out}/{name}.try.wav', lines[name], spoken(lines[name], lang)), sound, rate, lang)
                 if name not in best or result['same'] > best[name]['same']:
                     best[name] = dict(result, attempt=attempt)
                     os.replace(f'{out}/{name}.try.wav', f'{out}/{name}.wav')
@@ -108,10 +126,15 @@ def cloned(lines, out, lang):
     with open(f'{out}/heard.json', 'w', encoding='utf-8') as f:
         json.dump(best, f, ensure_ascii=False, indent=1)
     print('still unclear', todo)
+    for name in [n for n in todo if best[n].get('voice')]:  # never hand over a stranger's voice: a missing line is noticed, a wrong voice is not
+        print('NOT THE ELDER', name, best[name]['voice'])
+        os.remove(f'{out}/{name}.wav')
 
 
 def main():
     lang, source, out = sys.argv[1:4]
+    if lang == 'ja' and not os.environ.get('EARLIER_MONK'):
+        raise SystemExit("ja here is the earlier monk, not the app's elder: see the top of this file")
     os.makedirs(out, exist_ok=True)
     with open(source, encoding='utf-8') as f:
         lines = {k: v for k, v in json.load(f).items() if not os.path.exists(f'{out}/{k}.wav')}

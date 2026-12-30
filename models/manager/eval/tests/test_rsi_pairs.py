@@ -51,7 +51,7 @@ def test_journal_uses_mature_executed_action_and_named_target_only(monkeypatch):
                 treatment_assigned=False, chosen_action_id="no_send", outcome_status="control_observed",
                 sim_predictions={"no_send": .5, "joke": .1}, is_synthetic=False,
                 proximal_engagement=0, participant_benefit=.5)
-    rows = [good, dict(good, outcome_status="window_open"), dict(good, participant_benefit=None),
+    rows = [good, dict(good, benefit_conflict=True), dict(good, outcome_status="window_open"), dict(good, participant_benefit=None),
             dict(good, policy_version='v2'), dict(good, surface='live'), dict(good, is_synthetic=True),
             dict(good, outcome_status="delivery_unconfirmed"),
             dict(good, treatment_assigned=True, chosen_action_id='joke', outcome_status='responded_in_window')]
@@ -152,3 +152,49 @@ def test_forecast_contract_must_match_observation(monkeypatch, mismatch):
     assert audit()["real_cases"] == 1 and audit()["unverified_definition"] == 3
     registry["chat", "v1", "other"] = valid
     assert audit()["real_cases"] == 0
+
+
+def test_mature_control_rating_is_independent_of_engagement(tmp_path, monkeypatch):
+    from models.manager.product.tests.test_micro_intervention_loop import (
+        T0, _v2_decision, _v2_event, ingest,
+    )
+    register_fixture(monkeypatch, "manager-v3-dev", "participant_benefit")
+    journal = tmp_path / "fixture.jsonl"
+    ingest(journal, "owner", _v2_decision(
+        "a"*64, "control", treatment_assigned=False, assigned_probability=.3,
+        chosen_action_id="no_send", delivery_id=None, is_synthetic=False))
+    ingest(journal, "owner", _v2_event(
+        "b"*64, "control", "benefit_check", T0 + 20, delivery_id=None, benefit_score=0))
+    kwargs = dict(surface="chat", policy_version="manager-v3-dev",
+                  prediction_target="participant_benefit", kl_drift=.01)
+    from models.manager.product.export_cases import export_journal_cases
+    row, = export_journal_cases(journal)["cases"]
+    assert row["outcome_status"] == "control_unobserved"
+    assert row["proximal_engagement"] is None
+    report = rsi.audit_journal(journal, **kwargs)
+    assert report["real_cases"] == 1 and report["real_mae"] == .25
+    ingest(journal, "owner", _v2_event(
+        "d"*64, "control", "dismissed", T0 + 50, delivery_id=None))
+    observed, = export_journal_cases(journal)["cases"]
+    assert observed["outcome_status"] == "control_observed"
+    assert observed["proximal_engagement"] == 0
+    ingest(journal, "owner", _v2_event(
+        "c"*64, "control", "consent_revoked", T0 + 100, delivery_id=None))
+    assert rsi.audit_journal(journal, **kwargs)["real_cases"] == 0
+
+
+def test_conflicting_latest_ratings_do_not_depend_on_input_order():
+    from models.manager.product.export_cases import _v2_outcome
+
+    decision = dict(decision_point_at=1, treatment_assigned=True)
+    delivered = dict(event="shown", observed_at=2)
+    ratings = [dict(event="benefit_check", observed_at=3, benefit_score=v) for v in (0, 1)]
+    for order in (ratings, ratings[::-1]):
+        result = _v2_outcome(decision, [delivered, *order], 100, 30)
+        assert result["participant_benefit"] is None
+        assert result["post_exposure_benefit"] is None
+        assert result["benefit_conflict"]
+    later = dict(ratings[0], observed_at=4)
+    result = _v2_outcome(decision, [delivered, *ratings, later], 100, 30)
+    assert not result["benefit_conflict"]
+    assert result["participant_benefit"] == result["post_exposure_benefit"] == 0

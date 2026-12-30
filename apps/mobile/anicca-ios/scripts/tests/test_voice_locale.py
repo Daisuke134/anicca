@@ -6,7 +6,7 @@ import unittest
 
 
 VIEWS = Path(__file__).resolve().parents[2] / "aniccaios" / "V13"
-LANGUAGES = {"ja", "en", "es", "fr", "de", "ptBR"}
+LANGUAGES = {"ja", "en", "es", "fr", "de", "ptBR", "ko"}
 
 
 def controls(view):
@@ -37,7 +37,7 @@ class VoiceLocaleTests(unittest.TestCase):
         key = "NSMicrophoneUsageDescription"
         fallback = plistlib.loads((VIEWS.parent / "Info.plist").read_bytes())[key]
         for lang, live in {"en": "in real time", "ja": "リアルタイム", "es": "en tiempo real",
-                           "fr": "en temps réel", "de": "in Echtzeit", "pt-BR": "em tempo real"}.items():
+                           "fr": "en temps réel", "de": "in Echtzeit", "pt-BR": "em tempo real", "ko": "실시간"}.items():
             with self.subTest(lang=lang):
                 path = VIEWS.parent / "Resources" / f"{lang}.lproj" / "InfoPlist.strings"
                 values = re.findall(rf'^"{key}"\s*=\s*"([^"]+)";', path.read_text(), re.M)

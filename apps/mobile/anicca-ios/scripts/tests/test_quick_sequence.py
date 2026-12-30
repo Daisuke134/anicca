@@ -75,7 +75,7 @@ class QuickSequence(unittest.TestCase):
                                   "en": ("Later", "Feeling low")})
         source = (ROOT / "aniccaios/V13/ChatView.swift").read_text()
         for ja, en in zip(labels["ja"], labels["en"]):
-            self.assertIn(f'L10n.t("{ja}", "{en}")', source)
+            self.assertIn(f'L10n.t("{ja}", "{en}", ko: "', source)
 
     def test_silence_then_resume_is_separate_from_three_required_replies(self):
         _, steps = yaml.safe_load_all(FLOW.with_name("silence-resume.yaml").read_text())

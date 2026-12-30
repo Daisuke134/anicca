@@ -21,6 +21,12 @@ struct ElderStage<Center: View, Footer: View>: View {
     var joy: ElderJoy?
     /// 開いてすぐの時と、鐘から来た時は、長老がその場でひと跳ねして出てくる。
     var hopsIn = false
+    /// 音に合わせて、長老が少しだけ大きくなる。
+    var pulse = false
+    /// 部屋の絵を出さず、静かな緑だけにする。
+    var plain = false
+    /// これが変わると、もう一度はねる。新しい知らせを開いた時に使う。
+    var hopKey: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drift = false
     @State private var arrived = false
@@ -33,7 +39,7 @@ struct ElderStage<Center: View, Footer: View>: View {
         GeometryReader { space in
             let ground = max(space.size.height * 0.42, 300)
             ZStack(alignment: .bottom) {
-                scene.ground
+                plain ? ElderInk.leaf : scene.ground
                 Image(scene.image)
                     .resizable().scaledToFill()
                     .frame(width: space.size.width, height: space.size.height - ground + space.safeAreaInsets.top)
@@ -45,7 +51,9 @@ struct ElderStage<Center: View, Footer: View>: View {
                     }
                     .clipped()
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .offset(y: -space.safeAreaInsets.top)   // 時計の下まで空を続ける
+                    .offset(x: glass > 0 ? -AstryxTokens.space.s6 : 0, y: -space.safeAreaInsets.top)   // 時計の下まで空を続ける
+                    .animation(reduceMotion ? nil : .easeInOut(duration: AstryxTokens.duration.medium), value: glass > 0)
+                    .opacity(plain ? 0 : 1)
                     .accessibilityHidden(true)
                 VStack(spacing: AstryxTokens.space.s0) {
                     ZStack(alignment: .bottom) {
@@ -58,8 +66,15 @@ struct ElderStage<Center: View, Footer: View>: View {
                             }
                             .frame(width: space.size.width * (glass > 0 ? 0.42 : 0.46))
                             .scaleEffect(x: lands ? 1.04 : 1, y: lands ? 0.88 : 1, anchor: .bottom)
+                            .scaleEffect(pulse && !reduceMotion ? 1.06 : 1, anchor: .bottom)
+                            .animation(.easeOut(duration: AstryxTokens.duration.medium), value: pulse)
                             .animation(.spring(response: 0.5, dampingFraction: 0.35), value: arrived)
                             .onAppear { arrived = true }
+                            .onChange(of: hopKey) { key in
+                                guard key != nil else { return }
+                                arrived = false
+                                DispatchQueue.main.async { arrived = true }
+                            }
                             if glass > 0 {
                                 ElderGlass(state: glass).frame(width: space.size.width * 0.42)
                             }
@@ -77,26 +92,28 @@ struct ElderStage<Center: View, Footer: View>: View {
                 if speaker { ElderSpeaker().padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s2) }
             }
         }
-        .background(scene.ground.ignoresSafeArea())
+        .background((plain ? ElderInk.leaf : scene.ground).ignoresSafeArea())
         .environment(\.colorScheme, .dark)
     }
 }
 
 /// 今日の四つの数。どの場面でも、同じ場所に出る。
 struct ElderCount: View {
+    /// 表の画面では、上に声のボタンがなく、横の余白も表と同じ。
+    var inPanel = false
     @EnvironmentObject private var record: ElderRecord
 
     var body: some View {
         ElderTracker(record: record)
-            .padding(.horizontal, AstryxTokens.space.s3)
-            .padding(.top, AstryxTokens.space.s2 + AstryxTokens.size.touch + AstryxTokens.space.s3)
+            .padding(.horizontal, inPanel ? AstryxTokens.space.s0 : AstryxTokens.space.s3)
+            .padding(.top, inPanel ? AstryxTokens.space.s2 : AstryxTokens.space.s2 + AstryxTokens.size.touch + AstryxTokens.space.s3)
     }
 }
 
 extension ElderStage where Center == ElderCount {
     init(scene: ElderScene = .now, face: String, text: String, note: String? = nil, tag: String? = nil, steps: Int? = nil, deep: Bool = false,
-         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, @ViewBuilder footer: () -> Footer) {
-        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn,
+         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, pulse: Bool = false, plain: Bool = false, @ViewBuilder footer: () -> Footer) {
+        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn, pulse: pulse, plain: plain,
                   center: { ElderCount() }, footer: footer)
     }
 }
@@ -225,17 +242,70 @@ struct ElderCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-            Text(title).font(ElderFont.small).foregroundStyle(ElderInk.words).elderThick()
-            Text(detail).font(ElderFont.label).foregroundStyle(ElderInk.glow).elderThick()
+            Text(title).font(ElderFont.small).foregroundStyle(lit ? ElderInk.onLamp : ElderInk.words).elderThick()
+            Text(detail).font(ElderFont.label).foregroundStyle(lit ? ElderInk.onLamp : ElderInk.glow).elderThick()
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(AstryxTokens.space.s3)
-        .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
-        .overlay {
-            if lit { RoundedRectangle(cornerRadius: AstryxTokens.radius.element).strokeBorder(ElderInk.lamp, lineWidth: AstryxTokens.size.selectedBorderWidth) }
-        }
+        .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(lit ? ElderInk.lamp : ElderInk.veil))
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(lit ? .isSelected : [])
+    }
+}
+
+/// 表の行が、上から順に落ちてくる。
+private struct ElderLand: ViewModifier {
+    let wait: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var landed = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(landed || reduceMotion ? 1 : 0)
+            .offset(y: landed || reduceMotion ? 0 : -AstryxTokens.space.s6)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.7).delay(wait)) { landed = true }
+            }
+    }
+}
+
+extension View {
+    /// `turn` は何番目の行か。`every` は、次の行までの秒。
+    func elderLand(_ turn: Int, every: Double = 0.25) -> some View { modifier(ElderLand(wait: 0.3 + Double(turn) * every)) }
+}
+
+/// 横の棒。出てくる時に、`from` から `value` まで伸びる。
+struct ElderBar: View {
+    var from = 0
+    let value: Int
+    let top: Int
+    var lit = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = false
+
+    var body: some View {
+        GeometryReader { space in
+            let shown = grown || reduceMotion ? value : from
+            Capsule().fill(ElderInk.veil).overlay(alignment: .leading) {
+                Capsule().fill(lit ? ElderInk.lamp : ElderInk.soft)
+                    .frame(width: shown <= 0 ? 0 : max(space.size.height, space.size.width * Double(shown) / Double(max(top, 1))))
+            }
+        }
+        .frame(height: AstryxTokens.space.s5)
+        .onAppear { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.9).delay(0.4)) { grown = true } }
+        .accessibilityHidden(true)
+    }
+}
+
+/// カードの場面に置く、動かない長老の絵。
+struct ElderPicture: View {
+    let face: String
+    let width: CGFloat
+
+    var body: some View {
+        Image("v13-" + face).resizable().scaledToFit().frame(width: width, height: width).accessibilityHidden(true)
     }
 }
 
@@ -243,6 +313,10 @@ struct ElderCard: View {
 struct ElderPanel<Content: View, Footer: View>: View {
     let title: String
     var text = ""
+    /// 題の上に立つ長老。いない場面では nil。
+    var face: String?
+    /// 表の画面でも、今日の四つの数を上に残す。
+    var counts = false
     @ViewBuilder var content: Content
     @ViewBuilder var footer: Footer
 
@@ -250,13 +324,17 @@ struct ElderPanel<Content: View, Footer: View>: View {
         VStack(spacing: AstryxTokens.space.s4) {
             ScrollView {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    Text(ElderPath.phrased(title, lang: L10n.lang))
-                        .font(ElderFont.title)
-                        .multilineTextAlignment(.center)
-                        .elderThick()
-                        .elderRead(title)
-                        .padding(.vertical, AstryxTokens.space.s4)
-                        .accessibilityAddTraits(.isHeader)
+                    if counts { ElderCount(inPanel: true) }
+                    if let face { ElderFace(face: face).frame(height: 150).accessibilityHidden(true) }
+                    if !title.isEmpty {
+                        Text(ElderPath.phrased(title, lang: L10n.lang))
+                            .font(ElderFont.title)
+                            .multilineTextAlignment(.center)
+                            .elderThick()
+                            .elderRead(title)
+                            .padding(.vertical, AstryxTokens.space.s4)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     content
                     if !text.isEmpty {
                         Text(ElderPath.phrased(text, lang: L10n.lang))
@@ -271,6 +349,7 @@ struct ElderPanel<Content: View, Footer: View>: View {
                 }
                 .padding(.top, AstryxTokens.space.s4)
             }
+            .padding(.top, AstryxTokens.size.borderWidth)   // 端から離すと、送った字が時計の下へ入らない
             VStack(spacing: AstryxTokens.space.s3) { footer }
         }
         .foregroundStyle(ElderInk.words)
@@ -293,6 +372,9 @@ struct ElderTalk: View {
     let onDone: () -> Void
     var declineButton: String?
     var onDecline: () -> Void = {}
+    /// 話の終わりに、そのまま次のことへ進むボタン。いちばん上に出す。
+    var leadButton: String?
+    var onLead: () -> Void = {}
     /// 話し終わると、押さなくても次へ進む。画面を押せば、待たずに進む。
     var flows = false
     var joy: ElderJoy?
@@ -318,18 +400,23 @@ struct ElderTalk: View {
     }
 
     var body: some View {
-        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? "happy", text: text,
+        ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? (index % 2 == 0 ? "happy" : "blink"), text: text,
                    note: note, steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)
             } else if isLast {
-                Button(button, action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+                if let leadButton {
+                    Button(leadButton, action: onLead).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-lead")
+                }
+                Button(button, action: onDone).buttonStyle(ElderButtonStyle(quiet: leadButton != nil)).accessibilityIdentifier("elder-next")
                 if let declineButton {
                     Button(declineButton, action: onDecline).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-notnow")
                 }
             } else {
-                Button(ui("next")) { advance() }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-skip")
+                // ひとりでに進み、画面を押せば早く進む。字を出すのは、読み上げを使う人にだけ。
+                Button(ui("next")) { advance() }.buttonStyle(ElderButtonStyle(faint: true)).opacity(UIAccessibility.isVoiceOverRunning ? 1 : 0.011)
+                    .accessibilityIdentifier("elder-skip")
             }
         }
         .contentShape(Rectangle())
@@ -378,16 +465,20 @@ struct ElderSteps: View {
     var numbers = false
     /// 次に灯る印。最初の一滴のあと、明日の場所を見せる。
     var next: Int?
+    /// 札が守った、休みの日。
+    var rests: Set<Int> = []
+
+    private var restMark: String { L10n.t6(ko: "쉼", ja: "休", en: "R", es: "D", fr: "R", de: "R", ptBR: "D") }
 
     var body: some View {
         HStack(spacing: AstryxTokens.space.s1_5) {
             ForEach(1...all, id: \.self) { step in
-                let lit = step <= done
+                let lit = step <= done, rest = rests.contains(step)
                 if numbers {
-                    Text("\(step)").font(ElderFont.small.monospacedDigit())
-                        .foregroundStyle(lit ? ElderInk.onLamp : ElderInk.words)
+                    Text(rest ? restMark : "\(step)").font(ElderFont.small.monospacedDigit())
+                        .foregroundStyle(lit || rest ? ElderInk.onLamp : ElderInk.words)
                         .frame(width: AstryxTokens.space.s8, height: AstryxTokens.space.s8)
-                        .background(Circle().fill(lit ? ElderInk.water : ElderInk.veil))
+                        .background(Circle().fill(rest ? ElderInk.lamp : lit ? ElderInk.water : ElderInk.veil))
                         .overlay {
                             if step == next { Circle().strokeBorder(ElderInk.lamp, lineWidth: AstryxTokens.size.selectedBorderWidth) }
                         }

@@ -8,6 +8,7 @@ enum DuetLocale {
     static func identifier(_ lang: String) -> String {
         switch L10n.resolveLocale(lang) {
         case "ja": return "ja-JP"
+        case "ko": return "ko-KR"
         case "es": return "es-ES"
         case "fr": return "fr-FR"
         case "de": return "de-DE"
@@ -124,7 +125,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     private func permissionDenied(_ lang: String) {
-        errorMessage = L10n.t6(
+        errorMessage = L10n.t6(ko: "마이크와 음성 인식 권한이 필요합니다. 글로도 입력할 수 있어요.",
             ja: "マイクと音声認識の許可が必要です。文字でも入力できます。",
             en: "Allow microphone and speech recognition access, or type your message.",
             es: "Permite el acceso al micrófono y al reconocimiento de voz o escribe tu mensaje.",
@@ -135,7 +136,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     private func startCapture(id: UUID, lang: String) {
-        let unavailable = L10n.t6(
+        let unavailable = L10n.t6(ko: "기기 내 음성 인식을 사용할 수 없습니다. 글로 입력해 주세요.",
             ja: "端末内の音声認識が使えません。文字で入力してください。",
             en: "On-device dictation is unavailable. Please type your message.",
             es: "El dictado no está disponible en este dispositivo. Escribe tu mensaje.",
@@ -299,7 +300,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
                 self?.endPlayback(line, success: false)
             }
         } catch {
-            errorMessage = L10n.t6(
+            errorMessage = L10n.t6(ko: "읽어 주기를 시작할 수 없습니다.",
                 ja: "読み上げを開始できません。", en: "Could not start playback.",
                 es: "No se pudo iniciar la reproducción.", fr: "La lecture n’a pas pu démarrer.",
                 de: "Die Wiedergabe konnte nicht gestartet werden.", ptBR: "Não foi possível iniciar a reprodução.")
@@ -333,7 +334,7 @@ final class DuetAudio: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         let completed = speechStarted && success
         stopAll()
         if !completed {
-            errorMessage = L10n.t6(
+            errorMessage = L10n.t6(ko: "읽어 주기가 끝나지 않았습니다. 다시 시도해 주세요.",
                 ja: "読み上げが完了しませんでした。もう一度お試しください。",
                 en: "Playback did not finish. Try again.",
                 es: "La reproducción no terminó. Vuelve a intentarlo.",

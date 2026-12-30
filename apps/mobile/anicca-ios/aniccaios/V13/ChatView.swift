@@ -372,13 +372,14 @@ struct ChatView: View {
     private var greeting: String {
         let name = state.name.trimmingCharacters(in: .whitespacesAndNewlines)
         let hello = L10n.t6(
+            ko: name.isEmpty ? "안녕하세요." : "안녕하세요, \(name)님.",
             ja: name.isEmpty ? "こんにちは。" : "こんにちは、\(name)。",
             en: name.isEmpty ? "Hi!" : "Hi, \(name)!",
             es: name.isEmpty ? "¡Hola!" : "¡Hola, \(name)!",
             fr: name.isEmpty ? "Bonjour !" : "Bonjour, \(name) !",
             de: name.isEmpty ? "Hallo!" : "Hallo, \(name)!",
             ptBR: name.isEmpty ? "Oi!" : "Oi, \(name)!")
-        return hello + "\n" + L10n.t6(
+        return hello + "\n" + L10n.t6(ko: "테라와다 불교의 가르침을 바탕으로 이야기하는 AI 노스님 아니짜입니다.",
             ja: "テーラワーダ仏教の教えをもとに話す、AI長老のアニッチャです。",
             en: "I’m Anicca, an AI elder guided by Theravada Buddhism.",
             es: "Soy Anicca, un anciano de IA inspirado en el budismo theravada.",
@@ -532,7 +533,7 @@ struct ChatView: View {
                                 if m.id == crisisMessageID { CrisisSupportCard().padding(.vertical, AstryxTokens.space.s1_5) }
                                 if m.id == medicineMessageID, m.id != crisisMessageID { MedicineSupportCard().padding(.vertical, AstryxTokens.space.s1_5) }
                                 if quietTurns.contains(m.id) {
-                                    Text(L10n.t6(ja: "既読・いまは見守ります", en: "Read · giving you space",
+                                    Text(L10n.t6(ko: "읽음 · 지금은 지켜보는 중", ja: "既読・いまは見守ります", en: "Read · giving you space",
                                         es: "Leído · Te doy tu espacio", fr: "Lu · Je te laisse un peu de temps",
                                         de: "Gelesen · Ich lasse dir Zeit", ptBR: "Lido · Vou te dar um tempo"))
                                         .font(.footnote).foregroundStyle(Theme.grey)
@@ -742,7 +743,7 @@ struct ChatView: View {
 
     private func jumpToLatestButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(L10n.t6(
+            Label(L10n.t6(ko: "최신으로",
                 ja: "最新へ", en: "Latest",
                 es: "Último", fr: "Récent",
                 de: "Neueste", ptBR: "Mais recente"), systemImage: "arrow.down")
@@ -757,7 +758,7 @@ struct ChatView: View {
         .foregroundStyle(Color.primary)
         .padding(.trailing, 16)
         .padding(.bottom, 10)
-        .accessibilityLabel(L10n.t6(
+        .accessibilityLabel(L10n.t6(ko: "최신 메시지로 이동",
             ja: "最新のメッセージへ移動", en: "Jump to latest message",
             es: "Ir al último mensaje", fr: "Aller au dernier message",
             de: "Zur neuesten Nachricht springen", ptBR: "Ir para a última mensagem"))
@@ -792,7 +793,7 @@ struct ChatView: View {
                     .overlay(Circle().stroke(.primary.opacity(0.14), lineWidth: 0.7))
                     .contentShape(Rectangle())
                 }
-                .accessibilityLabel(L10n.t6(ja: "メニュー", en: "Menu",
+                .accessibilityLabel(L10n.t6(ko: "메뉴", ja: "メニュー", en: "Menu",
                     es: "Menú", fr: "Menu",
                     de: "Menü", ptBR: "Menu"))
                 .accessibilityIdentifier("v13-menu-button")
@@ -805,7 +806,7 @@ struct ChatView: View {
                     } label: {
                         Image(systemName: "phone").frame(width: 46, height: 44)
                     }
-                    .accessibilityLabel(L10n.t6(ja: "声で話す", en: "Talk to Anicca",
+                    .accessibilityLabel(L10n.t6(ko: "음성으로 말하기", ja: "声で話す", en: "Talk to Anicca",
                         es: "Hablar con Anicca", fr: "Parler à Anicca",
                         de: "Mit Anicca sprechen", ptBR: "Falar com a Anicca"))
                     .accessibilityIdentifier("v13-voice-call")
@@ -817,7 +818,7 @@ struct ChatView: View {
                     } label: {
                         Image(systemName: "gift").frame(width: 46, height: 44)
                     }
-                    .accessibilityLabel(L10n.t6(ja: "友達に紹介", en: "Invite a friend",
+                    .accessibilityLabel(L10n.t6(ko: "친구에게 소개", ja: "友達に紹介", en: "Invite a friend",
                         es: "Invitar a un amigo", fr: "Inviter un ami",
                         de: "Freunde einladen", ptBR: "Convidar alguém"))
                     .accessibilityIdentifier("v13-gift")
@@ -840,7 +841,7 @@ struct ChatView: View {
                     .overlay(Circle().stroke(.primary.opacity(0.14), lineWidth: 0.7))
                     .zIndex(1)
                 if !focused {
-                    Text(L10n.t("アニッチャ", "Anicca"))
+                    Text(L10n.t("アニッチャ", "Anicca", ko: "아니짜"))
                         .font(.system(size: 14, weight: .semibold))
                         .padding(.horizontal, 12).frame(height: 34)
                         .background(.regularMaterial, in: Capsule())
@@ -848,7 +849,7 @@ struct ChatView: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(L10n.t("アニッチャ", "Anicca"))
+            .accessibilityLabel(L10n.t("アニッチャ", "Anicca", ko: "아니짜"))
             .accessibilityIdentifier("v13-muse-header")
             .onTapGesture { dismissKeyboard() }
         }
@@ -864,17 +865,17 @@ struct ChatView: View {
 
     private var quickReplies: [String] {
         [
-            L10n.t("いまから行ってくる", "Doing it now"),
-            L10n.t("あとでやる", "Later"),
-            L10n.t("ちょっとつらい", "Feeling low"),
-            L10n.t6(
+            L10n.t("いまから行ってくる", "Doing it now", ko: "지금 다녀올게"),
+            L10n.t("あとでやる", "Later", ko: "나중에 할게"),
+            L10n.t("ちょっとつらい", "Feeling low", ko: "조금 힘들어"),
+            L10n.t6(ko: "같이 한 호흡만 명상해 보고 싶어",
                 ja: "一緒にひと呼吸だけ瞑想してみたい",
                 en: "Can we meditate for one breath?",
                 es: "¿Me guías en una meditación breve con la respiración?",
                 fr: "On médite le temps d’une respiration ?",
                 de: "Meditieren wir einen Atemzug lang zusammen?",
                 ptBR: "Vamos meditar um pouco focando na respiração?"),
-            L10n.t6(
+            L10n.t6(ko: "후회는 어떻게 내려놓으면 좋을까?",
                 ja: "後悔をどう手放せばいい？",
                 en: "How can I let go of regret?",
                 es: "¿Cómo puedo soltar la culpa?",
@@ -912,12 +913,12 @@ struct ChatView: View {
                             .font(.system(size: 18))
                             .frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel(L10n.t6(ja: "キーボードを閉じる", en: "Hide keyboard",
+                    .accessibilityLabel(L10n.t6(ko: "키보드 닫기", ja: "キーボードを閉じる", en: "Hide keyboard",
                         es: "Ocultar teclado", fr: "Masquer le clavier",
                         de: "Tastatur ausblenden", ptBR: "Ocultar teclado"))
                     .accessibilityIdentifier("v13-chat-dismiss-keyboard")
                 }
-                TextField(L10n.t6(ja: "メッセージ", en: "Message",
+                TextField(L10n.t6(ko: "메시지", ja: "メッセージ", en: "Message",
                     es: "Mensaje", fr: "Message",
                     de: "Nachricht", ptBR: "Mensagem"), text: composerText, axis: .vertical)
                     .lineLimit(1...4).focused($focused)
@@ -932,7 +933,7 @@ struct ChatView: View {
                         Image(systemName: "arrow.up.circle.fill").font(.system(size: 29))
                             .frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel(L10n.t6(ja: "送信", en: "Send",
+                    .accessibilityLabel(L10n.t6(ko: "보내기", ja: "送信", en: "Send",
                         es: "Enviar", fr: "Envoyer",
                         de: "Senden", ptBR: "Enviar"))
                     .accessibilityIdentifier("v13-chat-send")
@@ -953,7 +954,7 @@ struct ChatView: View {
 
     private var quotaNotice: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(L10n.t6(ja: "今日の無料メッセージ上限に達しました。下書きはこのままです。",
+            Text(L10n.t6(ko: "오늘의 무료 메시지 한도에 도달했어요. 초안은 그대로 남아 있습니다.", ja: "今日の無料メッセージ上限に達しました。下書きはこのままです。",
                 en: "You’ve reached today’s free message limit. Your draft is still here.",
                 es: "Has alcanzado el límite gratuito de hoy. Tu borrador sigue aquí.",
                 fr: "Tu as atteint la limite gratuite du jour. Ton brouillon reste ici.",
@@ -968,7 +969,7 @@ struct ChatView: View {
                 }
                 showGate = true
             } label: {
-                Text(L10n.t6(ja: "プランを見る", en: "View plans", es: "Ver planes",
+                Text(L10n.t6(ko: "플랜 보기", ja: "プランを見る", en: "View plans", es: "Ver planes",
                     fr: "Voir les offres", de: "Tarife ansehen", ptBR: "Ver planos"))
                     .font(.footnote.weight(.semibold))
                     .frame(minHeight: 44)
@@ -987,10 +988,10 @@ struct ChatView: View {
     private var addMenu: some View {
         Menu {
             Button { focused = false; showInterview = true } label: {
-                Label(L10n.t("面談", "Interview"), systemImage: "newspaper")
+                Label(L10n.t("面談", "Interview", ko: "면담"), systemImage: "newspaper")
             }
             .accessibilityIdentifier("v13-iv-open")
-            Section(L10n.t6(ja: "定型返信", en: "Quick replies",
+            Section(L10n.t6(ko: "빠른 답장", ja: "定型返信", en: "Quick replies",
                 es: "Respuestas rápidas", fr: "Réponses rapides",
                 de: "Schnellantworten", ptBR: "Respostas rápidas")) {
                 ForEach(quickReplies, id: \.self) { q in
@@ -1004,13 +1005,13 @@ struct ChatView: View {
                 }
             }
             if let n = twinMemoryCount {
-                Text(L10n.t("ツインの記憶: \(n)件", "Twin memories: \(n)"))
+                Text(L10n.t("ツインの記憶: \(n)件", "Twin memories: \(n)", ko: "트윈의 기억: \(n)개"))
             }
         } label: {
             Image(systemName: "plus").font(.system(size: 20))
                 .frame(width: 44, height: 44)
         }
-        .accessibilityLabel(L10n.t6(ja: "会話のメニュー", en: "Chat options",
+        .accessibilityLabel(L10n.t6(ko: "대화 메뉴", ja: "会話のメニュー", en: "Chat options",
             es: "Opciones de chat", fr: "Options de discussion",
             de: "Chatoptionen", ptBR: "Opções da conversa"))
         .accessibilityIdentifier("v13-chat-add")
@@ -1198,12 +1199,12 @@ struct ChatView: View {
 
     private func retryCard(_ turn: ChatTurn) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.t6(ja: "いまは返事を受け取れませんでした。", en: "Couldn't get a reply just now.",
+            Text(L10n.t6(ko: "지금은 답장을 받지 못했어요.", ja: "いまは返事を受け取れませんでした。", en: "Couldn't get a reply just now.",
                 es: "No se pudo obtener una respuesta.", fr: "Pas de réponse pour le moment.",
                 de: "Gerade kam keine Antwort an.", ptBR: "Não foi possível obter uma resposta."))
                 .font(.footnote).foregroundStyle(Theme.grey)
             Button { deliver(turn) } label: {
-                Label(L10n.t6(ja: "もう一度送る", en: "Retry",
+                Label(L10n.t6(ko: "다시 보내기", ja: "もう一度送る", en: "Retry",
                     es: "Reintentar", fr: "Réessayer",
                     de: "Erneut senden", ptBR: "Reenviar"), systemImage: "arrow.clockwise")
                     .font(.footnote.bold()).foregroundStyle(Theme.blue)
@@ -1261,7 +1262,7 @@ struct ChatView: View {
             Text(checkInReply).font(.footnote).foregroundStyle(Theme.ink)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text(L10n.t("いまの気分は？（任意・送信しません）", "How do you feel? Optional, stays here."))
+                Text(L10n.t("いまの気分は？（任意・送信しません）", "How do you feel? Optional, stays here.", ko: "지금 기분은? (선택 · 전송하지 않아요)"))
                     .font(.footnote).foregroundStyle(Theme.grey)
                 ViewThatFits(in: .horizontal) {
                     HStack { checkInOptions }
@@ -1274,21 +1275,21 @@ struct ChatView: View {
     }
 
     @ViewBuilder private var checkInOptions: some View {
-        Button(L10n.t("少し楽", "Lighter")) {
-            checkInReply = L10n.t("ここでひと息つこう。", "Let's take a breather.")
+        Button(L10n.t("少し楽", "Lighter", ko: "조금 가벼워짐")) {
+            checkInReply = L10n.t("ここでひと息つこう。", "Let's take a breather.", ko: "여기서 잠시 쉬어 가요.")
         }
-        Button(L10n.t("同じ", "Same")) {
-            checkInReply = L10n.t("無理に笑わなくて大丈夫。", "No need to force a laugh.")
+        Button(L10n.t("同じ", "Same", ko: "같아요")) {
+            checkInReply = L10n.t("無理に笑わなくて大丈夫。", "No need to force a laugh.", ko: "억지로 웃지 않아도 괜찮아요.")
         }
-        Button(L10n.t("つらくなった", "Worse")) {
-            checkInReply = L10n.t("ここで笑いはおしまい。話したいことがあれば聞くよ。", "Let's stop the jokes. I'm here to listen.")
+        Button(L10n.t("つらくなった", "Worse", ko: "힘들어졌어요")) {
+            checkInReply = L10n.t("ここで笑いはおしまい。話したいことがあれば聞くよ。", "Let's stop the jokes. I'm here to listen.", ko: "웃음은 여기까지. 하고 싶은 이야기가 있으면 들을게.")
         }
     }
 
     // MARK: pieces
     private var typing: some View {
         HStack(spacing: 6) {
-            Text(L10n.t6(ja: "アニッチャが考え中", en: "Anicca is thinking",
+            Text(L10n.t6(ko: "아니짜가 생각 중", ja: "アニッチャが考え中", en: "Anicca is thinking",
                 es: "Anicca está pensando", fr: "Anicca réfléchit",
                 de: "Anicca denkt nach", ptBR: "A Anicca está pensando"))
             Text("…")
@@ -1299,7 +1300,7 @@ struct ChatView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(L10n.t6(ja: "返信を停止", en: "Stop replies",
+            .accessibilityLabel(L10n.t6(ko: "답장 멈추기", ja: "返信を停止", en: "Stop replies",
                 es: "Detener respuestas", fr: "Arrêter les réponses",
                 de: "Antworten stoppen", ptBR: "Parar respostas"))
             .accessibilityIdentifier("v13-chat-stop")
@@ -1360,7 +1361,7 @@ struct ReplyBenefitView: View {
 
     var body: some View {
         Button { presented = true } label: {
-            Text(L10n.t6(
+            Text(L10n.t6(ko: "답장 평가하기 (선택)",
                 ja: "返信の感想を伝える（任意）", en: "Rate this reply (optional)",
                 es: "Valorar la respuesta (opcional)", fr: "Évaluer la réponse (facultatif)",
                 de: "Antwort bewerten (freiwillig)", ptBR: "Avaliar a resposta (opcional)"))
@@ -1379,7 +1380,7 @@ struct ReplyBenefitView: View {
         }) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(L10n.t6(
+                    Text(L10n.t6(ko: "이 답장을 읽고 기분이 어떻게 달라졌나요?",
                         ja: "この返信を読んで、気持ちはどう変わりましたか？",
                         en: "How did you feel after reading this reply?",
                         es: "¿Cómo te sentiste al leer esta respuesta?",
@@ -1388,19 +1389,19 @@ struct ReplyBenefitView: View {
                         ptBR: "Como você se sentiu ao ler esta resposta?"))
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
-                    option(.lighter, "lighter", L10n.t6(
+                    option(.lighter, "lighter", L10n.t6(ko: "조금 가벼워졌어요",
                         ja: "少し楽になった", en: "A little lighter", es: "Un poco mejor",
                         fr: "Un peu mieux", de: "Etwas besser", ptBR: "Um pouco melhor"))
-                    option(.same, "same", L10n.t6(
+                    option(.same, "same", L10n.t6(ko: "그대로",
                         ja: "変わらない", en: "The same", es: "Igual",
                         fr: "Pareil", de: "Unverändert", ptBR: "Igual"))
-                    option(.worse, "worse", L10n.t6(
+                    option(.worse, "worse", L10n.t6(ko: "힘들어졌어요",
                         ja: "つらくなった", en: "Worse", es: "Peor",
                         fr: "Moins bien", de: "Schlechter", ptBR: "Pior"))
                     disclosure
                     sendButton
                     Button { presented = false } label: {
-                        Text(L10n.t6(
+                        Text(L10n.t6(ko: "보내지 않고 닫기",
                             ja: "送らずに閉じる", en: "Close without sending",
                             es: "Cerrar sin enviar", fr: "Fermer sans envoyer",
                             de: "Ohne Senden schließen", ptBR: "Fechar sem enviar"))
@@ -1437,7 +1438,7 @@ struct ReplyBenefitView: View {
     }
 
     private var disclosure: some View {
-        Text(L10n.t6(
+        Text(L10n.t6(ko: "답변은 선택입니다. 보내면 연구를 위해 이번 평가, 답변 시각, 가명 처리한 답장 ID를 Anicca에 보냅니다. 대화 본문은 함께 보내지 않습니다.",
             ja: "回答は任意です。送信すると、研究のために今回の評価、回答時刻、仮名化した返信IDを Anicca に送ります。会話の本文は一緒に送りません。",
             en: "This is optional. Sending shares your rating, the time you answered and a pseudonymous reply ID with Anicca for research. No chat text is included.",
             es: "Es opcional. Si envías tu valoración, Anicca recibirá la valoración, la hora y el ID seudónimo de la respuesta para investigación. No se incluye el texto del chat.",
@@ -1454,7 +1455,7 @@ struct ReplyBenefitView: View {
             presented = false
             submit(selection)
         } label: {
-            Text(L10n.t6(
+            Text(L10n.t6(ko: "이 평가를 연구용으로 보내기",
                 ja: "この評価を研究用に送る", en: "Send this rating for research",
                 es: "Enviar valoración para investigación", fr: "Envoyer cet avis pour la recherche",
                 de: "Bewertung für die Forschung senden", ptBR: "Enviar avaliação para pesquisa"))
@@ -1479,7 +1480,7 @@ struct ChatVoiceSheet: View {
             .analyticsScreen(.v13Voice, flowID: "v13-chat-sheet")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(L10n.t6(ja: "閉じる", en: "Close",
+                        Button(L10n.t6(ko: "닫기", ja: "閉じる", en: "Close",
                             es: "Cerrar", fr: "Fermer",
                             de: "Schließen", ptBR: "Fechar")) { showVoice = false }
                     }

@@ -59,6 +59,8 @@ The English home at `/` and `/en` and the Japanese home at `/ja` introduce the A
 
 Keep detailed results on /managerbench and /managerbench/ja. Preserve old chart links and both languages. The comparison page ranks models within each task and keeps missing Manager results unranked. For article changes, run `python3 apps/landing/marketing/scripts/render-bench.py --articles-only` to update the two comparison pages and their manifest entries. The benchmark renderer does not own the current app homepages. Run the marketing tests before updating the publisher revision.
 
+Keep the CPU and GPU ClingingBench v2 figure IDs stable. In both languages, the captions and JSON sources must link to the matching published aggregate and settings at a fixed revision. Explain how to check the CPU totals and sum the six GPU categories. Distinguish these checks from rescoring individual outputs and replaying the separate 260 historical rows.
+
 The task overview follows search and category filters. Download the complete snapshot from the comparison page or read the embedded managerbench-data JSON. The export preserves task IDs, metric direction, units, samples, sources, notes, configuration names and original ranks. A rank is meaningful only within its task. Source licenses govern reuse. See benchmarks/managerbench/README.md for a local evaluation.
 
 In the English and Japanese ManagerBench `#compare` sections, link to the online quote form at `/inquiry?offer=comparison` with the paid comparison preselected, alongside the existing email option. Verify both generated pages with `tests/benchmark-export.test.mjs`. The form and its submission handler belong to [the landing site](https://github.com/Daisuke134/anicca-products/pull/1277).

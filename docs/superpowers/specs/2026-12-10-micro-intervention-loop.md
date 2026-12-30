@@ -123,7 +123,7 @@ We explicitly decouple **Delivery**, **Proximal Engagement**, **Participant Bene
 2. **When `treatment_assigned == False` (`no-send` control arm):**
    - Delivery is **not required** (by definition nothing was sent).
    - If `now < decision_point_at + outcome_window_sec`: `outcome_status = "window_open"`, `proximal_outcome = None`.
-   - Once window closes: observe whether organic app interaction or scheduled benefit check occurred in window; emit `outcome_status = "control_observed"` with observed `proximal_engagement` and `participant_benefit` (or `None` if unmeasured).
+   - Once the window closes, set `control_observed` for a recorded interaction or `control_unobserved` otherwise. A separate, explicit participant rating (including zero) can be scored against a reviewed pre-action benefit forecast in either case, subject to consent for this use. Never substitute it for missing engagement or exposure. Conflicting latest ratings at the same instant set `benefit_conflict` and leave both benefit endpoints unknown. A newer unambiguous response resolves the conflict. No new forecasting policy or consent version is approved here.
 3. **Consent Revocation & Export Hard Gate:**
    - Any row with `consent.research_data != True` or revoked consent timestamp MUST be skipped by `export_cases()` and logged only as an aggregate exclusion count (`excluded_no_consent`).
    - Any row with `is_synthetic == True` MUST be emitted only when `--include-synthetic` is explicitly passed, and NEVER counted toward real ManagerBench cases.
@@ -141,7 +141,7 @@ Before any PR implementing this spec can leave Draft / merge, ALL gates below mu
 | **G1 — Propensity Math** | Unit test: `q = {"a": 0.4, "b": 0.3, "c": 0.3}`, `P(send) = 0.7` | Sent arm logs `assigned_probability == 0.7` (NOT `0.4`/`0.3`); `no-send` arm logs `assigned_probability == 0.3`; invalid sum or out-of-range raises `ValueError` |
 | **G2 — Chapter20 Intake** | Replay the 3-draw synthetic fixture (`#9513`) through `ingest()` → `export_cases()` | **3/3 synthetic rows accepted** with complete provenance (`case_id`, `available`, `personal_history`, `treatment_assigned`, `assigned_probability`, `proximal_outcome`), while real-case count remains **0** |
 | **G3 — Negative Controls** | Negative control test suite (`#9513`) | Rejects/handles: (a) missing required fields, (b) conflicting replay, (c) late/out-of-window events, (d) duplicate events, (e) `no-send` control preservation, (f) `research_data=False` / revoked consent excluded 100%, (g) PII field injection rejected |
-| **G4 — Proxy vs. Benefit** | Schema & label assertion test | `app_opened` NEVER populates `participant_benefit`; `no-send` control rows receive `control_observed` after window close instead of `delivery_unconfirmed` |
+| **G4 — Proxy vs. Benefit** | Schema & label assertion test | `app_opened` NEVER populates `participant_benefit`; `no-send` control rows report engagement independently of ratings after window close |
 | **G5 — Regression Safety** | Full existing test suite in `models/manager/product/tests/` | 100% existing tests PASS (zero regressions on legacy rows) |
 
 ---
@@ -151,7 +151,7 @@ Before any PR implementing this spec can leave Draft / merge, ALL gates below mu
 1. **`models/manager/product/decision_records.py`:**
    - Extend `ingest()` with v2 contract validation (`case_id`, `surface`, `available`, `consent`, `personal_history`, `treatment_assigned`, binary `assigned_probability`, `candidate_ids`, `candidate_probabilities`, `policy_mode`, `sim_predictions`, `is_synthetic`) while maintaining backward compatibility for legacy v1 records.
 2. **`models/manager/product/export_cases.py`:**
-   - Add `no-send` control-arm outcome evaluation (`control_observed`), separate `proximal_engagement` vs. `participant_benefit`, enforce `consent.research_data == True` and `--include-synthetic` boundary, and add PII allowlist verification.
+   - Add `no-send` control-arm outcome evaluation (`control_observed` or `control_unobserved`), separate `proximal_engagement` vs. `participant_benefit`, enforce `consent.research_data == True` and `--include-synthetic` boundary, and add PII allowlist verification.
 3. **`models/manager/product/tests/test_micro_intervention_loop.py`:**
    - Write TDD test suite covering Gates G1–G5 first (verify failure before implementation, then verify 100% pass after).
 4. **`.superpowers/sdd/2026-12-10-micro-intervention-loop/verification-report.md`:**
