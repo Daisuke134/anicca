@@ -439,10 +439,10 @@ struct ElderTalk: View {
                 ElderVoice.shared.playPlanAudio(url: cached)
                 return
             }
-            guard let owner = ChatClient.currentOwner() else { return }
+            guard let owner = ChatClient.currentOwner(), let base = ManagerConfig.baseURL else { return }
             for _ in 0..<6 {
                 if Task.isCancelled || !ElderVoice.isEnabled { return }
-                let answer = await ChatClient.shared.elderPlanVoice(planID: planID, for: owner)
+                let answer = await ChatClient(baseURL: base).elderPlanVoice(planID: planID, for: owner)
                 if Task.isCancelled || !ElderVoice.isEnabled { return }
                 switch answer {
                 case .ready(let data):

@@ -371,7 +371,7 @@ struct ChatClient {
     /// 別の声へのフォールバックは一切しない。生成中なら .pending、未提供なら .unavailable。
     @MainActor func elderPlanVoice(planID: String, for owner: Owner) async -> PlanVoiceAnswer {
         guard !planID.isEmpty else { return .unavailable }
-        var req = URLRequest(url: baseURL.appendingPathComponent("manager/elder-plan/(planID)/voice"))
+        var req = URLRequest(url: baseURL.appendingPathComponent("manager/elder-plan/\(planID)/voice"))
         req.httpMethod = "GET"
         req.timeoutInterval = 30
         for attempt in 0..<2 {

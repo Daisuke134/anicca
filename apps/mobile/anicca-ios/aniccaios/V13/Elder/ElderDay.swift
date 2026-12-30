@@ -149,19 +149,19 @@ struct ElderSermonCatalogView: View {
     let onPick: (String) -> Void
     let onDone: () -> Void
 
-    private var title: String {
+    static var title: String {
         L10n.t6(ko: "노스님의 설법", ja: "長老の説法", en: "Elder’s sermons", es: "Enseñanzas del anciano",
                 fr: "Paroles de l’ancien", de: "Worte des Ältesten", ptBR: "Palavras do ancião")
     }
 
     var body: some View {
-        ElderPanel(title: title, text: "") {
+        ElderPanel(title: Self.title, text: "") {
             ForEach(names, id: \.self) { name in
                 let ref = ElderScript.lines["sermon.\(name).1"]?.ref ?? ""
                 let done = heard.contains(name)
                 Button { onPick(name) } label: {
                     HStack(spacing: AstryxTokens.space.s2) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                             Text(ElderScript.text("sermon.\(name).1")).multilineTextAlignment(.leading)
                             if !ref.isEmpty {
                                 Text(ref).font(ElderFont.small).foregroundStyle(ElderInk.soft)
