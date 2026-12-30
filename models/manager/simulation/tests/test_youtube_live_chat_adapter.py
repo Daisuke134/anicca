@@ -88,6 +88,21 @@ class PollerTest(unittest.TestCase):
         self.assertEqual(sleeps, [2.0, 2.0])
         self.assertEqual(sorted(poller.seen_ids), ["m1", "m2", "m3"])
 
+    def test_tombstone_blocks_same_page_delivery_and_later_replay(self):
+        deleted = _msg("gone", "question", 1)
+        tombstone = {"id": "gone", "snippet": {"type": "tombstone"}}
+        pages = {
+            None: {"items": [deleted, tombstone], "nextPageToken": "next"},
+            "next": {"items": [deleted, _msg("kept", "hello", 2)]},
+        }
+        page = parse_list_response(pages[None], stream_start_epoch=START)
+        self.assertEqual(page.deleted_ids, ("gone",))
+        self.assertEqual(page.messages, ())
+        received = []
+        poller = LiveChatPoller(pages.get, START, received.append, lambda _: None)
+        self.assertEqual(poller.run(max_polls=2), 1)
+        self.assertEqual([m.message_id for m in received], ["kept"])
+
     def test_poller_respects_max_polls(self):
         page = {"nextPageToken": "x", "pollingIntervalMillis": 1000, "items": []}
         poller = LiveChatPoller(lambda t: page, stream_start_epoch=START, sink=lambda m: None, sleep=lambda s: None)
