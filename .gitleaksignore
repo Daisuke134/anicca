@@ -1353,3 +1353,6 @@ a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/aniccaios/V13/El
 a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/aniccaios/V13/Elder/SanghaGift.swift:generic-api-key:14
 a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/scripts/tests/test_weekly_card_sangha_gift.py:generic-api-key:61
 a54f5c732a750edd009a859a339a793bfccab5dd:apps/mobile/anicca-ios/scripts/tests/test_weekly_card_sangha_gift.py:generic-api-key:62
+
+# One historic UserDefaults name for the local Boolean marking a completed introduction.
+8648a8e25e2ca37af33ffc2bfc299f5209545b0b:apps/mobile/anicca-ios/aniccaios/V13/Elder/SanghaGift.swift:generic-api-key:15
