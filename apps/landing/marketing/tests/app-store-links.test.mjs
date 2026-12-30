@@ -48,7 +48,9 @@ for (const lang of ['en', 'ja']) {
     }
     assert.doesNotMatch(html, /\.shots[^{]*\{[^}]*(?:display:\s*none|visibility:\s*hidden)/i);
     assert.doesNotMatch(html, /github\.com\/Daisuke134\/(?:anicca|anicca-ops)\/releases\//i);
+    const externalBadges = new Set(['https://launchnest.io/badge/anicca.svg?variant=featured']);
     for (const [, src] of html.matchAll(/<(?:img|video|source)\b[^>]*\bsrc="([^"]+)"/g)) {
+      if (externalBadges.has(src)) continue;
       assert.match(src, /^\/home\//);
     }
   });
