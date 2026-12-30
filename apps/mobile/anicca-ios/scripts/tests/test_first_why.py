@@ -18,7 +18,26 @@ class FirstWhy(unittest.TestCase):
         self.assertNotIn("firstWorkCompleted", VIEW + drop)
         worry = minute.split("case .worry:", 1)[1].split("case .level:", 1)[0]
         select = worry.split("{ key in", 1)[1].rsplit("}", 1)[0]
+        storage = (APP / "V13/Elder/ElderRecord.swift").read_text().split("extension ElderMemory {", 1)[1]
+        key = (APP / "V13/MainTabsView.swift").read_text().split("static func storageKey(for owner:", 1)[1].split("\n    }", 1)[0]
         run = subprocess.run(["swift", "-"], text=True, capture_output=True, input="""
+import Foundation
+let suite = "test.firstWhy." + UUID().uuidString
+let store = UserDefaults(suiteName: suite)!
+defer { store.removePersistentDomain(forName: suite) }
+enum ChatClient {
+    enum Owner { case guest(String), member(String) }
+    static var person: Owner? = .guest("one")
+    static func currentOwner() -> Owner? { person }
+}
+enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
+enum PracticeLog {
+    static func storageKey(for owner:""" + key + """
+    }
+}
+struct ElderMemory: Codable {}
+extension ElderMemory {
+""" + storage.replace("UserDefaults = .standard", "UserDefaults = UserDefaults(suiteName: suite)!") + """
 enum V13Analytics {
     static var count = 0
     static func firstWorkCompleted() { count += 1 }
@@ -43,6 +62,21 @@ for fresh in [false, true] {
     minute.pick("work")
     precondition(minute.moment != .worry && V13Analytics.count == (fresh ? 1 : 0))
 }
+func restart(_ user: ChatClient.Owner?, expected: Int) {
+    ChatClient.person = user
+    let next = Minute()
+    next.asksHeard = true
+    next.pick("work")
+    precondition(next.moment != .worry && V13Analytics.count == expected, "restart, owner or erase")
+}
+restart(.guest("one"), expected: 1)
+restart(nil, expected: 1)
+restart(.member("one"), expected: 2)
+restart(.guest("one"), expected: 2)
+ElderMemory.erase(for: .guest("one"))
+restart(.guest("one"), expected: 3)
+restart(.member("one"), expected: 3)
+precondition(store.persistentDomain(forName: suite)?.values.allSatisfy { $0 is Bool } == true)
 """)
         self.assertEqual(run.returncode, 0, run.stderr)
 

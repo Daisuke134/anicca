@@ -373,8 +373,19 @@ extension ElderMemory {
         PracticeLog.storageKey(for: owner).map { $0 + ".reachedSeven" }
     }
 
+    private static func firstWorkKey(for owner: ChatClient.Owner?) -> String? {
+        PracticeLog.storageKey(for: owner).map { $0 + ".firstWorkCounted" }
+    }
+
+    static func markFirstWork(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> Bool {
+        guard let key = firstWorkKey(for: owner), !defaults.bool(forKey: key) else { return false }
+        defaults.set(true, forKey: key)
+        return defaults.bool(forKey: key)
+    }
+
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
         if let key = key(owner) { defaults.removeObject(forKey: key) }
         if let key = sevenKey(for: owner) { defaults.removeObject(forKey: key) }
+        if let key = firstWorkKey(for: owner) { defaults.removeObject(forKey: key) }
     }
 }
