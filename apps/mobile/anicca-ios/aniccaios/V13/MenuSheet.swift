@@ -179,6 +179,12 @@ struct V13MenuSheet: View {
             }
             if let onLearned {
                 destination(ElderScript.ui("learned"), "learned", action: onLearned)
+                NavigationLink {
+                    OnePracticeScreen()
+                } label: {
+                    ElderMenuRow(title: OnePracticeWords.title)
+                }
+                .accessibilityIdentifier("v13-menu-one-practice")
             }
             Button { page = .widget } label: {
                 ElderMenuRow(title: L10n.t6(ko: "노스님을 홈 화면에 두기", ja: "長老をホーム画面に置く", en: "Keep the elder on Home", es: "Poner al anciano en Inicio",
@@ -431,7 +437,8 @@ struct V13MenuSheet: View {
     var body: some View {
         ZStack {
             switch page {
-            case .menu: menu
+            case .menu:
+                NavigationStack { menu.toolbar(.hidden, for: .navigationBar) }
             case .channels: channels
             case .about: about
             case .plan: plan
