@@ -364,8 +364,10 @@ struct ElderPanel<Content: View, Footer: View>: View {
 struct ElderTalk: View {
     var scene: ElderScene = .now
     let ids: [String]
-    /// AIの長老が書いた文。`ids` の同じ番目の代わりに出す。声はまだない。
+    /// AIの長老が書いた文。`ids` の同じ番目の代わりに出す。声は同一の長老の声（Qwen3-TTS /say）を取得して鳴らす。
     var said: [String] = []
+    /// サーバー生成された長老の声（m4a）を取得する計画ID。
+    var planID: String? = nil
     var source = ""
     var glasses: [Int] = []
     let button: String
@@ -429,6 +431,30 @@ struct ElderTalk: View {
             } else if phase == .active, carried {
                 ElderVoice.shared.letGo()
                 carried = false
+            }
+        }
+        .task(id: planID) {
+            guard let planID, !planID.isEmpty, ElderVoice.isEnabled else { return }
+            if let cached = ElderVoice.cachedPlanVoiceURL(planID: planID) {
+                ElderVoice.shared.playPlanAudio(url: cached)
+                return
+            }
+            guard let owner = ChatClient.currentOwner() else { return }
+            for _ in 0..<6 {
+                if Task.isCancelled || !ElderVoice.isEnabled { return }
+                let answer = await ChatClient.shared.elderPlanVoice(planID: planID, for: owner)
+                if Task.isCancelled || !ElderVoice.isEnabled { return }
+                switch answer {
+                case .ready(let data):
+                    if let url = ElderVoice.cachePlanVoice(data, planID: planID), id.hasPrefix("plan.") {
+                        ElderVoice.shared.playPlanAudio(url: url)
+                    }
+                    return
+                case .pending:
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                case .unavailable:
+                    return
+                }
             }
         }
         .task(id: "\(index) \(carried)") {

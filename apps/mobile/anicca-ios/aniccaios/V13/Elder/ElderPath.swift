@@ -851,6 +851,13 @@ struct ElderPlan: Codable, Equatable {
     /// この端末で足す。作った日と、その時の言葉。
     var day: String?
     var lang: String?
+    /// サーバーが発行した計画ID。長老の声（Qwen3-TTS /say）を取得する鍵になる。
+    var planId: String? = nil
+
+    enum CodingKeys: String, CodingKey {
+        case teaching, source, bells, sermon, sit, model, day, lang
+        case planId = "plan_id"
+    }
 
     /// サーバーでも見ているが、画面と通知に出す前に、もう一度たしかめる。
     var isFit: Bool {

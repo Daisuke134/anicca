@@ -882,7 +882,7 @@ private struct SermonView: View {
         let said = made?.sermon ?? []
         let lines = name.map { ElderScript.ids("sermon." + $0) } ?? said.indices.map { "plan.\($0 + 1)" }
         let precept = ElderPath.precept(for: name, teaching: made?.teaching, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
-        ElderTalk(ids: lines + ["precept." + precept], said: said, source: made.map { DailyWord.source(of: $0.source) } ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
+        ElderTalk(ids: lines + ["precept." + precept], said: said, planID: made?.planId, source: made.map { DailyWord.source(of: $0.source) } ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
             heard()
             onDone()
         }, leadButton: sitTitle, onLead: {

@@ -28,13 +28,54 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertEqual(missing, [], f"Missing audio files for scripted lines: {missing[:20]}")
         self.assertEqual(empty, [], f"Zero-byte audio files found: {empty[:20]}")
 
-    def test_dynamic_sermon_lines_have_tts_fallback(self):
-        """Dynamic AI-generated sermon lines (plan.*) without bundled .m4a must fall back to AVSpeechSynthesizer instead of silence."""
+    def test_no_non_elder_tts_in_app_target(self):
+        """No AVSpeechSynthesizer or any non-elder system TTS may be referenced in active app target files; legacy DuetAudio must remain uninstantiated."""
+        forbidden = (
+            "AVSpeechSynthesizer",
+            "AVSpeechUtterance",
+            "AVSpeechSynthesisVoice",
+            "NSSpeechSynthesizer",
+        )
+        hits = []
+        duet_refs = []
+        for swift_file in sorted((ROOT / "aniccaios").rglob("*.swift")):
+            rel = str(swift_file.relative_to(ROOT))
+            text = swift_file.read_text(encoding="utf-8")
+            if rel != "aniccaios/V13/DuetAudio.swift":
+                for token in forbidden:
+                    if token in text:
+                        hits.append(f"{rel}:{token}")
+                if "DuetAudio" in text:
+                    duet_refs.append(rel)
+        self.assertEqual(hits, [], f"Forbidden non-elder TTS found in app target: {hits}")
+        self.assertEqual(duet_refs, [], f"Legacy DuetAudio must not be referenced by active app target files: {duet_refs}")
+
+    def test_dynamic_sermon_uses_elder_voice_pipeline_no_robotic_fallback(self):
+        """Dynamic AI-generated sermon lines (plan.*) fetch and play server-synthesized elder voice (.m4a), never another voice."""
+        repo_root = ROOT.parents[2]
         voice = (ELDER / "ElderVoice.swift").read_text(encoding="utf-8")
-        self.assertIn("AVSpeechSynthesizer", voice)
-        self.assertIn("AVSpeechUtterance(string: text)", voice)
-        self.assertIn("synthesizer.speak(utterance)", voice)
-        self.assertIn("synthesizer.stopSpeaking(at: .immediate)", voice)
+        path_swift = (ELDER / "ElderPath.swift").read_text(encoding="utf-8")
+        chat_swift = (V13 / "ChatClient.swift").read_text(encoding="utf-8")
+        stage_swift = (ELDER / "ElderStage.swift").read_text(encoding="utf-8")
+        room_swift = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
+        elder_plan_py = (repo_root / "models" / "manager" / "product" / "elder_plan.py").read_text(encoding="utf-8")
+        http_api_py = (repo_root / "models" / "manager" / "product" / "http_api.py").read_text(encoding="utf-8")
+        manager_js = (repo_root / "products" / "anicca-products" / "apps" / "api" / "src" / "routes" / "manager.js").read_text(encoding="utf-8")
+
+        self.assertIn("func playPlanAudio(url: URL)", voice)
+        self.assertIn("cachedPlanVoiceURL(planID:", voice)
+        self.assertIn("cachePlanVoice(_ data: Data, planID:", voice)
+        self.assertIn('case planId = "plan_id"', path_swift)
+        self.assertIn("func elderPlanVoice(planID: String", chat_swift)
+        self.assertIn("manager/elder-plan/", chat_swift)
+        self.assertIn("planID: made?.planId", room_swift)
+        self.assertIn("ChatClient.shared.elderPlanVoice(planID: planID", stage_swift)
+        self.assertIn("ElderVoice.shared.playPlanAudio(url:", stage_swift)
+        self.assertIn("def say_voice_client(", elder_plan_py)
+        self.assertIn("CREATE TABLE IF NOT EXISTS plan_voice", elder_plan_py)
+        self.assertIn("def get_voice(self, owner, plan_id):", elder_plan_py)
+        self.assertIn("@api.get('/elder-plan/{plan_id}/voice')", http_api_py)
+        self.assertIn("router.get('/elder-plan/:planId/voice'", manager_js)
 
     def test_home_removes_choose_the_length(self):
         """Home screen must not show the redundant 'Choose the length' button."""

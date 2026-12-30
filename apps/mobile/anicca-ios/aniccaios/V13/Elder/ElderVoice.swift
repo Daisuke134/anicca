@@ -11,7 +11,8 @@ final class ElderVoice: ObservableObject {
     nonisolated static let enabledKey = "v13.elder.voice"
 
     private var player: AVAudioPlayer?
-    private let synthesizer = AVSpeechSynthesizer()
+    /// AI生成説法の連続音声（Qwen3-TTS・同一長老の声）を再生中かどうか。
+    private var playingPlanAudio = false
     private var chime: AVAudioPlayer?
     /// しずくの音。鳴っている鐘を切らないように、別に持つ。
     private var droplet: AVAudioPlayer?
@@ -43,17 +44,42 @@ final class ElderVoice: ObservableObject {
         max(3, 1.6 + Double(text.count) * ((L10n.lang == "ja" || L10n.lang == "ko") ? 0.15 : 0.07))
     }
 
-    /// バンドル音声がないAI生成の説法（plan.*）に使う読み上げ言語。
-    nonisolated static var speechLocale: String {
-        switch L10n.lang {
-        case "ja": return "ja-JP"
-        case "ko": return "ko-KR"
-        case "es": return "es-ES"
-        case "fr": return "fr-FR"
-        case "de": return "de-DE"
-        case "pt-BR": return "pt-BR"
-        default: return "en-US"
+    /// サーバー生成された長老の声（m4a）のローカルキャッシュ先。
+    nonisolated static func planVoiceCacheURL(planID: String) -> URL? {
+        let safe = planID.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        guard !safe.isEmpty,
+              let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        return caches.appendingPathComponent("elder-plan-voice", isDirectory: true).appendingPathComponent("\(safe).m4a")
+    }
+
+    nonisolated static func cachedPlanVoiceURL(planID: String) -> URL? {
+        guard let url = planVoiceCacheURL(planID: planID), FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return url
+    }
+
+    nonisolated static func cachePlanVoice(_ data: Data, planID: String) -> URL? {
+        guard !data.isEmpty, let url = planVoiceCacheURL(planID: planID) else { return nil }
+        let dir = url.deletingLastPathComponent()
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            return nil
         }
+    }
+
+    /// 同一の長老の声（say_server.py / Qwen3-TTS m4a）をそのまま再生する。別の声へのフォールバックは一切しない。
+    @discardableResult
+    func playPlanAudio(url: URL) -> TimeInterval? {
+        guard Self.isEnabled, !UIAccessibility.isVoiceOverRunning, let sound = try? AVAudioPlayer(contentsOf: url) else {
+            return nil
+        }
+        hush()
+        player = sound
+        playingPlanAudio = true
+        start(sound)
+        return max(3, sound.duration + 0.6)
     }
 
     /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。
@@ -75,34 +101,31 @@ final class ElderVoice: ObservableObject {
     /// 話す。次の文へ移るまでに待つ秒を返す。
     @discardableResult
     func say(_ id: String, text: String? = nil) -> Double {
-        hush()
-        lineID = id
         let text = text ?? ElderScript.text(id)
         if UIAccessibility.isVoiceOverRunning {
+            hush()
+            lineID = id
             UIAccessibility.post(notification: .announcement, argument: text)
             return Self.reading(text) + 2
         }
-        guard Self.isEnabled else { return Self.reading(text) + 0.6 }
-        guard let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
-            // バンドル音声がない動的台本（AI生成の朝の説法 plan.* 等）は無音にせず、端末音声で読み上げる。
-            guard !text.isEmpty else { return Self.reading(text) + 0.6 }
-            let session = AVAudioSession.sharedInstance()
-            try? session.setCategory(.playback, options: commands.isEmpty ? .mixWithOthers : [])
-            try? session.setActive(true)
-            let utterance = AVSpeechUtterance(string: text)
-            utterance.voice = AVSpeechSynthesisVoice(language: Self.speechLocale)
-            utterance.rate = 0.46
-            utterance.pitchMultiplier = 0.92
-            synthesizer.speak(utterance)
-            speaking = true
-            let wait = Self.reading(text) + 0.6
-            Task { [weak self] in
-                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-                if self?.synthesizer.isSpeaking == false { self?.speaking = false }
-            }
-            return wait
+        guard Self.isEnabled else {
+            hush()
+            lineID = id
+            return Self.reading(text) + 0.6
         }
+        guard let url = Self.url(id), let sound = try? AVAudioPlayer(contentsOf: url) else {
+            // バンドル音声がない動的台本（plan.*）は、サーバー生成の長老音声が再生中なら止めずに続ける。
+            // 音声がまだ届いていなければ字だけを表示し、端末読み上げ等の別音声は絶対に鳴らさない。
+            if !(playingPlanAudio && id.hasPrefix("plan.")) {
+                hush()
+            }
+            lineID = id
+            return Self.reading(text) + 0.6
+        }
+        hush()
+        lineID = id
         player = sound
+        playingPlanAudio = false
         start(sound)
         speaking = true
         Task { [weak self] in
@@ -115,7 +138,7 @@ final class ElderVoice: ObservableObject {
     func hush() {
         player?.stop()
         player = nil
-        if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+        playingPlanAudio = false
         if speaking { speaking = false }
     }
 
