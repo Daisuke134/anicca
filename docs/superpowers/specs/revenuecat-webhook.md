@@ -16,13 +16,18 @@ Run the offline contract from the repository root with
 
 Configure REVENUECAT_IOS_APP_ID with the intended RevenueCat app ID before deploying
 the webhook changes. Verify REVENUECAT_WEBHOOK_SECRET and the project and entitlement
-settings at the same time. A missing app ID returns 503 without any persistence.
+settings at the same time. A missing configured target app ID returns 503 without any persistence.
 
 POST /api/billing/webhook/revenuecat authenticates before processing a body. Read the
 type, subscriber and scope together from event, or from the root for legacy string
-events. A different app, sandbox or another store receives 200 with no persistence.
-Incomplete target subscription events receive 400. Only production App Store
-subscription events refresh the stored plan. TRANSFER may be audited without a subscriber.
+events. After authentication, event type validation and target configuration checks,
+return HTTP 200 with `{"ignored":true,"received":false}` for a different app, sandbox,
+a recognized non-App-Store source or VIRTUAL_CURRENCY_TRANSACTION. These notifications
+never reach audit storage or entitlement lookup. An explicit other store can identify
+an excluded event without an app ID. Currency events need no environment or store.
+For subscriptions still in scope, missing or malformed app and store values receive 400.
+Only production App Store subscription events refresh the stored plan. TRANSFER may
+be audited without a subscriber.
 
 Save the original JSON envelope, subscriber and type before refreshing. Keep
 UNCANCELLATION separate from RENEWAL. A failed audit, profile lookup, entitlement

@@ -107,7 +107,7 @@ async function exercise(payload, asBuffer = false, options = {}) {
   const headers = options.headers ?? { authorization: 'Bearer fixture-secret' };
   const body = asBuffer ? Buffer.from(JSON.stringify(payload)) : payload;
   await route.namespace.default({ method: 'POST', headers, body }, response);
-  return { code: response.code, queries, fetchedUsers };
+  return { code: response.code, body: response.body, queries, fetchedUsers };
 }
 
 const writes = result => result.queries.filter(q => q.sql.includes('insert into user_subscriptions'));
@@ -231,20 +231,45 @@ for (const [name, fields, code] of [
   ['another app', { app_id: 'other' }, 200],
   ['sandbox', { environment: 'SANDBOX' }, 200],
   ['another store', { store: 'PLAY_STORE' }, 200],
+  ['other store without app', { store: 'STRIPE', app_id: undefined }, 200],
+  ['promotional without app', { store: 'PROMOTIONAL', app_id: undefined }, 200],
+  ['sandbox without app', { environment: 'SANDBOX', app_id: undefined }, 200],
+  ['currency without scope', { type: 'VIRTUAL_CURRENCY_TRANSACTION', store: undefined, environment: undefined }, 200],
+  ['currency with scope', { type: 'VIRTUAL_CURRENCY_TRANSACTION' }, 200],
   ['missing app', { app_id: undefined }, 400],
+  ['padded target app', { app_id: ' ' + event.app_id }, 400],
+  ['missing app with unknown store', { app_id: undefined, store: 'UNRECOGNIZED' }, 400],
+  ['non-string store', { store: {} }, 400],
+  ['blank store', { store: ' ' }, 400],
+  ['padded store', { store: ' APP_STORE' }, 400],
+  ['unknown store', { store: 'UNRECOGNIZED' }, 400],
   ['missing store', { store: undefined }, 400],
   ['missing environment', { environment: undefined }, 400],
 ]) {
   test(name + ' cannot reach audit, lookup or subscription state', async () => {
     for (const payload of [{ ...event, event: { ...event, ...fields } },
-                           { ...event, ...fields, event: event.type }]) {
+                           { ...event, ...fields, event: fields.type ?? event.type }]) {
       const result = await exercise(payload, true);
       assert.equal(result.code, code);
+      if (code === 200) assert.deepEqual({ ...result.body }, { ignored: true, received: false });
       assert.deepEqual(result.queries, []);
       assert.deepEqual(result.fetchedUsers, []);
     }
   });
 }
+test('excluded events still require authentication, type and configured scope', async () => {
+  for (const [fields, options, code] of [
+    [{ type: 'VIRTUAL_CURRENCY_TRANSACTION' }, { headers: {} }, 401],
+    [{ store: 'PLAY_STORE' }, { noSecret: true }, 401],
+    [{ app_id: 'other' }, { noApp: true }, 503],
+    [{ environment: 'SANDBOX', type: ' ' }, {}, 400],
+  ]) {
+    const result = await exercise({ event: { ...event, ...fields } }, true, options);
+    assert.equal(result.code, code);
+    assert.deepEqual(result.queries, []);
+    assert.deepEqual(result.fetchedUsers, []);
+  }
+});
 test('no target app configured prevents all persistence', async () => {
   const result = await exercise({ event }, true, { noApp: true });
   assert.equal(result.code, 503);
