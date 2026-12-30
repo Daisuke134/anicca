@@ -52,6 +52,10 @@
         "title": "Error",
         "unavailable": "Subscription plans are not available. Please try again later."
       },
+      "accessPending": {
+        "title": "Premium Not Yet Available",
+        "msg": "Your purchase has not unlocked Premium yet. Try Restore Purchases below. If Premium is still unavailable, contact support. You do not need to purchase again."
+      },
       "purchaseFailed": {
         "title": "Purchase Failed",
         "msg": "Please try again later."
