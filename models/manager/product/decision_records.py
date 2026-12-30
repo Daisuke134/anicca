@@ -178,11 +178,19 @@ def _validate_v2_record(record):
                 raise ValueError('invalid sim_predictions entry')
 
 
-def ingest(path, owner, body):
+def _require_fresh(existing, owner, case):
+    if (existing['person_id'] == owner and (existing.get('event') == 'consent_revoked'
+                                           or existing.get('case_id') == case)):
+        raise ValueError('revoked or previously observed case')
+
+
+def ingest(path, owner, body, *, before_assignment=None):
     record_id, record = body['record_id'], dict(body['record'])
     if not isinstance(record_id, str) or len(record_id) != 64:
         raise ValueError('invalid record id')
 
+    if before_assignment is None and ('forecast_mac' in record or 'prediction_mac' in record):
+        raise ValueError('reserved research receipt')
     if record.get('schema_version') == 'v2':
         _validate_v2_record(record)
     else:
@@ -212,6 +220,8 @@ def ingest(path, owner, body):
         journal.seek(0)
         for line in journal:
             existing = json.loads(line)
+            if before_assignment is not None:
+                _require_fresh(existing, owner, record['case_id'])
             if existing['person_id'] == owner and existing['record_id'] == record_id:
                 if existing != row:
                     raise ValueError('conflicting replay')
@@ -223,6 +233,11 @@ def ingest(path, owner, body):
                 if {k: v for k, v in existing.items() if k != 'record_id'} != record:
                     raise ValueError('conflicting case assignment')
                 return {'accepted': True, 'record_id': record_id}
+        if before_assignment is not None:
+            from .export_cases import _check_account_deletions
+            _check_account_deletions(path, {owner})
+            if before_assignment() is not True:
+                raise ValueError('inactive enrollment')
         journal.write(json.dumps(row, sort_keys=True, allow_nan=False) + '\n')
         journal.flush()
         os.fsync(journal.fileno())

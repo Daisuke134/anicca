@@ -274,7 +274,7 @@ sys.exit(0 if os.read(fd, 20)[18:20] == bytes((1, 1)) else 1)
 
 
 def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WINDOW_SEC,
-                         *, require_decisions=False):
+                         *, require_decisions=False, verify_forecast=None):
     """Read-only v2 ManagerBench exporter from the JSONL decision/event journal.
 
     Enforces consent gating, availability filtering, synthetic separation,
@@ -335,6 +335,8 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             if 'event' in row:
                 events_by_key.setdefault(key, []).append(row)
             elif 'treatment_assigned' in row:
+                if verify_forecast and key in events_by_key and key not in decisions:
+                    conflicts.add(key)
                 row.pop('record_id', None)
                 if decisions.setdefault(key, row) != row:
                     conflicts.add(key)
@@ -440,6 +442,7 @@ def export_journal_cases(path, now=None, include_synthetic=False, window_sec=WIN
             'policy_version': decision['policy_version'],
             'backend': decision['backend'],
             'fallback': decision['fallback'],
+            **({'forecast_verified': verify_forecast(decision)} if verify_forecast else {}),
             **outcome,
             'is_synthetic': is_synthetic,
         })
