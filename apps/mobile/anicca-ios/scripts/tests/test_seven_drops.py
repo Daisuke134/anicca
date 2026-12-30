@@ -41,6 +41,9 @@ enum ElderScript {
 enum Kind { case welcome, paywall(index: Int) }
 struct Step { let kind: Kind }
 enum OnboardingConfig { static var steps = [Step(kind: .welcome)] }
+enum SanghaGift {
+    static func handle(_ url: URL) -> Bool { false }
+}
 class State {
     var sevenDropsRequested = false
     var step = 0

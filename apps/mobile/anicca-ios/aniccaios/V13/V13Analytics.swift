@@ -124,6 +124,27 @@ enum V13Analytics {
         AnalyticsManager.shared.track(.elderShareCompleted, properties: ["flow": flow, "surface": surface])
     }
 
+    /// 週次の気づきカードを実際に送った。紹介コードは端末で作った無作為な文字列だけで、名前も答えも入らない。
+    /// K-factor = sangha_gift_joined の人数 / (weekly_card_shared と sangha_gift_shared の人数)。
+    static func weeklyCardShared(_ code: String, surface: String) {
+        AnalyticsManager.shared.track(.weeklyCardShared, properties: ["flow": flow, "surface": surface, "referral_code": code])
+    }
+
+    /// Sangha Gift のリンクを実際に送った。
+    static func sanghaGiftShared(_ code: String, surface: String) {
+        AnalyticsManager.shared.track(.sanghaGiftShared, properties: ["flow": flow, "surface": surface, "referral_code": code])
+    }
+
+    /// 紹介リンクが開かれた。source は scheme / link / go のどれか。まだ入会ではない。
+    static func sanghaGiftOpened(_ code: String, source: String) {
+        AnalyticsManager.shared.track(.sanghaGiftOpened, properties: ["flow": flow, "source": source, "referral_code": code])
+    }
+
+    /// 紹介リンクから来た人がオンボーディングを終えた。K-factor の分子。
+    static func sanghaGiftJoined(_ code: String) {
+        AnalyticsManager.shared.track(.sanghaGiftJoined, properties: ["flow": flow, "referral_code": code])
+    }
+
     /// 鐘が鳴って二時間のうちに、修行したか。鐘の種類、文の番号、予定の分、時刻の理由だけを送る。
     static func bell(_ rung: ElderMemory.Rung) {
         AnalyticsManager.shared.track(.elderBell, properties: [

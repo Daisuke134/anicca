@@ -32,6 +32,9 @@ class Terminal(unittest.TestCase):
             static func onboardingStepCompleted(_ index: Int) { events.append(index) }
             static func onboardingCompleted() { events.append(-1) }
         }
+        enum SanghaGift {
+            static func consumePendingJoin() {}
+        }
         @MainActor enum UNUserNotificationCenter {
             enum Option { case alert, sound, badge }
             static var requests = 0
