@@ -434,21 +434,26 @@ struct ElderTalk: View {
             }
         }
         .task(id: planID) {
-            guard let planID, !planID.isEmpty, ElderVoice.isEnabled else { return }
-            if let cached = ElderVoice.cachedPlanVoiceURL(planID: planID) {
-                ElderVoice.shared.playPlanAudio(url: cached)
-                return
+            guard let planID, !planID.isEmpty, let owner = ChatClient.currentOwner(),
+                  let base = ManagerConfig.baseURL else { return }
+            let generation = AppState.shared.chatGeneration
+            let revision = ElderMemory.load(for: owner).lotRevision
+            let permitted: @MainActor () -> Bool = {
+                guard !Task.isCancelled, ElderVoice.isEnabled, !UIAccessibility.isVoiceOverRunning,
+                      id.hasPrefix("plan."), ChatClient.currentOwner() == owner,
+                      AppState.shared.chatGeneration == generation, DailyWordPlan.current?.own == nil else { return false }
+                let memory = ElderMemory.load(for: owner)
+                guard memory.lotRevision == revision,
+                      let current = ElderPath.planned(memory, on: ElderRecord.dayKey(), lang: L10n.lang) else { return false }
+                return current.planId == planID && current.sermon == said
             }
-            guard let owner = ChatClient.currentOwner(), let base = ManagerConfig.baseURL else { return }
             for _ in 0..<6 {
-                if Task.isCancelled || !ElderVoice.isEnabled { return }
-                let answer = await ChatClient(baseURL: base).elderPlanVoice(planID: planID, for: owner)
-                if Task.isCancelled || !ElderVoice.isEnabled { return }
+                guard permitted() else { return }
+                let answer = await ChatClient(baseURL: base).elderPlanVoice(planID: planID, for: owner, permitted: permitted)
+                guard permitted() else { return }
                 switch answer {
                 case .ready(let data):
-                    if let url = ElderVoice.cachePlanVoice(data, planID: planID), id.hasPrefix("plan.") {
-                        ElderVoice.shared.playPlanAudio(url: url)
-                    }
+                    ElderVoice.shared.playPlanAudio(data)
                     return
                 case .pending:
                     try? await Task.sleep(nanoseconds: 3_000_000_000)
@@ -462,6 +467,9 @@ struct ElderTalk: View {
             let wait = ElderVoice.shared.say(id, text: text)
             guard !isLast || goesOn else { return }
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            if id.hasPrefix("plan."), index == said.count - 1 {
+                await ElderVoice.shared.waitForPlanAudio()
+            }
             if !Task.isCancelled, !carried { advance() }
         }
         .onDisappear {

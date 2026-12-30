@@ -96,6 +96,7 @@ final class ElderRecord: ObservableObject {
 
     var today: ElderPath.Today {
         ElderPath.Today(aware: day.aware ?? 0, minutes: day.minutes ?? 0, deeds: day.deeds ?? 0,
+                        deedAcknowledged: memory.deedAcknowledgedDay == Self.dayKey(),
                         mirrored: ElderPath.keptIfComplete(day.precepts) != nil,
                         heard: memory.sermonDay == Self.dayKey())
     }

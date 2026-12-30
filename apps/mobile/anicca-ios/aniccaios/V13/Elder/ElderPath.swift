@@ -125,6 +125,8 @@ struct ElderMemory: Codable, Equatable {
     /// 日付ごとの、行った善いことの種類。
     var deeds: [String: [String]] = [:]
     var deedTurn = 0
+    /// 善行の提案を受け取った日。実践の記録とは分ける。
+    var deedAcknowledgedDay: String?
     /// 1分に満たない秒は、記録した日だけ合算する。
     var spareSeconds = 0
     var spareDay: String?
@@ -1046,6 +1048,7 @@ enum ElderPath {
         var aware = 0
         var minutes = 0
         var deeds = 0
+        var deedAcknowledged = false
         var mirrored = false
         var heard = false
     }
@@ -1059,11 +1062,11 @@ enum ElderPath {
             return today.aware == 0 ? .aware : .done
         case 11..<17:
             if today.aware == 0 { return .aware }
-            if today.deeds == 0 { return .deed }
+            if today.deeds == 0 && !today.deedAcknowledged { return .deed }
             return today.minutes == 0 ? .walk : .done
         case 17..<21:
             if today.minutes == 0 { return .sit }
-            if today.deeds == 0 { return .deed }
+            if today.deeds == 0 && !today.deedAcknowledged { return .deed }
             return today.mirrored ? .jar : .mirror
         default:
             if !today.mirrored { return .mirror }

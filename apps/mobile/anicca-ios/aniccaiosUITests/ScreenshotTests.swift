@@ -323,13 +323,13 @@ final class OfflineScreensTests: XCTestCase {
         shot("05-home")
         tap("elder-tile-aware")
         shot("06-noticed")
+        let deedsBefore = element("elder-tile-deed").label
         tap("elder-tile-deed")
         XCTAssertTrue(element("elder-deed-ok").waitForExistence(timeout: 10), "The good deed did not open.")
         shot("07-deed")
         tap("elder-deed-ok")
-        tap("elder-next")
-        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The deed did not lead to the jar.")
-        tap("elder-close")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
+        XCTAssertEqual(element("elder-tile-deed").label, deedsBefore, "An acknowledgement counted as a deed.")
         tap("elder-jar")
         XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
         shot("08-jar")
@@ -397,11 +397,13 @@ final class OfflineScreensTests: XCTestCase {
         shot("12-first-drop")
         tap("elder-close")
 
-        // A good deed done. The jar stays at one drop for one day.
+        // Accepting a suggestion again is not completing a practice.
         tap("elder-tile-deed")
         tap("elder-deed-ok")
-        tap("elder-next")
-        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The deed did not lead to the jar.")
+        XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
+        XCTAssertEqual(element("elder-tile-deed").label, deedsBefore)
+        tap("elder-jar")
+        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10))
         XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "A second practice added a second drop.")
         tap("elder-close")
 
@@ -409,6 +411,8 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-hard")
         XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10), "Help is missing.")
         shot("13-hard")
+        tap("elder-hard-teaching")
+        XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 10), "The teaching did not open.")
         tap("elder-hard-crisis")
         XCTAssertTrue(element("v13-crisis-card").waitForExistence(timeout: 10), "Help did not open.")
         tap("elder-close")

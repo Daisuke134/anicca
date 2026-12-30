@@ -31,6 +31,14 @@ export function createMinimalRelay() {
       return user;
     }
     if (req.path === '/elder-plan') return scopedUser(req, res, process.env.ANICCA_CHAT_MEMBER_JWT_SECRET);
+    if (req.route?.path === '/elder-plan/:planId/voice') {
+      // Express can also match HEAD against a GET handler. Playback is GET only.
+      if (req.method !== 'GET') {
+        res.sendStatus(404);
+        return null;
+      }
+      return scopedUser(req, res, process.env.ANICCA_CHAT_MEMBER_JWT_SECRET);
+    }
     if (req.method !== 'POST' || req.path !== '/decision-records') return requireAuth(req, res);
     const user = await scopedUser(req, res, process.env.ANICCA_RECORD_MEMBER_JWT_SECRET);
     // A legacy device-wide queue can contain another account's withdrawal.

@@ -493,7 +493,7 @@ struct ElderRoomView: View {
                 }
             }
         case .deed:
-            ElderDeedView(record: record) { $0 ? afterPractice() : finish() }
+            ElderDeedView(record: record, onDone: finish)
         case .mirror:
             ElderMirrorView(record: record) { if closesDay { self.act = .day } else { afterPractice() } }
         case .jar(let dropping):

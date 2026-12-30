@@ -365,22 +365,28 @@ struct ChatClient {
         return .unreachable
     }
 
+    private static let planVoiceSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        return URLSession(configuration: configuration)
+    }()
+
     enum PlanVoiceAnswer { case ready(Data), pending, unavailable }
 
     /// AIの長老が作った説法の音声（同一の長老の声・Qwen3-TTS m4a）をサーバーから取得する。
     /// 別の声へのフォールバックは一切しない。生成中なら .pending、未提供なら .unavailable。
-    @MainActor func elderPlanVoice(planID: String, for owner: Owner) async -> PlanVoiceAnswer {
-        guard !planID.isEmpty else { return .unavailable }
+    @MainActor func elderPlanVoice(planID: String, for owner: Owner, permitted: @MainActor () -> Bool) async -> PlanVoiceAnswer {
+        guard UUID(uuidString: planID) != nil else { return .unavailable }
         var req = URLRequest(url: baseURL.appendingPathComponent("manager/elder-plan/\(planID)/voice"))
         req.httpMethod = "GET"
         req.timeoutInterval = 30
         for attempt in 0..<2 {
-            guard !Task.isCancelled, identity() == owner,
+            guard !Task.isCancelled, identity() == owner, permitted(),
                   let token = await credential(for: owner, refresh: attempt > 0), !token.isEmpty,
-                  !Task.isCancelled, identity() == owner else { return .unavailable }
+                  !Task.isCancelled, identity() == owner, permitted() else { return .unavailable }
             req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-            guard let (data, response) = try? await session.data(for: req),
-                  !Task.isCancelled, identity() == owner,
+            guard let (data, response) = try? await Self.planVoiceSession.data(for: req),
+                  !Task.isCancelled, identity() == owner, permitted(),
                   let status = (response as? HTTPURLResponse)?.statusCode else { return .unavailable }
             if status == 401 && attempt == 0 { continue }
             if status == 200, !data.isEmpty { return .ready(data) }

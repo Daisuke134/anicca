@@ -443,6 +443,7 @@ class ElderDaysTest(unittest.TestCase):
             _t.sleep(0.05)
         self.assertEqual(v.status_code, 200)
         self.assertEqual(v.headers['content-type'], 'audio/mp4')
+        self.assertEqual(v.headers['cache-control'], 'private, no-store')
         self.assertEqual(v.content, b'\x00\x00\x00\x18ftypmp42fake-elder-m4a')
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][0], plan_id)

@@ -373,7 +373,7 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             return Response(
                 content=audio,
                 media_type='audio/mp4',
-                headers={'Cache-Control': 'private, max-age=86400'},
+                headers={'Cache-Control': 'private, no-store'},
             )
         if elder.is_voice_pending(owner, plan_id):
             return Response(status_code=202)

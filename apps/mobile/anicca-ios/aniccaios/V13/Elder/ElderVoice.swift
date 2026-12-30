@@ -31,6 +31,8 @@ final class ElderVoice: ObservableObject {
 
     nonisolated static func url(_ id: String) -> URL? {
         guard speaks else { return nil }
+        // 新しい慈悲の定型句を同じ長老の声で収録するまで、旧台本の録音を使わない。
+        if ["ja", "en"].contains(L10n.lang), ["sit.kind.1", "sit.kind.2", "sit.kind.3"].contains(id) { return nil }
         return Bundle.main.url(forResource: "elder_\(L10n.lang)_" + id.replacingOccurrences(of: ".", with: "_"), withExtension: "m4a")
     }
 
@@ -44,42 +46,23 @@ final class ElderVoice: ObservableObject {
         max(3, 1.6 + Double(text.count) * ((L10n.lang == "ja" || L10n.lang == "ko") ? 0.15 : 0.07))
     }
 
-    /// サーバー生成された長老の声（m4a）のローカルキャッシュ先。
-    nonisolated static func planVoiceCacheURL(planID: String) -> URL? {
-        let safe = planID.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
-        guard !safe.isEmpty,
-              let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        return caches.appendingPathComponent("elder-plan-voice", isDirectory: true).appendingPathComponent("\(safe).m4a")
-    }
-
-    nonisolated static func cachedPlanVoiceURL(planID: String) -> URL? {
-        guard let url = planVoiceCacheURL(planID: planID), FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return url
-    }
-
-    nonisolated static func cachePlanVoice(_ data: Data, planID: String) -> URL? {
-        guard !data.isEmpty, let url = planVoiceCacheURL(planID: planID) else { return nil }
-        let dir = url.deletingLastPathComponent()
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        do {
-            try data.write(to: url, options: .atomic)
-            return url
-        } catch {
-            return nil
-        }
-    }
-
-    /// 同一の長老の声（say_server.py / Qwen3-TTS m4a）をそのまま再生する。別の声へのフォールバックは一切しない。
-    @discardableResult
-    func playPlanAudio(url: URL) -> TimeInterval? {
-        guard Self.isEnabled, !UIAccessibility.isVoiceOverRunning, let sound = try? AVAudioPlayer(contentsOf: url) else {
-            return nil
-        }
+    /// 個別の説法はメモリだけで再生する。
+    func playPlanAudio(_ data: Data) {
+        guard Self.isEnabled, !UIAccessibility.isVoiceOverRunning,
+              let sound = try? AVAudioPlayer(data: data) else { return }
         hush()
+        start(sound)
+        guard sound.isPlaying else { return }
         player = sound
         playingPlanAudio = true
-        start(sound)
-        return max(3, sound.duration + 0.6)
+        speaking = true
+    }
+
+    /// 字幕が先に終わっても、ひと続きの説法を次の戒で切らない。
+    func waitForPlanAudio() async {
+        while !Task.isCancelled, playingPlanAudio, let sound = player, sound.isPlaying {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
     }
 
     /// 声が主役なので、消音スイッチが入っていても話す。止めるのは画面のスピーカーのボタン。ほかの音楽は止めない。

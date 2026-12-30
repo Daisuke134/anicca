@@ -194,7 +194,7 @@ export function managerRouter(authenticate = requireAuth) {
       if (response.status === 200) {
         const buf = Buffer.from(await response.arrayBuffer());
         res.set('Content-Type', response.headers.get('content-type') || 'audio/mp4');
-        res.set('Cache-Control', 'private, max-age=86400');
+        res.set('Cache-Control', 'private, no-store');
         return res.status(200).send(buf);
       }
       if (response.status === 202) return res.sendStatus(202);
