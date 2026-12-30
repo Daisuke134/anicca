@@ -307,6 +307,14 @@ def evaluate_release_readiness(
             if up.get("license") not in PERMISSIVE_UPSTREAM:
                 blockers.append(f"upstream_license_incompatible:{name}:{up.get('name')}:{up.get('license')}")
                 ok = False
+        if inspect_artifacts and name == "model_parameters_final":
+            reviewed = next((entry.get("upstream", []) for entry in load_manifest()["components"]
+                             if entry["name"] == name), [])
+            if not reviewed or len(upstream) != len(reviewed) or any(
+                upstream.count(source) != 1 for source in reviewed
+            ):
+                blockers.append("upstream_mismatch:model_parameters_final")
+                ok = False
         if c.get("category") == "weights" and c.get("format") and c["format"] not in WEIGHT_FORMATS_OK:
             blockers.append(f"weights_not_safetensors:{name}:{c['format']}")
             ok = False
