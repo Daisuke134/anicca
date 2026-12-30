@@ -12,6 +12,7 @@ enum SanghaGift {
     static let codeKey = "v13.sanghaGift.code"
     static let pendingJoinCode = "v13.sanghaGift.pending"
     static let pendingJoinAt = "v13.sanghaGift.pendingAt"
+    private static let joinedKey = "v13.sanghaGift.joined"
     static let pendingLifetime: TimeInterval = 14 * 24 * 60 * 60
     static let codeLength = 10
     static let minCodeLength = 6
@@ -19,6 +20,10 @@ enum SanghaGift {
     static let ctPrefix = "gift_"
     private static let alphabet = Array("ABCDEFGHJKMNPQRSTUVWXYZ23456789")
     private static let hosts: Set<String> = ["aniccaai.com", "www.aniccaai.com"]
+
+    private static func issuedFormat(_ code: String) -> Bool {
+        code.count == codeLength && code.allSatisfy { alphabet.contains($0) }
+    }
 
     /// 紹介コードとして使える形にそろえる。英数字だけ、6〜20文字。
     static func normalize(_ raw: String) -> String? {
@@ -32,7 +37,7 @@ enum SanghaGift {
 
     /// この端末の紹介コード。無ければ作り、保存する。コードは一度作ったら変えない。
     static func currentCode(defaults: UserDefaults = .standard) -> String {
-        if let saved = defaults.string(forKey: codeKey), let code = normalize(saved) { return code }
+        if let saved = defaults.string(forKey: codeKey), let code = normalize(saved), issuedFormat(code) { return code }
         let code = freshCode()
         defaults.set(code, forKey: codeKey)
         return code
@@ -42,7 +47,7 @@ enum SanghaGift {
         String((0..<codeLength).map { _ in alphabet.randomElement()! })
     }
 
-    /// 相手に送るリンク。既存のサイトの入口から App Store へ送り、ct に紹介コードを残す。
+    /// App Store への入口。インストールしてもアプリにはコードが渡らない。
     static func shareLink(code: String) -> URL? {
         guard let code = normalize(code) else { return nil }
         var components = URLComponents()
@@ -117,10 +122,18 @@ enum SanghaGift {
         return code
     }
 
-    /// 開かれたリンクを覚えて、開封を数える。オンボーディング完了時に joined を数える。
+    /// 受け取りは共有文のアプリ用URLに限る。水がめを開くことと新規の帰属は別々に扱う。
     @MainActor @discardableResult
-    static func handle(_ url: URL, defaults: UserDefaults = .standard, now: Date = Date()) -> Bool {
-        guard let link = parse(url) else { return false }
+    static func handle(_ url: URL, onboarding: Bool, defaults: UserDefaults = .standard, now: Date = Date()) -> Bool {
+        guard let link = parse(url), issuedFormat(link.code),
+              url.absoluteString == deepLink(code: link.code)?.absoluteString,
+              link.code != defaults.string(forKey: codeKey) else { return false }
+        guard onboarding, !defaults.bool(forKey: joinedKey) else { return true }
+        if let stored = defaults.string(forKey: pendingJoinCode), issuedFormat(stored),
+           let opened = defaults.object(forKey: pendingJoinAt) as? Double,
+           now.timeIntervalSince1970 - opened <= pendingLifetime {
+            return true
+        }
         rememberPending(link, defaults: defaults, now: now)
         V13Analytics.sanghaGiftOpened(link.code, source: link.source)
         return true
@@ -128,7 +141,10 @@ enum SanghaGift {
 
     @MainActor @discardableResult
     static func consumePendingJoin(defaults: UserDefaults = .standard, now: Date = Date()) -> Bool {
-        guard let code = takePendingJoin(defaults: defaults, now: now) else { return false }
+        guard let code = takePendingJoin(defaults: defaults, now: now),
+              issuedFormat(code), code != defaults.string(forKey: codeKey),
+              !defaults.bool(forKey: joinedKey) else { return false }
+        defaults.set(true, forKey: joinedKey)
         V13Analytics.sanghaGiftJoined(code)
         return true
     }

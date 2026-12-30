@@ -114,13 +114,16 @@ final class WeeklyInsightTests: XCTestCase {
         XCTAssertTrue(week.contains("1"))
         let gift = ElderWeeklyCardCopy.shareText(insight, code: "AB12CD34EF", surface: .gift)
         XCTAssertTrue(gift.contains("https://aniccaai.com/go/anicca?ct=gift_AB12CD34EF"))
+        for text in [week, gift] {
+            XCTAssertTrue(text.contains("anicca://gift?ref=AB12CD34EF"))
+        }
         XCTAssertNotEqual(week, gift)
     }
 
     @MainActor
     func testWeeklyCardRendersARealPortraitImage() {
         let insight = WeeklyInsight(days: ["2026-12-30": PracticeLog.Day(minutes: 20, aware: 3)], today: "2026-12-30")
-        let view = WeeklyInsightCardView(insight: insight, code: "AB12CD34EF", surface: .week)
+        let view = WeeklyInsightCardView(insight: insight, surface: .week)
         let image = view.renderUIImage()
         XCTAssertEqual(image?.size, CGSize(width: 360, height: 640))
         XCTAssertEqual(image?.cgImage?.width, 1080)

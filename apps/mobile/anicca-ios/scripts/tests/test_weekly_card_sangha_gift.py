@@ -1,6 +1,10 @@
 """Source integration checks for the weekly insight card and Sangha Gift referral links."""
 from pathlib import Path
 import re
+import json
+import shutil
+import subprocess
+import sys
 import unittest
 
 APP = Path(__file__).resolve().parents[2] / "aniccaios"
@@ -31,8 +35,8 @@ class SanghaGiftLinks(unittest.TestCase):
         self.assertIn('components.host = "gift"', GIFT)
         self.assertIn('URLQueryItem(name: "ref", value: code)', GIFT)
         # The shared message is the card text plus the working link.
-        self.assertIn('SanghaGift.shareLink(code: code)?.absoluteString', CARD)
-        self.assertIn('return sharePrompt(insight, surface: surface) + "\\n" + link', CARD)
+        self.assertIn('SanghaGift.shareLink(code: code)', CARD)
+        self.assertIn("SanghaGift.deepLink(code: code)", CARD)
 
     def test_parse_accepts_scheme_web_and_go_links_only(self):
         for piece in (
@@ -67,8 +71,8 @@ class SanghaGiftLinks(unittest.TestCase):
 
     def test_deep_link_is_handled_before_the_legacy_scheme_guard(self):
         body = ROOT.split(".onOpenURL { url in", 1)[1].split("} else if url.host", 1)[0]
-        self.assertIn("if SanghaGift.handle(url) { return }", body)
-        self.assertLess(body.index("if SanghaGift.handle(url) { return }"), body.index('guard url.scheme == "anicca" else { return }'))
+        self.assertIn("SanghaGift.handle(url, onboarding: state.step < OnboardingConfig.steps.count)", body)
+        self.assertLess(body.index("SanghaGift.handle(url, onboarding: state.step < OnboardingConfig.steps.count)"), body.index('guard url.scheme == "anicca" else { return }'))
 
 
 class WeeklyCard(unittest.TestCase):
@@ -101,13 +105,17 @@ class WeeklyCard(unittest.TestCase):
         self.assertIn("onSent:", row)
         self.assertIn("V13Analytics.weeklyCardShared(code, surface: surface.rawValue)", row)
         self.assertIn("V13Analytics.sanghaGiftShared(code, surface: surface.rawValue)", row)
-        sheet = row.split(".sheet(isPresented: $sharing)", 1)[1]
+        sheet = row.split(".sheet(isPresented: $sharing", 1)[1]
         self.assertLess(sheet.index("onSent:"), sheet.index("V13Analytics.weeklyCardShared"))
         self.assertEqual(row.count("V13Analytics.weeklyCardShared("), 1)
         self.assertEqual(row.count("V13Analytics.sanghaGiftShared("), 1)
+        self.assertNotIn(".onAppear", row)
+        self.assertIn("items = shareItems()", row)
+        self.assertIn("guard surface == .week else", row)
+        self.assertIn("onDismiss: { items = [] }", row)
         # The image is rendered and passed with the message, not a bare URL.
-        self.assertIn("if let picture { return [picture, text] }", row)
-        self.assertIn("WeeklyInsightCardView(insight: insight, code: code, surface: surface).renderUIImage()", row)
+        self.assertIn("return [picture, text]", row)
+        self.assertIn("WeeklyInsightCardView(insight: insight, surface: surface).renderUIImage()", row)
 
 
 class GiftMeasurement(unittest.TestCase):
@@ -131,11 +139,11 @@ class GiftMeasurement(unittest.TestCase):
 
     def test_handle_and_join_fire_at_the_right_moments(self):
         handle = GIFT.split("static func handle(", 1)[1].split("\n    }", 1)[0]
-        self.assertIn("guard let link = parse(url) else { return false }", handle)
+        self.assertIn("guard let link = parse(url), issuedFormat(link.code)", handle)
         self.assertIn("rememberPending(link, defaults: defaults, now: now)", handle)
         self.assertIn("V13Analytics.sanghaGiftOpened(link.code, source: link.source)", handle)
         consume = GIFT.split("static func consumePendingJoin(", 1)[1].split("\n    }", 1)[0]
-        self.assertIn("guard let code = takePendingJoin(defaults: defaults, now: now) else { return false }", consume)
+        self.assertIn("guard let code = takePendingJoin(defaults: defaults, now: now),", consume)
         self.assertIn("V13Analytics.sanghaGiftJoined(code)", consume)
         advance = ONBOARDING.split("@MainActor func advance()", 1)[1].split("\n    }", 1)[0]
         self.assertLess(advance.index("V13Analytics.onboardingCompleted()"), advance.index("SanghaGift.consumePendingJoin()"))
@@ -148,6 +156,117 @@ class GiftMeasurement(unittest.TestCase):
         launch = MANAGER.split("private static func isLaunchMeasurement", 1)[1].split("switch event", 1)[1].split("return true", 1)[0]
         for event in (".weeklyCardShared", ".sanghaGiftShared", ".sanghaGiftOpened", ".sanghaGiftJoined"):
             self.assertRegex(launch, re.escape(event) + r"\b")
+
+
+class Delivery(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_message_to_receiver(self):
+        code = CARD[CARD.index("struct WeeklyInsight:"):CARD.index("struct WeeklyInsightCardView:")]
+        day = (APP / "V13/MainTabsView.swift").read_text().split("struct Day: Codable, Equatable {", 1)[1].split("\n    }", 1)[0]
+        resolver = (APP / "V13/OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
+        program = GIFT + resolver + """
+enum PracticeLog { struct Day {
+""" + day + """
+} }
+enum V13Analytics {
+    static var events: [String] = []
+    static func sanghaGiftOpened(_ code: String, source: String) { events.append(source + code) }
+    static func sanghaGiftJoined(_ code: String) { events.append("join" + code) }
+}
+""" + code + """
+let insight = WeeklyInsight(days: ["2026-12-30": .init(minutes: 22, aware: 37)], today: "2026-12-30")
+for locale in ["ja", "en", "de", "fr", "es", "pt-BR", "ko"] {
+L10n.lang = locale
+for surface in [WeeklyCardSurface.week, .gift] {
+    let text = ElderWeeklyCardCopy.shareText(insight, code: "ABCDEFGHJK", surface: surface)
+    print(text.contains("https://aniccaai.com/go/anicca?ct=gift_ABCDEFGHJK"), text.contains("37"))
+    let links = text.components(separatedBy: .newlines).filter { $0.hasPrefix("anicca://") }
+    print(links)
+    if let link = links.first, let url = URL(string: link) { print(SanghaGift.parse(url)?.code ?? "missing") }
+}
+}
+"""
+        run = subprocess.run(["swift", "-"], input=program, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.splitlines(), [
+            "true true", '["anicca://gift?ref=ABCDEFGHJK"]', "ABCDEFGHJK",
+            "true false", '["anicca://gift?ref=ABCDEFGHJK"]', "ABCDEFGHJK",
+        ] * 7)
+
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_first_open_and_single_join(self):
+        program = GIFT + """
+enum V13Analytics {
+    static var events: [String] = []
+    static func sanghaGiftOpened(_ code: String, source: String) { events.append(source + code) }
+    static func sanghaGiftJoined(_ code: String) { events.append("join" + code) }
+}
+@MainActor func test() {
+    let suite = "Test." + UUID().uuidString
+    let store = UserDefaults(suiteName: suite)!
+    defer { store.removePersistentDomain(forName: suite) }
+    let start = Date(timeIntervalSince1970: 1000)
+    store.set("JKMNPQRSTU", forKey: SanghaGift.codeKey)
+    func open(_ code: String, _ seconds: Double = 0) {
+        let url = URL(string: "anicca://gift?ref=" + code)!
+        SanghaGift.handle(url, onboarding: true, defaults: store, now: start.addingTimeInterval(seconds))
+    }
+    SanghaGift.handle(SanghaGift.deepLink(code: "PQRSTUVWXZ")!, onboarding: false, defaults: store, now: start)
+    SanghaGift.handle(SanghaGift.shareLink(code: "PQRSTUVWXZ")!, onboarding: true, defaults: store, now: start)
+    open("JKMNPQRSTU")
+    open("ABCDEFGHJK&ref=JKMNPQRSTU")
+    open("1234567890")
+    open("ABCDEFGHJK")
+    open("ABCDEFGHJK", 3)
+    open("PQRSTUVWXZ", 4)
+    print(store.double(forKey: SanghaGift.pendingJoinAt))
+    print(SanghaGift.consumePendingJoin(defaults: store, now: start.addingTimeInterval(60)))
+    open("PQRSTUVWXZ", 61)
+    print(SanghaGift.consumePendingJoin(defaults: store, now: start.addingTimeInterval(62)))
+    print(V13Analytics.events)
+    store.removePersistentDomain(forName: suite)
+    open("ABCDEFGHJK")
+    print(SanghaGift.consumePendingJoin(defaults: store, now: start.addingTimeInterval(14*86400+1)))
+}
+MainActor.assumeIsolated { test() }
+"""
+        run = subprocess.run(["swift", "-"], input=program, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.splitlines(), [
+            "1000.0", "true", "false", '["schemeABCDEFGHJK", "joinABCDEFGHJK"]', "false",
+        ])
+
+    def test_observed_k(self):
+        def event(name, user, time, code="ABCDEFGHJK", environment="production"):
+            return {"event": name, "properties": {"flow": "v13", "app_environment": environment,
+                    "app_id": "ai.anicca.app.ios", "ran_test_build": False,
+                    "event_timestamp": time, "distinct_id": user, "referral_code": code}}
+        shared, opened, joined = "sangha_gift_shared", "sangha_gift_opened", "sangha_gift_joined"
+        def report(rows):
+            run = subprocess.run([sys.executable, "-B", str(APP.parent / "scripts/sangha_gift_k.py")],
+                                 text=True, input="".join(json.dumps(row) + "\n" for row in rows),
+                                 capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            return json.loads(run.stdout)
+        self.assertEqual(report([]), {"sharers": 0, "joined": 0, "k": None})
+        rows = [event("weekly_card_shared", "a", 1), event(shared, "a", 2),
+                event(shared, "b", 1, "JKMNPQRSTU"), event(shared, "c", 1, environment="unknown"),
+                event(opened, "a", 3), event(joined, "a", 4), event(joined, "x", 4),
+                event(opened, "y", 3), event(joined, "y", 4), event(joined, "y", 5),
+                event(opened, "z", 3), event(joined, "z", 4 + 14 * 86400000),
+                event(opened, "d", 3), event(joined, "d", 4, environment="sandbox"),
+                event(opened, "e", 3), event(joined, "e", 4, "JKMNPQRSTU"),
+                event(opened, "f", 0), event(joined, "f", 4)]
+        for user, field, value in [("g", "ran_test_build", True), ("h", "ran_test_build", None),
+                                   ("i", "validation_sha", "fixture"), ("j", "app_id", "other")]:
+            row = event(joined, user, 4)
+            row["properties"][field] = value
+            rows.extend([event(opened, user, 3), row])
+        rows.extend([event(shared, "k", 1, ""), event(opened, "l", 3, ""), event(joined, "l", 4, ""),
+                     event(opened, "m", 4), event(joined, "m", 3)])
+        self.assertEqual(report(reversed(rows)), {"sharers": 2, "joined": 1, "k": 0.5})
+        self.assertEqual(report(rows + [event(opened, "n", 3), event(joined, "n", 4)])["joined"], 2)
+        self.assertEqual(report(rows + [event(shared, "b", 1)])["joined"], 0)
 
 
 if __name__ == "__main__":

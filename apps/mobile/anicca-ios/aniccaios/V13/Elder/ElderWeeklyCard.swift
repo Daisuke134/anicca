@@ -67,9 +67,9 @@ enum ElderWeeklyCardCopy {
                            es: "Lo notado esta semana", fr: "Ce que tu as remarqué cette semaine",
                            de: "Was du diese Woche bemerkt hast", ptBR: "O que você notou esta semana")
         case .gift:
-            return L10n.t6(ko: "7일의 고요를 선물해요", ja: "7日間の静けさを贈る", en: "Gift seven quiet days",
-                           es: "Regala siete días de calma", fr: "Offre sept jours de calme",
-                           de: "Schenke sieben stille Tage", ptBR: "Presenteie sete dias de calma")
+            return L10n.t6(ko: "함께 일주일 동안 연습해요", ja: "一緒に七日、練習しよう", en: "Let’s practice together for a week",
+                           es: "Practiquemos juntos una semana", fr: "Pratiquons ensemble une semaine",
+                           de: "Üben wir eine Woche zusammen", ptBR: "Vamos praticar juntos por uma semana")
         }
     }
 
@@ -98,26 +98,29 @@ enum ElderWeeklyCardCopy {
     }
 
     static func sharePrompt(_ insight: WeeklyInsight, surface: WeeklyCardSurface) -> String {
-        switch surface {
-        case .week:
-            return L10n.t6(ko: "이번 주 \(insight.practicedDays)일 멈춰 서서 \(insight.awareCount)번 알아차렸어. 괜찮으면 7일의 고요를 선물할게.",
-                           ja: "今週、\(insight.practicedDays)日立ち止まり、\(insight.awareCount)回気づけたよ。よかったら7日間の静けさを贈るね。",
-                           en: "This week I paused on \(insight.practicedDays) days and noticed \(insight.awareCount) times. If you like, I would gift you seven quiet days.",
-                           es: "Esta semana paré \(insight.practicedDays) días y noté \(insight.awareCount) veces. Si quieres, te regalo siete días de calma.",
-                           fr: "Cette semaine, je me suis arrêté \(insight.practicedDays) jours et j’ai remarqué \(insight.awareCount) fois. Si tu veux, je t’offre sept jours de calme.",
-                           de: "Diese Woche hielt ich an \(insight.practicedDays) Tagen inne und bemerkte \(insight.awareCount) Mal. Wenn du magst, schenke ich dir sieben stille Tage.",
-                           ptBR: "Nesta semana parei em \(insight.practicedDays) dias e notei \(insight.awareCount) vezes. Se quiser, presenteio você com sete dias de calma.")
-        case .gift:
-            return L10n.t6(ko: "괜찮으면 7일의 고요를 선물할게.", ja: "よかったら、7日間の静けさを贈るね。",
-                           en: "If you like, I would gift you seven quiet days.", es: "Si quieres, te regalo siete días de calma.",
-                           fr: "Si tu veux, je t’offre sept jours de calme.", de: "Wenn du magst, schenke ich dir sieben stille Tage.",
-                           ptBR: "Se quiser, presenteio você com sete dias de calma.")
-        }
+        let invitation = title(.gift)
+        guard surface == .week else { return invitation }
+        let days = insight.practicedDays, count = insight.awareCount
+        let week = L10n.t6(ko: "이번 주 \(days)일 멈춰 서서 \(count)번 알아차렸어.",
+                           ja: "今週、\(days)日立ち止まり、\(count)回気づけたよ。",
+                           en: "This week I paused on \(days) days and noticed \(count) times.",
+                           es: "Esta semana paré \(days) días y noté \(count) veces.",
+                           fr: "Cette semaine, je me suis arrêté \(days) jours et j’ai remarqué \(count) fois.",
+                           de: "Diese Woche hielt ich an \(days) Tagen inne und bemerkte \(count) Mal.",
+                           ptBR: "Nesta semana parei em \(days) dias e notei \(count) vezes.")
+        return week + " " + invitation
     }
 
     static func shareText(_ insight: WeeklyInsight, code: String, surface: WeeklyCardSurface) -> String {
-        let link = SanghaGift.shareLink(code: code)?.absoluteString ?? "https://aniccaai.com"
-        return sharePrompt(insight, surface: surface) + "\n" + link
+        let prompt = sharePrompt(insight, surface: surface)
+        guard let store = SanghaGift.shareLink(code: code), let app = SanghaGift.deepLink(code: code) else { return prompt }
+        let open = L10n.t6(ko: "설치 후 이 메시지에서 열어 주세요.", ja: "インストールしたら、このメッセージに戻って開いてね。",
+                           en: "Once installed, come back to this message and open Anicca.",
+                           es: "Tras instalar la app, vuelve a este mensaje y abre Anicca.",
+                           fr: "Après l’installation, reviens à ce message et ouvre Anicca.",
+                           de: "Nach der Installation komm zu dieser Nachricht zurück und öffne Anicca.",
+                           ptBR: "Depois de instalar, volte a esta mensagem e abra o Anicca.")
+        return [prompt, store.absoluteString, open, app.absoluteString].joined(separator: "\n")
     }
 
     static func rowTitle(_ surface: WeeklyCardSurface) -> String {
@@ -132,8 +135,8 @@ enum ElderWeeklyCardCopy {
         case .week:
             return L10n.t6(ko: "공유하기", ja: "共有する", en: "Share", es: "Compartir", fr: "Partager", de: "Teilen", ptBR: "Compartilhar")
         case .gift:
-            return L10n.t6(ko: "7일의 고요", ja: "7日間の静けさ", en: "7 quiet days", es: "7 días de calma",
-                           fr: "7 jours de calme", de: "7 stille Tage", ptBR: "7 dias de calma")
+            return L10n.t6(ko: "초대하기", ja: "招待する", en: "Invite", es: "Invitar",
+                           fr: "Inviter", de: "Einladen", ptBR: "Convidar")
         }
     }
 
@@ -146,7 +149,6 @@ enum ElderWeeklyCardCopy {
 struct WeeklyInsightCardView: View {
     static let size = CGSize(width: 360, height: 640)
     let insight: WeeklyInsight
-    let code: String
     let surface: WeeklyCardSurface
     private let scene = ElderScene.now
 
@@ -206,26 +208,32 @@ struct WeeklyInsightCardView: View {
 /// メニューから週次の気づきカードと Sangha Gift を送る。送った時だけ Mixpanel の共有を数える。
 struct WeeklyCardShareRow: View {
     let surface: WeeklyCardSurface
-    @State private var picture: UIImage?
+    @State private var items: [Any] = []
     @State private var sharing = false
     @State private var sent = false
 
     private var code: String { SanghaGift.currentCode() }
 
     private var insight: WeeklyInsight {
+        guard surface == .week else { return WeeklyInsight(days: [:], today: ElderRecord.dayKey()) }
         let days = PracticeLog(owner: ChatClient.currentOwner(), generation: AppState.shared.chatGeneration)?.days ?? [:]
         return WeeklyInsight(days: days, today: ElderRecord.dayKey())
     }
 
-    private var items: [Any] {
+    private func shareItems() -> [Any] {
+        let insight = self.insight
         let text = ElderWeeklyCardCopy.shareText(insight, code: code, surface: surface)
-        if let picture { return [picture, text] }
+        guard surface == .week else { return [text] }
+        if let picture = WeeklyInsightCardView(insight: insight, surface: surface).renderUIImage() {
+            return [picture, text]
+        }
         return [text]
     }
 
     var body: some View {
         Button {
             guard !sharing else { return }
+            items = shareItems()
             sharing = true
         } label: {
             ElderMenuRow(title: ElderWeeklyCardCopy.rowTitle(surface), value: ElderWeeklyCardCopy.rowValue(surface))
@@ -237,17 +245,12 @@ struct WeeklyCardShareRow: View {
                 }
         }
         .accessibilityIdentifier(surface == .week ? "v13-menu-weekly-card" : "v13-menu-gift")
-        .onAppear {
-            if picture == nil {
-                picture = WeeklyInsightCardView(insight: insight, code: code, surface: surface).renderUIImage()
-            }
-        }
         .task(id: sent) {
             guard sent else { return }
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             sent = false
         }
-        .sheet(isPresented: $sharing) {
+        .sheet(isPresented: $sharing, onDismiss: { items = [] }) {
             ShareSheet(items: items, onComplete: nil, onPresented: nil, onSent: {
                 sent = true
                 switch surface {
