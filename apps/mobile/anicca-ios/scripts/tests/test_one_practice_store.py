@@ -58,6 +58,55 @@ final class CorruptingDefaults: UserDefaults {
         let start = Date(timeIntervalSince1970: 1_770_000_000)
         let next = start.addingTimeInterval(86400)
         func load() -> OnePracticeStore { OnePracticeStore(defaults: db) }
+        // An old retry must not erase a second enrollment, even when both erasures failed.
+        do {
+            let gated = RefusingDefaults(suiteName: suite)!
+            var old = OnePracticeStore(defaults: gated)
+            old.start(.aware, now: start)
+            gated.rejectPrimary = true
+            old.erase(confirmed: old.eraseTarget)
+            precondition(old.state == .erasePending)
+            let previous = old.stopToRetry
+            var active = OnePracticeStore(defaults: gated)
+            gated.rejectPrimary = false
+            active.retryStop(confirmed: active.stopToRetry)
+            active.start(.aware, now: next)
+            precondition(active.eraseTarget != old.eraseTarget)
+            gated.rejectPrimary = true
+            active.erase(confirmed: active.eraseTarget)
+            precondition(active.state == .erasePending)
+            gated.rejectPrimary = false
+            old.reload()
+            old.retryStop(confirmed: previous)
+            guard load().state == .erasePending else {
+                print("stale retry erased another enrollment")
+                exit(1)
+            }
+            active.retryStop(confirmed: active.stopToRetry)
+            precondition(load().state == .ready(.aware))
+        }
+        // A failed first write is reported. Repeated, stale and expired displays are no-ops.
+        do {
+            let gated = RefusingDefaults(suiteName: suite)!
+            let plan = OnePractice(goal: .aware, now: start) { true }
+            let record = PracticeLog.storageKey(for: ChatClient.owner)! + PracticeLog.onePracticeSuffix
+            db.set(try! JSONEncoder().encode(plan), forKey: record)
+            var screen = OnePracticeStore(defaults: gated)
+            var warnings = 0
+            gated.rejectPrimary = true
+            screen.markShown(id: plan.id, day: 0, now: start) { warnings += 1 }
+            guard case .active(let before) = load().state else { fatalError() }
+            precondition(warnings == 1 && before.summary(cue: true, at: next).shown == 0)
+            gated.rejectPrimary = false
+            screen.markShown(id: plan.id, day: 0, now: start) { warnings += 1 }
+            gated.rejectPrimary = true
+            screen.markShown(id: plan.id, day: 0, now: start) { warnings += 1 }
+            screen.markShown(id: UUID(), day: 0, now: start) { warnings += 1 }
+            screen.markShown(id: plan.id, day: 0, now: next) { warnings += 1 }
+            guard case .active(let after) = load().state else { fatalError() }
+            precondition(warnings == 1 && after.summary(cue: true, at: next).shown == 1)
+            db.removeObject(forKey: record)
+        }
         var first = load(), stale = load()
         precondition(first.state == .ready(.aware) && db.persistentDomain(forName: suite)?.isEmpty != false)
         let beforeEnrollment = stale.eraseTarget
@@ -169,7 +218,7 @@ final class CorruptingDefaults: UserDefaults {
             failures.append("bulk")
         }
         var restored = load()
-        restored.retryStop()
+        restored.retryStop(confirmed: restored.stopToRetry)
         if load().state != .ready(.aware) { failures.append("retry") }
         PracticeLog.erase(for: ChatClient.owner, defaults: db)
         db.set(originalData, forKey: key)
@@ -216,13 +265,13 @@ final class CorruptingDefaults: UserDefaults {
         precondition(attempt.state == .pausePending && load().state == .pausePending)
         precondition(db.object(forKey: key + ".stopping") != nil)
         precondition(!staleTab.update { $0.answer(.skip, id: accepted.id, day: 0, now: refused) })
-        attempt.retryStop()
+        attempt.retryStop(confirmed: attempt.stopToRetry)
         precondition(attempt.state == .pausePending)
         ChatClient.owner = .member("same")
         precondition(attempt.state == .unavailable && load().state == .ready(.aware))
         ChatClient.owner = .guest("same")
         control.rejectPrimary = false
-        attempt.retryStop()
+        attempt.retryStop(confirmed: attempt.stopToRetry)
         guard case .active(let held) = load().state else { fatalError("failed to retry pause") }
         precondition(held.paused && held.updatedAt == refused && db.object(forKey: key + ".stopping") == nil)
         let restarted = refused.addingTimeInterval(86400)
@@ -235,11 +284,11 @@ final class CorruptingDefaults: UserDefaults {
         precondition(load().state == .pausePending && db.object(forKey: key + ".stopping") == nil)
         attempt.erase(confirmed: oldTarget)
         precondition(load().state == .erasePending && attempt.state == .erasePending)
-        attempt.retryStop()
+        attempt.retryStop(confirmed: attempt.stopToRetry)
         precondition(load().state == .erasePending)
         control.rejectPrimary = false
         control.rejectMarker = false
-        attempt.retryStop()
+        attempt.retryStop(confirmed: attempt.stopToRetry)
         precondition(load().state == .ready(.aware))
         attempt.start(.aware, now: restarted)
         let newTarget = attempt.eraseTarget

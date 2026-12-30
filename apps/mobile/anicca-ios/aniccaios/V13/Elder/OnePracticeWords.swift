@@ -48,6 +48,17 @@ enum OnePracticeWords {
         )
     }
 
+    static var cueSaveFailed: String {
+        L10n.lang == "ko" ? "오늘의 한마디를 보여 드린 기록을 저장하지 못했어요." : L10n.t6(
+            ja: "今日のひと言を表示した記録を保存できませんでした。",
+            en: "We couldn’t save a record of showing today’s reminder.",
+            es: "No pudimos guardar que se mostró el recordatorio de hoy.",
+            fr: "Nous n’avons pas pu enregistrer l’affichage du rappel du jour.",
+            de: "Wir konnten nicht speichern, dass der heutige Hinweis angezeigt wurde.",
+            ptBR: "Não foi possível registrar a exibição do lembrete de hoje."
+        )
+    }
+
     static var answerSaveFailed: String {
         L10n.lang == "ko" ? "답변이 저장되었는지 확인할 수 없어요." : L10n.t6(
             ja: "回答が保存されたことを確認できませんでした。",
@@ -244,10 +255,10 @@ enum OnePracticeWords {
     }
 
     static var shown: String {
-        L10n.lang == "ko" ? "한마디가 표시된 날" : L10n.t6(
-            ja: "ひと言の表示日数", en: "Reminder shown",
-            es: "Aviso mostrado", fr: "Rappel affiché",
-            de: "Hinweis angezeigt", ptBR: "Lembrete exibido"
+        L10n.lang == "ko" ? "한마디 표시가 기록된 날" : L10n.t6(
+            ja: "ひと言の表示を記録した日数", en: "Days with a recorded reminder",
+            es: "Días con aviso registrado", fr: "Jours avec rappel enregistré",
+            de: "Tage mit erfasstem Hinweis", ptBR: "Dias com lembrete registrado"
         )
     }
 

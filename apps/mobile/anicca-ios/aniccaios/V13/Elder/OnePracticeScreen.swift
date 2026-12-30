@@ -8,6 +8,7 @@ struct OnePracticeScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var eraseTarget: OnePracticeStore.EraseTarget?
     @State private var answerSaveFailed = false
+    @State private var cueSaveFailed = false
 
     var body: some View {
         ZStack {
@@ -48,6 +49,7 @@ struct OnePracticeScreen: View {
         .onChange(of: account.chatGeneration) { _ in
             eraseTarget = nil
             answerSaveFailed = false
+            cueSaveFailed = false
             store.reload()
         }
         .onChange(of: phase) { next in
@@ -106,8 +108,11 @@ struct OnePracticeScreen: View {
                     Text(Words.cue(practice.goal))
                         .onAppear {
                             guard phase == .active else { return }
-                            store.update { $0.markShown(id: practice.id, day: day, now: Date()) }
+                            store.markShown(id: practice.id, day: day, now: Date()) {
+                                cueSaveFailed = true
+                            }
                         }
+                        .alert(Words.cueSaveFailed, isPresented: $cueSaveFailed) {}
                         .id(day)
                 } else {
                     Text(now >= practice.startedAt && practice.currentDay(at: now) == nil ? Words.finished : Words.waiting)
@@ -158,7 +163,9 @@ struct OnePracticeScreen: View {
             Section {
                 Text(warning)
                 Text(Words.stopUntilRestart)
-                Button(Words.retryStop) { store.retryStop() }
+                Button(Words.retryStop) { [stop = store.stopToRetry] in
+                    store.retryStop(confirmed: stop)
+                }
                     .accessibilityIdentifier("one-practice-retry-stop")
             }
             if canErase { eraseButton }

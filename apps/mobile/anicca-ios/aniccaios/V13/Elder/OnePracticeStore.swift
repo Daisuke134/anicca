@@ -13,7 +13,7 @@ struct OnePracticeStore {
     }
 
     // 目標や回答の写しは残さない。休止した時刻だけは再試行しても進めない。
-    private struct Stop: Codable {
+    struct Stop: Codable, Equatable {
         let target: EraseTarget
         let pausedAt: Date?    // 消去なら nil
     }
@@ -64,9 +64,11 @@ struct OnePracticeStore {
     private var current: Bool {
         generation == AppState.shared.chatGeneration && key != nil && key == Self.currentKey()
     }
+    var stopToRetry: Stop? { current ? (displayedStop ?? pending) : nil }
+
     var state: State {
         guard current else { return .unavailable }
-        guard let stop = displayedStop ?? pending else { return snapshot }
+        guard let stop = stopToRetry else { return snapshot }
         return stop.pausedAt == nil ? .erasePending : .pausePending
     }
     private let defaults: UserDefaults
@@ -117,6 +119,13 @@ struct OnePracticeStore {
         save(OnePractice(goal: goal, now: now), key: key)
     }
 
+    mutating func markShown(id: UUID, day: Int, now: Date, onFailure: () -> Void) {
+        reload()
+        guard let key, case .active(var practice) = state,
+              practice.markShown(id: id, day: day, now: now) else { return }
+        if !save(practice, key: key) { onFailure() }
+    }
+
     @discardableResult
     mutating func update(_ change: (inout OnePractice) -> Bool) -> Bool {
         let previous = state
@@ -155,8 +164,9 @@ struct OnePracticeStore {
         }
     }
 
-    mutating func retryStop() {
-        guard let key = unchangedKey(), let stop = pending else { return }
+    mutating func retryStop(confirmed requested: Stop?) {
+        reload()
+        guard let key, let stop = pending, stop == requested else { return }
         guard let at = stop.pausedAt else {
             erase(confirmed: stop.target)
             return

@@ -38,6 +38,8 @@ class OnePracticeViewTests(unittest.TestCase):
         self.assertLess(view.index("interval.start"), view.index("Words.question("))
         self.assertLess(view.index("interval.end"), view.index("Words.question("))
         self.assertRegex(view, r"(?s)Words\.cue\(.*?\.onAppear\s*\{.*?markShown\(")
+        self.assertIn("cueSaveFailed = true", view)
+        self.assertIn(".alert(Words.cueSaveFailed, isPresented: $cueSaveFailed)", view)
         self.assertIn("answer(answer, id: practice.id, day: day, now: Date())", view)
         self.assertEqual(view.count("answerSaveFailed = !store.update"), 1)
         self.assertIn("answerSaveFailed = !store.update { $0.answer(", view)
@@ -46,6 +48,7 @@ class OnePracticeViewTests(unittest.TestCase):
         warning = words.split("static var answerSaveFailed: String {")[1].split("}")[0]
         for language in ('L10n.lang == "ko"', "ja:", "en:", "es:", "fr:", "de:", "ptBR:"):
             self.assertIn(language, warning)
+            self.assertIn(language, words.split("static var cueSaveFailed: String {")[1].split("}")[0])
         for label in ("pending", "pausedDays", "missing", "skipped"):
             self.assertIn(f"LabeledContent(Words.{label}, value: String(counts.{label}))", view)
 
@@ -59,7 +62,8 @@ class OnePracticeViewTests(unittest.TestCase):
         warning = view.split("private func stopPending(")[1].split("\n    }")[0]
         self.assertIn("Text(warning)", warning)
         self.assertIn("Text(Words.stopUntilRestart)", warning)
-        self.assertIn("Button(Words.retryStop) { store.retryStop() }", warning)
+        self.assertIn("[stop = store.stopToRetry]", warning)
+        self.assertIn("store.retryStop(confirmed: stop)", warning)
         self.assertIn("if canErase { eraseButton }", warning)
         for forbidden in ("practice.", "Words.question", "Words.cue", "response("):
             self.assertNotIn(forbidden, warning)
