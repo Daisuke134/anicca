@@ -96,6 +96,7 @@ final class ElderRecord: ObservableObject {
 
     var today: ElderPath.Today {
         ElderPath.Today(aware: day.aware ?? 0, minutes: day.minutes ?? 0, deeds: day.deeds ?? 0,
+                        deedAcknowledged: memory.deedAcknowledgedDay == Self.dayKey(),
                         mirrored: ElderPath.keptIfComplete(day.precepts) != nil,
                         heard: memory.sermonDay == Self.dayKey())
     }
@@ -176,8 +177,8 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 修行を一つ終えた。「気づいた」のほかは、時刻も覚えて次の鐘に使う。座る・歩くときは実際に始めた時刻を渡す。
-    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil, start: Date = Date()) {
-        V13Analytics.practiced(kind)
+    static func practised(_ kind: V13Analytics.Practice, seconds: Int = 0, minutes: Int = 0, as sitting: String? = nil, start: Date = Date(), early: Bool? = nil) {
+        V13Analytics.practiced(kind, early: early)
         let time = Calendar.current.dateComponents([.hour, .minute], from: start)
         let name = sitting.map { ["rest": "lie", "just": "open", "stroll": "walk"][$0] ?? $0 } ?? (kind == .mirror ? "precepts" : kind.rawValue)
         remember { $0.practise(at: start, day: dayKey(start), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), sat: kind == .sit, kind: name, minutes: minutes) }
@@ -229,10 +230,14 @@ final class ElderRecord: ObservableObject {
     static func remember(_ change: (inout ElderMemory) -> Void) {
         let owner = ChatClient.currentOwner()
         var memory = ElderMemory.load(for: owner)
-        let previous = memory.hardDay
+        let previousHardDay = memory.hardDay
+        let previousAcknowledgement = memory.deedAcknowledgedDay
         change(&memory)
         memory.save(for: owner)
-        if let day = memory.hardDay, day != previous, day == dayKey(), let owner {
+        let today = dayKey()
+        let markedHardDay = memory.hardDay == today && previousHardDay != today
+        let acknowledged = memory.deedAcknowledgedDay == today && previousAcknowledgement != today
+        if let owner, markedHardDay || acknowledged {
             ReminderPlanner.replanBells(for: owner)
         }
     }
@@ -245,6 +250,28 @@ final class ElderRecord: ObservableObject {
     func remember(_ change: (inout ElderMemory) -> Void) {
         Self.remember(change)
         reload()
+    }
+
+    func acknowledgeDeed(_ id: String, on day: String) {
+        guard Self.dayKey() == day, let owner = ChatClient.currentOwner(),
+              let saved = ElderMemory.read(for: owner), saved.deedAcknowledgedDay != day else { return }
+        remember {
+            $0.deedAcknowledgedDay = day
+            $0.acknowledgedDeedID = id
+            $0.deedTurn += 1
+        }
+    }
+
+    /// 画面を開き直して本人が「やった」と言ったときだけ。別の日や二重タップを数えない。
+    func completeDeed(_ kind: String, id: String, on day: String) -> Bool {
+        guard Self.dayKey() == day, let owner = ChatClient.currentOwner(),
+              let saved = ElderMemory.read(for: owner), saved.deedAcknowledgedDay == day,
+              saved.acknowledgedDeedID == id, id.hasPrefix("deed." + kind + "."),
+              let log = Self.log(), (log.days[day]?.deeds ?? 0) == 0,
+              Self.practice(on: day, { $0.deeds = 1 }),
+              ChatClient.currentOwner() == owner, Self.log()?.days[day]?.deeds == 1 else { return false }
+        remember { $0.deeds[day, default: []].append(kind) }
+        return true
     }
 
     func rememberBell(_ change: (inout ElderMemory) -> Void) {
@@ -262,6 +289,25 @@ final class ElderRecord: ObservableObject {
         return recorded
     }
 
+    /// ワーク（気づいたら押す・鐘が合う・歩いて気づく）中の気づきをまとめて Noticed に反映する。
+    @discardableResult
+    func recordWorkNotices(own: Int, called: Int) -> Bool {
+        let total = own + called
+        guard total > 0 else { return false }
+        let recorded = Self.practice { $0.aware = min(999, ($0.aware ?? 0) + total) }
+        if recorded, ElderMemory.read(for: ChatClient.currentOwner()) != nil {
+            let time = Calendar.current.dateComponents([.hour, .minute], from: Date())
+            let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
+            let key = Self.dayKey()
+            Self.remember { mem in
+                for _ in 0..<min(own, 50) { mem.moment(on: key, minute: minute, own: true) }
+                for _ in 0..<min(called, 50) { mem.moment(on: key, minute: minute, own: false) }
+            }
+        }
+        reload()
+        return recorded
+    }
+
     /// 気づいた時刻と、自分でか鐘でか。一日の線に丸で見せる。
     static func rememberMoment(own: Bool) {
         guard ElderMemory.read(for: ChatClient.currentOwner()) != nil else { return }
@@ -270,7 +316,7 @@ final class ElderRecord: ObservableObject {
     }
 
     /// 日誌を更新し、長老の履歴に加算する分を返す。
-    func sat(seconds: Int, finished: Bool = true) -> Int {
+    func sat(seconds: Int, finished: Bool) -> Int {
         var minutes = (journal: 0, history: 0)
         let key = Self.dayKey()
         remember { minutes = $0.addSit(seconds: seconds, on: key, finished: finished) }

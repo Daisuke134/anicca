@@ -357,6 +357,28 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         except (OSError, sqlite3.Error):
             raise HTTPException(503, 'elder unavailable')
 
+    @api.get('/elder-plan/{plan_id}/voice')
+    async def elder_plan_voice(plan_id: str, request: Request):
+        owner = await subject(request)
+        if elder is None or store is None:
+            raise HTTPException(503, 'elder unavailable')
+        from fastapi.responses import Response
+        from .elder_plan import _valid_id
+        if not _valid_id(plan_id):
+            raise HTTPException(422, 'invalid plan id')
+        if await run_in_threadpool(store.is_deleted, owner):
+            raise HTTPException(410, 'subject deleted')
+        audio = await run_in_threadpool(elder.get_voice, owner, plan_id)
+        if audio:
+            return Response(
+                content=audio,
+                media_type='audio/mp4',
+                headers={'Cache-Control': 'private, no-store'},
+            )
+        if elder.is_voice_pending(owner, plan_id):
+            return Response(status_code=202)
+        raise HTTPException(404, 'voice unavailable')
+
     @api.post('/observations')
     async def observe(request: Request):
         owner = await subject(request)

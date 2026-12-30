@@ -359,10 +359,7 @@ struct PaywallBegunStepView: View {
             ElderFace(face: "excited").frame(width: 170, height: 200)
         } content: {
             VStack(spacing: AstryxTokens.space.s2) {
-                PaywallDayRow(day: ui("d.today"), detail: L10n.t6(
-                    ko: "낮에는 1시간까지 원하는 만큼 앉을 수 있단다", ja: "日中は、1時間まで好きな長さで座れる", en: "In the daytime, sit any length up to 1 hour",
-                    es: "De día, siéntate el tiempo que quieras, hasta 1 hora", fr: "En journée, assieds-toi le temps que tu veux, jusqu’à 1 heure",
-                    de: "Tagsüber sitzt du, so lange du willst, bis zu 1 Stunde", ptBR: "De dia, sente o tempo que quiser, até 1 hora"))
+                PaywallDayRow(day: ui("d.today"), detail: ui("d.todayPractice"))
                 if let ask = RenewalNotice.fires(end: trial.end, trial: true), ask > Date() {
                     PaywallDayRow(day: date(ask), detail: told
                         ? L10n.t6(ko: "곧 끝난다고 내가 알려 줄게", ja: "もうすぐ終わると、わたしが知らせる", en: "I will tell you it is ending soon", es: "Te avisaré de que termina pronto",

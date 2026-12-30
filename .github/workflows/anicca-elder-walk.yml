@@ -36,6 +36,8 @@ jobs:
           sparse-checkout: |
             apps/mobile/anicca-ios
             .github
+            models/manager/product
+            products/anicca-products/apps/api/src/routes
       # Every test, not a chosen few: some were red unseen because nothing ran them. Two need a Mac and are skipped here.
       - run: pip install --quiet --break-system-packages pyyaml pillow && python3 -m unittest discover -s scripts/tests
         working-directory: apps/mobile/anicca-ios
