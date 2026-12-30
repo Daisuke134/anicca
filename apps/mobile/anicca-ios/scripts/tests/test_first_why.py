@@ -97,7 +97,9 @@ precondition(store.persistentDomain(forName: suite)?.values.allSatisfy { $0 is B
         self.assertIn('case firstWorkCompleted = "first_work_completed"', manager)
         launch = manager.split("private static func isLaunchMeasurement")[1].split("default:")[0]
         self.assertIn(".firstWorkCompleted", launch)
-        self.assertIn('if event == .elderAnswer { return p["question"] as? String == "why" }', launch)
+        # The question may opt in, but may not short-circuit other launch answers.
+        self.assertNotIn('if event == .elderAnswer { return', launch)
+        self.assertIn('if event == .elderAnswer, p["question"] as? String == "why" { return true }', launch)
 
     @unittest.skipUnless(shutil.which("swift"), "requires Swift")
     def test_one_arrival_no_answer_content_and_entitlement_rechecked(self):

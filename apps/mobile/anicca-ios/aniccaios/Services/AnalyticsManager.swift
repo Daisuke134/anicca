@@ -242,7 +242,7 @@ final class AnalyticsManager {
     private static func isLaunchMeasurement(_ event: AnalyticsEvent, _ p: [String: MixpanelType]) -> Bool {
         if event == .interventionDelivered { return p["source"] as? String == "v13_chat" }
         guard p["flow_version"] as? String == "v13" else { return false }
-        if event == .elderAnswer { return p["question"] as? String == "why" }
+        if event == .elderAnswer, p["question"] as? String == "why" { return true }
         if event == .elderMilestone { return p["app_environment"] as? String == "unknown" }
         switch event {
         case .firstObservedOpen, .firstWorkCompleted, .onboardingStarted, .onboardingStepViewed, .onboardingStepCompleted,
