@@ -230,10 +230,14 @@ final class ElderRecord: ObservableObject {
     static func remember(_ change: (inout ElderMemory) -> Void) {
         let owner = ChatClient.currentOwner()
         var memory = ElderMemory.load(for: owner)
-        let previous = memory.hardDay
+        let previousHardDay = memory.hardDay
+        let previousAcknowledgement = memory.deedAcknowledgedDay
         change(&memory)
         memory.save(for: owner)
-        if let day = memory.hardDay, day != previous, day == dayKey(), let owner {
+        let today = dayKey()
+        let markedHardDay = memory.hardDay == today && previousHardDay != today
+        let acknowledged = memory.deedAcknowledgedDay == today && previousAcknowledgement != today
+        if let owner, markedHardDay || acknowledged {
             ReminderPlanner.replanBells(for: owner)
         }
     }

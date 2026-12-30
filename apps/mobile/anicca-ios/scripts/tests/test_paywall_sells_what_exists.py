@@ -1,4 +1,5 @@
 """The price screen may only promise what the elder's room gives (chat is gone)."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -10,6 +11,24 @@ CHAT = re.compile(r"chat|チャット|通まで|通目|messag|mensaje|mensage|na
 
 
 class PaywallCopyTests(unittest.TestCase):
+    def test_trial_describes_suggested_time_not_a_picker_or_a_stop_time(self):
+        app = RES.parent
+        rows = {row["id"]: row for row in json.loads((app / "V13/Elder/elder-script.json").read_text())}
+        begun = (app / "Onboarding/PaywallIntroSteps.swift").read_text().split("struct PaywallBegunStepView", 1)[1]
+        # A practice without a timer is also available on the free path.
+        self.assertIn('ui("d.r3")', (app / "Onboarding/PaywallIntroSteps.swift").read_text())
+        for lang, suggested, start in (
+            ("ja", "提案", "提案"), ("en", "suggest", "suggest"), ("es", "suger", "suger"),
+            ("fr", "propos", "propos"), ("de", "empfohl", "empfehl"),
+            ("pt-BR", "suger", "suger"), ("ko", "추천", "추천")
+        ):
+            with self.subTest(lang=lang):
+                self.assertIn(suggested, rows["ui.d.r3"][lang].lower())
+                self.assertIn("15", rows["ui.d.r3f"][lang])
+                self.assertIn("1", rows["ui.d.r3d"][lang])
+                self.assertIn(start, rows["ui.d.todayPractice"][lang].lower())
+        self.assertIn('ui("d.todayPractice")', begun)
+
     def test_price_screen_does_not_sell_chat(self):
         for lang in LANGS:
             strings = (RES / f"{lang}.lproj/Localizable.strings").read_text(encoding="utf-8")

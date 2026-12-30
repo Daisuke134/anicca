@@ -647,6 +647,7 @@ struct ElderRoomView: View {
         }
         let key = ElderScript.pushed(word)
         if key?.hasPrefix("nudge.") == true {
+            guard !record.today.deedAcknowledged else { return }
             opened = nil
             act = .deed
             return

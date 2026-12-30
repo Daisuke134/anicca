@@ -114,6 +114,8 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         for wrong in ("record.practice", ".practised(.deed)", ".deeds[", "deed.done", "deed.given"):
             self.assertNotIn(wrong, deed_section)
         self.assertIn("!today.deedAcknowledged", (ELDER / "ElderPath.swift").read_text())
+        pending = (ELDER / "ElderRoomView.swift").read_text().split('if key?.hasPrefix("nudge.")', 1)[1].split("act = .deed", 1)[0]
+        self.assertIn("guard !record.today.deedAcknowledged else { return }", pending)
 
     def test_hard_now_is_buddhist_first_with_crisis_safety_net(self):
         """ElderHardView responds Buddhist-first (grounding + teaching) while keeping CrisisSupportCard as explicit safety net."""

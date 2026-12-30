@@ -166,6 +166,12 @@ for count in [999, Int.max] {
 bellStore.data[otherMemory] = damaged
 record.remember { $0.spareSeconds = 20 }
 check(record.memory.spareSeconds == 20, "other practices keep their existing memory behavior")
+let beforeAck = ReminderPlanner.calls
+record.remember { $0.deedAcknowledgedDay = ElderRecord.dayKey() }
+check(ReminderPlanner.calls == beforeAck + 1, "replace the pending deed on first acknowledgement")
+record.remember { $0.deedAcknowledgedDay = ElderRecord.dayKey() }
+check(ReminderPlanner.calls == beforeAck + 1, "do not reschedule the same acknowledgement twice")
+
 
 // Sermons: the first one meets the person; none repeats before all have been told.
 check(ElderPath.sermon(heard: 0, worry: "sleep") == "yoru", "first sermon fits the worry")
@@ -225,6 +231,10 @@ check(bell(480, "2026-12-28") == "sermon.arrows.1", "the morning bell is the ser
 check(bell(480, "2026-12-29") == nil, "not the same bell two mornings running")
 check(bell(750, "2026-12-28") == "worry-2" && bell(1200, "2026-12-28") == "bell.forgot", "no question about a sermon not heard")
 check(ElderPath.menuBell(menuDay, on: "2026-12-29", today: "2026-12-28", minute: 1200, last: 1200) == "nudge.give", "every other evening, the good deed the week lacks")
+menuDay.deedAcknowledgedDay = "2026-12-29"
+check(bell(1200, "2026-12-29", "2026-12-29") == "bell.forgot", "no second deed after acknowledging")
+check(bell(1200, "2026-12-31", "2026-12-29") == "nudge.give", "keep later suggestions")
+menuDay.deedAcknowledgedDay = nil
 menuDay.heard("arrows", nil, on: "2026-12-28")
 let following = ElderPath.sermon(menuDay)
 check(bell(480, "2026-12-28") == nil && bell(750, "2026-12-28") == "worry-2" && bell(1200, "2026-12-28") == "recall.arrows", "after the sermon the day keeps to it")

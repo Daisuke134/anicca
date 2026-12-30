@@ -1000,6 +1000,7 @@ enum ElderPath {
         }
         if minute == last, minute >= 17 * 60 {
             guard !heard else { return "recall." + name }
+            guard memory.deedAcknowledgedDay != day else { return "bell.forgot" }
             // 話をまだ聞いていない夜は、忘れていたことに気づく問いと、今週まだない善いことを、一日おきに。
             let done = Set(week(ending: day).flatMap { memory.deeds[$0] ?? [] })
             guard let missing = deedKinds.first(where: { !done.contains($0) }), (Int(day.suffix(2)) ?? 0) % 2 == 1 else { return "bell.forgot" }
