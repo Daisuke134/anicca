@@ -77,9 +77,6 @@ enum AppConfig {
     static var revenueCatEntitlementId: String { infoValue(for: revenueCatEntitlementKey) }
     static var revenueCatCustomerCenterId: String { infoValue(for: revenueCatCustomerCenterKey) }
     static var mixpanelToken: String { infoValue(for: mixpanelTokenKey) }
-    static var entitlementSyncURL: URL {
-        proxyBaseURL.appendingPathComponent("mobile/entitlement")
-    }
 
     // MARK: - v0.3 Nudge / Feeling
     static var nudgeTriggerURL: URL {

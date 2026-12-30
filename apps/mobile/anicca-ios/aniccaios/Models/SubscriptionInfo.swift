@@ -202,19 +202,17 @@ struct SubscriptionInfo: Codable, Equatable {
     }
 }
 
-struct SubscriptionSyncContext: Equatable {
+struct SubscriptionOwner: Equatable {
     let session: UUID
     let appUserID: String
-    let requestID: Int
+}
+
+struct SubscriptionSyncContext {
+    let owner: SubscriptionOwner
     let subscription: SubscriptionInfo
 
-    func sameOwner(as current: Self) -> Bool {
-        session == current.session && appUserID == current.appUserID
-    }
-
     func canApplyCustomerInfo(to current: Self) -> Bool {
-        // 利用量の取得は契約を更新しない。新しい契約の受信は同じプランでも優先する。
-        sameOwner(as: current)
+        owner == current.owner
             && subscription.lastSyncedAt == current.subscription.lastSyncedAt
             && subscription.plan == current.subscription.plan
             && subscription.status == current.subscription.status
@@ -223,12 +221,17 @@ struct SubscriptionSyncContext: Equatable {
             && subscription.productIdentifier == current.subscription.productIdentifier
     }
 
-    func applying(_ usage: [String: Any], to current: Self) -> SubscriptionInfo? {
-        guard self == current else { return nil }
-        var updated = current.subscription
-        updated.monthlyUsageLimit = usage["monthly_usage_limit"] as? Int
-        updated.monthlyUsageRemaining = usage["monthly_usage_remaining"] as? Int
-        updated.monthlyUsageCount = usage["monthly_usage_count"] as? Int
+    func preservingUsage(from previous: SubscriptionInfo, previousOwner: SubscriptionOwner?) -> SubscriptionInfo {
+        guard owner == previousOwner,
+              subscription.plan == previous.plan,
+              subscription.productIdentifier == previous.productIdentifier,
+              subscription.currentPeriodEnd == previous.currentPeriodEnd,
+              subscription.monthlyUsageLimit == nil, subscription.monthlyUsageRemaining == nil,
+              subscription.monthlyUsageCount == nil else { return subscription }
+        var updated = subscription
+        updated.monthlyUsageLimit = previous.monthlyUsageLimit
+        updated.monthlyUsageRemaining = previous.monthlyUsageRemaining
+        updated.monthlyUsageCount = previous.monthlyUsageCount
         return updated
     }
 }

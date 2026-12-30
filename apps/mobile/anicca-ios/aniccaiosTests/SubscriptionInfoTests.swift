@@ -76,39 +76,59 @@ final class SubscriptionInfoTests: XCTestCase {
         XCTAssertTrue(info.isActiveSubscriber)
     }
 
-    func test_usageResponseOnlyUpdatesLatestRequestForSameAccountAndSubscription() {
+    func test_usageIsRetainedOnlyForTheSameAccountProductAndPeriod() {
         let session = UUID()
-        var paid = SubscriptionInfo.free
-        paid.plan = .pro
-        paid.status = "active"
-        func request(_ info: SubscriptionInfo, _ generation: UUID, _ user: String = "a", _ id: Int = 1) -> SubscriptionSyncContext {
-            SubscriptionSyncContext(session: generation, appUserID: user, requestID: id, subscription: info)
-        }
-        let usage: [String: Any] = [
-            "monthly_usage_limit": 80, "monthly_usage_remaining": 76, "monthly_usage_count": 4,
-            "plan": "free", "status": "expired"
-        ]
-        let original = request(paid, session)
-        let free = request(.free, session)
-        XCTAssertNil(original.applying(usage, to: free))
-        XCTAssertNil(free.applying(usage, to: original))
-        XCTAssertNil(original.applying(usage, to: request(paid, UUID())))
-        XCTAssertNil(original.applying(usage, to: request(paid, session, "b")))
-        XCTAssertNil(original.applying(usage, to: request(paid, session, "a", 2)))
+        let owner = SubscriptionOwner(session: session, appUserID: "a")
+        var stored = SubscriptionInfo.free
+        stored.plan = .pro
+        stored.status = "active"
+        stored.productIdentifier = "monthly"
+        stored.currentPeriodEnd = .distantFuture
+        stored.monthlyUsageLimit = 80
+        stored.monthlyUsageRemaining = 77
+        stored.monthlyUsageCount = 3
 
-        var expected = paid
-        expected.monthlyUsageLimit = 80
-        expected.monthlyUsageRemaining = 76
-        expected.monthlyUsageCount = 4
-        XCTAssertEqual(original.applying(usage, to: original), expected)
+        var incoming = stored
+        incoming.monthlyUsageLimit = nil
+        incoming.monthlyUsageRemaining = nil
+        incoming.monthlyUsageCount = nil
+        incoming.lastSyncedAt = .now
+        incoming.willRenew = false
+        incoming.status = "canceled"
+        func receiving(_ info: SubscriptionInfo, previous: SubscriptionOwner?) -> SubscriptionInfo {
+            SubscriptionSyncContext(owner: owner, subscription: info)
+                .preservingUsage(from: stored, previousOwner: previous)
+        }
+
+        let retained = receiving(incoming, previous: owner)
+        XCTAssertEqual(retained.monthlyUsageLimit, 80)
+        XCTAssertEqual(retained.monthlyUsageRemaining, 77)
+        XCTAssertEqual(retained.monthlyUsageCount, 3)
+        XCTAssertEqual(retained.status, "canceled")
+        XCTAssertEqual(retained.lastSyncedAt, incoming.lastSyncedAt)
+        XCTAssertEqual(receiving(incoming, previous: nil), incoming)
+        XCTAssertEqual(receiving(incoming, previous: SubscriptionOwner(session: UUID(), appUserID: "a")), incoming)
+        XCTAssertEqual(receiving(incoming, previous: SubscriptionOwner(session: session, appUserID: "b")), incoming)
+        var changed = incoming
+        changed.currentPeriodEnd = .now
+        XCTAssertEqual(receiving(changed, previous: owner), changed)
+        changed = incoming
+        changed.productIdentifier = "yearly"
+        XCTAssertEqual(receiving(changed, previous: owner), changed)
+        changed = incoming
+        changed.plan = .free
+        XCTAssertEqual(receiving(changed, previous: owner), changed)
+        changed = incoming
+        changed.monthlyUsageCount = 9
+        XCTAssertEqual(receiving(changed, previous: owner), changed)
     }
 
     func test_customerRefreshAcceptsUsageChangesButNotNewEntitlementsOrAccounts() {
         let session = UUID()
-        let initial = SubscriptionSyncContext(session: session, appUserID: "a", requestID: 1, subscription: .free)
+        let initial = SubscriptionSyncContext(owner: SubscriptionOwner(session: session, appUserID: "a"), subscription: .free)
         func accepts(_ info: SubscriptionInfo, sessionID: UUID, user: String = "a") -> Bool {
             initial.canApplyCustomerInfo(to: SubscriptionSyncContext(
-                session: sessionID, appUserID: user, requestID: 2, subscription: info))
+                owner: SubscriptionOwner(session: sessionID, appUserID: user), subscription: info))
         }
         var updated = SubscriptionInfo.free
         updated.monthlyUsageRemaining = 10
