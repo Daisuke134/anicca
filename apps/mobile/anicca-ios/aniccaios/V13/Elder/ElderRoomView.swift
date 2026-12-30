@@ -36,6 +36,10 @@ struct ElderRoomView: View {
     @State private var showMenu = false
     /// メニューから開いた時は、閉じたらメニューへもどる。
     @State private var learnedFromMenu = false
+    @State private var showFeedback = false
+    @State private var editingFeedback = false
+    @State private var deferredWord: (word: String, away: Bool, inUse: Bool, generation: UUID)?
+    @State private var openedFromReminder = false
     @State private var showBell = false
     @State private var bellAfterMenu = false
     @State private var showPlans = false
@@ -59,7 +63,13 @@ struct ElderRoomView: View {
             if requested { openSevenDrops() }
         }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { arrive(phase) } else if phase == .background, !speaksOn { ElderVoice.shared.hush() }
+            if phase == .active { arrive(phase) }
+            if phase == .background { openedFromReminder = false }
+            if phase == .background, !speaksOn { ElderVoice.shared.hush() }
+        }
+        .onChange(of: account.chatGeneration) { _ in
+            deferredWord = nil
+            showFeedback = false
         }
         .onReceive(NotificationCenter.default.publisher(for: ReminderPlanner.openChat)) { _ in readOpenedWord() }
         .onReceive(NotificationCenter.default.publisher(for: AnalyticsManager.elderBuildResolved)) { _ in
@@ -93,6 +103,18 @@ struct ElderRoomView: View {
                 let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : 0
                 act = .sit(.init(kind: kind, minutes: minutes, full: minutes, chosen: true))
             })
+        }
+        .sheet(isPresented: $showFeedback, onDismiss: {
+            editingFeedback = false
+            guard let pending = deferredWord else { return }
+            deferredWord = nil
+            guard pending.generation == account.chatGeneration else { return }
+            presentWord(pending.word, away: pending.away, inUse: pending.inUse)
+        }) {
+            V13FeedbackSheet(surface: "elder", editing: $editingFeedback)
+                .onAppear {
+                    if showFeedback { FeedbackInvite.markOffered() }
+                }
         }
         .sheet(isPresented: $showBell) {
             OneTapBellView(record: record)
@@ -583,7 +605,7 @@ struct ElderRoomView: View {
     private func afterDrop() {
         let progress = record.progress
         let asked = ReviewPromptCoordinator.shared.lastReviewRequestAt.map(Calendar.current.isDateInToday) ?? false
-        let tells = !ReminderPlanner.isPaused && !asked && ElderPath.tellsTimes(
+        let tells = !ReminderPlanner.isPaused && !asked && !FeedbackInvite.offered() && ElderPath.tellsTimes(
             record.memory, day: record.dayNumber, today: ElderRecord.dayKey(), row: progress.practice.current,
             mend: progress.mend?.days, byHand: DailyWordPlan.current?.own != nil)
         finish()
@@ -626,11 +648,25 @@ struct ElderRoomView: View {
 
     private func readOpenedWord() {
         guard let word = ReminderPlanner.openedWord else { return }
-        // 一度見せたら消す。残すと、アプリへ戻るたびに同じ文が出る。
+        // 書きかけの時も次の会員の部屋に通知が残らないよう、ここで受け取る。
         ReminderPlanner.openedWord = nil
         let away = ReminderPlanner.openedAway, inUse = ReminderPlanner.openedInUse
         ReminderPlanner.openedAway = false
         ReminderPlanner.openedInUse = false
+        openedFromReminder = true
+        if showFeedback {
+            if editingFeedback {
+                deferredWord = (word, away, inUse, account.chatGeneration)
+                return
+            }
+            FeedbackInvite.withdrawOffer()
+            showFeedback = false
+        }
+        deferredWord = nil
+        presentWord(word, away: away, inUse: inUse)
+    }
+
+    private func presentWord(_ word: String, away: Bool, inUse: Bool) {
         // 座っている人と、久しぶりに帰ってきた人を、鐘の文で中断しない。
         if case .sit = act { return }
         if case .tasteSit = act { return }
@@ -690,10 +726,19 @@ struct ElderRoomView: View {
         let today = ElderRecord.dayKey()
         guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu, memory.timesDay != today,
               phase == .active, !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil,
-              let first = memory.firstDay, let worry = memory.worry,
-              ElderFirstMinuteView.worries.contains(worry), let owner = ChatClient.currentOwner(),
+              !showFeedback, !showBell, !bellAfterMenu, !FeedbackInvite.offered(),
+              let owner = ChatClient.currentOwner() else { return }
+        guard let first = memory.firstDay, let worry = memory.worry,
+              ElderFirstMinuteView.worries.contains(worry),
               let milestone = (memory.relief ?? ElderRelief()).due(
-                day: record.dayNumber, worry: worry, today: today, hardDay: memory.hardDay) else { return }
+                day: record.dayNumber, worry: worry, today: today, hardDay: memory.hardDay) else {
+            guard !openedFromReminder, memory.hardDay != today, memory.relief?.moneyDay != today,
+                  memory.relief?.avoidsMoney(on: today) != true,
+                  ReviewPromptCoordinator.shared.lastReviewRequestAt.map(Calendar.current.isDateInToday) != true
+            else { return }
+            showFeedback = FeedbackInvite.shouldShowCard()
+            return
+        }
         if AnalyticsManager.shared.checkingElderBuild {
             awaitingBuild = true
             return
@@ -709,8 +754,9 @@ struct ElderRoomView: View {
         DecisionRecorder.shared.flushSoon() // 前の版で出した撤回を、サーバーへ届ける
         readOpenedWord()
         let missed = record.arrive()
+        if phase == .active { FeedbackInvite.recordActiveDay() }
         if missed >= 3 { opened = nil }
-        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu else { return }
+        guard act == nil, opened == nil, !showMenu, !showPlans, !plansAfterMenu, !showFeedback else { return }
         #if DEBUG || ELDER_SCENES
         // 何日も先に出る場面を、通しテストで写真に撮るための入口。製品には入らない。
         if let scene = UserDefaults.standard.string(forKey: "elderScene") {
