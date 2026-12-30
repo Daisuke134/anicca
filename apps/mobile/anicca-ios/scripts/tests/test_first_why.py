@@ -10,6 +10,42 @@ VIEW = (APP / "V13/OnboardingView.swift").read_text()
 
 
 class FirstWhy(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("swift"), "requires Swift")
+    def test_first_action_after_drop_only_once_during_onboarding(self):
+        minute = (APP / "V13/Elder/ElderFirstMinuteView.swift").read_text()
+        drop = minute.split("case .drop:", 1)[1].split("case .worry:", 1)[0]
+        self.assertIn("flows: true", drop)
+        self.assertNotIn("firstWorkCompleted", VIEW + drop)
+        worry = minute.split("case .worry:", 1)[1].split("case .level:", 1)[0]
+        select = worry.split("{ key in", 1)[1].rsplit("}", 1)[0]
+        run = subprocess.run(["swift", "-"], text=True, capture_output=True, input="""
+enum V13Analytics {
+    static var count = 0
+    static func firstWorkCompleted() { count += 1 }
+    static func answered(_ question: String, _ key: String) {}
+}
+enum ElderScript { static func ids(_ id: String) -> [String] { [id] } }
+class Minute {
+    enum Moment: Equatable { case worry, answer([String], after: Int) }
+    var moment = Moment.worry
+    var asksHeard = false
+    var worry = ""
+    var record: Minute { self }
+    func remember(_ save: (Minute) -> Void) { save(self) }
+    func pick(_ key: String) {
+""" + select + """
+    }
+}
+for fresh in [false, true] {
+    let minute = Minute()
+    minute.asksHeard = fresh
+    minute.pick("none")
+    minute.pick("work")
+    precondition(minute.moment != .worry && V13Analytics.count == (fresh ? 1 : 0))
+}
+""")
+        self.assertEqual(run.returncode, 0, run.stderr)
+
     def test_choices_and_skip_in_each_language(self):
         lines = {r["id"]: r for r in json.loads((APP / "V13/Elder/elder-script.json").read_text())}
         for lang in ("ja", "en", "es", "fr", "de", "pt-BR", "ko"):
@@ -45,8 +81,8 @@ enum ChatView {
 }
 enum V13Analytics {
     static var events: [String] = []
-    static func firstWorkCompleted() { events.append("done") }
     static func answered(_ question: String, _ answer: String) { events.append(question + "." + answer) }
+    static func firstWorkCompleted() { events.append("late") }
     static func onboardingPaywallArrived() { events.append("offer") }
 }
 class State {
@@ -73,7 +109,7 @@ for skip in [false, true] {
         journey.finishWhy(skipped: !skip)
         precondition(journey.state.rooms == (subscribed ? 1 : 0))
         precondition(journey.state.offering == !subscribed)
-        precondition(V13Analytics.events == (subscribed ? ["done"] : ["done", skip ? "why.skipped" : "why.answered", "offer"]))
+        precondition(V13Analytics.events == (subscribed ? [] : [skip ? "why.skipped" : "why.answered", "offer"]))
     }
 }
 for cached in [false, true] {
@@ -84,7 +120,7 @@ for cached in [false, true] {
     subscriber.resolveMembership(true)
     subscriber.finishWhy(skipped: false)
     precondition(subscriber.state.rooms == 1 && !subscriber.state.offering)
-    precondition(V13Analytics.events == ["done"])
+    precondition(V13Analytics.events.isEmpty)
 }
 """)
         self.assertEqual(run.returncode, 0, run.stderr)

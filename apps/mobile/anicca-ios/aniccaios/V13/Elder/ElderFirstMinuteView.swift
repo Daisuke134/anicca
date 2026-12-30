@@ -67,6 +67,9 @@ struct ElderFirstMinuteView: View {
                     }
             case .worry:
                 ElderAsk(id: "ask.worry", choices: Self.worries.map { ($0, ui("w." + $0)) }) { key in
+                    guard moment == .worry else { return }
+                    // 一滴のあとに本人が進んだ印。自動送りや、部屋からの練習では数えない。
+                    if asksHeard { V13Analytics.firstWorkCompleted() }
                     record.remember { $0.worry = key }
                     V13Analytics.answered("worry", key)
                     moment = .answer(ElderScript.ids("worry." + key), after: 0)

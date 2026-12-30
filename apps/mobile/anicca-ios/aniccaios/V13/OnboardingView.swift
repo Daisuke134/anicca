@@ -76,7 +76,6 @@ struct OnboardingView: View {
     private func finishFirstMinute() {
         guard phase == .practicing else { return }
         phase = .checking
-        V13Analytics.firstWorkCompleted()
         if ChatView.isEntitled() { resolveMembership(true) }
     }
 
