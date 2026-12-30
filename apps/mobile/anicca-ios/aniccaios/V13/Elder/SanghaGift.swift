@@ -12,7 +12,7 @@ enum SanghaGift {
     static let codeKey = "v13.sanghaGift.code"
     static let pendingJoinCode = "v13.sanghaGift.pending"
     static let pendingJoinAt = "v13.sanghaGift.pendingAt"
-    private static let joinedKey = "v13.sanghaGift.joined"
+    private static let joinedFlag = "v13.sanghaGift.joined"
     static let pendingLifetime: TimeInterval = 14 * 24 * 60 * 60
     static let codeLength = 10
     static let minCodeLength = 6
@@ -128,7 +128,7 @@ enum SanghaGift {
         guard let link = parse(url), issuedFormat(link.code),
               url.absoluteString == deepLink(code: link.code)?.absoluteString,
               link.code != defaults.string(forKey: codeKey) else { return false }
-        guard onboarding, !defaults.bool(forKey: joinedKey) else { return true }
+        guard onboarding, !defaults.bool(forKey: joinedFlag) else { return true }
         if let stored = defaults.string(forKey: pendingJoinCode), issuedFormat(stored),
            let opened = defaults.object(forKey: pendingJoinAt) as? Double,
            now.timeIntervalSince1970 - opened <= pendingLifetime {
@@ -143,8 +143,8 @@ enum SanghaGift {
     static func consumePendingJoin(defaults: UserDefaults = .standard, now: Date = Date()) -> Bool {
         guard let code = takePendingJoin(defaults: defaults, now: now),
               issuedFormat(code), code != defaults.string(forKey: codeKey),
-              !defaults.bool(forKey: joinedKey) else { return false }
-        defaults.set(true, forKey: joinedKey)
+              !defaults.bool(forKey: joinedFlag) else { return false }
+        defaults.set(true, forKey: joinedFlag)
         V13Analytics.sanghaGiftJoined(code)
         return true
     }
