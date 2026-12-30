@@ -12,6 +12,13 @@ APP = Path(__file__).resolve().parents[2]
 
 
 class OnboardingShipGateContracts(unittest.TestCase):
+    def test_simulator_gate_has_a_distinct_revenuecat_version(self):
+        script = (APP / 'scripts/onboarding-ship-gate.sh').read_text()
+        command = script.replace('\\\n', ' ').split('xcodebuild test ', 1)[1].splitlines()[0]
+        self.assertIn('-destination "platform=iOS Simulator,id=$sim_id"', command)
+        self.assertIn('MARKETING_VERSION=0.0.907', command.split())
+        self.assertEqual(script.count('MARKETING_VERSION='), 1)
+
     def test_gate_is_in_compiled_target_and_active_test_plan(self):
         project = (APP / 'aniccaios.xcodeproj/project.pbxproj').read_text()
         self.assertEqual(project.count('A1911001C0FFEE0000000001 /* OnboardingTapE2ETests.swift */'), 3)
