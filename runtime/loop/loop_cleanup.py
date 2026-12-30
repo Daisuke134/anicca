@@ -291,6 +291,12 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
     checker = None
     resources = ExitStack()
 
+    def require_live_checker(end):
+        if checker.poll() is not None:
+            raise ValueError("release blob checker exited")
+        if time.monotonic() >= end:
+            raise subprocess.TimeoutExpired("git cat-file", 0)
+
     def check_blob(oid, size):
         nonlocal checker
         if not re.fullmatch(r"[0-9a-f]{40}", oid):
@@ -314,8 +320,9 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
                 if remaining <= 0 or not select.select([checker.stdout], [], [], remaining)[0]:
                     raise subprocess.TimeoutExpired("git cat-file", 3)
                 chunk = checker.stdout.read(len(expected) + 1)
+                require_live_checker(end)
                 reply += chunk
-                if not chunk or not expected.startswith(reply) or checker.poll() is not None:
+                if not chunk or not expected.startswith(reply):
                     raise ValueError("unverified release blob")
         except OSError as exc:
             # A failed checker is not a missing leaf. Abort this entire pass.
@@ -417,7 +424,9 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
                             return result
                         if release_is_reclaimed(path):
                             return result
+                        require_live_checker(deadline)
                         os.fchmod(root_fd, root_mode | stat.S_IWUSR)
+                        require_live_checker(deadline)
                         os.rename(descriptor, "RECLAIMED-RELEASE.json", src_dir_fd=root_fd, dst_dir_fd=root_fd)
                         os.fsync(root_fd)
                         descriptor = "RECLAIMED-RELEASE.json"
@@ -433,6 +442,7 @@ def reclaim_release_source(path: Path, source_repo: Path, *,
                                 return result
                         if identity(os.stat(parts[-1], dir_fd=parent_fd, follow_symlinks=False)) != identity(info):
                             continue
+                        require_live_checker(deadline)
                         os.unlink(parts[-1], dir_fd=parent_fd)
                         result["removed_files"] += 1
                         result["removed_source_bytes"] += size
