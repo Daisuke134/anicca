@@ -31,13 +31,13 @@ struct ElderPlan: Codable { var day, lang: String?; var isFit: Bool { true } }
     static func load(for owner: String?) -> Self { Mock.memory }
     func asksPlan(on day: String) -> Bool { lots && !hard && day != planAsked }
 }
-enum V13Analytics { static func planned(_ plan: ElderPlan, practiceDays: Int) {} }
-enum ReminderPlanner { static func scheduleNextDays() {} }
+@MainActor enum V13Analytics { static func planned(_ plan: ElderPlan, practiceDays: Int) { Mock.planned += 1 } }
+@MainActor enum ReminderPlanner { static func scheduleNextDays() { Mock.schedules += 1 } }
 
 @MainActor enum Mock {
     static var owner = "one", day = "2026-12-29"
     static var memory = ElderMemory()
-    static var at = "", sends = 0
+    static var at = "", sends = 0, planned = 0, schedules = 0
     static func change(_ when: String) {
         if at == when + "-owner" { owner = "two" }
         if at == when + "-revoked" { memory.lots = false }
@@ -72,9 +72,14 @@ enum ReminderPlanner { static func scheduleNextDays() {} }
     // INSERT_CLIENT
 }
 @MainActor enum ElderRecord {
-    static var asking = false
     static func dayKey() -> String { Mock.day }
-    static func remember(_ edit: (inout ElderMemory) -> Void) { edit(&Mock.memory) }
+    static func updateMemory(_ edit: (inout ElderMemory) -> Void) -> Bool {
+        var next = Mock.memory
+        edit(&next)
+        guard Mock.at != "refused" else { return false }
+        Mock.memory = next
+        return true
+    }
     // INSERT_RECORD
 }
 @main enum Test {
@@ -85,18 +90,37 @@ enum ReminderPlanner { static func scheduleNextDays() {} }
             Mock.day = "2026-12-29"
             Mock.memory = ElderMemory()
             DailyWordPlan.current = nil
+            AppState.shared.chatGeneration = UUID()
             Mock.sends = 0
+            Mock.planned = 0
+            Mock.schedules = 0
             Mock.at = change
             ElderRecord.askPlan()
             Mock.change("task")
             while ElderRecord.asking { await Task.yield() }
             if Mock.sends != count || (Mock.memory.plan != nil) != saved ||
-                    (Mock.memory.planAsked != nil) != saved {
+                    (Mock.memory.planAsked != nil) != saved ||
+                    Mock.planned != (saved ? 1 : 0) || Mock.schedules != (saved ? 1 : 0) {
                 failures.append("\(change) sent=\(Mock.sends) saved=\(Mock.memory.plan != nil)")
             }
         }
         await check("normal", 1, true)
         await check("retry", 2, true)
+        for reset in ["newDay", "newGeneration"] {
+            await check("refused", 1, false)
+            Mock.at = "normal"
+            ElderRecord.askPlan()
+            while ElderRecord.asking { await Task.yield() }
+            if Mock.sends != 1 || Mock.planned != 0 || Mock.schedules != 0 || Mock.memory.plan != nil {
+                failures.append("repeated request or side effect after failed save")
+            }
+            if reset == "newDay" { Mock.day = "2026-12-30" } else { AppState.shared.chatGeneration = UUID() }
+            ElderRecord.askPlan()
+            while ElderRecord.asking { await Task.yield() }
+            if Mock.sends != 2 || Mock.planned != 1 || Mock.schedules != 1 || Mock.memory.planAsked != Mock.day {
+                failures.append("storage failure blocked a later day or person")
+            }
+        }
         for event in ["owner", "revoked", "renewed", "generation", "hard", "manual", "next"] {
             for stage in ["task", "auth", "retryAuth", "retryResponse", "answer"] {
                 await check(stage + "-" + event, ["task", "auth"].contains(stage) ? 0 : 1, false)
@@ -114,7 +138,8 @@ class ElderPlanConsent(unittest.TestCase):
         chat = (V13 / "ChatClient.swift").read_text()
         client = chat[chat.index("    enum PlanAnswer"):chat.index("\n    }\n", chat.index("func elderPlan(")) + 6]
         source = (V13 / "Elder/ElderRecord.swift").read_text()
-        request = source[source.index("    static func askPlan()"):source.index("    static func remember(")]
+        request = source[source.index("    private static var asking"):source.index("    static func remember(")]
+        request = request.replace("private static var asking", "static var asking", 1)
         # Stub only the precept/history calculation, covered by test_elder_precepts.py.
         request = (request[:request.index("let practice = current")] +
                    "let practice = (practiceDays: 3, other: 0)\nlet known: [String: Any] = [:]\n" +

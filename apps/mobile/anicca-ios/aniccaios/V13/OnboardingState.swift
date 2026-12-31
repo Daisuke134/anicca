@@ -519,8 +519,9 @@ enum ReminderPlanner {
             memory.settle(usual: DailyWordPlan.defaults(count: 3))
             let results = memory.takeRung(now: now, activeStarts: ElderRecord.activeStarts)
             let lastResults = memory.takeLastCalls(now: now, activeStarts: ElderRecord.activeStarts)
-            memory.save(for: person)
-            if !results.isEmpty {
+            // 次の再予約で取り直さないことを確かめてから、鐘の結果を一度だけ数える。
+            let persisted = memory.save(for: person)
+            if persisted, !results.isEmpty {
                 let stored = ElderMemory.load(for: person)
                 for bell in results {
                     if bell.lot != nil {
@@ -531,7 +532,9 @@ enum ReminderPlanner {
                     V13Analytics.bell(bell)
                 }
             }
-            for call in lastResults { V13Analytics.lastCall(call) }
+            if persisted {
+                for call in lastResults { V13Analytics.lastCall(call) }
+            }
             let words = DailyWordPlan.effective(saved: saved, memory: memory)
             let elder = saved?.own == nil ? ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)).filter { !$0.why.silent } : []
             var rung: [String: ElderMemory.Rung] = [:]
@@ -596,12 +599,12 @@ enum ReminderPlanner {
             }
             memory.excludeUnplanned(after: now, keeping: plannedLots)
             let draws = memory.draws
-            ElderRecord.remember {
+            let storedDraws = ElderRecord.updateMemory {
                 $0.draws = draws
                 $0.appendRung(held, activeStarts: ElderRecord.activeStarts)
             }
             // 保存を確認できないときは送らない。予約の成否や端末への到達とは別。
-            if !initial.isEmpty, let person, person == ChatClient.currentOwner() {
+            if storedDraws, !initial.isEmpty, let person, person == ChatClient.currentOwner() {
                 let savedDraws = ElderMemory.load(for: person)
                 for bell in initial where savedDraws.comparable(bell) {
                     V13Analytics.bellDrawn(bell)
@@ -628,9 +631,9 @@ enum ReminderPlanner {
             }
             if lastDrawn != nil {
                 let draws = memory.lastDraws, shown = memory.lastShown, order = memory.lastOrder
-                ElderRecord.remember { $0.lastDraws = draws; $0.lastShown = shown; $0.lastOrder = order }
+                let stored = ElderRecord.updateMemory { $0.lastDraws = draws; $0.lastShown = shown; $0.lastOrder = order }
+                if stored, let lastRung, lastRung.sendDrawn { V13Analytics.lastCallDrawn(lastRung.rung) }
             }
-            if let lastRung = lastRung, lastRung.sendDrawn { V13Analytics.lastCallDrawn(lastRung.rung) }
             let last: (Date, UNNotificationRequest)? = lastDrawn.flatMap { item in
                 let line = ElderLastCall.line(item.draw.line).map(word) ?? ElderScript.notice("last").map { word($0, theme: "last") }
                 return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0)) }

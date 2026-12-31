@@ -56,7 +56,7 @@ final class BellDefaults {
         writes += 1
         if key != refused { data[key] = value }
     }
-    func removeObject(forKey key: String) { data[key] = nil }
+    func removeObject(forKey key: String) { if key != refused { data[key] = nil } }
 }
 enum ChatClient {
     enum Owner: Equatable { case member(String), guest(String) }
@@ -66,9 +66,9 @@ enum ChatClient {
 enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
 struct AppState { static let shared = AppState(); let chatGeneration = UUID() }
 enum ReminderPlanner {
-    static var calls = 0
+    static var calls = 0, cancellations = 0
     static func replanBells(for owner: ChatClient.Owner) { calls += 1 }
-    static func cancelLastCall() { calls += 1 }
+    static func cancelLastCall() { calls += 1; cancellations += 1 }
     static func scheduleNextDays() { calls += 1 }
 }
 struct ElderVoice {
@@ -77,7 +77,8 @@ struct ElderVoice {
     func tapBell() { Self.rings += 1 }
 }
 enum V13Analytics {
-    static func milestone(_ m: PracticeProgress.Milestone) {}
+    static var milestones = 0
+    static func milestone(_ m: PracticeProgress.Milestone) { milestones += 1 }
     enum Practice { case aware }
     static var events = 0
     static func practiced(_ practice: Practice, by: String) { events += 1 }
@@ -164,9 +165,105 @@ for count in [999, Int.max] {
     check(!showingFirst && record.memory.manualBellDay != ElderRecord.today, "a capped notice cannot spend the first bell")
     check(before == [bellStore.writes, ElderRecord.updates, ReminderPlanner.calls, V13Analytics.events], "only feedback at or above the cap")
 }
-bellStore.data[otherMemory] = damaged
-record.remember { $0.spareSeconds = 20 }
-check(record.memory.spareSeconds == 20, "other practices keep their existing memory behavior")
+// Ordinary practice, other open screens and the manual bell use the same journal.
+do {
+    let person = ChatClient.person!, generation = AppState.shared.chatGeneration
+    let key = PracticeLog.storageKey(for: person)!
+    let saved = bellStore.data(forKey: key)!
+    func effects() -> [Int] { [ElderRecord.updates, ReminderPlanner.calls, V13Analytics.milestones] }
+    for bad in ["unreadable", damaged] as [Any] {
+        var open = PracticeLog(owner: person, generation: generation)!
+        bellStore.data[key] = bad
+        let before = effects()
+        check(!ElderRecord.practice { $0.minutes = 5 }, "an unreadable journal cannot confirm a practice")
+        open.save(.init(aware: 1), for: ElderRecord.today, current: generation)
+        check(open.days[ElderRecord.today]?.aware == Int.max && effects() == before, "no change from a damaged journal")
+        check(bad is Data ? bellStore.data(forKey: key) == damaged : bellStore.data[key] as? String == "unreadable",
+              "an old screen cannot overwrite an unreadable journal")
+        bellStore.data[key] = saved
+    }
+    bellStore.data[key] = nil
+    bellStore.refused = key
+    let before = effects()
+    check(!ElderRecord.practice { $0.minutes = 5 } && effects() == before, "no milestone or reminder after refused journal write")
+    bellStore.refused = nil
+    var first = PracticeLog(owner: person, generation: generation)!
+    var stale = first
+    first.save(.init(minutes: 2), for: ElderRecord.today, current: UUID())
+    check(first.days.isEmpty && bellStore.data[key] == nil, "expired generation cannot write")
+    first.save(.init(minutes: 2), for: ElderRecord.today, current: generation)
+    let written = bellStore.data(forKey: key)!
+    stale.save(.init(minutes: 7), for: ElderRecord.today, current: generation)
+    check(stale.days.isEmpty && bellStore.data(forKey: key) == written, "a stale copy cannot replace a newer day")
+    bellStore.refused = key
+    first.save(.init(), for: ElderRecord.today, current: generation)
+    check(first.days[ElderRecord.today]?.minutes == 2, "refused removal cannot change the visible journal")
+    bellStore.refused = nil
+    PracticeLog.erase(for: person)
+    first.save(.init(minutes: 7), for: ElderRecord.today, current: generation)
+    check(bellStore.data[key] == nil && bellStore.data[otherMemory] == nil, "stale writes cannot undo explicit erasure")
+    check(ElderRecord.practice { $0.minutes = 5 }, "new journal after explicit erase")
+}
+do {
+    let person = ChatClient.person!
+    let otherLog = PracticeLog.storageKey(for: person)!
+    func effects() -> [Int] { [ElderRecord.updates, ReminderPlanner.calls, V13Analytics.milestones] }
+    for bad in [damaged, "unreadable"] as [Any] {
+        let before = effects()
+        func untouched(_ key: String) -> Bool {
+            if bad is Data { return bellStore.data(forKey: key) == damaged }
+            return bellStore.data[key] as? String == "unreadable"
+        }
+        bellStore.data[otherMemory] = bad
+        ElderRecord.remember { $0.hardDay = ElderRecord.today }
+        var fallback = ElderMemory.load(for: person)
+        fallback.spareSeconds = 20
+        fallback.save(for: person)
+        check(untouched(otherMemory) && effects() == before, "no replacement or bell replan from an unreadable memory")
+        let calls = ReminderPlanner.calls, cancellations = ReminderPlanner.cancellations
+        check(ElderRecord.practice { $0.minutes = 3 }, "the readable journal still works")
+        check(untouched(otherMemory) && ReminderPlanner.calls == calls + 1 && ReminderPlanner.cancellations == cancellations + 1,
+              "today's saved practice cancels the last call without rescheduling from an unreadable memory")
+    }
+    bellStore.data[otherMemory] = nil
+    bellStore.refused = otherMemory
+    let callsBeforeRefusal = ReminderPlanner.calls
+    ElderRecord.remember { $0.hardDay = ElderRecord.today }
+    ElderRecord.remember { $0.deedAcknowledgedDay = ElderRecord.today }
+    check(ReminderPlanner.calls == callsBeforeRefusal && bellStore.data[otherMemory] == nil, "no replan on refused memory write")
+    bellStore.refused = nil
+    record.remember { $0.spareSeconds = 20; $0.hardDay = ElderRecord.today }
+    check(record.memory.spareSeconds == 20 && ReminderPlanner.calls == callsBeforeRefusal + 1, "readable memory persists and replans")
+    // A failed memory write cannot spend the same partial minute twice.
+    for middle in [30, 90] {
+        PracticeLog.erase(for: person)
+        record.reload()
+        check(record.sat(seconds: 30, finished: true) == 0, "hold the first half minute")
+        let milestones = V13Analytics.milestones
+        bellStore.refused = otherMemory
+        check(record.sat(seconds: middle, finished: true) == middle / 60, "use only this sitting on memory failure")
+        check((record.days[ElderRecord.today]?.minutes ?? 0) == middle / 60, "do not credit an unconsumed remainder")
+        if middle == 30 { check(V13Analytics.milestones == milestones, "no early first drop") }
+        bellStore.refused = nil
+        check(record.sat(seconds: 30, finished: true) == 1 && record.days[ElderRecord.today]?.minutes == middle / 60 + 1,
+              "the next successful sit consumes the saved seconds once")
+    }
+    PracticeLog.erase(for: person)
+    record.reload()
+    bellStore.data[otherMemory] = damaged
+    check(record.sat(seconds: 60, finished: true) == 1 && record.days[ElderRecord.today]?.minutes == 1,
+          "a whole minute still belongs in a readable journal")
+    check(bellStore.data(forKey: otherMemory) == damaged, "a sit cannot replace damaged memory")
+
+    // A change to memory alone cannot publish an unreadable or unsaved journal.
+    PracticeLog.erase(for: person)
+    record.reload()
+    let beforeJournalFailure = effects()
+    bellStore.refused = otherLog
+    check(record.sat(seconds: 60, finished: true) == 1 && record.memory.sitDays == 1, "the readable memory records the sit")
+    check(effects() == beforeJournalFailure && record.days.isEmpty, "no journal display after a failed sitting write")
+    bellStore.refused = nil
+}
 let beforeAck = ReminderPlanner.calls
 record.remember { $0.deedAcknowledgedDay = ElderRecord.dayKey() }
 check(ReminderPlanner.calls == beforeAck + 1, "replace the pending deed on first acknowledgement")
@@ -1748,15 +1845,19 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         times = words.split("struct ElderTimesView", 1)[1].split("struct DailyWordsView", 1)[0]
         self.assertIn("ElderBellList.note", times)
         self.assertIn("ElderBellList.sentTo", times)
-        self.assertIn("$0.lots = true", times)
+        self.assertIn("choose(true)", times)
+        self.assertIn("ElderMemory.setDelegation(allow, for: person)", times)
         for company in ("OpenRouter", "Anthropic"):
             self.assertEqual(words.split("static var sentTo: String {", 1)[1].split("\n    }", 1)[0].count(company), len(TEXT_LANGS))
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
         self.assertIn("ElderBellList.note", settings)
         self.assertIn("ElderBellList.sentTo", settings)
-        self.assertIn("$0.lots = auto && lets", settings)
+        self.assertIn("let allow = auto && lets", settings)
+        self.assertIn("ElderMemory.setDelegation(allow, for: person)", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
-        self.assertEqual(app.count(".lots = true"), 1)
+        self.assertNotIn(".lots = true", app)
+        self.assertEqual(app.count(".lots = allow"), 1)
+        self.assertEqual(app.count("ElderMemory.setDelegation("), 2)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
 
@@ -1866,12 +1967,14 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
             record = (V13 / "Elder/ElderRecord.swift").read_text()
             tabs = (V13 / "MainTabsView.swift").read_text()
             storage = tabs[tabs.index("struct PracticeLog {"):tabs.index("    func isClosed(")] + "}\n"
-            storage += (V13 / "PracticeToday.swift").read_text().split("import SwiftUI")[1].split("\n}", 1)[0] + "\n}\n"
+            today = (V13 / "PracticeToday.swift").read_text()
+            storage += today.split("import SwiftUI")[1].split("\n}", 1)[0] + "\n}\n"
+            storage += today[today.index("enum PracticeCheckIn {"):today.index("enum PracticeCopy {")]
             storage += record[record.index("extension ElderMemory {"):]
             methods = record[record.index("func reload("):record.index("    private static func showOutside(")]
             methods += record[record.index("private static func log()"):record.index("    var day:")]
             methods += record[record.index("static func practice("):record.index("    private struct Sitting {")]
-            methods += record[record.index("static func remember("):record.index("    func sat(")]
+            methods += record[record.index("static func remember("):record.index("    func arrive(")]
             harness = HARNESS.replace("// BELL_STORAGE", storage.replace("UserDefaults", "BellDefaults"))
             change = record.split("self?.reload(", 1)[1].split(")", 1)[0]
             harness = harness.replace("/* BELL_CHANGE */", f"reload({change})")
