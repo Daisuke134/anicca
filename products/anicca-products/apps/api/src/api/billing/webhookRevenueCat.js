@@ -4,6 +4,12 @@ import { BILLING_CONFIG } from '../../config/environment.js';
 import crypto from 'crypto';
 import { query } from '../../lib/db.js';
 
+// https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields
+const otherStores = new Set([
+  'AMAZON', 'MAC_APP_STORE', 'PADDLE', 'PLAY_STORE', 'PROMOTIONAL',
+  'RC_BILLING', 'ROKU', 'STRIPE', 'TEST_STORE',
+]);
+
 export default async function webhookRevenueCat(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -52,12 +58,15 @@ export default async function webhookRevenueCat(req, res) {
     const target = BILLING_CONFIG.REVENUECAT_IOS_APP_ID;
     if (!target) return res.status(503).json({ error: 'Webhook scope unavailable' });
     const { app_id, environment, store } = notification;
-    if (typeof app_id !== 'string' || !app_id.trim()) {
-      return res.status(400).json({ error: 'Missing app ID' });
+    const otherApp = typeof app_id === 'string' && app_id.length > 0 &&
+      app_id === app_id.trim() && app_id !== target;
+    // Some excluded events omit the app ID, environment or store.
+    if (type === 'VIRTUAL_CURRENCY_TRANSACTION' || environment === 'SANDBOX' ||
+        otherStores.has(store) || otherApp) {
+      return res.status(200).json({ ignored: true, received: false });
     }
-    if (app_id !== target || environment === 'SANDBOX' ||
-        (typeof store === 'string' && store.trim() && store !== 'APP_STORE')) {
-      return res.status(200).json({ ignored: true });
+    if (app_id !== target) {
+      return res.status(400).json({ error: 'Invalid app ID' });
     }
     const userId = notification.app_user_id ?? null;
     if (environment !== 'PRODUCTION' || (store != null && store !== 'APP_STORE') ||

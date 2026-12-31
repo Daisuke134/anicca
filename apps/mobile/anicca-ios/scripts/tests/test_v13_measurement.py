@@ -93,7 +93,7 @@ class Measurement(unittest.TestCase):
         self.assertIn("(onRestored ?? onPurchaseSuccess)(customerInfo)", restore)
         steps = (APP / "Onboarding/PaywallIntroSteps.swift").read_text()
         trial = steps[steps.index("init?(_ info: CustomerInfo)"):]
-        self.assertIn("plan.isActive, plan.willRenew", trial[:trial.index("self.init(")])
+        self.assertIn("plan.isActiveInCurrentEnvironment, plan.willRenew", trial[:trial.index("self.init(")])
         self.assertIn("told = await RenewalNotice.registered(for: trial.end)", steps)
         self.assertIn("if begun == nil, PaywallGateVariant.showsCloseButton(", screens)
         self.assertIn("plansFirst ? .plans : .entry", screens)

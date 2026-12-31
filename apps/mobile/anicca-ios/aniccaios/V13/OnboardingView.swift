@@ -30,13 +30,15 @@ struct OnboardingView: View {
                         .onAppear { if reply == "renew.on" { ElderVoice.shared.bell() } }
                 } else if state.offering {
                     PaywallFlowContainer(onPurchaseSuccess: { _ in reply = "renew.on" },
-                                         onDismiss: { if reply == nil { reply = "offer.stay" } },
+                                         onDismiss: {
+                                             if ChatView.isEntitled() { state.advance() }
+                                             else if reply == nil { reply = "offer.stay" }
+                                         },
                                          flowID: "v13-onboarding", plansFirst: false)
                 } else {
                     ElderFirstMinuteView(record: elder, asksHeard: true) {
                         if ChatView.isEntitled() { state.advance() } else {
                             state.offering = true
-                            V13Analytics.onboardingPaywallArrived()
                         }
                     }
                 }
@@ -51,9 +53,6 @@ struct OnboardingView: View {
         .onChange(of: state.step) { newStep in
             if newStep < OnboardingConfig.steps.count {
                 V13Analytics.onboardingStepViewed(newStep)
-                if case .paywall = OnboardingConfig.steps[newStep].kind {
-                    V13Analytics.onboardingPaywallArrived()
-                }
             }
         }
     }

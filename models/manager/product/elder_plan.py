@@ -12,6 +12,7 @@ If the reservation is erased during generation, discard that reply even if a new
 import json
 import re
 import sqlite3
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -228,6 +229,35 @@ def chat_model(base_url, model, api_key, timeout=25, *, elder=False):
     return ask
 
 
+
+def say_voice_client(say_url, say_key, timeout=180):
+    """Call say_server.py (POST /say) to synthesize a dynamic sermon in the elder's Qwen3-TTS voice."""
+    opener = urllib.request.build_opener(_NoRedirect)
+    endpoint = say_url.rstrip('/') + '/say'
+
+    def synthesize(plan_id, language, lines):
+        payload = json.dumps({'language': language, 'lines': list(lines)}, ensure_ascii=False).encode()
+        req = urllib.request.Request(
+            endpoint,
+            headers={
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + say_key,
+                'X-Request-Id': plan_id,
+            },
+            data=payload,
+        )
+        try:
+            with opener.open(req, timeout=timeout) as resp:
+                if resp.status != 200:
+                    return None
+                data = resp.read()
+                return data if data else None
+        except (urllib.error.URLError, OSError, ValueError):
+            return None
+
+    return synthesize
+
+
 class PlanRefused(ValueError):
     """Only the fixed step may enter the server log."""
 
@@ -271,11 +301,15 @@ def issued_plan_ids(path, owner, eligible_ids):
 class ElderDays:
     """One plan a person a day, and a limit for everybody together, so the cost is known before the day starts."""
 
-    def __init__(self, path, planner, daily_limit=10, clock=time.time):
+    def __init__(self, path, planner, daily_limit=10, clock=time.time, voice_client=None):
         self.path, self.planner, self.daily_limit, self.clock = str(path), planner, daily_limit, clock
+        self.voice_client = voice_client
+        self._voice_lock = threading.Lock()
+        self._voice_pending = set()
         with closing(self.connect()) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS plans (owner TEXT, day INTEGER, plan TEXT, PRIMARY KEY (owner, day))')
             db.execute('CREATE TABLE IF NOT EXISTS daily_usage (utc_day INTEGER PRIMARY KEY, used INTEGER NOT NULL)')
+            db.execute('CREATE TABLE IF NOT EXISTS plan_voice (owner TEXT, plan_id TEXT, audio BLOB NOT NULL, created_at REAL NOT NULL, PRIMARY KEY (owner, plan_id))')
             # Old reservations only carry the local date. Count every date that could overlap today once.
             today = int(self.clock() // 86400)
             db.execute('INSERT OR IGNORE INTO daily_usage SELECT ?, COUNT(*) FROM plans WHERE day BETWEEN ? AND ? '
@@ -366,11 +400,61 @@ class ElderDays:
             if saved.rowcount != 1:
                 raise PlanRefused('reservation', 'reservation no longer active')
             db.execute('DELETE FROM plans WHERE day < ?', (day - 30,))
+        if not weekly and self.voice_client is not None:
+            self._start_voice_synthesis(owner, plan['plan_id'], known['language'], plan['sermon'])
         return plan
+
+    def _start_voice_synthesis(self, owner, plan_id, language, sermon):
+        key = (owner, plan_id)
+        with self._voice_lock:
+            if key in self._voice_pending:
+                return
+            self._voice_pending.add(key)
+
+        def run():
+            try:
+                audio = self.voice_client(plan_id, language, sermon)
+                if not isinstance(audio, (bytes, bytearray)) or not audio:
+                    return
+                now = float(self.clock())
+                with closing(self.connect()) as db, db:
+                    db.execute('BEGIN IMMEDIATE')
+                    still_owned = db.execute(
+                        "SELECT 1 FROM plans WHERE owner = ? AND json_valid(plan) AND json_extract(plan, '$.plan_id') = ? LIMIT 1",
+                        (owner, plan_id),
+                    ).fetchone()
+                    if still_owned:
+                        db.execute(
+                            'INSERT OR REPLACE INTO plan_voice (owner, plan_id, audio, created_at) VALUES (?, ?, ?, ?)',
+                            (owner, plan_id, bytes(audio), now),
+                        )
+                        db.execute('DELETE FROM plan_voice WHERE created_at < ?', (now - 30 * 86400,))
+            except (OSError, sqlite3.Error, ValueError):
+                pass
+            finally:
+                with self._voice_lock:
+                    self._voice_pending.discard(key)
+
+        threading.Thread(target=run, daemon=True, name=f'elder-voice-{plan_id[:8]}').start()
+
+    def get_voice(self, owner, plan_id):
+        if not _valid_id(plan_id):
+            return None
+        with closing(self.connect()) as db:
+            row = db.execute(
+                'SELECT audio FROM plan_voice WHERE owner = ? AND plan_id = ?',
+                (owner, plan_id),
+            ).fetchone()
+            return bytes(row[0]) if row and row[0] else None
+
+    def is_voice_pending(self, owner, plan_id):
+        with self._voice_lock:
+            return (owner, plan_id) in self._voice_pending
 
     def delete(self, owner):
         with closing(self.connect()) as db, db:
             db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
+            db.execute('DELETE FROM plan_voice WHERE owner = ?', (owner,))
 
 
 def erase_plan(elder, store_path, owner):
@@ -382,6 +466,10 @@ def erase_plan(elder, store_path, owner):
     if path.exists():
         with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True)) as db, db:
             db.execute('DELETE FROM plans WHERE owner = ?', (owner,))
+            try:
+                db.execute('DELETE FROM plan_voice WHERE owner = ?', (owner,))
+            except sqlite3.OperationalError:
+                pass
 
 
 def from_env(env, path, key):
@@ -391,4 +479,7 @@ def from_env(env, path, key):
     if not key or model != DEFAULT_MODEL or base_url not in (OPENROUTER, OPENROUTER + '/'):
         return None
     ask = chat_model(OPENROUTER, model, key, elder=True)
-    return ElderDays(path, ElderPlanner(ask, model), int(env.get('MANAGER_ELDER_DAILY_LIMIT', '10')))
+    say_url = env.get('SAY_URL', '').strip()
+    say_key = env.get('SAY_KEY', '').strip()
+    voice_client = say_voice_client(say_url, say_key) if say_url and say_key else None
+    return ElderDays(path, ElderPlanner(ask, model), int(env.get('MANAGER_ELDER_DAILY_LIMIT', '10')), voice_client=voice_client)

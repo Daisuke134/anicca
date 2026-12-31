@@ -44,7 +44,7 @@ struct ElderSitView: View {
             if sitting.phase == .finished {
                 ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: early ? ElderJoy(drops: false) : ElderJoy(tile: 1)) {
                     VStack(spacing: AstryxTokens.space.s3) {
-                        if plan.full > plan.minutes {
+                        if !early, plan.full > plan.minutes, record.memory.mayOfferDeep(on: ElderRecord.dayKey()) {
                             Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
                         }
                         // 続けたあとに、すぐやめても、はじめの一座は終えている。
@@ -94,16 +94,17 @@ struct ElderSitView: View {
             if phase == .finished, !early { count(Int(sitting.elapsed)) }
         }
         .onDisappear {
-            if sitting.phase == .running { count(sitting.stop()) }
+            if sitting.phase == .running { count(sitting.stop(), interrupted: true) }
             else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
         }
     }
 
     private func halt() {
+        guard sitting.phase != .finished else { return }
         // 「やめるまで」の人には、やめた時が終わり。
         early = !open || sitting.elapsed < 30
-        count(sitting.stop())
+        count(sitting.stop(), interrupted: early)
         ElderVoice.shared.bell()
     }
 
@@ -112,88 +113,53 @@ struct ElderSitView: View {
         return String(format: "%d:%02d", left / 60, left % 60)
     }
 
-    private func count(_ seconds: Int) {
+    private func count(_ seconds: Int, interrupted: Bool = false) {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
-        let minutes = record.sat(seconds: seconds, finished: !early || plan.more)
-        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start) }
+        let minutes = record.sat(seconds: seconds, finished: !interrupted)
+        if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: interrupted) }
     }
 }
 
-/// 今日の善いこと。長老が一つ選んで渡す。
+/// はじめは一つだけ受け取る。本人が同じ日に開き直したときだけ、実施を記録できる。
 struct ElderDeedView: View {
     @ObservedObject var record: ElderRecord
-    let onDone: (_ dropped: Bool) -> Void
-    @State private var skip = 0
-    @State private var later = false
-    /// いま行った種類。
-    @State private var did: String?
+    let onDone: (Bool) -> Void
 
-    private var week: [String] { ElderPath.week(ending: ElderRecord.dayKey()) }
+    private var okTitle: String {
+        L10n.t6(ko: "알겠어", ja: "わかった", en: "OK", es: "Vale", fr: "D’accord", de: "In Ordnung", ptBR: "Entendi")
+    }
 
     var body: some View {
-        if later {
-            ElderTalk(ids: ["deed.later"], button: ui("next"), onDone: { onDone(false) })
-        } else if let did {
-            grown(did)
-        } else if let deed = ElderPath.deed(record.memory, week: week, skip: skip, lines: ElderScript.lines) {
+        let day = ElderRecord.dayKey()
+        let week = ElderPath.week(ending: day)
+        if let deed = ElderPath.deed(record.memory, week: week, skip: 0, lines: ElderScript.lines) {
             ElderStage(face: ElderScript.lines[deed.id]?.face ?? "happy", text: ElderScript.text(deed.id), tag: ui("g." + deed.kind), hopsIn: true) {
-                VStack(spacing: AstryxTokens.space.s3) {
-                    HStack(spacing: AstryxTokens.space.s2) {
-                        Button(ui("done")) {
-                            let key = ElderRecord.dayKey()
-                            record.remember {
-                                $0.deeds[key, default: []].append(deed.kind)
-                                $0.deedTurn += 1
+                if record.memory.deedAcknowledgedDay == day, record.memory.acknowledgedDeedID == deed.id {
+                    VStack(spacing: AstryxTokens.space.s3) {
+                        if record.today.deeds == 0 {
+                            Button(ui("done")) {
+                                onDone(record.completeDeed(deed.kind, id: deed.id, on: day))
                             }
-                            record.practice { $0.deeds = min(999, ($0.deeds ?? 0) + 1) }
-                            ElderRecord.practised(.deed)
-                            ElderVoice.shared.bell()
-                            did = deed.kind
+                            .buttonStyle(ElderButtonStyle())
+                            .accessibilityIdentifier("elder-deed-confirm")
                         }
-                        .buttonStyle(ElderButtonStyle())
-                        .accessibilityIdentifier("elder-deed-done")
-                        Button(ui("another")) { skip += 1 }
-                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deed-another")
+                        Button(ui("close")) { onDone(false) }
+                            .buttonStyle(ElderButtonStyle(quiet: true))
+                            .accessibilityIdentifier("elder-deed-close")
                     }
-                    Button(ui("later")) { later = true }
-                        .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-deed-later")
+                } else {
+                    Button(okTitle) {
+                        record.acknowledgeDeed(deed.id, on: day)
+                        onDone(false)
+                    }
+                    .buttonStyle(ElderButtonStyle())
+                    .accessibilityIdentifier("elder-deed-ok")
                 }
             }
             .task(id: deed.id) { ElderVoice.shared.say(deed.id) }
         }
-    }
-
-    /// 今週の善いこと。いま行った種類の棒が、一つ分のびる。
-    private func grown(_ did: String) -> some View {
-        let deeds = week.flatMap { record.memory.deeds[$0] ?? [] }
-        let counts = ElderPath.deedKinds.map { kind in deeds.filter { $0 == kind }.count }
-        let line = did == "give" ? "deed.given" : "deed.done"
-        return ElderPanel(title: ui("week"), text: ElderScript.text(line), counts: true) {
-            ForEach(Array(zip(ElderPath.deedKinds, counts)), id: \.0) { kind, count in
-                VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-                    HStack(spacing: AstryxTokens.space.s2) {
-                        Text(ui("g." + kind)).frame(maxWidth: .infinity, alignment: .leading)
-                        if kind == did { Text("+1").foregroundStyle(ElderInk.glow) }
-                        Text(L10n.t6(ko: "\(count)번", ja: "\(count) 回", en: "\(count)", es: "\(count)", fr: "\(count)", de: "\(count)", ptBR: "\(count)")).monospacedDigit()
-                    }
-                    .font(ElderFont.label)
-                    .elderThick()
-                    ElderBar(from: kind == did ? count - 1 : count, value: count, top: max(5, counts.max() ?? 0), lit: kind == did)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        } footer: {
-            Button(ui("next")) { onDone(true) }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
-        }
-        .overlay { ElderJoy(tile: 2) }
-        .task {
-            // 鐘が鳴ってから、長老が話す。
-            try? await Task.sleep(nanoseconds: 900_000_000)
-            if !Task.isCancelled { ElderVoice.shared.say(line) }
-        }
-        .onDisappear { ElderVoice.shared.hush() }
     }
 }
 
@@ -344,8 +310,7 @@ struct ElderJarView: View {
 
     /// お金の話を出さない日には、深い修行のボタンも出さない。
     private var offersDeep: Bool {
-        let today = ElderRecord.dayKey()
-        return !stone && record.memory.hardDay != today && record.memory.relief?.avoidsMoney(on: today) != true
+        !stone && record.memory.mayOfferDeep(on: ElderRecord.dayKey())
     }
 
     private func mendTitle(_ days: Int) -> String {
@@ -574,34 +539,52 @@ struct ElderJarView: View {
 }
 
 /// いま、つらい。教えより先に、安全をたずねる。売り物は出さない。
+/// 「いま、つらい」は仏教ファーストで応答する（まず足のうらと三つの息、そして短い説法「二本目の矢」）。
+/// ただし App Store ガイドラインと安全配慮義務のため、命の危険・自傷の衝動があるときの緊急相談窓口（CrisisSupportCard）は安全網として必ず残す。
 struct ElderHardView: View {
+    private enum Step { case grounding, teaching, crisis }
+
     @ObservedObject var record: ElderRecord
     let onDone: () -> Void
-    @State private var safe: Bool?
+    @State private var step = Step.grounding
+
+    private var teachingTitle: String {
+        L10n.t6(ko: "짧은 설법 듣기", ja: "短い説法を聞く", en: "Hear a short teaching", es: "Escuchar una enseñanza",
+                fr: "Écouter un enseignement", de: "Eine kurze Lehre hören", ptBR: "Ouvir um ensinamento")
+    }
+
+    private var crisisTitle: String {
+        L10n.t6(ko: "지금 위험하거나 스스로를 해치고 싶을 때", ja: "命の危険や自傷の衝動があるとき", en: "In immediate danger or self-harm?",
+                es: "¿Peligro inmediato o autolesión?", fr: "Danger immédiat ou envie de vous faire du mal ?",
+                de: "Akute Gefahr oder Selbstverletzung?", ptBR: "Perigo imediato ou autoagressão?")
+    }
+
+    private var crisisButton: some View {
+        Button(crisisTitle) { step = .crisis }
+            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-crisis")
+    }
 
     var body: some View {
         Group {
-            switch safe {
-            case nil:
-                ElderStage(face: "sad", text: ElderScript.text("hard.ask")) {
-                    HStack(spacing: AstryxTokens.space.s2) {
-                        Button(ui("safe")) {
-                            record.notice()
-                            safe = true
-                        }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-safe")
-                        Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
-                    }
-                }
-                .task { ElderVoice.shared.say("hard.ask") }
-            case true?:
+            switch step {
+            case .grounding:
                 ElderStage(face: "happy", text: ElderScript.text("hard.safe"), joy: ElderJoy(tile: 0)) {
                     VStack(spacing: AstryxTokens.space.s3) {
-                        Button(ui("help")) { safe = false }.buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-help")
-                        Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
+                        Button(teachingTitle) { step = .teaching }
+                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-teaching")
+                        Button(ui("next"), action: onDone)
+                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-close")
+                        crisisButton
                     }
                 }
                 .task { ElderVoice.shared.say("hard.safe") }
-            case false?:
+            case .teaching:
+                VStack(spacing: AstryxTokens.space.s0) {
+                    ElderTalk(ids: ElderScript.ids("sermon.arrows"), button: ui("next"), onDone: onDone, carries: true)
+                    crisisButton.padding(.horizontal, AstryxTokens.space.s5)
+                }
+                .background(ElderInk.leaf)
+            case .crisis:
                 ElderPanel(title: ui("thanks"), text: ElderScript.text("hard.help"), face: "sad") {
                     CrisisSupportCard()
                 } footer: {
@@ -610,7 +593,9 @@ struct ElderHardView: View {
                 .task { ElderVoice.shared.say("hard.help") }
             }
         }
-        .onAppear { record.remember { $0.hardDay = ElderRecord.dayKey() } }
+        .onAppear {
+            record.remember { $0.hardDay = ElderRecord.dayKey() }
+        }
         .onDisappear { ElderVoice.shared.hush() }
     }
 }

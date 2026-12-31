@@ -364,8 +364,10 @@ struct ElderPanel<Content: View, Footer: View>: View {
 struct ElderTalk: View {
     var scene: ElderScene = .now
     let ids: [String]
-    /// AIの長老が書いた文。`ids` の同じ番目の代わりに出す。声はまだない。
+    /// AIの長老が書いた文。`ids` の同じ番目の代わりに出す。声は同一の長老の声（Qwen3-TTS /say）を取得して鳴らす。
     var said: [String] = []
+    /// サーバー生成された長老の声（m4a）を取得する計画ID。
+    var planID: String? = nil
     var source = ""
     var glasses: [Int] = []
     let button: String
@@ -431,11 +433,43 @@ struct ElderTalk: View {
                 carried = false
             }
         }
+        .task(id: planID) {
+            guard let planID, !planID.isEmpty, let owner = ChatClient.currentOwner(),
+                  let base = ManagerConfig.baseURL else { return }
+            let generation = AppState.shared.chatGeneration
+            let revision = ElderMemory.load(for: owner).lotRevision
+            let permitted: @MainActor () -> Bool = {
+                guard !Task.isCancelled, ElderVoice.isEnabled, !UIAccessibility.isVoiceOverRunning,
+                      id.hasPrefix("plan."), ChatClient.currentOwner() == owner,
+                      AppState.shared.chatGeneration == generation, DailyWordPlan.current?.own == nil else { return false }
+                let memory = ElderMemory.load(for: owner)
+                guard memory.lotRevision == revision,
+                      let current = ElderPath.planned(memory, on: ElderRecord.dayKey(), lang: L10n.lang) else { return false }
+                return current.planId == planID && current.sermon == said
+            }
+            for _ in 0..<6 {
+                guard permitted() else { return }
+                let answer = await ChatClient(baseURL: base).elderPlanVoice(planID: planID, for: owner, permitted: permitted)
+                guard permitted() else { return }
+                switch answer {
+                case .ready(let data):
+                    ElderVoice.shared.playPlanAudio(data)
+                    return
+                case .pending:
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                case .unavailable:
+                    return
+                }
+            }
+        }
         .task(id: "\(index) \(carried)") {
             guard !carried else { return }
             let wait = ElderVoice.shared.say(id, text: text)
             guard !isLast || goesOn else { return }
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            if id.hasPrefix("plan."), index == said.count - 1 {
+                await ElderVoice.shared.waitForPlanAudio()
+            }
             if !Task.isCancelled, !carried { advance() }
         }
         .onDisappear {

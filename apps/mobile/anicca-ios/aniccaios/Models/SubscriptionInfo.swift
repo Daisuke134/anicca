@@ -15,7 +15,30 @@ struct SubscriptionInfo: Codable, Equatable {
     var monthlyUsageCount: Int?
     var willRenew: Bool?
     
-    var isEntitled: Bool { plan != .free && status != "expired" }
+    // RevenueCat can report an active period with renewal disabled. A cached
+    // purchase must not outlive that period, even before the next refresh.
+    private var requiresCurrentPeriod: Bool {
+        // Older grace records have neither a renewal flag nor a deadline.
+        status == "canceled" || (status == "trialing" && willRenew == false) ||
+            (status == "in_grace_period" && (willRenew != nil || currentPeriodEnd != nil))
+    }
+
+    // Only RevenueCat can establish a grant without an expiry. A saved
+    // canceled period with a missing date still fails closed.
+    static func accessStatus(isActive: Bool, isTrial: Bool, willRenew: Bool,
+                             expiresAt: Date?, permanentGrant: Bool = false) -> String {
+        guard isActive else { return "expired" }
+        if isTrial { return "trialing" }
+        return willRenew || (permanentGrant && expiresAt == nil) ? "active" : "canceled"
+    }
+
+    var isEntitled: Bool {
+        if requiresCurrentPeriod {
+            guard plan == .pro, let currentPeriodEnd else { return false }
+            return currentPeriodEnd > Date()
+        }
+        return plan != .free && status != "expired"
+    }
     var shouldShowPaywall: Bool { !isEntitled }
 
     /// 課金更新に失敗し、Apple がリトライ中(grace/billing retry)の状態。
@@ -39,8 +62,9 @@ struct SubscriptionInfo: Codable, Equatable {
         return !isSubscriptionExpiredOrCanceled
     }
 
-    /// サブスクリプションが期限切れまたはキャンセル済みか
+    /// 更新停止後も、有効な期間が残っていれば利用できる。
     var isSubscriptionExpiredOrCanceled: Bool {
+        if requiresCurrentPeriod { return !isEntitled }
         // セキュリティ: plan=.free は status に関わらず常にブロック
         if plan == .free { return true }
         // fail-close: allowedStatuses にないステータスはブロック
@@ -189,4 +213,36 @@ struct SubscriptionInfo: Codable, Equatable {
     }
 }
 
+struct SubscriptionOwner: Equatable {
+    let session: UUID
+    let appUserID: String
+}
 
+struct SubscriptionSyncContext {
+    let owner: SubscriptionOwner
+    let subscription: SubscriptionInfo
+
+    func canApplyCustomerInfo(to current: Self) -> Bool {
+        owner == current.owner
+            && subscription.lastSyncedAt == current.subscription.lastSyncedAt
+            && subscription.plan == current.subscription.plan
+            && subscription.status == current.subscription.status
+            && subscription.currentPeriodEnd == current.subscription.currentPeriodEnd
+            && subscription.willRenew == current.subscription.willRenew
+            && subscription.productIdentifier == current.subscription.productIdentifier
+    }
+
+    func preservingUsage(from previous: SubscriptionInfo, previousOwner: SubscriptionOwner?) -> SubscriptionInfo {
+        guard owner == previousOwner,
+              subscription.plan == previous.plan,
+              subscription.productIdentifier == previous.productIdentifier,
+              subscription.currentPeriodEnd == previous.currentPeriodEnd,
+              subscription.monthlyUsageLimit == nil, subscription.monthlyUsageRemaining == nil,
+              subscription.monthlyUsageCount == nil else { return subscription }
+        var updated = subscription
+        updated.monthlyUsageLimit = previous.monthlyUsageLimit
+        updated.monthlyUsageRemaining = previous.monthlyUsageRemaining
+        updated.monthlyUsageCount = previous.monthlyUsageCount
+        return updated
+    }
+}

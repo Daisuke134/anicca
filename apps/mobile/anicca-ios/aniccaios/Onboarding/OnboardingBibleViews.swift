@@ -104,6 +104,8 @@ struct PaywallFlowContainer: View {
     /// (2026-12-25, owner: follow Duolingo). `paywallStage` counts where people leave.
     @State private var stage: V13Analytics.PaywallStage
     @State private var didDismiss = false
+    @State private var checkedAccess = false
+    @State private var isPurchasing = false
     @State private var trialDays: Int?
     /// お試しがいま始まった人にだけ、いつ何が起きるかを1枚見せてから進む。
     @State private var begun: (trial: PaywallBegunStepView.Trial, info: CustomerInfo?)?
@@ -124,6 +126,7 @@ struct PaywallFlowContainer: View {
     }
 
     private func dismissPaywall(_ by: V13Analytics.PaywallDismissal) {
+        guard !isPurchasing else { return }
         guard flowID.hasPrefix("v13-") else { return onDismiss() }
         guard !didDismiss else { return }
         didDismiss = true
@@ -132,6 +135,36 @@ struct PaywallFlowContainer: View {
     }
 
     var body: some View {
+        if flowID.hasPrefix("v13-") && !checkedAccess && begun == nil {
+            VStack {
+                ProgressView()
+                // No offer has been displayed yet. Leaving must not count as declining a plan.
+                Button(ui("d.free")) {
+                    guard !didDismiss else { return }
+                    didDismiss = true
+                    onDismiss()
+                }
+                    .frame(minHeight: 44)
+            }
+            .task {
+                let refreshed = await SubscriptionManager.shared.refreshCustomerInfo()
+                guard !Task.isCancelled, !didDismiss else { return }
+                guard PaywallPresentationPolicy.shouldPresent(
+                    refreshedIsEntitled: refreshed, cachedIsEntitled: appState.subscriptionInfo.isEntitled
+                ) else {
+                    didDismiss = true
+                    onDismiss()
+                    return
+                }
+                checkedAccess = true
+                if flowID == "v13-onboarding" { V13Analytics.onboardingPaywallArrived() }
+            }
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         ZStack(alignment: .topTrailing) {
             AppBackground()
 
@@ -162,7 +195,8 @@ struct PaywallFlowContainer: View {
                     },
                     onDismiss: { dismissPaywall(.free) },
                     flowID: flowID,
-                    onRestored: onPurchaseSuccess
+                    onRestored: onPurchaseSuccess,
+                    isPurchasing: $isPurchasing
                 )
                     .onAppear { V13Analytics.paywallStage(.plans, flowID: flowID) }
                 .transition(.opacity)
@@ -182,6 +216,7 @@ struct PaywallFlowContainer: View {
                         .accessibilityLabel(Text(String(localized: "common_close")))
                 }
                 .buttonStyle(PressScaleButtonStyle())
+                .disabled(isPurchasing)
                 .accessibilityIdentifier("paywall-close-button")
                 .accessibilityLabel(Text(String(localized: "common_close")))
                 .padding(.trailing, 12)
@@ -190,6 +225,7 @@ struct PaywallFlowContainer: View {
         }
         // Primer -> plan selection is on-screen movement: cross-fade with
         // the shared motion token instead of teleporting (AUDIT §8).
+        .interactiveDismissDisabled(isPurchasing)
         .animation(AppMotion.move, value: step)
         .animation(AppMotion.move, value: stage)
         .animation(AppMotion.move, value: begun?.trial)

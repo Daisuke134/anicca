@@ -19,7 +19,8 @@ struct PaywallVariantBView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var seenDisclosures = Set<PaywallDisclosure>()
     @State private var selectedPackage: Package?
-    @State private var isPurchasing = false
+    @Binding var isPurchasing: Bool
+    @State private var awaitingVerification = false
     @State private var errorMessage: String?
     @State private var showReloadAfterTimeout = false
     @State private var trackedOfferingLoadOutcomes: Set<String> = []
@@ -294,7 +295,7 @@ struct PaywallVariantBView: View {
                     }
                 }
                 .buttonStyle(PaywallButtonStyle())
-                .disabled(selectedPackage == nil || isPurchasing)
+                .disabled(selectedPackage == nil || isPurchasing || awaitingVerification)
                 .opacity(selectedPackage == nil ? 0.45 : 1)
                 .accessibilityIdentifier("paywall-plan-cta")
             }
@@ -581,7 +582,11 @@ struct PaywallVariantBView: View {
     }
 
     private func purchase() {
-        guard !isPurchasing, let package = selectedPackage else { return }
+        guard !isPurchasing, !awaitingVerification, let package = selectedPackage else { return }
+        guard let purchaseOwner = SubscriptionManager.shared.purchaseOwner else {
+            errorMessage = String(localized: "paywall_b_load_failed")
+            return
+        }
         let isLifetimePackage = package.packageType == .lifetime
         let purchaseStorefrontRevision = appState.storefrontRevision
         isPurchasing = true
@@ -594,7 +599,21 @@ struct PaywallVariantBView: View {
             productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID
         )
         Task { @MainActor in
+            let refreshed = await SubscriptionManager.shared.refreshCustomerInfo()
             let currentStorefront = isLifetimePackage ? await Storefront.current : nil
+            guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else {
+                isPurchasing = false
+                return
+            }
+            guard refreshed != true && appState.shouldShowPaywall else {
+                isPurchasing = false
+                AnalyticsManager.shared.trackPurchasePreflight(
+                    productID: package.storeProduct.productIdentifier, flowID: flowID,
+                    attemptID: attemptID, blockedReason: "access_already_granted"
+                )
+                onDismiss()
+                return
+            }
             let currentPackages = appState.cachedOffering?.availablePackages ?? []
             let revisionIsCurrent = PaywallOfferingSelection.isUnchangedStorefrontRevision(
                 startingRevision: purchaseStorefrontRevision,
@@ -634,10 +653,21 @@ struct PaywallVariantBView: View {
             do {
                 AnalyticsManager.shared.trackPurchaseStarted(package: package, offeringID: tappedOffering, flowID: flowID, attemptID: attemptID, trialPresentation: tappedTrial)
                 let result = try await Purchases.shared.purchase(package: package)
-                if !result.userCancelled {
-                    AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID)
+                guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else {
                     isPurchasing = false
-                    onPurchaseSuccess(result.customerInfo)
+                    return
+                }
+                if !result.userCancelled {
+                    isPurchasing = false
+                    switch AnalyticsManager.shared.observePurchase(package: package, transaction: result.transaction, customerInfo: result.customerInfo, flowID: flowID, attemptID: attemptID) {
+                    case .confirmed:
+                        onPurchaseSuccess(result.customerInfo)
+                    case .existingAccess:
+                        (onRestored ?? onPurchaseSuccess)(result.customerInfo)
+                    case .unverified:
+                        awaitingVerification = true
+                        errorMessage = String(localized: "paywall_b_purchase_failed")
+                    }
                 } else {
                     AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
                     isPurchasing = false
@@ -645,6 +675,7 @@ struct PaywallVariantBView: View {
                 }
             } catch {
                 isPurchasing = false
+                guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else { return }
                 if let rcError = error as? RevenueCat.ErrorCode,
                    rcError == .purchaseCancelledError {
                     AnalyticsManager.shared.trackPurchaseResult("cancelled", productID: package.storeProduct.productIdentifier, flowID: flowID, attemptID: attemptID)
@@ -668,6 +699,11 @@ struct PaywallVariantBView: View {
     }
 
     private func restorePurchases() {
+        guard !isPurchasing else { return }
+        guard let purchaseOwner = SubscriptionManager.shared.purchaseOwner else {
+            errorMessage = String(localized: "paywall_b_restore_failed")
+            return
+        }
         isPurchasing = true
         errorMessage = nil
         AnalyticsManager.shared.trackRestoreStarted(source: "paywall", flowID: flowID)
@@ -676,7 +712,8 @@ struct PaywallVariantBView: View {
                 let customerInfo = try await Purchases.shared.restorePurchases()
                 await MainActor.run {
                     isPurchasing = false
-                    let restored = customerInfo.entitlements[AppConfig.revenueCatEntitlementId]?.isActive == true
+                    guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else { return }
+                    let restored = SubscriptionInfo(info: customerInfo).isEntitled
                     AnalyticsManager.shared.trackRestoreResult(restored ? "restored" : "no_entitlement", source: "paywall", flowID: flowID)
                     if restored {
                         (onRestored ?? onPurchaseSuccess)(customerInfo)
@@ -687,6 +724,7 @@ struct PaywallVariantBView: View {
             } catch {
                 await MainActor.run {
                     isPurchasing = false
+                    guard purchaseOwner == SubscriptionManager.shared.purchaseOwner else { return }
                     AnalyticsManager.shared.trackRestoreResult(
                         "failed",
                         source: "paywall",

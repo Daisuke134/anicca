@@ -91,6 +91,11 @@ POST /api/manager/elder-plan and /manager/elder-plan use the same verification a
 (guests, and members with ANICCA_CHAT_MEMBER_JWT_SECRET). The body carries codes and numbers only;
 the private service refuses anything else.
 
+GET /api/manager/elder-plan/:planId/voice and /manager/elder-plan/:planId/voice
+verify the same guest or scoped member and forward the verified subject for
+the private service to check against the plan owner. A general member key
+cannot replace the chat setting. HEAD never requests audio. Live calls and record access keep their own scopes.
+
 For both aliases, forward a decision record (including withdrawal) at most
 once per inbound request. On transport failure, return the existing 503
 without replaying the write. A dropped response can follow a successful
