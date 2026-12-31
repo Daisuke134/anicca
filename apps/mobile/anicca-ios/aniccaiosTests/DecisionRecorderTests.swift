@@ -697,6 +697,58 @@ struct DecisionRecorderTests {
         }
     }
 
+    @Test("The shipping recorder keeps old decisions offline and forwards only confirmed withdrawals")
+    func retiredResearch() async throws {
+        let (old, db) = freshRecorder()
+        old.setConsent(true)
+        old.chatReplyShown(caseId: "chat-3", priorTurns: 0, answers: [:], production: true)
+        let original = old.pending
+        #expect(!original.isEmpty)
+        let r = DecisionRecorder(withdrawalsOnly: true)
+        r.defaults = db
+        r.account = { "member-A" }
+        connect(r)
+        await r.flush()
+        #expect(r.surveyPermission == nil && !r.hasConsent && r.pending == original)
+        r.baseURL = { nil }
+        r.record("responded", caseId: "chat-3")
+        #expect(r.pending == original)
+        withdraw(r)
+        let body = try #require(r.pending.first)
+        #expect(r.researchWithdrawn && r.pending.count == 1)
+        let event = try #require(decode(body)["record"] as? [String: Any])
+        #expect(event["event"] as? String == "consent_revoked")
+        connect(r)
+        r.upload = { _ in (401, Data()) }
+        await r.flush()
+        #expect(r.pending == [body])
+        let receipt = ack(body)
+        r.upload = { _ in receipt }
+        await r.flush()
+        #expect(r.pending.isEmpty && r.researchWithdrawn)
+    }
+
+    @Test("Only the guest who enrolled on this device can confirm their withdrawal")
+    func legacyGuest() throws {
+        let (old, db) = freshRecorder()
+        old.account = { "guest:A" }
+        old.setConsent(true)
+        old.chatReplyShown(caseId: "chat-3", priorTurns: 0, answers: [:], production: true)
+        let r = DecisionRecorder(withdrawalsOnly: true)
+        r.defaults = db
+        r.baseURL = { nil }
+        r.account = { "guest:A" }
+        let owner = try #require(r.guestWithdrawalScope)
+        r.account = { "guest:B" }
+        r.setConsent(true)
+        r.withdrawGuestResearch(for: owner)
+        #expect(r.guestWithdrawalScope == nil && r.pending.isEmpty)
+        r.account = { "guest:A" }
+        #expect(r.pending == old.pending)
+        r.withdrawGuestResearch(for: owner)
+        #expect(r.researchWithdrawn && r.pending.count == 1 && r.guestWithdrawalScope == nil)
+    }
+
     @Test("a fresh install can withdraw only the confirmed member without opting in")
     func emptyMemberWithdrawal() async throws {
         let (r, _) = freshRecorder()
