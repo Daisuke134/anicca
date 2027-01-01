@@ -306,7 +306,7 @@ enum ReminderPlanner {
         return true
     }
 
-    static func request(for fire: Date, calendar: Calendar, word: DailyWord, title: String = "") -> UNNotificationRequest {
+    static func request(for fire: Date, calendar: Calendar, word: DailyWord, title: String = "", work: ElderCall.Work? = nil) -> UNNotificationRequest {
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         components.calendar = calendar
         components.timeZone = calendar.timeZone
@@ -315,7 +315,8 @@ enum ReminderPlanner {
         content.title = title.isEmpty ? L10n.t("アニッチャ", "Anicca", ko: "아니짜") : title
         content.body = word.text
         content.sound = bellSound
-        content.categoryIdentifier = category(for: word)
+        content.categoryIdentifier = category(for: word, work: work)
+        if let work { content.userInfo = [workKey: work.rawValue] }
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         // DecisionRecorder がこのIDを配信ごとの識別子として使う。同じ時刻でも端末間で共有しない。
         let id = idPrefix + (morning ? "m" : "e") + UUID().uuidString
@@ -335,11 +336,15 @@ enum ReminderPlanner {
         var opens: Bool { self == .show || self == .back }
     }
 
-    private static func category(for word: DailyWord) -> String {
+    /// 題で言ったワーク。押した時に、そのまま始める。
+    static let workKey = "work"
+    @MainActor static var openedWork: ElderCall.Work?
+
+    private static func category(for word: DailyWord, work: ElderCall.Work?) -> String {
         switch word.theme {
         case "away": return awayCategory
         case "away.late": return lateAwayCategory
-        default: return word.id.contains("nudge.") ? deedCategory : bellCategory
+        default: return work?.opensApp == true || word.id.contains("nudge.") ? deedCategory : bellCategory
         }
     }
 
@@ -365,7 +370,8 @@ enum ReminderPlanner {
                   let day = calendar.date(byAdding: .day, value: away.day, to: now),
                   let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) else { return nil }
             return (fire, request(for: fire, calendar: calendar, word: word(line, theme: away.day >= 30 ? "away.late" : "away"),
-                                  title: away.day >= 30 ? "" : ElderScript.ui("call.away")))
+                                  title: away.day >= 14 ? "" : ElderScript.ui("call.away"),
+                                  work: away.day >= 14 ? nil : .minute))
         }
     }
 
@@ -406,7 +412,7 @@ enum ReminderPlanner {
     }
 
     /// 通知のボタン。「いま、気づいた」はアプリを開かずに記録し、「あとで」は一時間後にもう一度鳴らす。
-    @MainActor static func answerBell(_ action: BellAction?, id: String, text: String, deliveredAt: Date) async {
+    @MainActor static func answerBell(_ action: BellAction?, id: String, text: String, title: String = "", work: ElderCall.Work? = nil, deliveredAt: Date) async {
         guard isMine(id), let owner = DecisionRecorder.shared.account() else { return }
         if action == .fewer { return await skipNextAway() }
         let calendar = Calendar.current
@@ -416,7 +422,7 @@ enum ReminderPlanner {
             laterBySource = laterBySource.filter { $0.value.fire > now }
             guard !Task.isCancelled, laterBySource[id] == nil else { return }
             let fire = now.addingTimeInterval(3600)
-            let again = request(for: fire, calendar: calendar, word: words)
+            let again = request(for: fire, calendar: calendar, word: words, title: title, work: work)
             laterBySource[id] = (again.identifier, fire)
             var kept = false
             defer {
@@ -572,8 +578,10 @@ enum ReminderPlanner {
                 let preferred: DailyWord? = plannedWord ?? recall ?? seat(for: placed, on: fire, memory: memory)
                 let chosen: DailyWord? = preferred ?? hook ?? bell.map { word($0, theme: "bell") }
                 guard let line = chosen ?? today ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
+                let work = ElderCall.work(line.id, hour: minute / 60)
                 let notification = request(for: fire, calendar: calendar, word: line,
-                                           title: ElderCall.title(on: fire, now: now, practice: ElderRecord.current.practice, calendar: calendar))
+                                           title: ElderCall.title(work, on: fire, now: now, practice: ElderRecord.current.practice, calendar: calendar),
+                                           work: work)
                 let date = ElderRecord.dayKey(fire)
                 let drawn = placed == nil ? nil : memory.draw(on: date)
                 let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date) }

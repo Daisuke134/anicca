@@ -21,6 +21,7 @@ struct UNCalendarNotificationTrigger {
     let fire: Date
     func nextTriggerDate() -> Date? { fire }
 }
+enum ElderCall { enum Work { case sit } }
 enum DailyWordPlan { static func defaults(count: Int) -> [Int] { [480] } }
 enum DecisionRecordBuilder { static func sha256Hex(_ value: String) -> String { value } }
 enum L10n {
@@ -122,7 +123,8 @@ MainActor.assumeIsolated {
         source = self.planner_fixture().replace("// INSERT_LATER", """
     enum BellAction { case later, fewer }
     @MainActor static func skipNextAway() async {}
-    static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
+    static func request(for fire: Date, calendar: Calendar, word: DailyWord, title: String, work: ElderCall.Work?) -> UNNotificationRequest {
+        precondition(title == "title" && work == .sit)
         precondition(abs(fire.timeIntervalSinceNow - 3600) < 10)
         return .init(identifier: evening, trigger: UNCalendarNotificationTrigger(fire: fire))
     }
@@ -144,11 +146,11 @@ MainActor.assumeIsolated {
             default: break
             }
         }
-        await R.answerBell(.later, id: morning, text: "test", deliveredAt: Date())
+        await R.answerBell(.later, id: morning, text: "test", title: "title", work: .sit, deliveredAt: Date())
         DecisionRecorder.shared.owner = "A"
         if step == "normal" {
             let before = center.additions
-            await R.answerBell(.later, id: morning, text: "test", deliveredAt: Date())
+            await R.answerBell(.later, id: morning, text: "test", title: "title", work: .sit, deliveredAt: Date())
             if center.additions != before { print("duplicate action") }
             // A concurrent normal replan took its OS snapshot before this later action.
             R.activeRequests = []

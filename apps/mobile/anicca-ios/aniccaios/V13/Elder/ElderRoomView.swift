@@ -26,6 +26,8 @@ struct ElderRoomView: View {
     @State private var noticed = false
     /// 開いた通知の番号。同じ言葉から始めて、そのまま次へ導く。
     @State private var openedKey: String?
+    /// 「1分で、もどれるよ」から帰ってきた人は、あいさつのあと、1分すわる。
+    @State private var sitsAfterReturn = false
     /// 夜の話の、いま何番目か。
     @State private var nightStep = 0
     @State private var replied: String?
@@ -304,6 +306,11 @@ struct ElderRoomView: View {
         act = plan.isWork ? .sit(plan) : .length(plan)
     }
 
+    /// 通知の「1分すわろう」。長さは選ばせず、すぐ始める。
+    private func sitOneMinute() {
+        act = .sit(ElderPath.Sit(kind: "breath", minutes: 1, full: 1))
+    }
+
     /// 始める前の画面の左上。メニューを閉じると、ホームに出る。
     private func openMenu() {
         finish()
@@ -412,7 +419,12 @@ struct ElderRoomView: View {
             ElderFirstMinuteView(record: record) { finish(); openSevenDrops() }
         case .back:
             ElderTalk(ids: ElderScript.returnLines(worry: record.memory.worry, streak: record.progress.practice.current),
-                      button: ui("next")) { finish() }
+                      button: ui(sitsAfterReturn ? "sit" : "next")) {
+                let sits = sitsAfterReturn
+                sitsAfterReturn = false
+                finish()
+                if sits { sitOneMinute() }
+            }
                 .overlay(alignment: .top) { ElderMoonOpens().padding(.top, AstryxTokens.space.s10 * 3) }
                 .onAppear { ElderVoice.shared.bell() }
         case .hundred where record.memory.greetedHundred: BeyondView(record: record) { finish(); if $0 { self.act = .vessels } }
@@ -637,6 +649,8 @@ struct ElderRoomView: View {
         // 一度見せたら消す。残すと、アプリへ戻るたびに同じ文が出る。
         ReminderPlanner.openedWord = nil
         let away = ReminderPlanner.openedAway, inUse = ReminderPlanner.openedInUse
+        let work = ReminderPlanner.openedWork
+        ReminderPlanner.openedWork = nil
         ReminderPlanner.openedAway = false
         ReminderPlanner.openedInUse = false
         // 座っている人と、久しぶりに帰ってきた人を、鐘の文で中断しない。
@@ -649,6 +663,7 @@ struct ElderRoomView: View {
         // 離れていた人は、どの日でも「おかえり」で迎える。
         if away {
             opened = nil
+            sitsAfterReturn = work == .minute
             act = .back
             return
         }
@@ -682,6 +697,13 @@ struct ElderRoomView: View {
             opened = nil
             act = .sermon(name)
             return
+        }
+        // 題で「歩こう」「1分すわろう」と言ったら、そのワークを始める。今日の分がすんだ夜は、問いだけ。
+        switch work {
+        case .walk: opened = nil; return start(walk)
+        case .sit where record.today.minutes == 0: opened = nil; return start(plan())
+        case .minute where !record.progress.practice.doneToday: opened = nil; return sitOneMinute()
+        default: break
         }
         act = nil
         openedKey = key

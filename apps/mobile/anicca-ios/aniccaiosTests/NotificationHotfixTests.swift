@@ -406,19 +406,33 @@ final class ReminderRequestTests: XCTestCase {
         cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
         func at(_ day: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour))! }
         func row(_ current: Int, _ done: Bool) -> PracticeProgress.Streak { .init(current: current, longest: current, doneToday: done, week: []) }
-        func key(_ fire: Date, _ practice: PracticeProgress.Streak) -> String { ElderCall.key(on: fire, now: at(1, 7), practice: practice, calendar: cal) }
-        XCTAssertEqual(key(at(1, 8), row(6, false)), "call.morning.day")
-        XCTAssertEqual(key(at(1, 12), row(6, false)), "call.noon")
-        XCTAssertEqual(key(at(1, 20), row(6, false)), "call.evening.day")
-        XCTAssertEqual(key(at(1, 20), row(0, false)), "call.evening")
-        XCTAssertEqual(key(at(1, 20), row(7, true)), "call.done")
-        XCTAssertEqual(key(at(2, 20), row(7, true)), "call.evening.day")
+        func key(_ work: ElderCall.Work, _ fire: Date, _ practice: PracticeProgress.Streak) -> String { ElderCall.key(work, on: fire, now: at(1, 7), practice: practice, calendar: cal) }
+        XCTAssertEqual(key(.talk, at(1, 8), row(6, false)), "call.talk.day")
+        XCTAssertEqual(key(.sit, at(1, 8), row(6, false)), "call.sit.day")
+        XCTAssertEqual(key(.aware, at(1, 12), row(6, false)), "call.aware")
+        XCTAssertEqual(key(.walk, at(1, 12), row(6, false)), "call.walk")
+        XCTAssertEqual(key(.minute, at(1, 20), row(6, false)), "call.minute.day")
+        XCTAssertEqual(key(.minute, at(1, 20), row(0, false)), "call.minute")
+        XCTAssertEqual(key(.minute, at(1, 20), row(7, true)), "call.done")
+        XCTAssertEqual(key(.minute, at(2, 20), row(7, true)), "call.minute.day")
         // 先の日は、何日目か分からないので言わない。
-        XCTAssertEqual(key(at(2, 20), row(6, false)), "call.evening")
-        XCTAssertEqual(key(at(3, 8), row(7, true)), "call.morning")
+        XCTAssertEqual(key(.minute, at(2, 20), row(6, false)), "call.minute")
+        XCTAssertEqual(key(.talk, at(3, 8), row(7, true)), "call.talk")
         XCTAssertEqual(ElderCall.day(on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal), 7)
         XCTAssertEqual(ElderCall.day(on: at(2, 8), now: at(1, 7), practice: row(7, true), calendar: cal), 8)
-        XCTAssertTrue(ElderCall.title(on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal).contains("7"))
+        XCTAssertTrue(ElderCall.title(.minute, on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal).contains("7"))
+    }
+
+    func testTheWordOfTheBellDecidesTheWork() {
+        for (word, hour, work) in [("ui.push.sermon.glass.1", 8, ElderCall.Work.talk), ("plan", 20, .talk), ("ui.push.seat.am", 8, .sit),
+                                   ("ui.push.nudge.give", 20, .deed), ("ui.push.bell.walk", 12, .walk), ("ui.push.bell.open", 12, .aware),
+                                   ("ui.push.recall.arrows", 20, .minute), ("ui.push.bell.forgot", 20, .minute), ("worry-2", 8, .sit)] {
+            XCTAssertEqual(ElderCall.work(word, hour: hour), work, word)
+        }
+        let word = DailyWord(id: "ui.push.recall.arrows", theme: "menu", ref: "", ja: "a", en: "a", es: "a", fr: "a", de: "a", ptBR: "a", ko: "a")
+        let request = ReminderPlanner.request(for: Date().addingTimeInterval(3600), calendar: .current, word: word, title: "t", work: .minute)
+        XCTAssertEqual(request.content.userInfo[ReminderPlanner.workKey] as? String, "minute")
+        XCTAssertEqual(request.content.categoryIdentifier, ReminderPlanner.deedCategory)
     }
 
     func testOneCallADayBeforeMeetingsAndNoneWhereThePersonSaidNo() {
