@@ -81,7 +81,15 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     private func registerForRemoteIfAuthorized() async {
         let authorized = await NotificationScheduler.shared.isAuthorizedForAlerts()
         if authorized {
-            await MainActor.run { UIApplication.shared.registerForRemoteNotifications() }
+            await MainActor.run {
+                // 長老の知らせは、この端末が記録から作る。サーバーの古い「ひとこと」は記録を知らず、同じ時刻に重なるので受け取らない。
+                // 番号をまだ知らない人だけ、一度登録して、すぐ外す（PushTokenService）。
+                if !PushTokenService.shared.hasRegisteredOnce {
+                    UIApplication.shared.registerForRemoteNotifications()
+                } else {
+                    UIApplication.shared.unregisterForRemoteNotifications()
+                }
+            }
         }
     }
 
@@ -140,7 +148,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                     appBuild: AppConfig.appBuild
                 )
                 let id = response.notification.request.identifier
-                if ReminderPlanner.owns(id) {
+                if id.hasPrefix(ElderBefore.prefix) {
+                    await ElderBefore.answer(response)
+                } else if ReminderPlanner.owns(id) {
                     let action = ReminderPlanner.BellAction(rawValue: response.actionIdentifier)
                     let inUse = UIApplication.shared.applicationState == .active
                     await ReminderPlanner.answerBell(action, id: id,

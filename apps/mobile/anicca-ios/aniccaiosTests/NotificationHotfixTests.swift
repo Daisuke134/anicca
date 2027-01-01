@@ -401,6 +401,37 @@ import UserNotifications
 
 @MainActor
 final class ReminderRequestTests: XCTestCase {
+    func testTheTitleSaysWhichDayItIsAndWhatIsLeft() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        func at(_ day: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour))! }
+        func row(_ current: Int, _ done: Bool) -> PracticeProgress.Streak { .init(current: current, longest: current, doneToday: done, week: []) }
+        func key(_ fire: Date, _ practice: PracticeProgress.Streak) -> String { ElderCall.key(on: fire, now: at(1, 7), practice: practice, calendar: cal) }
+        XCTAssertEqual(key(at(1, 8), row(6, false)), "call.morning.day")
+        XCTAssertEqual(key(at(1, 12), row(6, false)), "call.noon")
+        XCTAssertEqual(key(at(1, 20), row(6, false)), "call.evening.day")
+        XCTAssertEqual(key(at(1, 20), row(0, false)), "call.evening")
+        XCTAssertEqual(key(at(1, 20), row(7, true)), "call.done")
+        XCTAssertEqual(key(at(2, 20), row(7, true)), "call.evening.day")
+        // 先の日は、何日目か分からないので言わない。
+        XCTAssertEqual(key(at(2, 20), row(6, false)), "call.evening")
+        XCTAssertEqual(key(at(3, 8), row(7, true)), "call.morning")
+        XCTAssertEqual(ElderCall.day(on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal), 7)
+        XCTAssertEqual(ElderCall.day(on: at(2, 8), now: at(1, 7), practice: row(7, true), calendar: cal), 8)
+        XCTAssertTrue(ElderCall.title(on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal).contains("7"))
+    }
+
+    func testOneCallADayBeforeMeetingsAndNoneWhereThePersonSaidNo() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+        func at(_ day: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour))! }
+        let meetings = [at(4, 15), at(4, 10), at(5, 6), at(6, 10), at(7, 10), at(8, 10)].map { ElderBefore.Meeting(start: $0) }
+        let all = ElderBefore.calls(meetings, muted: [], now: at(4, 8), calendar: cal).map(\.start)
+        XCTAssertEqual(all, [at(4, 10), at(6, 10), at(7, 10)])
+        let less = ElderBefore.calls(meetings, muted: [ElderBefore.slot(at(4, 10), cal)], now: at(4, 8), calendar: cal).map(\.start)
+        XCTAssertEqual(less, [at(4, 15), at(6, 10), at(7, 10)])
+    }
+
     func testOwnPendingRequestsOnlyAndUniqueDeliveryIDs() async {
         let unrelated = ["daily-other", "trial-expiring", "anicca-daily-setting", "anicca-device-setting"]
         let old = ["anicca-dm" + UUID().uuidString, "anicca-de" + UUID().uuidString]

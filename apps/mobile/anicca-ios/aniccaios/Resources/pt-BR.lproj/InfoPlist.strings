@@ -10,3 +10,5 @@
 "NSMicrophoneUsageDescription" = "Com sua permissão, a Anicca envia o áudio do microfone à OpenAI em tempo real durante as chamadas para responder a você.";
 "NSSpeechRecognitionUsageDescription" = "A Anicca transcreve sua voz neste dispositivo. Você pode revisar e editar o texto antes de enviá-lo à IA.";
 "NSPhotoLibraryAddUsageDescription" = "Usado para salvar a imagem do seu pote em Fotos.";
+"NSCalendarsUsageDescription" = "Para chamar você antes de encontrar alguém, o Anicca olha só o horário dos seus eventos. Nada sai deste aparelho.";
+"NSCalendarsFullAccessUsageDescription" = "Para chamar você antes de encontrar alguém, o Anicca olha só o horário dos seus eventos. Nada sai deste aparelho.";

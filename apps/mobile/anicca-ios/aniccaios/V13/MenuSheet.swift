@@ -31,6 +31,7 @@ struct V13MenuSheet: View {
 
     @State private var proactive = false
     @State private var lastCall = false
+    @State private var before = false
     @State private var passes = 0
     @State private var askingForNotifications = false
     @State private var authorization: UNAuthorizationStatus?
@@ -142,6 +143,19 @@ struct V13MenuSheet: View {
             .elderRow()
             .disabled(!proactive)
             .accessibilityIdentifier("v13-menu-last-call")
+            Toggle(isOn: Binding(get: { before && proactive }, set: { on in
+                before = on
+                Task { before = await ElderBefore.set(on) }
+            })) {
+                VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
+                    Text(ElderScript.ui("before")).elderThick()
+                    Text(ElderScript.ui("before.note")).font(ElderFont.small).foregroundStyle(ElderInk.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .elderRow()
+            .disabled(!proactive)
+            .accessibilityIdentifier("v13-menu-before")
             Button {
                 Task { await notificationSettings() }
             } label: {
@@ -476,6 +490,7 @@ struct V13MenuSheet: View {
             V13Analytics.menuOpened()
             proactive = !ReminderPlanner.isPaused
             lastCall = ReminderPlanner.callsLast
+            before = ElderBefore.isOn
             passes = ElderRecord.current.practice.passes
         }
         .sheet(isPresented: $showDailyWords) { DailyWordsView() }

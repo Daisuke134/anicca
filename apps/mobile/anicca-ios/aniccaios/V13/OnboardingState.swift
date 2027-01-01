@@ -306,13 +306,13 @@ enum ReminderPlanner {
         return true
     }
 
-    static func request(for fire: Date, calendar: Calendar, word: DailyWord) -> UNNotificationRequest {
+    static func request(for fire: Date, calendar: Calendar, word: DailyWord, title: String = "") -> UNNotificationRequest {
         var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         components.calendar = calendar
         components.timeZone = calendar.timeZone
         let morning = (components.hour ?? 0) < 12
         let content = UNMutableNotificationContent()
-        content.title = L10n.lang == "ko" ? "아니짜" : L10n.t("アニッチャ", "Anicca", ko: "아니짜")
+        content.title = title.isEmpty ? L10n.t("アニッチャ", "Anicca", ko: "아니짜") : title
         content.body = word.text
         content.sound = bellSound
         content.categoryIdentifier = category(for: word)
@@ -364,7 +364,8 @@ enum ReminderPlanner {
             guard away.day >= firstDay, let line = ElderScript.notice(away.id),
                   let day = calendar.date(byAdding: .day, value: away.day, to: now),
                   let fire = calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) else { return nil }
-            return (fire, request(for: fire, calendar: calendar, word: word(line, theme: away.day >= 30 ? "away.late" : "away")))
+            return (fire, request(for: fire, calendar: calendar, word: word(line, theme: away.day >= 30 ? "away.late" : "away"),
+                                  title: away.day >= 30 ? "" : ElderScript.ui("call.away")))
         }
     }
 
@@ -474,6 +475,7 @@ enum ReminderPlanner {
         Task { @MainActor in
             _ = observer
             await replace(days: days)
+            await ElderBefore.plan()
             ElderRecord.askPlan()
         }
     }
@@ -570,7 +572,8 @@ enum ReminderPlanner {
                 let preferred: DailyWord? = plannedWord ?? recall ?? seat(for: placed, on: fire, memory: memory)
                 let chosen: DailyWord? = preferred ?? hook ?? bell.map { word($0, theme: "bell") }
                 guard let line = chosen ?? today ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
-                let notification = request(for: fire, calendar: calendar, word: line)
+                let notification = request(for: fire, calendar: calendar, word: line,
+                                           title: ElderCall.title(on: fire, now: now, practice: ElderRecord.current.practice, calendar: calendar))
                 let date = ElderRecord.dayKey(fire)
                 let drawn = placed == nil ? nil : memory.draw(on: date)
                 let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date) }
@@ -633,7 +636,7 @@ enum ReminderPlanner {
             if let lastRung = lastRung, lastRung.sendDrawn { V13Analytics.lastCallDrawn(lastRung.rung) }
             let last: (Date, UNNotificationRequest)? = lastDrawn.flatMap { item in
                 let line = ElderLastCall.line(item.draw.line).map(word) ?? ElderScript.notice("last").map { word($0, theme: "last") }
-                return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0)) }
+                return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0, title: ElderScript.ui("call.last"))) }
             }
             // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
             let planned = bells.prefix(max(0, 59 - calls.count)) + calls + (last.map { [$0] } ?? [])
