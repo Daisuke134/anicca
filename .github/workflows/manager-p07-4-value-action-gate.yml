@@ -37,7 +37,7 @@ jobs:
           from manager_core.p07_4_value_action_gate import SelfChosenGoal,plan_draft
           base=dict(goal_id='public-synthetic-example', value='learning', tiny_action='read one paragraph',
                     anchor='finishing lunch', location='a desk', domain='learning',
-                    self_chosen=True, planning_opt_in=True,available=True,
+                    self_chosen=True, planning_opt_in=True,revoked=False,available=True,
                     duration_minutes=1)
           a=plan_draft(SelfChosenGoal(**base))
           b=plan_draft(SelfChosenGoal(**{**base, 'revoked': True}))
