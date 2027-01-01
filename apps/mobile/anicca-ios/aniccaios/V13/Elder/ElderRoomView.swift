@@ -37,8 +37,6 @@ struct ElderRoomView: View {
     @State private var walksAfterDeed = false
     /// 「1分で、もどれるよ」から帰ってきた人は、息をひとつのあと、1分すわる。
     @State private var sitsAfterReturn = false
-    /// つらい時の話を、時刻の知らせから開いた時。本人が自分で開いた時刻だけを覚える。
-    @State private var hardByCall = false
     /// 夜の話の、いま何番目か。
     @State private var nightStep = 0
     /// 「このまま、ずっと」で同じ瞑想を続ける時、新しい一座として始めるための番号。
@@ -98,7 +96,15 @@ struct ElderRoomView: View {
                 guard kind != "today" else { act = record.memory.sermonDay == ElderRecord.dayKey() ? lastSermon : sermon; return }
                 guard kind != "deed" else { act = .deed; return }
                 guard kind != "mirror" else { act = .mirror; return }
-                guard kind != "hard" else { act = .hard; return }
+                guard kind != "hard" else {
+                    // 振り返りや通知からも同じ画面を開く。時刻を覚えるのは本人がここで選んだ時だけ。
+                    let now = Date()
+                    let time = Calendar.current.dateComponents([.hour, .minute], from: now)
+                    record.remember { $0.saidHard(on: ElderRecord.dayKey(now), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0)) }
+                    ReminderPlanner.scheduleNextDays()
+                    act = .hard
+                    return
+                }
                 guard kind != "stones" else { act = .stones(nil); return }
                 guard kind != "passes" else { act = .passes; return }
                 guard kind != "week" else { act = .week; return }
@@ -472,7 +478,11 @@ struct ElderRoomView: View {
         case .relief(let visit):
             ElderReliefView(record: record, visit: visit) { needsSupport in
                 guard self.act == .relief(visit) else { return }
-                if needsSupport { self.act = .hard } else { finish() }
+                if needsSupport, visit.belongs(ElderMemory.load(for: visit.owner)) {
+                    self.act = .hard
+                } else {
+                    finish()
+                }
             }
         case .renew(let trial):
             RenewView(record: record, trial: trial, onDone: finish)
@@ -585,13 +595,6 @@ struct ElderRoomView: View {
             ElderTimesView(record: record, onDone: finish)
         case .hard:
             ElderHardView(record: record, onMenu: openMenu, onDone: finish)
-                .onAppear {
-                    defer { hardByCall = false }
-                    guard !hardByCall else { return }
-                    let time = Calendar.current.dateComponents([.hour, .minute], from: Date())
-                    record.remember { $0.saidHard(on: ElderRecord.dayKey(), minute: (time.hour ?? 0) * 60 + (time.minute ?? 0)) }
-                    ReminderPlanner.scheduleNextDays()
-                }
         case .learned:
             ElderLearnedView(record: record) {
                 record.remember { $0.learnedShown = true }
@@ -710,7 +713,6 @@ struct ElderRoomView: View {
         }
         // つらくなりやすい時刻の知らせは、つらい時の話から始める。
         if work == .hard {
-            hardByCall = true
             act = .hard
             return
         }
