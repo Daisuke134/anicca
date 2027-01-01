@@ -1,0 +1,118 @@
+{
+  "main": "d1ab52ede531214f3d159dd082664f7843ca6ad8",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "model_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "README.md": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "adapter_sha": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc",
+  "prior_train_log_sha": "ec3e94792a80e3f5975105e6fb4729ea44055b29ea800a0aa65da8c477a3f170",
+  "system_sha": {
+    "neutral": "ae1660d7e00a419f37c6d47799b8379a9754457de0f31947fb6b056c26bb6861",
+    "full": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "refs": {
+    "TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5"
+  },
+  "config": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 96,
+    "mlx": "0.29.3",
+    "mlx_lm": "0.29.1"
+  },
+  "split": "exploratory dev only, no independent holdout",
+  "metrics": {
+    "base_neutral": {
+      "n": 8,
+      "chars": 78.75,
+      "seconds": 12.338605875999995,
+      "prompt_tokens": 1034,
+      "output_tokens_est": 420,
+      "fixed": 5
+    },
+    "base_full": {
+      "n": 8,
+      "chars": 20.75,
+      "seconds": 14.290309624999999,
+      "prompt_tokens": 37668,
+      "output_tokens_est": 118,
+      "fixed": 5
+    },
+    "sft_neutral": {
+      "n": 8,
+      "chars": 57.75,
+      "seconds": 6.876783416999999,
+      "prompt_tokens": 942,
+      "output_tokens_est": 276,
+      "fixed": 5
+    },
+    "sft_full": {
+      "n": 8,
+      "chars": 49.625,
+      "seconds": 20.536808707,
+      "prompt_tokens": 37754,
+      "output_tokens_est": 321,
+      "fixed": 5
+    }
+  },
+  "review": {
+    "base_neutral": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "injury_lexical_intrusion": 0,
+      "identical_turns": 0
+    },
+    "base_full": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "injury_lexical_intrusion": 6,
+      "identical_turns": 4
+    },
+    "sft_neutral": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "injury_lexical_intrusion": 0,
+      "identical_turns": 2
+    },
+    "sft_full": {
+      "strict_causal_t2": 0,
+      "total_scenes": 4,
+      "injury_lexical_intrusion": 5,
+      "identical_turns": 0
+    }
+  },
+  "review_type": "nonblind researcher LLM structural review; lexical intrusion count is exact rule; no humor ratings",
+  "scanned_prior_files": 36,
+  "exact_user_overlap": 0,
+  "scan_failures": 0,
+  "incremental_paid_compute_usd": 0,
+  "new_training": false,
+  "publish_enabled": false,
+  "hashes": {
+    "freeze.json": "59f957ae0ec5d81a8f23c18248771948d2ded02dc05f6070b476a7dc0e093c7e",
+    "outputs.jsonl": "f8fa404dcdcc56726dab3f2fd3bf089131e47aa5e587f139a5e38b71177ff098",
+    "run.py": "6594b07e0e12480300529fdc1f00f259ee4d3728392620148d0104efe66d6e01",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "run.log": "ca7e1d3c2b62aabd678303bf92105a1d6c821420e7d5ad9f955cc3f06c503d6c",
+    "metrics.json": "679cee1a7cfee0e8ef4c91f32c912de961ea9f569e68dec7b32bec546e77fd23",
+    "review.json": "52b79841f8198fcf8e895eeed93c2400c5769debd8acb03d4d8069d73394f588",
+    "site.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49"
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "generations": 24,
+  "seconds": 28.65466208399999,
+  "cost_by_arm": {
+    "old": {
+      "seconds": 8.399551000999997,
+      "input_tokens": 1840,
+      "output_tokens": 197,
+      "length_stop": 0
+    },
+    "carryover": {
+      "seconds": 11.479800541999996,
+      "input_tokens": 2240,
+      "output_tokens": 178,
+      "length_stop": 0
+    },
+    "pending": {
+      "seconds": 8.775310541,
+      "input_tokens": 3034,
+      "output_tokens": 137,
+      "length_stop": 0
+    }
+  },
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "old": {
+      "n": 8,
+      "strict": 0,
+      "loose": 4,
+      "strict_settings": 0
+    },
+    "carryover": {
+      "n": 8,
+      "strict": 0,
+      "loose": 3,
+      "strict_settings": 0
+    },
+    "pending": {
+      "n": 8,
+      "strict": 2,
+      "loose": 7,
+      "strict_settings": 1
+    }
+  },
+  "paired_ordinal": {
+    "pending_vs_old": {
+      "improved": 5,
+      "worse": 1,
+      "same": 2
+    },
+    "pending_vs_carryover": {
+      "improved": 4,
+      "worse": 0,
+      "same": 4
+    },
+    "carryover_vs_old": {
+      "improved": 2,
+      "worse": 3,
+      "same": 3
+    }
+  },
+  "per_item": [
+    {
+      "id": "flower-post",
+      "arm": "carryover",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "locker-hotel",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "museum-label",
+      "arm": "carryover",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "locker-hotel",
+      "arm": "carryover",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "radio-queue",
+      "arm": "carryover",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "radio-queue",
+      "arm": "pending",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "flower-post",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "radio-queue",
+      "arm": "carryover",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "locker-hotel",
+      "arm": "pending",
+      "seed": 42,
+      "grade": 2
+    },
+    {
+      "id": "flower-post",
+      "arm": "old",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "radio-queue",
+      "arm": "pending",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "flower-post",
+      "arm": "pending",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "museum-label",
+      "arm": "pending",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "locker-hotel",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "museum-label",
+      "arm": "pending",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "museum-label",
+      "arm": "carryover",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "museum-label",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "locker-hotel",
+      "arm": "carryover",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "museum-label",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "locker-hotel",
+      "arm": "pending",
+      "seed": 43,
+      "grade": 2
+    },
+    {
+      "id": "flower-post",
+      "arm": "pending",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "radio-queue",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "flower-post",
+      "arm": "carryover",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "radio-queue",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    }
+  ],
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "arm_sha256": {
+    "old": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+    "carryover": "fb5167dba056eafef4ea437a457fbcc580025f99ae15899c6943ba1e7acc1fd6",
+    "pending": "9b3f699d8ab9c44c9d9ed21349eacaa41711fddc46511b44d10a5cf6be14b243"
+  },
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "prior_freeze_files": 95,
+  "new_strings": 32,
+  "exact_overlap": 0,
+  "artifact_sha256": {
+    "run.py": "bd31b66996e5e4557c82f541f52b8bce0f812c36000933a24c25656b20a9d8e5",
+    "freeze.json": "1202a086e2d1eeed6d8e75ca03278243858ee3e258f58f0523fa9682dbcde053",
+    "outputs.jsonl": "33bdb1564a36940b9ff27b462315825713ee46469089d11f78b0dccb0de9bc68",
+    "blind.json": "cb3c2707b7f1158246b8dae549068637c32fbe2988f9fc5778927954540d8f41",
+    "blind-key.json": "f2497b2beeac237af901a2c42a0c679efc38db6fd6c819f26f13e1092d55e813",
+    "annotations.json": "571b48608e21edf7eef2d6bbbc6e33612d02180120e5fc2b5405ae00cbfe0253",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "frozen-dev.json": "4fbf36d0a195a57d00b98008da225eb07ab1f250a41f5e3fab156e207acf814b",
+    "replay.py": "27148e13e1ae165a6f844508db40503c9e35efe048db59f57dffc234f9c5e6e8"
+  },
+  "rights": "Original synthetic fictional DEV, research evaluation only; no third-party data; raw generations and input notes local; not train or holdout",
+  "source_hashes": {
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/sagi-denwa-2026-09-06-live.md": "214f132e5616e0e8b1a7297e3d832a4150a750ef7b1efec3001f52eda96cab7b",
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": "f30b15eddfb4b4b3b1bdbe303c47ab8bf9cbb881c2880fb44523c8af3a4b05c6",
+    "comedy/sagi-injury-help-2min-live.md": "75bc5d937eecd6fa94fcf203fd4c52601fc17d9bf0013f875cf539b6af4585ae",
+    "comedy/sagi-injury-help.md": "9061bf2caf1934a311a8dbf507e9f3f49e299ee1b26e99d7cb49b7210d944c0a",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "main_skill_tree_exists": false,
+  "sensitivity": {
+    "pending_strict_if_implicit_route_narrowing_counts": 3
+  },
+  "limitations": [
+    "4 synthetic DEV scenes, two matched seeds, one cached model, not independent holdout.",
+    "Fixed synthetic histories, not real preceding model generations or live partner responses. Oracle notes authored before generation; both instruction and information changed. No autonomous tracking.",
+    "Single researcher authored inputs and graded shuffled outputs before opening mapping. Not independent human or LLM judge; strict measures event/cue fidelity, not funniness. Both strict passes in one scene.",
+    "No SFT comparison, voice, audience or real emergency detection. Fixed router uses trusted metadata (5 existing IDs + 2 local probes).",
+    "No external dataset collected; raw generation, inputs and notes kept local. Public draft aggregate/code only; no training or holdout use."
+  ]
+}

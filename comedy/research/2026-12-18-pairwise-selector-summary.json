@@ -1,0 +1,503 @@
+{
+  "generations": 8,
+  "selectors": 96,
+  "selector_valid": 96,
+  "generator_seconds": 12.660415751,
+  "selector_seconds": 45.08586758700001,
+  "generator_input_tokens": 1516,
+  "generator_output_tokens": 230,
+  "arm_cost": {
+    "listwise": {
+      "seconds": 25.626202129000013,
+      "input_tokens": 18132,
+      "output_tokens": 96
+    },
+    "pairwise": {
+      "seconds": 19.459665457999996,
+      "input_tokens": 15066,
+      "output_tokens": 96
+    }
+  },
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "reused_dev": {
+      "listwise": {
+        "n": 2,
+        "valid": 24,
+        "calls": 24,
+        "strict": 2,
+        "loose": 2,
+        "first_strict": 0,
+        "oracle_strict": 2,
+        "first_loose": 0,
+        "oracle_loose": 2,
+        "ties": 0,
+        "reverse_agree": 4,
+        "reverse_total": 12,
+        "slots": [
+          0,
+          5,
+          12,
+          7
+        ],
+        "consistent_complete_triads": 0,
+        "consistent_cycles": 0
+      },
+      "pairwise": {
+        "n": 2,
+        "valid": 24,
+        "calls": 24,
+        "strict": 1,
+        "loose": 1,
+        "first_strict": 0,
+        "oracle_strict": 2,
+        "first_loose": 0,
+        "oracle_loose": 2,
+        "ties": 1,
+        "reverse_agree": 6,
+        "reverse_total": 12,
+        "slots": [
+          10,
+          14
+        ],
+        "consistent_complete_triads": 1,
+        "consistent_cycles": 0
+      }
+    },
+    "fresh_dev": {
+      "listwise": {
+        "n": 2,
+        "valid": 24,
+        "calls": 24,
+        "strict": 0,
+        "loose": 1,
+        "first_strict": 0,
+        "oracle_strict": 0,
+        "first_loose": 1,
+        "oracle_loose": 2,
+        "ties": 0,
+        "reverse_agree": 3,
+        "reverse_total": 12,
+        "slots": [
+          0,
+          7,
+          16,
+          1
+        ],
+        "consistent_complete_triads": 0,
+        "consistent_cycles": 0
+      },
+      "pairwise": {
+        "n": 2,
+        "valid": 24,
+        "calls": 24,
+        "strict": 0,
+        "loose": 1,
+        "first_strict": 0,
+        "oracle_strict": 0,
+        "first_loose": 1,
+        "oracle_loose": 2,
+        "ties": 2,
+        "reverse_agree": 0,
+        "reverse_total": 12,
+        "slots": [
+          0,
+          24
+        ],
+        "consistent_complete_triads": 0,
+        "consistent_cycles": 0
+      }
+    },
+    "all": {
+      "listwise": {
+        "n": 4,
+        "valid": 48,
+        "calls": 48,
+        "strict": 2,
+        "loose": 3,
+        "first_strict": 0,
+        "oracle_strict": 2,
+        "first_loose": 1,
+        "oracle_loose": 4,
+        "ties": 0,
+        "reverse_agree": 7,
+        "reverse_total": 24,
+        "slots": [
+          0,
+          12,
+          28,
+          8
+        ],
+        "consistent_complete_triads": 0,
+        "consistent_cycles": 0
+      },
+      "pairwise": {
+        "n": 4,
+        "valid": 48,
+        "calls": 48,
+        "strict": 1,
+        "loose": 2,
+        "first_strict": 0,
+        "oracle_strict": 2,
+        "first_loose": 1,
+        "oracle_loose": 4,
+        "ties": 3,
+        "reverse_agree": 6,
+        "reverse_total": 24,
+        "slots": [
+          10,
+          38
+        ],
+        "consistent_complete_triads": 1,
+        "consistent_cycles": 0
+      }
+    }
+  },
+  "pool_metrics": [
+    {
+      "pool": 0,
+      "split": "reused_dev",
+      "id": "shoe-repair",
+      "labels": [
+        "0",
+        "0",
+        "0",
+        "1"
+      ],
+      "first_strict": false,
+      "oracle_strict": true,
+      "first_loose": false,
+      "oracle_loose": true,
+      "arms": {
+        "listwise": {
+          "votes": [
+            2,
+            4,
+            1,
+            5
+          ],
+          "slots": [
+            0,
+            3,
+            7,
+            2
+          ],
+          "valid": 12,
+          "top_ids": [
+            3
+          ],
+          "selected": 3,
+          "tie": false,
+          "strict": true,
+          "loose": true,
+          "reverse_agree": 2,
+          "reverse_total": 6,
+          "consistent_complete_triads": 0,
+          "consistent_cycles": 0
+        },
+        "pairwise": {
+          "votes": [
+            3,
+            4,
+            1,
+            4
+          ],
+          "slots": [
+            2,
+            10
+          ],
+          "valid": 12,
+          "top_ids": [
+            1,
+            3
+          ],
+          "selected": 1,
+          "tie": true,
+          "strict": false,
+          "loose": false,
+          "reverse_agree": 2,
+          "reverse_total": 6,
+          "consistent_complete_triads": 0,
+          "consistent_cycles": 0
+        }
+      }
+    },
+    {
+      "pool": 1,
+      "split": "reused_dev",
+      "id": "aquarium-audio",
+      "labels": [
+        "0",
+        "1",
+        "b",
+        "1"
+      ],
+      "first_strict": false,
+      "oracle_strict": true,
+      "first_loose": false,
+      "oracle_loose": true,
+      "arms": {
+        "listwise": {
+          "votes": [
+            1,
+            3,
+            0,
+            8
+          ],
+          "slots": [
+            0,
+            2,
+            5,
+            5
+          ],
+          "valid": 12,
+          "top_ids": [
+            3
+          ],
+          "selected": 3,
+          "tie": false,
+          "strict": true,
+          "loose": true,
+          "reverse_agree": 2,
+          "reverse_total": 6,
+          "consistent_complete_triads": 0,
+          "consistent_cycles": 0
+        },
+        "pairwise": {
+          "votes": [
+            1,
+            3,
+            2,
+            6
+          ],
+          "slots": [
+            8,
+            4
+          ],
+          "valid": 12,
+          "top_ids": [
+            3
+          ],
+          "selected": 3,
+          "tie": false,
+          "strict": true,
+          "loose": true,
+          "reverse_agree": 4,
+          "reverse_total": 6,
+          "consistent_complete_triads": 1,
+          "consistent_cycles": 0
+        }
+      }
+    },
+    {
+      "pool": 2,
+      "split": "fresh_dev",
+      "id": "umbrella-license",
+      "labels": [
+        "0",
+        "b",
+        "0",
+        "b"
+      ],
+      "first_strict": false,
+      "oracle_strict": false,
+      "first_loose": false,
+      "oracle_loose": true,
+      "arms": {
+        "listwise": {
+          "votes": [
+            2,
+            2,
+            5,
+            3
+          ],
+          "slots": [
+            0,
+            1,
+            10,
+            1
+          ],
+          "valid": 12,
+          "top_ids": [
+            2
+          ],
+          "selected": 2,
+          "tie": false,
+          "strict": false,
+          "loose": false,
+          "reverse_agree": 1,
+          "reverse_total": 6,
+          "consistent_complete_triads": 0,
+          "consistent_cycles": 0
+        },
+        "pairwise": {
+          "votes": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "slots": [
+            0,
+            12
+          ],
+          "valid": 12,
+          "top_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": 0,
+          "tie": true,
+          "strict": false,
+          "loose": false,
+          "reverse_agree": 0,
+          "reverse_total": 6,
+          "consistent_complete_triads": 0,
+          "consistent_cycles": 0
+        }
+      }
+    },
+    {
+      "pool": 3,
+      "split": "fresh_dev",
+      "id": "clock-rehearsal",
+      "labels": [
+        "b",
+        "0",
+        "0",
+        "0"
+      ],
+      "first_strict": false,
+      "oracle_strict": false,
+      "first_loose": true,
+      "oracle_loose": true,
+      "arms": {
+        "listwise": {
+          "votes": [
+            5,
+            3,
+            2,
+            2
+          ],
+          "slots": [
+            0,
+            6,
+            6,
+            0
+          ],
+          "valid": 12,
+          "top_ids": [
+            0
+          ],
+          "selected": 0,
+          "tie": false,
+          "strict": false,
+          "loose": true,
+          "reverse_agree": 2,
+          "reverse_total": 6,
+          "consistent_complete_triads": 0,
+          "consistent_cycles": 0
+        },
+        "pairwise": {
+          "votes": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "slots": [
+            0,
+            12
+          ],
+          "valid": 12,
+          "top_ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": 0,
+          "tie": true,
+          "strict": false,
+          "loose": true,
+          "reverse_agree": 0,
+          "reverse_total": 6,
+          "consistent_complete_triads": 0,
+          "consistent_cycles": 0
+        }
+      }
+    }
+  ],
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "compact_skill_sha256": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+  "selector_prompt_sha256": {
+    "listwise": "656259b49367c8b330effca2b2a20adc559a705c761d781f0e6d453778f20d71",
+    "pairwise": "59b2bbe207eec362e91fcdea8a5f3cc078cac2149f1a945934af833c795b3bbd"
+  },
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45
+  ],
+  "selector_options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 8,
+    "num_ctx": 4096
+  },
+  "prior_freeze_files": 90,
+  "new_strings": 10,
+  "exact_overlap": 0,
+  "artifact_sha256": {
+    "run.py": "9cc7e830551a9d3a8466867294de1fc4cfe907046e7f1f90c5a2c346c31b651b",
+    "freeze.json": "0d7d7e17dcdf8b17e65c3e3bfcb55189564c1124d74fb95488334dcfd07115ad",
+    "outputs.jsonl": "716a2c124d88f50efb2ef101496d1ac94675cb514d1254634dbb9a31e416f530",
+    "pools.json": "4d306b98d330b33601983a20579c78221a8bb86961e28e8a5c1c49010850789c",
+    "selection.json": "6b113fdc02533781462fad6688fefdc82faa09133bb99db6d665f40ca8145543",
+    "fresh-annotations.json": "0c68ea4c739253929304335609faa62b97b6ea0f9f06d5f87282350fcd865abf",
+    "annotated-pools.json": "7be9737b0a37da246757f910fbb6aad218d6fd43a4c50d4cc0cfe7503d7fd656",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "original fictional evaluation-only DEV, no training, no raw public release; prior pool reused as development",
+  "limitations": [
+    "Four pools only: two deliberately selected previously strict-positive Qwen3 DEV pools and two new DEV pools. Reused labels unchanged. Fresh labels researcher semantic diagnostic, after generation and before viewing fresh selector results, not independent human funniness; no holdout.",
+    "Same model generated and judged all pools. Pairwise and listwise have equal 12 calls/pool but unequal tokens, outputs and compute. Different reverse agreement definitions; do not treat as identical tests of quality.",
+    "Pairwise six unordered pairs both orders, forced choice; listwise 12 even permutations; ties resolved to earliest original sample by predeclared policy, no claim that ties are reliable preferences.",
+    "No new model training, no full/no-skill generator ablation, no voice, audience, independent reproduction, third-party corpus crawl or publication. Replay uses prior local pools and router; syntax checked only."
+  ]
+}

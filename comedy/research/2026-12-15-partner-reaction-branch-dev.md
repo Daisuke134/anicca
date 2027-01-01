@@ -1,0 +1,22 @@
+# Partner-reaction branching development corpus — 2026-12-15
+Status: AUTHORING_COMPLETED / NATIVE_INFERENCE_BLOCKED / NO_PROMOTION / publish_enabled=false.
+
+## Evidence and rationale
+Pinned canonical main: c5fd5f96f4b0be4f511ea97c96f27c454f5ed53b. Retrieved the seven required documents, teacher 2026-12-06, postshow 2026-12-06, retry 2026-11-22 and research page. SKILL Git blob SHA 3f915b292f83a35049db3e9063eda0ea0606e0b9. Teacher record is a shared summary, not a verified recording. Preserve duo default, phone-side role, Dais-led cues, ownership of tsukkomi, closure at peak and genuine/uncertain danger exception. Protected scripts unchanged.
+Previous [scope isolation report](2026-12-15-scope-isolation-sft-pilot.md) and summary retrieved from current draft; strict T2 0/24 across six arms was historical, not new inference. Prior comparison lacked partner-branch counterfactuals. Hypothesis: branching on the latest partner reaction while retaining the actual established state improves responsiveness over a generic scoped prompt. This is not evidence of funniness.
+Reference: Agrawal & Mamidi, July 2026, https://aclanthology.org/2026.chum-1.7/ (human versus automated humor evaluation and positional/length bias). Qwen3-4B-Instruct-2507 official model card https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 (Apache-2.0; does not settle generated data rights).
+
+## Work completed this cycle
+Authored 6 fictional scene families and 3 counterfactual partner reactions per family (correction, acceptance, added constraint). Each family uses a shared first-turn anchor, 18 distinct user inputs and 18 authored branch-aware reference replies. Also authored 6 branch-agnostic control lines (reused within each family); these are illustrative controls, NOT independently generated model outputs or preference labels. No third-party scripts intentionally copied. GPT-6.2 chat author only; exact build, sampling and independent call receipts unavailable. No external model calls, training or new human/judge/audio ratings.
+Local Python build generated JSONL and aggregate summary; local preparation script generated 36 frozen prompts (18 cases x 2 arms) in a deterministic shuffled order. Reference replies are excluded from both arms' model messages. Proposed arms: generic scoped instructions versus same instructions plus short partner-reaction/action-consequence cue. Shared authored history, not free-running trajectory; neither arm is full formal Skill. Native config proposed: temperature 0, seed 42, max output 96, context 8192, existing Ollama tag/digest must be verified at run. No pull or paid compute. Fixed stage regression NOT_RUN; no independent holdout or complete overlap audit. All inputs/outputs are development candidates, not training/test or validated DPO labels. Some authored alternatives may themselves be weak; no quality claim.
+Local artifact hashes SHA-256:
+- dev_candidates.jsonl: 794bb3c2e42192cb731fa6b7080bd7159e2cf2fc3eee5a889a58d35ccf460315
+- build.py: 20ce6863eec77668fef9f005a3b871c6d15967098f0dc6f9e9de2247a2930096
+- run.py: 22734a1d002462584fd90481d0661f47b3a64e490df173283f33d66b554b0a58
+- freeze.json: 8e721f8e831f168f2b500ee25f87d0eeacb70a48600054277d168a5ac86331e7
+- summary.json: 285ea2a698d9d424efbb7c2e78baf9f62795dc705c24592b439cd7253775803d
+Raw authoring corpus and runnable code retained in session artifact, not public GitHub; rights for training/redistribution not determined. Incremental paid compute USD 0.
+
+## Blocker and next test
+Mac mini remote terminal read-only preflight failed: Timeout - no response from device; device listing showed online but this is not execution evidence. No local open-weight inference runtime/weights in this session. No repeated model pull or production changes. Research page path confirmed products/anicca-products/apps/landing/app/research/page.tsx, no publication.
+Next: execute the 36 frozen prompts on verified existing 4B model; evaluate branch-specific action, causal consistency and partner ownership separately from humor, obtain fixed stage regression and free-running trajectories, compare paired by family, then replicate on separately authored untouched families. No promotion without improvement and safety/anchor gates. Do not train on these dev candidates. Independent consented human ratings required for humor claims; real audience laughter and audio separate. Authorized chat/rehearsal lessons should be recorded immediately as candidates, not delayed to scheduled runs.

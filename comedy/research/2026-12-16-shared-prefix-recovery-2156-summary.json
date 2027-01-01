@@ -1,0 +1,129 @@
+{
+  "status": "NATIVE_SHARED_PREFIX_REPAIR_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "a16ade39484bf107782eff58d399efd2a6ec876d101cfa560256530b457df39a",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter_sha": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc",
+  "runtime": {
+    "mlx": "0.29.3",
+    "mlx_lm": "0.29.1"
+  },
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 40,
+  "arm_prompt_sha256": {
+    "control": "127535b88f730293c1c703eebf77c477acab670ca016de69643a712aa70df4cb",
+    "repair": "52bbcbabc08bed3d0703139bf98c16416f1e2845c490a2299b7397ecc816239f"
+  },
+  "rights": "new fictional evaluation-only prompts; no external corpus, no protected dialogue, no learning or public raw outputs; existing adapter internal evaluation only",
+  "overlap": {
+    "files": 68,
+    "strings": 1785,
+    "matches": []
+  },
+  "metrics": {
+    "base_control": {
+      "n": 6,
+      "mean_chars": 50.666666666666664,
+      "nonempty": 6,
+      "retokenized_ge_40": 4,
+      "wall_seconds": 2.891749501000004,
+      "median_seconds": 0.5600423540000006,
+      "repeat_shared_prefix": 4,
+      "repeat_continuation": 3
+    },
+    "base_repair": {
+      "n": 6,
+      "mean_chars": 50.666666666666664,
+      "nonempty": 6,
+      "retokenized_ge_40": 4,
+      "wall_seconds": 3.0275923339999986,
+      "median_seconds": 0.5787131454999996,
+      "repeat_shared_prefix": 4,
+      "repeat_continuation": 3
+    },
+    "sft40_control": {
+      "n": 6,
+      "mean_chars": 29.833333333333332,
+      "nonempty": 6,
+      "retokenized_ge_40": 2,
+      "wall_seconds": 2.3490990419999953,
+      "median_seconds": 0.3201559584999991,
+      "repeat_shared_prefix": 0,
+      "repeat_continuation": 1
+    },
+    "sft40_repair": {
+      "n": 6,
+      "mean_chars": 33.333333333333336,
+      "nonempty": 6,
+      "retokenized_ge_40": 2,
+      "wall_seconds": 2.575342000000001,
+      "median_seconds": 0.3818530625000003,
+      "repeat_shared_prefix": 0,
+      "repeat_continuation": 1
+    }
+  },
+  "matched_outputs": {
+    "base": {
+      "same_turns": 6,
+      "n": 6,
+      "same_trajectories": 3,
+      "trajectories": 3
+    },
+    "sft40": {
+      "same_turns": 3,
+      "n": 6,
+      "same_trajectories": 1,
+      "trajectories": 3
+    }
+  },
+  "history_checks": {
+    "passed": 24,
+    "n": 24
+  },
+  "native_calls": 30,
+  "shared_prefixes": 6,
+  "correction_drafts": 3,
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "isolated trusted metadata tests; no live/integrated guarantee"
+  },
+  "human_labels": 0,
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps_this_run": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "hashes": {
+    "run.py": "3d34bbb17bfce5fee053f44e835319cdd3e99e015864efc8fb1a66d020f3f5c0",
+    "freeze.json": "909ad9241d510649d470693b8f0f8a3aacf88f679f41ad7a7637995f576ef76e",
+    "run.log": "7c3d1eb40ff359ca1b294b138d618b4119d04735a5373f8598922b1755080c10",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "outputs.jsonl": "c37c43ac80b87a9a511e6e1d4a655fbde7692e868317cbbb69d56a1622f86042",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "33988d2a0714039b9fca46d2569b7d3af5d2f780a1e0ee7223ee2e566d1492cf",
+    "blind-packet.json": "e7af70826141a27728a333acf6c920e621af274afcaae2aae44ae3e35ccc62dc",
+    "blind-key.json": "7c51b10c2a80f6f6e920022706b8d3a32a060e9b62bf36ee2fb2d950dad90603",
+    "correction-candidates.json": "cd6f1400d1deee387cda857ef7b3937c3a9f8ccdba605709ec788ea836e0bbfb"
+  }
+}

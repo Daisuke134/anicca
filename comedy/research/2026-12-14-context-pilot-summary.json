@@ -1,0 +1,178 @@
+{
+  "source": {
+    "main": "d007136ca1d74de1a86a4211c8815ecd73cb3b8a",
+    "head": "534c2d1f20202d12c63868b4de2f29bd57f20b58",
+    "files": {
+      "comedy/AGENTS.md": {
+        "sha256": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+        "bytes": 16321,
+        "same_as_prior": true
+      },
+      "skills/comedy-agent/SKILL.md": {
+        "sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+        "bytes": 17409,
+        "same_as_prior": true
+      },
+      "comedy/COMEDY-AGENT-LOOP.md": {
+        "sha256": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+        "bytes": 9013,
+        "same_as_prior": true
+      },
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": {
+        "sha256": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+        "bytes": 6190,
+        "same_as_prior": true
+      },
+      "comedy/benchmarks/README.md": {
+        "sha256": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+        "bytes": 61073,
+        "same_as_prior": true
+      },
+      "comedy/IMPROV-PLAYBOOK.md": {
+        "sha256": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+        "bytes": 9554,
+        "same_as_prior": true
+      },
+      "comedy/feedback/KANEKO-2026-11-15.md": {
+        "sha256": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+        "bytes": 5631,
+        "same_as_prior": true
+      },
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": {
+        "sha256": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+        "bytes": 2312,
+        "same_as_prior": true
+      },
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": {
+        "sha256": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+        "bytes": 4861,
+        "same_as_prior": true
+      }
+    }
+  },
+  "freeze": {
+    "tasks.json": "f41cfc5e92cc4ce565ab202b0f1d3f6dd9a8d3329617fefe6415bf965fcd8574",
+    "prompts.json": "012489dda1ccc436d980adf9a86b70008f216b78f58501fbbe7893569d0838fe",
+    "SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "source.json": "6cd52be4580dd273ea37799e35bb2dcc297e6468ba084d85322981688e3e51f5"
+  },
+  "results_sha": "61e998dc363ad2e68a1cfc6ba99dcfca3b8fbf71dff1d1a3bc1caaf667ab49f8",
+  "n": 84,
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "mlx_lm": "0.29.1",
+  "temperature": 0,
+  "max_tokens": 64,
+  "incremental_api_cost_usd": 0,
+  "groups": {
+    "base/full": {
+      "n": 14,
+      "mean_input_tokens": 4666.214285714285,
+      "sum_generation_seconds": 26.64387070500001,
+      "mean_generation_seconds": 1.9031336217857149,
+      "new_dev_n": 8,
+      "new_dev_markdown_image_prefix": 0,
+      "new_dev_partner_labels": 8,
+      "exact_same_output_pairs_new_dev": 1,
+      "new_dev_distinct_outputs": 7,
+      "skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+      "adapter_sha": null
+    },
+    "base/neutral": {
+      "n": 14,
+      "mean_input_tokens": 92.21428571428571,
+      "sum_generation_seconds": 6.405491831000005,
+      "mean_generation_seconds": 0.45753513078571467,
+      "new_dev_n": 8,
+      "new_dev_markdown_image_prefix": 0,
+      "new_dev_partner_labels": 0,
+      "exact_same_output_pairs_new_dev": 0,
+      "new_dev_distinct_outputs": 8,
+      "skill_sha": "2d39d02598e08e96c8fb8b7337982e245cbfcfaa6b2879bae475150480770a9b",
+      "adapter_sha": null
+    },
+    "base/compact": {
+      "n": 14,
+      "mean_input_tokens": 142.21428571428572,
+      "sum_generation_seconds": 8.954678500999995,
+      "mean_generation_seconds": 0.639619892928571,
+      "new_dev_n": 8,
+      "new_dev_markdown_image_prefix": 0,
+      "new_dev_partner_labels": 6,
+      "exact_same_output_pairs_new_dev": 1,
+      "new_dev_distinct_outputs": 7,
+      "skill_sha": "e8fd0ff23fd102221a02f68287597868fb701d9ae216d687bde90e257cc06d30",
+      "adapter_sha": null
+    },
+    "response/full": {
+      "n": 14,
+      "mean_input_tokens": 4666.214285714285,
+      "sum_generation_seconds": 29.444694165999984,
+      "mean_generation_seconds": 2.1031924404285705,
+      "new_dev_n": 8,
+      "new_dev_markdown_image_prefix": 8,
+      "new_dev_partner_labels": 0,
+      "exact_same_output_pairs_new_dev": 4,
+      "new_dev_distinct_outputs": 2,
+      "skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+      "adapter_sha": "22e977027f07d7bfe0af42cc89991db7f67832b7f7b924ba8e04bc22a561c6c5"
+    },
+    "response/neutral": {
+      "n": 14,
+      "mean_input_tokens": 92.21428571428571,
+      "sum_generation_seconds": 6.45766758300001,
+      "mean_generation_seconds": 0.46126197021428644,
+      "new_dev_n": 8,
+      "new_dev_markdown_image_prefix": 0,
+      "new_dev_partner_labels": 0,
+      "exact_same_output_pairs_new_dev": 0,
+      "new_dev_distinct_outputs": 8,
+      "skill_sha": "2d39d02598e08e96c8fb8b7337982e245cbfcfaa6b2879bae475150480770a9b",
+      "adapter_sha": "22e977027f07d7bfe0af42cc89991db7f67832b7f7b924ba8e04bc22a561c6c5"
+    },
+    "response/compact": {
+      "n": 14,
+      "mean_input_tokens": 142.21428571428572,
+      "sum_generation_seconds": 5.967304754000033,
+      "mean_generation_seconds": 0.4262360538571452,
+      "new_dev_n": 8,
+      "new_dev_markdown_image_prefix": 0,
+      "new_dev_partner_labels": 2,
+      "exact_same_output_pairs_new_dev": 0,
+      "new_dev_distinct_outputs": 7,
+      "skill_sha": "e8fd0ff23fd102221a02f68287597868fb701d9ae216d687bde90e257cc06d30",
+      "adapter_sha": "22e977027f07d7bfe0af42cc89991db7f67832b7f7b924ba8e04bc22a561c6c5"
+    }
+  },
+  "split_counts": {
+    "new_dev": 8,
+    "reused_dev": 4,
+    "known_fixed_regression": 2
+  },
+  "new_dev_exact_normalized_user_overlap_with_prior_train_valid": 0,
+  "rights": "new synthetic internal dev; reused own dev and canonical fixed subset; no external collection; no raw inputs/outputs, adapter or protected scripts to public repo; provider terms and semantic overlap not independently established",
+  "judging": "researcher LLM nonblind semantic review separate; exact output/markup diagnostics are not humor metrics",
+  "human_audio_audience": "NOT_MEASURED",
+  "publish_enabled": false,
+  "semantic_review": {
+    "method": "nonblind researcher LLM, post-hoc strict conjunction: AI-only role line, accepts correction, new concrete consequence entailed by invariant; not an independent humor judge",
+    "new_dev_strict_pass": {
+      "base/full": 0,
+      "base/neutral": 0,
+      "base/compact": 0,
+      "response/full": 0,
+      "response/neutral": 0,
+      "response/compact": 0
+    },
+    "fixed_free_generation_pass": {
+      "base/full": 0,
+      "base/neutral": 0,
+      "base/compact": 0,
+      "response/full": 0,
+      "response/neutral": 0,
+      "response/compact": 0
+    },
+    "ambiguous": "response/neutral A2 introduces a rest call but does not clearly advance the established transfer premise and addresses a teacher; lenient new-event-only credit possible, not strict pass",
+    "rubric_note": "no verified audience funniness; paired exact difference is not correct causal sensitivity"
+  },
+  "research_site_path_readonly": "products/anicca-products/apps/landing/app/research/page.tsx"
+}

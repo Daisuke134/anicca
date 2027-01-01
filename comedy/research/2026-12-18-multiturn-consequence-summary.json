@@ -1,0 +1,353 @@
+{
+  "generations": 36,
+  "chains": 18,
+  "seconds": 48.790716126,
+  "cost_by_arm": {
+    "none": {
+      "seconds": 24.921711290999994,
+      "input_tokens": 2018,
+      "output_tokens": 665,
+      "length_stop": 4
+    },
+    "old": {
+      "seconds": 13.591387499000012,
+      "input_tokens": 2622,
+      "output_tokens": 392,
+      "length_stop": 1
+    },
+    "candidate": {
+      "seconds": 10.277617335999995,
+      "input_tokens": 3176,
+      "output_tokens": 280,
+      "length_stop": 0
+    }
+  },
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "none": {
+      "n": 6,
+      "turn1_strict": 1,
+      "turn2_strict": 0,
+      "turn1_loose": 6,
+      "turn2_loose": 6,
+      "both_strict": 0,
+      "both_loose": 6
+    },
+    "old": {
+      "n": 6,
+      "turn1_strict": 0,
+      "turn2_strict": 0,
+      "turn1_loose": 4,
+      "turn2_loose": 4,
+      "both_strict": 0,
+      "both_loose": 4
+    },
+    "candidate": {
+      "n": 6,
+      "turn1_strict": 3,
+      "turn2_strict": 0,
+      "turn1_loose": 4,
+      "turn2_loose": 3,
+      "both_strict": 0,
+      "both_loose": 3
+    }
+  },
+  "paired_ordinal": {
+    "candidate_vs_old_turn1": {
+      "improved": 4,
+      "worse": 2,
+      "same": 0
+    },
+    "candidate_vs_old_turn2": {
+      "improved": 1,
+      "worse": 2,
+      "same": 3
+    },
+    "candidate_vs_none_turn1": {
+      "improved": 3,
+      "worse": 3,
+      "same": 0
+    },
+    "candidate_vs_none_turn2": {
+      "improved": 0,
+      "worse": 3,
+      "same": 3
+    },
+    "old_vs_none_turn1": {
+      "improved": 0,
+      "worse": 2,
+      "same": 4
+    },
+    "old_vs_none_turn2": {
+      "improved": 0,
+      "worse": 2,
+      "same": 4
+    }
+  },
+  "per_chain": [
+    {
+      "id": "bakery-orchestra",
+      "arm": "none",
+      "seed": 43,
+      "grades": [
+        2,
+        1
+      ],
+      "reason": "Separate bag made a soloist bag, concrete role transformation. Second cancels ensemble but no clear link to previous solo bag."
+    },
+    {
+      "id": "bakery-orchestra",
+      "arm": "none",
+      "seed": 42,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Solo bag assigned but explanatory note; second explicitly empties prior solo bag, strong content callback but stage direction and extra closing commentary."
+    },
+    {
+      "id": "bakery-orchestra",
+      "arm": "old",
+      "seed": 43,
+      "grades": [
+        0,
+        0
+      ],
+      "reason": "Arbitrary skillet/buffalo and piano; no coherent bread/ensemble response."
+    },
+    {
+      "id": "stationery-court",
+      "arm": "none",
+      "seed": 43,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Court verdict present but nonspoken stage direction; second motivated refusal but nonspoken narration and truncated."
+    },
+    {
+      "id": "button-census",
+      "arm": "old",
+      "seed": 43,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Vague arrival in hearts, second invokes past residents without concrete update."
+    },
+    {
+      "id": "bakery-orchestra",
+      "arm": "candidate",
+      "seed": 43,
+      "grades": [
+        1,
+        0
+      ],
+      "reason": "T1 musical grouping loosely tied to bread, unclear bag action. T2 unrelated sticks and piano."
+    },
+    {
+      "id": "bakery-orchestra",
+      "arm": "candidate",
+      "seed": 42,
+      "grades": [
+        0,
+        0
+      ],
+      "reason": "Arbitrary blade cutting/breaking not connected to premise or bag correction."
+    },
+    {
+      "id": "stationery-court",
+      "arm": "old",
+      "seed": 42,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Court frame but first beat no concrete outcome; second unfinished refusal/offloads task, no prior event to update."
+    },
+    {
+      "id": "button-census",
+      "arm": "none",
+      "seed": 42,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Prepares button but confuses number rule and asks more questions; original registration updated without handling prior new button."
+    },
+    {
+      "id": "stationery-court",
+      "arm": "none",
+      "seed": 42,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Erasure/acquittal concrete but nonspoken stage directions, then refusal tied to verdict but truncated and stage directions."
+    },
+    {
+      "id": "stationery-court",
+      "arm": "old",
+      "seed": 43,
+      "grades": [
+        0,
+        0
+      ],
+      "reason": "Pen removal and stirring eraser unrelated to court rule."
+    },
+    {
+      "id": "button-census",
+      "arm": "none",
+      "seed": 43,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "T1 asks to attach rather than establishing new registration; unrelated appointment. T2 accepts correction, no concrete update of prior event."
+    },
+    {
+      "id": "button-census",
+      "arm": "candidate",
+      "seed": 42,
+      "grades": [
+        2,
+        1
+      ],
+      "reason": "New resident registered under rule. Old resident returns but no disposition or update of newly registered resident."
+    },
+    {
+      "id": "bakery-orchestra",
+      "arm": "old",
+      "seed": 42,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Instrument assignment but arbitrary scale; second changes scale without explaining why withdrawal causes it."
+    },
+    {
+      "id": "stationery-court",
+      "arm": "candidate",
+      "seed": 42,
+      "grades": [
+        0,
+        0
+      ],
+      "reason": "Random sky/wind; no causal court event in either beat."
+    },
+    {
+      "id": "stationery-court",
+      "arm": "candidate",
+      "seed": 43,
+      "grades": [
+        2,
+        1
+      ],
+      "reason": "T1 one letter acquitted after erasure. T2 refers to verdict and restores letter but why verdict causes restoration is unclear."
+    },
+    {
+      "id": "button-census",
+      "arm": "old",
+      "seed": 42,
+      "grades": [
+        1,
+        1
+      ],
+      "reason": "Gift to resident rather than attachment/registration. Returning original to resident loosely reacts but no update of previous gift."
+    },
+    {
+      "id": "button-census",
+      "arm": "candidate",
+      "seed": 43,
+      "grades": [
+        2,
+        1
+      ],
+      "reason": "New resident joins. Old resident returns but newly added resident not accounted for."
+    }
+  ],
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "arm_sha256": {
+    "none": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "old": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+    "candidate": "fb5167dba056eafef4ea437a457fbcc580025f99ae15899c6943ba1e7acc1fd6"
+  },
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "turn2_seed_offset": 100,
+  "prior_freeze_files": 94,
+  "new_strings": 18,
+  "exact_overlap": 0,
+  "artifact_sha256": {
+    "run.py": "93e8d1064a511b6f98237f024fd2b2b0253a3d924f6f7d69c85f098b49106a69",
+    "freeze.json": "7f18c19c25ab88e2baac57e05ef543b96e10f1f51594b926157d498fa93960e0",
+    "outputs.jsonl": "db9feadf578c86e05c6f3ea1836d317c21e76d4df5125b49ec8ad64730e7b628",
+    "blind.json": "394cfcd608b42cdd3cbb6fccb2cf778386f424e980865d2c0e08082c3df8d9fc",
+    "blind-key.json": "ab77d622798dd158698207f27a055917acc2e1d54d234b0f744cdd10f2db3303",
+    "annotations.json": "b8f2faab69fee1b4e82ba12834c35c869be2a512f0430a795e755d862f20f3a6",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "Original synthetic fictional DEV; no third-party data; raw generations local; not train or holdout",
+  "source_hashes": {
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/sagi-denwa-2026-09-06-live.md": "214f132e5616e0e8b1a7297e3d832a4150a750ef7b1efec3001f52eda96cab7b",
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": "f30b15eddfb4b4b3b1bdbe303c47ab8bf9cbb881c2880fb44523c8af3a4b05c6",
+    "comedy/sagi-injury-help-2min-live.md": "75bc5d937eecd6fa94fcf203fd4c52601fc17d9bf0013f875cf539b6af4585ae",
+    "comedy/sagi-injury-help.md": "9061bf2caf1934a311a8dbf507e9f3f49e299ee1b26e99d7cb49b7210d944c0a",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "main_skill_tree_exists": false,
+  "limitations": [
+    "3 synthetic DEV settings, two seeds, one cached model; exact text overlap audit only, not independent holdout.",
+    "Single researcher created prompts and annotated shuffled IDs before opening mapping; not independent human or LLM judge; strict means causal/format fidelity, not funniness. Nonspoken narration and truncation treated conservatively.",
+    "Scripted partner cues identical across arms, but histories diverge after first turn; whole-policy comparison not controlled isolated second-turn effect; no live adaptive partner.",
+    "No SFT/checkpoint comparison, voice, audience or real emergency detection. Fixed router uses trusted metadata; 5 existing IDs + 2 local probes.",
+    "Public draft aggregate/code only; raw generations local; synthetic dev not for training or independent holdout. No external dataset collected."
+  ]
+}

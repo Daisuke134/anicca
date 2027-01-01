@@ -1,0 +1,183 @@
+{
+  "status": "NATIVE_COMPILED_CONTEXT_DEV_NO_PROMOTION",
+  "main_start": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "main_readback": "874cdd4aaddc0c1c5fa1ef2440a76de8fedd118f",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 16384
+  },
+  "prompt_sha256": {
+    "control": "656c39f044ade9a1e477e1e7cc312e016923704bd31bd57caf2fbcbcdfe6fe15",
+    "compiled": "fc0d297b859b5dde7db1125dabda4e65b156406a1ec1c57af19e883b55338781",
+    "foreign": "8b9e1d161956cbb34aff0bfbd5edd1f3f3c40d8857567573e9cd9e13be572dcd",
+    "neutral": "cbd0290fb626611688b3b8ab10347b5809e5c285b8243bb798d526c047e2d392"
+  },
+  "route_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "rights": "Original fictional DEV-only inputs and local outputs; no third-party corpus or protected script used for generation, no training, no release of raw outputs, no claim of cleared training rights. Aggregate research only.",
+  "lexical_audit": {
+    "prior_files": 75,
+    "unique_strings": 2008,
+    "checked": 9,
+    "duplicates": []
+  },
+  "stats": {
+    "qwen2.5:1.5b control": {
+      "n": 6,
+      "mean_chars": 96.33333333333333,
+      "length_stop": 2,
+      "exact_repeat": 1,
+      "empty": 0,
+      "input_tokens": 1386,
+      "output_tokens": 296,
+      "max_reported_prompt_tokens": 277,
+      "mean_wall_seconds": 1.3690830138333343
+    },
+    "qwen2.5:1.5b compiled": {
+      "n": 6,
+      "mean_chars": 57.0,
+      "length_stop": 0,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 1515,
+      "output_tokens": 202,
+      "max_reported_prompt_tokens": 282,
+      "mean_wall_seconds": 0.5640715833333328
+    },
+    "qwen2.5:1.5b foreign": {
+      "n": 6,
+      "mean_chars": 66.5,
+      "length_stop": 2,
+      "exact_repeat": 1,
+      "empty": 0,
+      "input_tokens": 2048,
+      "output_tokens": 246,
+      "max_reported_prompt_tokens": 394,
+      "mean_wall_seconds": 0.6374767433333339
+    },
+    "qwen2.5:1.5b neutral": {
+      "n": 6,
+      "mean_chars": 72.66666666666667,
+      "length_stop": 0,
+      "exact_repeat": 1,
+      "empty": 0,
+      "input_tokens": 1984,
+      "output_tokens": 263,
+      "max_reported_prompt_tokens": 382,
+      "mean_wall_seconds": 0.6538553335000005
+    },
+    "qwen3:4b-instruct-2507-q4_K_M control": {
+      "n": 6,
+      "mean_chars": 51.0,
+      "length_stop": 1,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 1336,
+      "output_tokens": 212,
+      "max_reported_prompt_tokens": 277,
+      "mean_wall_seconds": 8.496297513833333
+    },
+    "qwen3:4b-instruct-2507-q4_K_M compiled": {
+      "n": 6,
+      "mean_chars": 75.0,
+      "length_stop": 2,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 1580,
+      "output_tokens": 292,
+      "max_reported_prompt_tokens": 316,
+      "mean_wall_seconds": 4.454418319166666
+    },
+    "qwen3:4b-instruct-2507-q4_K_M foreign": {
+      "n": 6,
+      "mean_chars": 50.666666666666664,
+      "length_stop": 0,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 2053,
+      "output_tokens": 221,
+      "max_reported_prompt_tokens": 385,
+      "mean_wall_seconds": 1.3668891181666656
+    },
+    "qwen3:4b-instruct-2507-q4_K_M neutral": {
+      "n": 6,
+      "mean_chars": 99.5,
+      "length_stop": 6,
+      "exact_repeat": 0,
+      "empty": 0,
+      "input_tokens": 2055,
+      "output_tokens": 384,
+      "max_reported_prompt_tokens": 387,
+      "mean_wall_seconds": 2.125072736166665
+    }
+  },
+  "native_generation_calls": 48,
+  "trajectories": 24,
+  "history_checks": 24,
+  "generation_seconds": 118.00298616799999,
+  "fixed_router": {
+    "passed": 7,
+    "n": 7,
+    "scope": "isolated trusted metadata"
+  },
+  "human_labels": 0,
+  "llm_judge_calls": 0,
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish": false,
+  "hashes": {
+    "run.py": "aa3dc4d71d167033fd043d4fa698b2907ad34fd7773ad31132eab1b323925296",
+    "freeze.json": "143b6e1223b1ded0ad5792df7e29ad56fe6528c4bd252360f428600282dccfcc",
+    "outputs.jsonl": "caa9151fd149a306d8edc8f6fe3f6dba733c38dbcfeb6a44fc9d3a7af819948a",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "blind-pairs.json": "7f5cd3b518e4157d91a9facc36edac24ca868982e370e245cfe2521c3448451d",
+    "blind-key.json": "863c9062509593f5bfd04f68830affc16dce16f5730aedc18d1c550af71d3a77",
+    "finish.py": "485340c252dd1d8d01e0468a4ca85b6dfbb898a70e6b264eba5f8ad8371409e1",
+    "replay.py": "9d3f927cb2461f8b15e84d9cb98c861d67391518a95fe504c670872dd5277075"
+  },
+  "predeclared_foreign_marker_counts": {
+    "qwen2.5:1.5b control": 0,
+    "qwen2.5:1.5b compiled": 0,
+    "qwen2.5:1.5b foreign": 2,
+    "qwen2.5:1.5b neutral": 0,
+    "qwen3:4b-instruct-2507-q4_K_M control": 0,
+    "qwen3:4b-instruct-2507-q4_K_M compiled": 0,
+    "qwen3:4b-instruct-2507-q4_K_M foreign": 0,
+    "qwen3:4b-instruct-2507-q4_K_M neutral": 0
+  },
+  "foreign_marker_definition": "At least one exact predeclared phrase per output; not semantic leakage or humor.",
+  "blinded_trajectory_pairs": 18,
+  "source_scope": "Main canonical 11 files plus fixed benchmark; latest feedback directory enumerated; no audio or private chats fetched.",
+  "design": "Four arms: shortened baseline, compiled current-context contract, compiled plus an explicitly inactive invented foreign-sketch example, compiled plus explicitly inactive neutral clerical text. Foreign and neutral additions are approximately length comparable, not token matched; content, syntax, and length can differ. No historical protected sketch in any prompt.",
+  "research_sources": [
+    "https://proceedings.mlr.press/v202/shi23a.html",
+    "https://aclanthology.org/2026.emnlp-main.453/"
+  ]
+}

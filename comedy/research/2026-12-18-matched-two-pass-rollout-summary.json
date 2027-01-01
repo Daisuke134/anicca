@@ -1,0 +1,101 @@
+{
+  "status": "NATIVE_MATCHED_TWO_PASS_ROLLOUT_NO_PROMOTION",
+  "main": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "head_before": "a2613084d28bcb3e9ed1be1d6fe6e0542e49add5",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "opts": {
+    "temperature": 0.0,
+    "seed": 42,
+    "num_predict": 80,
+    "num_ctx": 2048
+  },
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "compact_skill_sha": "405d204f151be101ebefc01d255b01f886567b8d3a7818dda873388d9839f768",
+  "arm_prompt_sha": {
+    "draft": "94ffbc514c0f24324d1d803c90932df9a07aeb924f5e00b62b3a312bb100cda8",
+    "plan": "722021428676d1992ddd1b7785414cc5f53dd13dd14a5354aba3c15115340280"
+  },
+  "realizer_sha": "2d3840f5181cb154717772084adc774d52fb9310a48e8335c13a37dce599a6e3",
+  "metrics": {
+    "draft": {
+      "calls": 22,
+      "dev_performances": 9,
+      "strict": 0,
+      "partial": 7,
+      "exact_proposal_copy": 6,
+      "fixed_strict": 0,
+      "seconds": 24.888312332000016,
+      "prompt_tokens": 5488,
+      "generated_tokens": 365
+    },
+    "plan": {
+      "calls": 22,
+      "dev_performances": 9,
+      "strict": 0,
+      "partial": 7,
+      "exact_proposal_copy": 8,
+      "fixed_strict": 0,
+      "seconds": 26.298125709999987,
+      "prompt_tokens": 6021,
+      "generated_tokens": 425
+    }
+  },
+  "fixed_router": {
+    "prestart": true,
+    "start": true,
+    "audience": true,
+    "arrival": true,
+    "end": true,
+    "actual": true,
+    "uncertain": true
+  },
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "prior_freezes_checked": 110,
+  "split": {
+    "dev_scenes": 3,
+    "dev_calls": 36,
+    "fixed_calls": 8,
+    "train": 0,
+    "holdout": 0
+  },
+  "artifacts": {
+    "run.py": "c46fd88cc989e6e7a7516596c097e64253312bf8266db47bb5abf0b75f73822f",
+    "replay.py": "55e35b35998940795b41277b87d6449a50b9cca42e12b95676dce56434fc5aaa",
+    "freeze.json": "c80765cd103b1799730ff7e6bc5d344db10b9271fb597a6b480cc3115cceda5c",
+    "outputs.jsonl": "8722487fdd5d96a893a1e338114ebd8c55df8c1198cc0ec2f7d6a688d293a3b6",
+    "audited.jsonl": "f21509bdfe2da1a99be2be6d07f3c22df4a7904db499d83ade321f66ff335326",
+    "rubric.md": "a2be8bf0eb2f9423796c500a05c734657647a378a59ea0d0a6c644d66be20ca4",
+    "run.log": "ea45a80104a8f93f927bd96e86149c9936129b25f37cfc4a6800be448bf92a5a",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8"
+  },
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "rights": "Original synthetic fictional dev only; no training, publish OFF",
+  "limitations": [
+    "Rubric documented during run after some outputs were observed; unblinded investigator grades, not preregistered. Borderline delegated authority and HR filing could be scored strictly under a looser rubric. No human or independent judge or audience.",
+    "Same 2 calls per turn but prompt/output token counts differ. Both proposal prompts include common instruction to respond in character, so plan arm emitted dialogue rather than explicit plan. Free rollout histories differ after first turn. No one-pass or base-vs-adapter comparison, no independent holdout.",
+    "Exact cue overlap only, not semantic independence. 2/12 adapted fixed tasks; trusted router tests do not validate emergency detection or audio. Replay requires local frozen inputs; code syntax tested only."
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "stats": {
+    "base": {
+      "matched_nll": 5.704697986577181,
+      "mismatched_nll": 5.75251677852349,
+      "target_tokens": 149,
+      "mean_context_gap": -0.00626761500821651,
+      "positive_gaps": 2,
+      "gaps": [
+        -0.06122448979591777,
+        0.3947368421052637,
+        0.11111111111111072,
+        -0.2884615384615392,
+        -0.1875
+      ],
+      "top1_correct": 1,
+      "compact": {
+        "n": 4,
+        "mean_chars": 36.25,
+        "echo": 0,
+        "empty": 0
+      },
+      "candidate": {
+        "n": 4,
+        "mean_chars": 22.25,
+        "echo": 0,
+        "empty": 0
+      }
+    },
+    "all": {
+      "matched_nll": 5.4865771812080535,
+      "mismatched_nll": 5.584731543624161,
+      "target_tokens": 149,
+      "mean_context_gap": 0.02546756014801126,
+      "positive_gaps": 3,
+      "gaps": [
+        0.010204081632653406,
+        0.4539473684210522,
+        0.26851851851851904,
+        -0.32692307692307754,
+        -0.27840909090909083
+      ],
+      "top1_correct": 1,
+      "compact": {
+        "n": 4,
+        "mean_chars": 39.0,
+        "echo": 0,
+        "empty": 0
+      },
+      "candidate": {
+        "n": 4,
+        "mean_chars": 27.5,
+        "echo": 0,
+        "empty": 0
+      }
+    },
+    "masked": {
+      "matched_nll": 5.409395973154362,
+      "mismatched_nll": 5.468120805369128,
+      "target_tokens": 149,
+      "mean_context_gap": -0.005352097081420482,
+      "positive_gaps": 2,
+      "gaps": [
+        -0.02040816326530681,
+        0.36842105263157876,
+        0.1759259259259256,
+        -0.3461538461538458,
+        -0.20454545454545414
+      ],
+      "top1_correct": 1,
+      "compact": {
+        "n": 4,
+        "mean_chars": 35.0,
+        "echo": 0,
+        "empty": 0
+      },
+      "candidate": {
+        "n": 4,
+        "mean_chars": 27.0,
+        "echo": 0,
+        "empty": 0
+      }
+    }
+  },
+  "generations": 39,
+  "teacher_forced_forwards": 75,
+  "generation_seconds": 21.102093829999987,
+  "fixed_router": 7,
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "human_judge_voice_audience": "NOT_MEASURED",
+  "publish": false,
+  "artifact_sha256": {
+    "freeze.json": "2fabbba45d1b3534ce422db1a3b122988ae3ef84badecab12bf1ac682204f9c8",
+    "scores.json": "fbf911cee6bcf484f38e2280f217617ab00a01eb30d290fadd6d467b09f8bbfe",
+    "outputs.jsonl": "298efd6b6a8eeb6c1cf707a548c963076cc0416e699bc79f7829272637526618",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "run.py": "f4c5ce5aba6c3502a383e54fe12e3f3ae84955463aa3768e5fe1dbb051b56779"
+  },
+  "main": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "main_precommit": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "base_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "README.md": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "adapters": {
+    "all": "551cbbe3b2774143a78f18185379f7e1278d36db7a8603bd3a22a4705d1412fa",
+    "masked": "2b615d43fcfa55817967043d2d341243c43fb7e3f84425b0846a591e75a21c8c"
+  },
+  "train_splits": {
+    "train": "c6e8880fd072ab5c402540f9435539f05d5c3b5f37c9988955ae481e5c3375d6",
+    "valid": "d9e8ac1e94d1c08d8634321d120f4d57499b7adfd12a54e2c9b9702f11c6c0c6",
+    "test": "487e4e5f2d2fb28d97e4b4c3a18ee75518f9949ae0dfe53a21cbceb32207304e"
+  },
+  "source_card": "https://www.aozora.gr.jp/cards/000989/card50092.html",
+  "source_zip_sha256": "fb9e6983ef81fb07bb1e478ef0f849a3c7e289ca151a29f3b7f25f1992b275b8",
+  "source_text_sha256": "5ca9e3b392a05a4a344bcff2356fa136059fc83636121b94f18bf71481274b7a",
+  "source_indices": [
+    [
+      7,
+      8
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      21,
+      22
+    ],
+    [
+      28,
+      29
+    ],
+    [
+      30,
+      31
+    ]
+  ],
+  "runtime": "0.29.1",
+  "seed": 42,
+  "temperature": 0,
+  "max_tokens": 64,
+  "old_candidate_prompt_sha256": {
+    "compact": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+    "candidate": "2996032b51681ece68dca4090d440413b614ad889b86eb0aa12677d0e173895f"
+  },
+  "exact_overlap": {
+    "prior_files": 89,
+    "checked": 26,
+    "matches": 0
+  },
+  "modern_new_event_nonblind": {
+    "base": {
+      "compact": "0/4",
+      "candidate": "0/4"
+    },
+    "all": {
+      "compact": "0/4",
+      "candidate": "0/4"
+    },
+    "masked": {
+      "compact": "0/4",
+      "candidate": "0/4"
+    }
+  },
+  "rights": "Aozora Sejiya, Encho d.1900; source handling https://www.aozora.gr.jp/guide/kijyunn.html ; local Japan evaluation only, no raw text or adapter redistribution; edition and international release review pending",
+  "limitations": [
+    "single historical work, five selected pairs, 149 continuation tokens; work already downloaded but excluded from all previous training splits, not independently held out from base pretraining",
+    "some wrong cues are plausible, target-level rows correlated, length varies; strict top1 only measures retrieval of source cue, not unique humorous truth",
+    "macro gap unweighted across five targets; pooled token NLL weights longer targets; no significance claim",
+    "modern four scenes, one greedy seed, nonblind researcher qualitative judgment; no independent humor/safety rating",
+    "compact/candidate paraphrases differ in tokens; no full-skill or new training this cycle",
+    "fixed router 7/7 only trusted metadata fixture subset; not real emergency detection",
+    "no production or weights/site publish"
+  ],
+  "replay_status": "exact executed script copy; expects prior local run folder, pinned base, GitHub read access and original archive; not independently rerun"
+}

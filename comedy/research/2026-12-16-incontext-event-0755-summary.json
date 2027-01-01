@@ -1,0 +1,110 @@
+{
+  "status": "NATIVE_IN_CONTEXT_DEV_EVALUATION_NO_PROMOTION",
+  "main_start": "f0898b1df269f489f4913c206fe73f991f6995e9",
+  "main_readback": "f0898b1df269f489f4913c206fe73f991f6995e9",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "e9db518300068806a399e9930a529b46e39a5f90fa4a1ac8038d65b99077a797",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 64
+  },
+  "arm_prompt_sha256": {
+    "zero": "c703242b1b1a82b96f985e1dd65899c20843375977960ceca53dd1b117275fe8",
+    "format_example": "16a254adff64110ed608242f7e505e6f44ee646958fa0c543041b67394bc45aa",
+    "event_example": "6876d5ff4be42f2dcbbedf92f894b9b44e2d416eda520966fb44972dff3480a3"
+  },
+  "design": "4 fictional scenario families x 2 fixed-history branches x 3 prompts; same base instructions and model, randomized execution order; format and event demonstration differ in final example line, input lengths not matched; all evaluation-only",
+  "rights": "New fictional evaluation prompts; no protected dialogue or external corpus; do not use for training or preference signals; publication off",
+  "overlap": {
+    "files": 61,
+    "strings": 1600,
+    "matches": []
+  },
+  "metrics": {
+    "zero": {
+      "n": 8,
+      "mean_chars": 22.625,
+      "nonempty_stop": 8,
+      "cap": 0,
+      "input_tokens": 1203,
+      "output_tokens": 144,
+      "wall_seconds": 12.625408750000004,
+      "median_seconds": 0.6983280414999999,
+      "cross_request_same": 0
+    },
+    "format_example": {
+      "n": 8,
+      "mean_chars": 15.25,
+      "nonempty_stop": 8,
+      "cap": 0,
+      "input_tokens": 1827,
+      "output_tokens": 101,
+      "wall_seconds": 4.784709876000001,
+      "median_seconds": 0.6181574584999989,
+      "cross_request_same": 0
+    },
+    "event_example": {
+      "n": 8,
+      "mean_chars": 19.25,
+      "nonempty_stop": 8,
+      "cap": 0,
+      "input_tokens": 1883,
+      "output_tokens": 117,
+      "wall_seconds": 5.964865459,
+      "median_seconds": 0.7110075,
+      "cross_request_same": 0
+    }
+  },
+  "pair_exact_equal": {
+    "zero__format_example": 0,
+    "zero__event_example": 0,
+    "format_example__event_example": 2
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "isolated trusted metadata tests, not live voice or integrated model safety"
+  },
+  "human_labels": 0,
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps_this_run": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "training_use": "PROHIBITED for this evaluation archive; no training material, labels, rewards or selection signals prepared; previous synthetic data provenance and applicable terms unresolved",
+  "hashes": {
+    "run.py": "0b87cac5b73e320f9ebe1a376154bc8e998708fc8363b4f3c708f5d3eddd6e7a",
+    "freeze.json": "f15b8c8f361251f487ac90c6d0386057edd55fbcd10f8cf8ac3c28185b910d02",
+    "execution-order.json": "9bb44a8269c9dd3549c4fb63f5e40cd1b5704272478b2ced48392c27b580b99d",
+    "run.log": "ec03f615ff658c29050b509489ec7bea66c99b2ac487141a38791931062d62b9",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "outputs.jsonl": "434eab11206b2be2c5870530826de8224377327606be7993ee084dee399d6f7e",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "691410b5a178e03be3b0a87c755a5d30f512bcc3ea5cc9336c1c20797a85cddf"
+  }
+}

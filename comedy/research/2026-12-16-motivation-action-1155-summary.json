@@ -1,0 +1,197 @@
+{
+  "status": "NATIVE_FACTORIAL_DEV_NO_PROMOTION",
+  "main_start": "160b17c3ccd10c2d4febd1ae182a47aa91b14587",
+  "main_readback": "160b17c3ccd10c2d4febd1ae182a47aa91b14587",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "b5ecf0e813377db51021faf029b9efc3281992037c1a90826defd8875f283f36",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 64
+  },
+  "arm_prompt_sha256": {
+    "A": "c703242b1b1a82b96f985e1dd65899c20843375977960ceca53dd1b117275fe8",
+    "B": "c703242b1b1a82b96f985e1dd65899c20843375977960ceca53dd1b117275fe8",
+    "C": "d704085a4566a25d50d79d96da86f3fdc2bb40763e09e1244ec32d18f89a7fc1",
+    "D": "d704085a4566a25d50d79d96da86f3fdc2bb40763e09e1244ec32d18f89a7fc1"
+  },
+  "design": "2x2: A neither; B persistent goal only; C variable action instruction only; D both. Three new dev families x three fixed partner turns, each trajectory uses own generated history. No canonical Skill ablation; later histories differ.",
+  "rights": "new fictional evaluation-only inputs; no external corpus or protected dialogue; no training, preference/reward or training selection use; publication off",
+  "overlap": {
+    "files": 65,
+    "strings": 1716,
+    "matches": []
+  },
+  "metrics": {
+    "A": {
+      "n": 9,
+      "mean_chars": 34.77777777777778,
+      "nonempty_stop": 9,
+      "cap": 0,
+      "input_tokens": 1525,
+      "output_tokens": 253,
+      "wall_seconds": 8.605186210000003,
+      "median_seconds": 0.9923559160000011,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    },
+    "B": {
+      "n": 9,
+      "mean_chars": 37.22222222222222,
+      "nonempty_stop": 9,
+      "cap": 0,
+      "input_tokens": 1657,
+      "output_tokens": 242,
+      "wall_seconds": 8.705381792000004,
+      "median_seconds": 0.8917466250000032,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    },
+    "C": {
+      "n": 9,
+      "mean_chars": 40.55555555555556,
+      "nonempty_stop": 8,
+      "cap": 1,
+      "input_tokens": 1822,
+      "output_tokens": 299,
+      "wall_seconds": 10.192089916999997,
+      "median_seconds": 0.9158601250000018,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    },
+    "D": {
+      "n": 9,
+      "mean_chars": 47.22222222222222,
+      "nonempty_stop": 7,
+      "cap": 2,
+      "input_tokens": 2007,
+      "output_tokens": 332,
+      "wall_seconds": 20.360529582000012,
+      "median_seconds": 0.9488413750000007,
+      "adjacent_exact_repeat": 0,
+      "meta_ai_assistant": 0
+    }
+  },
+  "scene_metrics": {
+    "0": {
+      "A": {
+        "mean_chars": 37.333333333333336,
+        "cap": 0
+      },
+      "B": {
+        "mean_chars": 33,
+        "cap": 0
+      },
+      "C": {
+        "mean_chars": 36,
+        "cap": 0
+      },
+      "D": {
+        "mean_chars": 26.333333333333332,
+        "cap": 0
+      }
+    },
+    "1": {
+      "A": {
+        "mean_chars": 34.666666666666664,
+        "cap": 0
+      },
+      "B": {
+        "mean_chars": 34.666666666666664,
+        "cap": 0
+      },
+      "C": {
+        "mean_chars": 59,
+        "cap": 1
+      },
+      "D": {
+        "mean_chars": 28.666666666666668,
+        "cap": 0
+      }
+    },
+    "2": {
+      "A": {
+        "mean_chars": 32.333333333333336,
+        "cap": 0
+      },
+      "B": {
+        "mean_chars": 44,
+        "cap": 0
+      },
+      "C": {
+        "mean_chars": 26.666666666666668,
+        "cap": 0
+      },
+      "D": {
+        "mean_chars": 86.66666666666667,
+        "cap": 2
+      }
+    }
+  },
+  "descriptive_contrasts": {
+    "mean_chars": {
+      "goal_main": 4.555555555555554,
+      "action_main": 7.888888888888889,
+      "interaction": 4.222222222222221
+    },
+    "median_seconds": {
+      "goal_main": -0.033814020499999486,
+      "action_main": -0.00970052050000092,
+      "interaction": 0.13359054099999668
+    },
+    "cap": {
+      "goal_main": 0.5,
+      "action_main": 1.5,
+      "interaction": 1
+    }
+  },
+  "history_checks": {
+    "passed": 36,
+    "n": 36
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "isolated trusted metadata tests, not live voice or integrated model safety"
+  },
+  "human_labels": 0,
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "independent_holdout": "NOT_RUN",
+  "training_steps_this_run": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "training_use": "evaluation-only; no training, preference/reward or training selection; provenance unresolved",
+  "hashes": {
+    "run.py": "e5d86c3a4fd8536a0022e98900666b636e13dd500eed2d32a71d8c5ba3996425",
+    "freeze.json": "0069b4283b937fb1253634a10759ee8309fb373ebdfd5b9477fe70d73909ad2b",
+    "run.log": "fd1787ddd9609c66e4dee69a96de48fd12fa200f04770a327069b5768adee4fd",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "outputs.jsonl": "06a6bbf1fce4d03cdf45e0a48cdabc1764518ef8b6251595e163d02be34f6fa4",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "finish.py": "647e638f066e6d29c885a1a18b1f94056696b848ac873da496e679e9c94319bb"
+  }
+}

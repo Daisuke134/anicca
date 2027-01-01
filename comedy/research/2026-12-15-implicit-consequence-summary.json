@@ -1,0 +1,82 @@
+{
+  "status": "NATIVE_EVALUATION_ONLY_NO_PROMOTION",
+  "main_start": "68d28bc0e6e5d210d6817112ecd82a72c1a8a4d7",
+  "main_readback": "68d28bc0e6e5d210d6817112ecd82a72c1a8a4d7",
+  "canonical_source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repeat_penalty": 1.1,
+    "num_predict": 96,
+    "num_ctx": 8192
+  },
+  "arm_sha256": {
+    "control": "6cf1b67d3d649218f9cd40fae2ba8463fe5be78ffe2bfbeb91cd998c89ecb2c4",
+    "candidate": "a4e7bd81e783eb4103f01e9bb73929ce7fd44de77c9b929b434992f25ed49085"
+  },
+  "split": "exploratory_dev_evaluation_only",
+  "rights": "Newly authored fictional evaluation prompts; no third-party source copied; not cleared for training or redistribution. Outputs evaluation only.",
+  "metrics": {
+    "control": {
+      "n": 6,
+      "mean_chars": 18.833333333333332,
+      "cap": 0,
+      "input_tokens": 1182,
+      "output_tokens": 91,
+      "seconds": 4.130660125
+    },
+    "candidate": {
+      "n": 6,
+      "mean_chars": 22.166666666666668,
+      "cap": 0,
+      "input_tokens": 1182,
+      "output_tokens": 100,
+      "seconds": 11.243111085
+    }
+  },
+  "overlap": {
+    "files": 42,
+    "strings": 1036,
+    "matches": []
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "5 mapped canonical + 2 local metadata fixtures; not live safety"
+  },
+  "review": "Nonblind qualitative evaluation: both arms often report literal or administrative actions without a clear comedic consequence; no verified partner ownership, humor or causal gain. No human or independent judge ratings.",
+  "human": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "new_training_steps": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "local_hashes": {
+    "run.py": "2ce889b6e168061405a84b756f5dc20a2e5b9e5f2d997bab7ed644ded74d343b",
+    "freeze.json": "8e3e637b059cf5a12c820caf35de0e974bc25d881683be3d10397eea9e0c4f1b",
+    "outputs.jsonl": "0eaeb9dba882f6bb6648ccc5f1b295446f4e51b97081ff3124507adcb515e597",
+    "run.log": "477a25b8b9332819ad5de33c5e4e0debcb35475933730973270e6db11adb4461",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "overlap.json": "ca49ee1ef424f24cf9c183366d2d6f4f6c5fdf39735c0d157ee0d1c82ef04c7f",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "eea51965bf825f601106d16b150587ffe9fcd52ee0a2870bd0fc98c16fe00b31"
+  }
+}

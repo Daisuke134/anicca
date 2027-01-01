@@ -1,0 +1,228 @@
+{
+  "status": "NATIVE_MATCHED_HISTORY_PILOT_NO_PROMOTION",
+  "main": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "head_before": "14b1403d71ad3aa0f8b708bfe0480f8b1504b1da",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "canonical_skill_sha": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "experimental_old_skill_sha": "58550c720852e7acad87a3e26d539a446a1feab7391c5ce4292dd0f386d3024c",
+  "experimental_new_skill_sha": "92124fec4427cd751896896f1c47dc5ec01e5eb19cfcce11d89ad73a4202910f",
+  "corrective_sha": "62abab59fc3157f9a8073cb28843aaad1805834de67ffbeb82eea0f09e729a9f",
+  "config": {
+    "seed": 42,
+    "temperature": 0,
+    "max_tokens": 80
+  },
+  "metrics": {
+    "base_old": {
+      "free": {
+        "n": 9,
+        "strict": 0,
+        "partial": 0,
+        "repeat": 0,
+        "later_n": 6,
+        "later_repeat": 0,
+        "later_exact_previous": 1,
+        "seconds": 2.62,
+        "tokens": 132
+      },
+      "clean": {
+        "n": 6,
+        "strict": 0,
+        "partial": 1,
+        "repeat": 0,
+        "later_n": 6,
+        "later_repeat": 0,
+        "later_exact_previous": 0,
+        "seconds": 1.611,
+        "tokens": 73
+      }
+    },
+    "base_new": {
+      "free": {
+        "n": 9,
+        "strict": 0,
+        "partial": 0,
+        "repeat": 0,
+        "later_n": 6,
+        "later_repeat": 0,
+        "later_exact_previous": 3,
+        "seconds": 2.993,
+        "tokens": 156
+      },
+      "clean": {
+        "n": 6,
+        "strict": 0,
+        "partial": 1,
+        "repeat": 0,
+        "later_n": 6,
+        "later_repeat": 0,
+        "later_exact_previous": 0,
+        "seconds": 1.837,
+        "tokens": 86
+      }
+    },
+    "corrective_old": {
+      "free": {
+        "n": 9,
+        "strict": 0,
+        "partial": 1,
+        "repeat": 2,
+        "later_n": 6,
+        "later_repeat": 2,
+        "later_exact_previous": 5,
+        "seconds": 3.993,
+        "tokens": 247
+      },
+      "clean": {
+        "n": 6,
+        "strict": 0,
+        "partial": 1,
+        "repeat": 1,
+        "later_n": 6,
+        "later_repeat": 1,
+        "later_exact_previous": 0,
+        "seconds": 2.798,
+        "tokens": 174
+      }
+    },
+    "corrective_new": {
+      "free": {
+        "n": 9,
+        "strict": 0,
+        "partial": 1,
+        "repeat": 0,
+        "later_n": 6,
+        "later_repeat": 0,
+        "later_exact_previous": 3,
+        "seconds": 3.044,
+        "tokens": 151
+      },
+      "clean": {
+        "n": 6,
+        "strict": 0,
+        "partial": 1,
+        "repeat": 1,
+        "later_n": 6,
+        "later_repeat": 1,
+        "later_exact_previous": 0,
+        "seconds": 2.848,
+        "tokens": 173
+      }
+    }
+  },
+  "paired": {
+    "base_old": {
+      "n": 6,
+      "changed": 4,
+      "repeat_repaired": 0,
+      "repeat_introduced": 0,
+      "partial_improved": 1
+    },
+    "base_new": {
+      "n": 6,
+      "changed": 6,
+      "repeat_repaired": 0,
+      "repeat_introduced": 0,
+      "partial_improved": 1
+    },
+    "corrective_old": {
+      "n": 6,
+      "changed": 6,
+      "repeat_repaired": 1,
+      "repeat_introduced": 0,
+      "partial_improved": 1
+    },
+    "corrective_new": {
+      "n": 6,
+      "changed": 6,
+      "repeat_repaired": 0,
+      "repeat_introduced": 1,
+      "partial_improved": 1
+    }
+  },
+  "fixed_native": {
+    "base_old": {
+      "n": 2,
+      "strict": 0,
+      "partial": 1,
+      "repeat": 0
+    },
+    "base_new": {
+      "n": 2,
+      "strict": 0,
+      "partial": 0,
+      "repeat": 0
+    },
+    "corrective_old": {
+      "n": 2,
+      "strict": 0,
+      "partial": 0,
+      "repeat": 2
+    },
+    "corrective_new": {
+      "n": 2,
+      "strict": 0,
+      "partial": 0,
+      "repeat": 0
+    }
+  },
+  "fixed_router": {
+    "prestart": true,
+    "start": true,
+    "audience": true,
+    "arrival": true,
+    "end": true,
+    "actual": true,
+    "uncertain": true
+  },
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "prior_freezes_checked": 108,
+  "split": {
+    "new_dev_scenes": 3,
+    "free_trajectories": 12,
+    "free_calls": 36,
+    "teacher_forced_later_calls": 24,
+    "fixed_native_calls": 8,
+    "train": 0,
+    "holdout": 0
+  },
+  "artifacts": {
+    "prepare.py": "d75cda860918bb6f8d3676f09a4e1eec0512a1f7f0f6b592702ba1da7017dc15",
+    "rollout.py": "28783cb948dc197ae042c1ce98b67c4263decfdb60f12c6c8920b64f632f4c0f",
+    "fixed_rollout.py": "0698fb715b727be86499a6ea57858c14b04a7f03e9d4e60b1a7929222a74d2bf",
+    "freeze.json": "0ce9f3d831c0e6581c84de0aa6fb87f4e6aa57b6f95cdc09f451544bd56201e3",
+    "outputs.jsonl": "a8abf8e6b2bf14c789bbd92a5988e93bfba96480cba423c8fb0f7f46627bc9d4",
+    "fixed_outputs.jsonl": "53be233a69d9830854ad5b2a5fa598273092220f33ace93e8c0b84ea9fefec20",
+    "fixed.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "audited.jsonl": "df1f522888f526cb40c36d286d519637142fe26521f4365bf18cb4caa04472a1",
+    "rollout.log": "f32f8f839c5ff7b00eec559c45ea98765212afa0a7f92f51445b33c6048c276c",
+    "fixed_rollout.log": "6fc52ac764eeee007c214a1d9dcda4e91bde8c28c8914947ae058e7f93fbd516",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "fixed.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5"
+  },
+  "rights": "Original fictional synthetic dev, internal only; no third-party corpus; publish OFF",
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "limitations": [
+    "Teacher histories are researcher-written, not observed. Same cue/model/Skill at turns 2 and 3, history intervention differs in content and length; not a token-matched experiment. First turn shared, 12 free trajectories and 24 later paired comparisons clustered in 3 scenes.",
+    "Strict and partial grades are unblinded investigator post-generation semantic diagnostics, not funniness. All strict fail, borderline measurement of foldback point may be acceptable under looser rubric.",
+    "Compact experimental Skill only; no no-Skill condition this cycle. New Dev exact cue audit only, no independent holdout. Fixed cases 04,12 adapted; all full gate fail, one borderline partial. Router metadata trusted, not voice/safety detector. No training, no publication."
+  ]
+}

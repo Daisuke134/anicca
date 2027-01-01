@@ -1,0 +1,193 @@
+{
+  "native_calls": 24,
+  "stats": {
+    "qwen2.5:1.5b direct": {
+      "n": 4,
+      "anchor_hits": 0,
+      "mean_chars": 20.0,
+      "length_stop": 0,
+      "input_tokens": 1082,
+      "output_tokens": 59
+    },
+    "qwen2.5:1.5b oracle_generic": {
+      "n": 4,
+      "anchor_hits": 0,
+      "mean_chars": 27.0,
+      "length_stop": 0,
+      "input_tokens": 1350,
+      "output_tokens": 69
+    },
+    "qwen2.5:1.5b oracle_effect": {
+      "n": 4,
+      "anchor_hits": 1,
+      "mean_chars": 40.75,
+      "length_stop": 1,
+      "input_tokens": 1454,
+      "output_tokens": 107
+    },
+    "qwen3:4b-instruct-2507-q4_K_M direct": {
+      "n": 4,
+      "anchor_hits": 0,
+      "mean_chars": 23.75,
+      "length_stop": 0,
+      "input_tokens": 1082,
+      "output_tokens": 77
+    },
+    "qwen3:4b-instruct-2507-q4_K_M oracle_generic": {
+      "n": 4,
+      "anchor_hits": 2,
+      "mean_chars": 23.75,
+      "length_stop": 0,
+      "input_tokens": 1350,
+      "output_tokens": 71
+    },
+    "qwen3:4b-instruct-2507-q4_K_M oracle_effect": {
+      "n": 4,
+      "anchor_hits": 4,
+      "mean_chars": 25.25,
+      "length_stop": 0,
+      "input_tokens": 1454,
+      "output_tokens": 77
+    }
+  },
+  "paired_anchor_changes": [
+    {
+      "model": "qwen2.5:1.5b",
+      "scene": 0,
+      "generic": false,
+      "effect": false
+    },
+    {
+      "model": "qwen2.5:1.5b",
+      "scene": 1,
+      "generic": false,
+      "effect": false
+    },
+    {
+      "model": "qwen2.5:1.5b",
+      "scene": 2,
+      "generic": false,
+      "effect": false
+    },
+    {
+      "model": "qwen2.5:1.5b",
+      "scene": 3,
+      "generic": false,
+      "effect": true
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "scene": 0,
+      "generic": false,
+      "effect": true
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "scene": 1,
+      "generic": false,
+      "effect": true
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "scene": 2,
+      "generic": true,
+      "effect": true
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "scene": 3,
+      "generic": true,
+      "effect": true
+    }
+  ],
+  "seconds": 22.902815625000002,
+  "native_duration_seconds": 22.886246917,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "main_readback": "7b2953c579ee3b1cec7a6965cd93638c31bcaf2f",
+  "fixed_router": {
+    "passed": 7,
+    "n": 7
+  },
+  "freeze_sha256": "e4fbb1e48841e49dec63fd80daa383b72782f7faf65cac56784cc3ca26efb4c9",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "opts": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 16384
+  },
+  "lexical_audit": {
+    "prior_files": 79,
+    "unique_strings": 2132,
+    "checked": 24,
+    "duplicates": []
+  },
+  "hashes": {
+    "outputs.jsonl": "5334ae774a90ca9dcc75f432622194debb2830c2a062abb241121ea1015a8b58",
+    "blind-pairs.json": "460feace0affdc18fe0f8b77f20a74fd2bf7600c04ab4114c104076af9a89993",
+    "blind-key.json": "b12951fc34f700b9118f831791dce6c5df82384765ae04d6f69cfc5a165acc19",
+    "run.py": "d18a7590673f1eb022024dd8d9da99ce2a5595aee0fe6e675dbcfc5826f568dd",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "replay.py": "b7d37b68f92d1e8ad4ade3343894d6bc0242c94a266f4832a620be621780326b"
+  },
+  "new_paid_compute_usd": 0,
+  "training_steps": 0,
+  "publish": false,
+  "human_judge_audience_voice": "NOT_MEASURED",
+  "main_precommit": "7b2953c579ee3b1cec7a6965cd93638c31bcaf2f",
+  "precommit_source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "limitations": [
+    "4 authored DEV scenes, one seed, two models share scenarios; not independent holdout",
+    "oracle plans authored in advance, not autonomous planning; direct has no plan and is auxiliary, not comparable as retention test",
+    "literal anchor is a narrow proxy; false positives and paraphrase false negatives possible; cannot infer semantic fidelity or humor",
+    "same call caps, different actual tokens; short compiled stage contract not full Skill or SFT",
+    "fixed router tests trusted metadata, not live audio",
+    "8 blind pairs unscored; no human, independent judge or audience outcomes",
+    "raw records stay local; public draft only aggregate, generic replay and recipe; no site publication"
+  ],
+  "paired_descriptive": {
+    "generic_hits": 2,
+    "effect_hits": 5,
+    "n": 8,
+    "improved": 3,
+    "worsened": 0,
+    "unchanged": 5
+  },
+  "model_cards": [
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+  ],
+  "replay_status": "syntax checked only; exact retained requests required; no raw records bundled"
+}

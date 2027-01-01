@@ -1,0 +1,120 @@
+{
+  "native_calls": 24,
+  "stage_calls": 12,
+  "stats": {
+    "qwen2.5:1.5b draft": {
+      "n": 3,
+      "mean_chars": 15.333333333333334,
+      "stage_length_stop": 0,
+      "private_length_stop": 0,
+      "input_tokens": 1779,
+      "output_tokens": 65
+    },
+    "qwen2.5:1.5b plan": {
+      "n": 3,
+      "mean_chars": 20.333333333333332,
+      "stage_length_stop": 0,
+      "private_length_stop": 0,
+      "input_tokens": 1880,
+      "output_tokens": 66
+    },
+    "qwen3:4b-instruct-2507-q4_K_M draft": {
+      "n": 3,
+      "mean_chars": 24.333333333333332,
+      "stage_length_stop": 0,
+      "private_length_stop": 0,
+      "input_tokens": 1822,
+      "output_tokens": 129
+    },
+    "qwen3:4b-instruct-2507-q4_K_M plan": {
+      "n": 3,
+      "mean_chars": 15.333333333333334,
+      "stage_length_stop": 0,
+      "private_length_stop": 2,
+      "input_tokens": 2019,
+      "output_tokens": 203
+    }
+  },
+  "same_stage": 0,
+  "seconds": 24.209209413999996,
+  "native_duration_seconds": 24.195596419,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "main_readback": "184f6533d6569bb917f0b26fce9e7741526dd874",
+  "fixed_router": {
+    "passed": 7,
+    "n": 7
+  },
+  "freeze_sha256": "65e4b9395f3102ef7b8b6a3e999fc425a094b7004194e90ef570946845da01ae",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "opts": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 16384
+  },
+  "lexical_audit": {
+    "prior_files": 78,
+    "unique_strings": 2110,
+    "checked": 12,
+    "duplicates": []
+  },
+  "hashes": {
+    "outputs.jsonl": "957fb0dcd87923379c5fafa1399c51ddd2557126744f776c9fe901dfe2c04675",
+    "blind-pairs.json": "40a2ca9fc2eddcb661a95a86b778c40a9b0c651ea2f79e84fb7e2a83ec0cd190",
+    "blind-key.json": "020e1453dc8a268e7615d315838b6368f7f77d976af221eed781ee5ae75ce385",
+    "run.py": "464e0448cf111635982f502e5091e10153727142db74fc7acb1aa202ee6a34c6",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "replay.py": "5d8e21790b997f1a218d31c26e94cb92e0ad7f0e64b5a44683678501183b69d1"
+  },
+  "new_paid_compute_usd": 0,
+  "training_steps": 0,
+  "publish": false,
+  "human_judge_audience_voice": "NOT_MEASURED",
+  "main_precommit": "184f6533d6569bb917f0b26fce9e7741526dd874",
+  "precommit_source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "limitations": [
+    "3 authored DEV scenes, one seed; no independent holdout or preference judgments",
+    "same two calls and maximum generation length per arm, but actual input/output token use differs",
+    "short compiled stage contract, not full SKILL or SFT comparison; first-step stage contract may conflict with planning instruction",
+    "fixed router uses trusted metadata, not audio",
+    "post-hoc qualitative observation: some private plans contain consequences but final stage line omits them; no systematic consequence gold or funniness score",
+    "raw outputs and frozen requests stay local, public draft contains aggregate and generic replay only; no research site publish"
+  ],
+  "model_cards": [
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+  ],
+  "replay_status": "generic exact request replay syntax checked; not executed; local request asset required; prior replay does not record phase but retains request"
+}

@@ -1,0 +1,228 @@
+{
+  "stats": {
+    "base": {
+      "old": {
+        "strict_correct": 10,
+        "n": 12,
+        "pair_both_correct": 4,
+        "macro_gap": 0.21443337698777518,
+        "gaps": [
+          0.6098330020904541,
+          -0.007232189178466797,
+          0.24446916580200195,
+          0.32488226890563965,
+          0.3551996946334839,
+          0.057654380798339844,
+          0.24508130550384521,
+          0.11373138427734375,
+          0.5285172462463379,
+          -0.17075955867767334,
+          0.10057556629180908,
+          0.17124825716018677
+        ],
+        "empty": 0,
+        "identical_cue_outputs": 1,
+        "mean_chars": 39.25
+      },
+      "candidate": {
+        "strict_correct": 11,
+        "n": 12,
+        "pair_both_correct": 5,
+        "macro_gap": 0.18103376030921936,
+        "gaps": [
+          0.6154890060424805,
+          -0.13072609901428223,
+          0.08630061149597168,
+          0.3649609088897705,
+          0.32212966680526733,
+          0.025859475135803223,
+          0.19983196258544922,
+          0.09894967079162598,
+          0.3553513288497925,
+          0.030532479286193848,
+          0.10434103012084961,
+          0.0993850827217102
+        ],
+        "empty": 0,
+        "identical_cue_outputs": 2,
+        "mean_chars": 28.166666666666668
+      }
+    },
+    "control": {
+      "old": {
+        "strict_correct": 10,
+        "n": 12,
+        "pair_both_correct": 4,
+        "macro_gap": 0.18081543842951456,
+        "gaps": [
+          0.6110680103302002,
+          -0.16716337203979492,
+          0.2341015338897705,
+          0.2952749729156494,
+          0.17074835300445557,
+          0.1846022605895996,
+          0.14956903457641602,
+          0.1382671594619751,
+          0.31521010398864746,
+          -0.025037050247192383,
+          0.12121975421905518,
+          0.14192450046539307
+        ],
+        "empty": 0,
+        "identical_cue_outputs": 1,
+        "mean_chars": 35.083333333333336
+      },
+      "candidate": {
+        "strict_correct": 11,
+        "n": 12,
+        "pair_both_correct": 5,
+        "macro_gap": 0.15133026738961539,
+        "gaps": [
+          0.6055965423583984,
+          -0.2587471008300781,
+          0.1295020580291748,
+          0.2943394184112549,
+          0.15327763557434082,
+          0.14307522773742676,
+          0.11832904815673828,
+          0.1145697832107544,
+          0.19824671745300293,
+          0.12002646923065186,
+          0.13368546962738037,
+          0.06406193971633911
+        ],
+        "empty": 0,
+        "identical_cue_outputs": 2,
+        "mean_chars": 25.333333333333332
+      }
+    },
+    "contrastive": {
+      "old": {
+        "strict_correct": 10,
+        "n": 12,
+        "pair_both_correct": 4,
+        "macro_gap": 0.18195248146851858,
+        "gaps": [
+          0.5789461135864258,
+          -0.14949560165405273,
+          0.2361137866973877,
+          0.2787325382232666,
+          0.18306148052215576,
+          0.16001534461975098,
+          0.15330731868743896,
+          0.17737102508544922,
+          0.3488454818725586,
+          -0.02684926986694336,
+          0.11806738376617432,
+          0.12531417608261108
+        ],
+        "empty": 0,
+        "identical_cue_outputs": 2,
+        "mean_chars": 16.166666666666668
+      },
+      "candidate": {
+        "strict_correct": 11,
+        "n": 12,
+        "pair_both_correct": 5,
+        "macro_gap": 0.15826906760533652,
+        "gaps": [
+          0.6392760276794434,
+          -0.23237156867980957,
+          0.138045072555542,
+          0.3299086093902588,
+          0.1701575517654419,
+          0.13964450359344482,
+          0.11232566833496094,
+          0.12870991230010986,
+          0.1821892261505127,
+          0.11091065406799316,
+          0.12432718276977539,
+          0.056105971336364746
+        ],
+        "empty": 0,
+        "identical_cue_outputs": 1,
+        "mean_chars": 19.916666666666668
+      }
+    }
+  },
+  "generations": 72,
+  "teacher_forced_forwards": 144,
+  "fixed_router": 7,
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "artifact_sha256": {
+    "run.py": "8ca8d78e2babc635f9bd66be09937687eff5e5682babf58170eaf31d5806c0e1",
+    "freeze.json": "67bcd899a935d691c5f2f362b50d9d862d23b3a4ee7090955fd857ce7c51f09d",
+    "scores.json": "ccd3d4574b231227c1f8b3bd9cfa8c67f494c6505ef209d341572456c72b9182",
+    "outputs.jsonl": "8c9c596f1de819f98ae4189e16709bcc0ed282c08470cd9a31d6dd6034a0e817",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366"
+  },
+  "main": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "main_precommit": "539ea8c91b263b6eb75f79c405a9d59d6d8d19a5",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "compact_sha256": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+  "candidate_sha256": "e4ae26cd50892d36133138ba89bdfbd033c49273d74df6a22ea3d3f3f7fb1955",
+  "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "base_files": {
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "LICENSE": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "README.md": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "adapter_sha256": {
+    "control": "fe957ba3d9d412c932adbb0ff65c9be551caaefeb12d4f18fcb33c111a1e12f9",
+    "contrastive": "c7c2437d43eff41a49595a311f35e6c580b2b83d0dea1a601ac9f84d5332a962"
+  },
+  "runtime": "0.29.1",
+  "seed": 42,
+  "temperature": 0,
+  "max_tokens": 64,
+  "exact_overlap": {
+    "prior_files": 91,
+    "checked": 42,
+    "matches": 0
+  },
+  "generation_seconds": 25.933005122000008,
+  "free_generation_joint_strict_posthoc": {
+    "base": {
+      "old": "0/12",
+      "candidate": "0/12"
+    },
+    "control": {
+      "old": "0/12",
+      "candidate": "0/12"
+    },
+    "contrastive": {
+      "old": "0/12",
+      "candidate": "0/12"
+    }
+  },
+  "rights": "New original synthetic evaluation-only fixtures; no source script, human recording or third-party text used in this run. Not authorized as training data; raw input/output remain local. Previous adapters use locally rights-reviewed Aozora corpus, not redistributed.",
+  "limitations": [
+    "Six scenario pairs, one template family, single seed, synthetic DEV; exact-string overlap check not semantic or pretraining audit",
+    "Teacher-forced token-mean NLL ranking of two supplied responses measures literal exclusivity, not humor. Both answers reuse cue words; lexical shortcuts and different token lengths possible. Prompt explicitly states the exclusive rule, not natural unprompted improv.",
+    "Candidate adds instructions/tokens; same max output and sampling, not identical prompt length or FLOPs. No full skill or no-skill comparison this run.",
+    "Post-hoc nonblind researcher judged free output jointly on action completion, exclusive object and novel causal incident; no independent human or LLM rating.",
+    "No new training, DPO/RL, voice, laughter, or independent holdout. Router subset trusted metadata only.",
+    "Reproduction code depends on previous local checkpoints, base and router; exact code syntax checked, not rerun. No formal promotion or site/weights publishing."
+  ]
+}

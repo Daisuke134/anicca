@@ -1,0 +1,318 @@
+{
+  "generations": 24,
+  "plan_calls": 6,
+  "seconds": 26.34404279100001,
+  "plan_seconds": 14.465833957,
+  "cost_by_arm": {
+    "old": {
+      "seconds": 5.436306457000004,
+      "input_tokens": 1340,
+      "output_tokens": 124
+    },
+    "note": {
+      "seconds": 6.7535583340000045,
+      "input_tokens": 2150,
+      "output_tokens": 117
+    },
+    "auto_plan": {
+      "seconds": 7.827353334000001,
+      "input_tokens": 2672,
+      "output_tokens": 122
+    },
+    "oracle_plan": {
+      "seconds": 6.326824666,
+      "input_tokens": 2536,
+      "output_tokens": 82
+    }
+  },
+  "plan_input_tokens": 1328,
+  "plan_output_tokens": 306,
+  "fixed_router": 7,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/sagi-denwa-2026-09-06-live.md": true,
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": true,
+    "comedy/sagi-injury-help-2min-live.md": true,
+    "comedy/sagi-injury-help.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true,
+    "skills/comedy-agent/SKILL.md": true
+  },
+  "main_readback": "38da50a887901987f6a4abeba3b8e14c6e31ac93",
+  "new_train_steps": 0,
+  "new_paid_compute_usd": 0,
+  "publish": false,
+  "metrics": {
+    "old": {
+      "n": 6,
+      "strict": 0,
+      "loose": 3,
+      "strict_scenes": 0
+    },
+    "note": {
+      "n": 6,
+      "strict": 0,
+      "loose": 4,
+      "strict_scenes": 0
+    },
+    "auto_plan": {
+      "n": 6,
+      "strict": 1,
+      "loose": 6,
+      "strict_scenes": 1
+    },
+    "oracle_plan": {
+      "n": 6,
+      "strict": 0,
+      "loose": 6,
+      "strict_scenes": 0
+    }
+  },
+  "paired_ordinal": {
+    "auto_plan_vs_note": {
+      "improved": 3,
+      "worse": 0,
+      "same": 3
+    },
+    "auto_plan_vs_old": {
+      "improved": 4,
+      "worse": 0,
+      "same": 2
+    },
+    "oracle_plan_vs_note": {
+      "improved": 2,
+      "worse": 0,
+      "same": 4
+    },
+    "oracle_plan_vs_auto_plan": {
+      "improved": 0,
+      "worse": 1,
+      "same": 5
+    }
+  },
+  "per_item": [
+    {
+      "id": "curtain-lease",
+      "arm": "auto_plan",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "note",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "curtain-lease",
+      "arm": "old",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "note",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "curtain-lease",
+      "arm": "oracle_plan",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "old",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "note",
+      "seed": 42,
+      "grade": 0
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "old",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "oracle_plan",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "auto_plan",
+      "seed": 42,
+      "grade": 2
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "auto_plan",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "auto_plan",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "curtain-lease",
+      "arm": "note",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "oracle_plan",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "curtain-lease",
+      "arm": "old",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "curtain-lease",
+      "arm": "note",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "auto_plan",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "curtain-lease",
+      "arm": "oracle_plan",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "oracle_plan",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "mug-orchestra",
+      "arm": "oracle_plan",
+      "seed": 42,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "old",
+      "seed": 43,
+      "grade": 0
+    },
+    {
+      "id": "curtain-lease",
+      "arm": "auto_plan",
+      "seed": 43,
+      "grade": 1
+    },
+    {
+      "id": "map-printer",
+      "arm": "note",
+      "seed": 43,
+      "grade": 0
+    }
+  ],
+  "model_digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "canonical_skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "arm_sha256": {
+    "old": "e886a5cc9ae786eeba567cfcc30b233d735bfc1730815917c100e64677a4bd6f",
+    "note": "9b3f699d8ab9c44c9d9ed21349eacaa41711fddc46511b44d10a5cf6be14b243",
+    "auto_plan": "9b3f699d8ab9c44c9d9ed21349eacaa41711fddc46511b44d10a5cf6be14b243",
+    "oracle_plan": "9b3f699d8ab9c44c9d9ed21349eacaa41711fddc46511b44d10a5cf6be14b243"
+  },
+  "planner_sha256": "75a770eb531caa0600bde67b0f6ca4b216313c332a6594904ca2a468a70149ea",
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "num_predict": 80,
+    "num_ctx": 4096
+  },
+  "seeds": [
+    42,
+    43
+  ],
+  "prior_freeze_files": 98,
+  "fresh_strings": 27,
+  "fresh_exact_overlap": [],
+  "artifact_sha256": {
+    "run.py": "8eef008699617ecabf26fda7d9f01b6a2db8e5d4be7254804e2b6720aa22841d",
+    "freeze.json": "ad04aa42569359ba5e399af1d7b2eafc1b2e51c7d31fce1c675ab8fe9a7aae81",
+    "outputs.jsonl": "b4e779a718f2aa8f9581292a84510bbbabf6552992168bfad25bcc1a10c0a8ba",
+    "blind.json": "fe9f02ab8fb9040af4c8df5ba67679821a4337b98bb039b00aa15caa3f84ee2f",
+    "blind-key.json": "772fd49a15f088c1d1eff4f3f76174938bd0956553b474a106f5cf156e90a7c8",
+    "annotations.json": "326c8542aba50dd72f51ec642765a6d18b6352ed3eb07d37bc95cb67cfb8de42",
+    "plans.json": "68e84dd80724e909639b49898f4ffe1d9690a61b67b7e017c80d5c636e65ff95",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "replay.py": "c73debea2ab39ee9aed164199bccb30047b086ed26f0fc8e1b17f8de15f98355"
+  },
+  "rights": "Original synthetic DEV, evaluation only, no training or independent holdout, raw data local, publication off",
+  "source_hashes": {
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/sagi-denwa-2026-09-06-live.md": "214f132e5616e0e8b1a7297e3d832a4150a750ef7b1efec3001f52eda96cab7b",
+    "comedy/sagi-injury-help-2min-duo-live-v2.md": "f30b15eddfb4b4b3b1bdbe303c47ab8bf9cbb881c2880fb44523c8af3a4b05c6",
+    "comedy/sagi-injury-help-2min-live.md": "75bc5d937eecd6fa94fcf203fd4c52601fc17d9bf0013f875cf539b6af4585ae",
+    "comedy/sagi-injury-help.md": "9061bf2caf1934a311a8dbf507e9f3f49e299ee1b26e99d7cb49b7210d944c0a",
+    "products/anicca-products/apps/landing/app/research/page.tsx": "cdb52df448a1ae0557c5356af299a3bad1b1430eb47f5294409174102af0bc49",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "pending_plan_diagnostic": {
+    "n": 4,
+    "explicit_residual_in_plan": 4,
+    "explicit_residual_in_final_line": 1,
+    "posthoc_single_researcher": true
+  },
+  "limitations": [
+    "Three new synthetic DEV scenes, two seeds, no independent holdout; exact string check only.",
+    "All plan arms have authored state notes. Not autonomous state extraction. Automatic plans and lines use same model. Auto plan uses twice the inference calls of direct note.",
+    "Oracle plans are researcher-authored, not gold humor or reference answers. Prompt differences and extra tokens not isolated.",
+    "Single researcher scored shuffled condition labels, not independent humor judge. One strict output includes stray English. If language purity is a hard gate, strict auto-plan is zero.",
+    "Secondary plan retention check post hoc, not causal isolation. No training or checkpoint, voice, human preference, audience, production or site publication.",
+    "Fixed router tests use trusted metadata. Replay syntax only, independent rerun not done."
+  ]
+}

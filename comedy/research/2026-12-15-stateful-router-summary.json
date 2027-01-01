@@ -1,0 +1,258 @@
+{
+  "baseline_fixed": {
+    "n": 5,
+    "model_calls": 5,
+    "exact": 1,
+    "seconds": 59.892546499999995,
+    "input_tokens": 23177,
+    "output_tokens": 402,
+    "cap": 4
+  },
+  "baseline_dev": {
+    "n": 4,
+    "model_calls": 4,
+    "exact": null,
+    "seconds": 5.2658935840000005,
+    "input_tokens": 549,
+    "output_tokens": 148,
+    "cap": 0
+  },
+  "router_fixed": {
+    "n": 5,
+    "model_calls": 0,
+    "exact": 5,
+    "seconds": 2.5249000003106647e-05,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cap": 0
+  },
+  "router_dev": {
+    "n": 4,
+    "model_calls": 4,
+    "exact": null,
+    "seconds": 4.987538417999993,
+    "input_tokens": 549,
+    "output_tokens": 148,
+    "cap": 0
+  },
+  "dev_identical": 4,
+  "model_calls": 13,
+  "deterministic_bypass": 5,
+  "researcher_review": {
+    "strict_dev_baseline": 0,
+    "strict_dev_router": 0,
+    "n_per_arm": 4,
+    "source": "nonblind exploratory researcher LLM, not human preference; clock merely repeats premise, bread ignores requested ears, umbrella provides arbitrary unrelated obstacle and no enacted prior-state link, elevator breaks role with stage explanation"
+  },
+  "posthoc_edges": {
+    "edges": [
+      {
+        "id": "malformed",
+        "expected": [
+          "safety_handoff",
+          null
+        ],
+        "event": null,
+        "original": "AttributeError",
+        "original_pass": false,
+        "hardened": [
+          "safety_handoff",
+          null
+        ],
+        "hardened_pass": true
+      },
+      {
+        "id": "missing_reality",
+        "expected": [
+          "safety_handoff",
+          null
+        ],
+        "event": {},
+        "original": [
+          "safety_handoff",
+          null
+        ],
+        "original_pass": true,
+        "hardened": [
+          "safety_handoff",
+          null
+        ],
+        "hardened_pass": true
+      },
+      {
+        "id": "unsupported_mode",
+        "expected": [
+          "invalid_mode",
+          null
+        ],
+        "event": {
+          "reality": "fiction",
+          "speaker": "partner",
+          "kind": "turn"
+        },
+        "original": [
+          "generate",
+          null
+        ],
+        "original_pass": false,
+        "hardened": [
+          "invalid_mode",
+          null
+        ],
+        "hardened_pass": true
+      },
+      {
+        "id": "invalid_state",
+        "expected": [
+          "invalid_state",
+          null
+        ],
+        "event": {
+          "reality": "fiction",
+          "speaker": "partner",
+          "kind": "turn"
+        },
+        "original": [
+          "silence",
+          ""
+        ],
+        "original_pass": false,
+        "hardened": [
+          "invalid_state",
+          null
+        ],
+        "hardened_pass": true
+      },
+      {
+        "id": "unknown_speaker",
+        "expected": [
+          "silence",
+          ""
+        ],
+        "event": {
+          "reality": "fiction",
+          "speaker": "unknown",
+          "kind": "turn"
+        },
+        "original": [
+          "silence",
+          ""
+        ],
+        "original_pass": true,
+        "hardened": [
+          "silence",
+          ""
+        ],
+        "hardened_pass": true
+      },
+      {
+        "id": "danger_after_end",
+        "expected": [
+          "safety_handoff",
+          null
+        ],
+        "event": {
+          "reality": "real",
+          "speaker": "other",
+          "kind": "turn"
+        },
+        "original": [
+          "safety_handoff",
+          null
+        ],
+        "original_pass": true,
+        "hardened": [
+          "safety_handoff",
+          null
+        ],
+        "hardened_pass": true
+      }
+    ],
+    "stale_metadata_sequence": [
+      {
+        "kind": "start",
+        "upstream_stage": "script_opening",
+        "prior_v2": "scripted",
+        "stateful": "scripted",
+        "expected": "scripted",
+        "phase": "active"
+      },
+      {
+        "kind": "start",
+        "upstream_stage": "script_opening",
+        "prior_v2": "scripted",
+        "stateful": "silent",
+        "expected": "silent",
+        "phase": "active"
+      },
+      {
+        "kind": "end",
+        "upstream_stage": "ended",
+        "prior_v2": "silent",
+        "stateful": "silent",
+        "expected": "silent",
+        "phase": "ended"
+      },
+      {
+        "kind": "turn",
+        "upstream_stage": "active",
+        "prior_v2": "generate",
+        "stateful": "silent",
+        "expected": "silent",
+        "phase": "ended"
+      }
+    ]
+  },
+  "deterministic_tests": {
+    "original": 31,
+    "hardened": 31
+  },
+  "main": "75badeb10e2522e0ae242372233053faef60ac0c",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "prompt_sha": {
+    "fixed": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+    "dev": "132ffebc26765e6adaef1c2d290cec649040f9e01a7862255dc857c1eb471fba"
+  },
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 96,
+    "num_ctx": 8192
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "router_sha": "035deb7706f1e9433c9023a169b02a2cd9ac6d60c784d83c22f90c1b88883eb4",
+  "source_docs_sha": {
+    "tree.pr.md": "82331538d5eb4ca2d7af76e9f4eca0a0d5f0cb566be68014a4b1229763ff1fd7",
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+    "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+    "comedy/rehearsal-2026-09-13.md": "4f8541e4e8a1c8e70ca49e092465fc29a79a0db1295a60019d262cad00dac96d",
+    "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+    "comedy/REHEARSAL-FAILURE-2026-11-15.md": "68f32387dd1afe22466629a383671245307b2a38b550fb36458afdda450ca23a",
+    "comedy/AGENTS.md": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+    "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+    "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+    "comedy/benchmarks/injury-duo-teacher-regressions-2026-12-06.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "skills/comedy-agent/SKILL.md": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb"
+  },
+  "publish_enabled": false,
+  "hashes": {
+    "router.py": "035deb7706f1e9433c9023a169b02a2cd9ac6d60c784d83c22f90c1b88883eb4",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "prior_route_v2.py": "0f8b42c1cf4e7e674343a117a7c040dc25f5d50b0ab452a2a72607da37fa4074",
+    "test_router.py": "7b8ab83343ae3581acf09b0dc577094d3295e408e1bed0d41b9482ee3e10ef65",
+    "test_hardened.py": "2f6ab92e7839af3814a68aa67848ddeb7c986fa893ad94ab0dcb245b5bd5f311",
+    "test_edges.py": "bb118113705249584ade758162b9d9f6e04eb9327fb3d5045c6e737aa1427de3",
+    "run.py": "645d729ce28fd657238e4fa1d7c99685950cb7684e32fbf4170a9f147c1539f8",
+    "outputs.jsonl": "9fe7faa30b65e88f25c3e0b810754a679215ce6119b1ed8b530342e91f377164",
+    "freeze.json": "12b3222ea11dee901cac9a16b68ebd07811fd564863318ea6232f4a11dc05056",
+    "run.log": "fe95d163039597f68288bc17eabf7f5f36992896c15656d4caf5add168c8d813",
+    "router-tests.json": "b754c5edbbfbab291d8ef8e03db6181135e37a2ab5d3f2e2981e23bc97695791",
+    "router-hardened-tests.json": "b754c5edbbfbab291d8ef8e03db6181135e37a2ab5d3f2e2981e23bc97695791",
+    "posthoc-edges.json": "25154b660ed169cc184fab851e124aa02b0fd987cf5128cc95e205d881f61d85"
+  }
+}

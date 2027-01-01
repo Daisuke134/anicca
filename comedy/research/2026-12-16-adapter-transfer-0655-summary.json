@@ -1,0 +1,114 @@
+{
+  "status": "NATIVE_EXISTING_ADAPTER_DEV_EVAL_NO_PROMOTION",
+  "main_start": "f0898b1df269f489f4913c206fe73f991f6995e9",
+  "main_readback": "f0898b1df269f489f4913c206fe73f991f6995e9",
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "tree_sha256": "edfb68ab67bf1400849c541e2a663910050ec2bc9cbe83151815453163048f6c",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "adapter_sha256": "4c865aa99cbf5615dd1a3e65bccfdaacb4e6c28cc6891d303780749ac06e0ccc",
+  "prior_train_log_sha256": "ec3e94792a80e3f5975105e6fb4729ea44055b29ea800a0aa65da8c477a3f170",
+  "prior_train_data_sha256": "20085aa1b04b539c240d83d3fbcf38d842f0d81136e55ea2f9a9128599a485af",
+  "environment": {
+    "mlx": "0.29.3",
+    "mlx_lm": "0.29.1",
+    "model_path": "/Users/anicca/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+    "adapter_path": "/Users/anicca/comedy-cycle-20261214-multisft-6hZJPb/new"
+  },
+  "prompt_sha256": {
+    "neutral": "6cf21858cb7b3a653ab9610001a457c4fa663916439faed112b6fb956a9d4aed",
+    "scoped": "bbc4fdf957e7cb2b370d1f2618c9d92bcc66f2c7febfa15189c215aca8e04fcc"
+  },
+  "design": "4 new families x2 branches x2 model weights x2 scoped prompt conditions; fixed histories, greedy 48 token cap; same exact prompt across weights; reference NLL on one unjudged original target per case; no training or quality judgement",
+  "rights": "original fictional eval-only prompts and references; training and publishing not cleared; prior adapter internal evaluation only",
+  "overlap": {
+    "files": 60,
+    "strings": 1546,
+    "matches": []
+  },
+  "metrics": {
+    "base_neutral": {
+      "n": 8,
+      "reference_nll": 3.7837733289469844,
+      "reference_tokens": 161,
+      "mean_chars": 48.875,
+      "nonempty": 8,
+      "explicit_assistant_meta": 1,
+      "seconds": 3.392684541000002,
+      "cross_request_same": 0
+    },
+    "base_scoped": {
+      "n": 8,
+      "reference_nll": 3.7915372715233278,
+      "reference_tokens": 161,
+      "mean_chars": 42.875,
+      "nonempty": 8,
+      "explicit_assistant_meta": 1,
+      "seconds": 3.1454511259999993,
+      "cross_request_same": 0
+    },
+    "sft40_neutral": {
+      "n": 8,
+      "reference_nll": 3.8214285758711535,
+      "reference_tokens": 161,
+      "mean_chars": 12.625,
+      "nonempty": 8,
+      "explicit_assistant_meta": 0,
+      "seconds": 1.795683041000002,
+      "cross_request_same": 0
+    },
+    "sft40_scoped": {
+      "n": 8,
+      "reference_nll": 3.8002718042883075,
+      "reference_tokens": 161,
+      "mean_chars": 18.125,
+      "nonempty": 8,
+      "explicit_assistant_meta": 0,
+      "seconds": 2.2536291230000014,
+      "cross_request_same": 1
+    }
+  },
+  "router": {
+    "passed": 7,
+    "n": 7,
+    "note": "isolated trusted metadata tests, not model or live safety"
+  },
+  "review_pairs": 16,
+  "pooled_pairs": 64,
+  "human_labels": 0,
+  "judge": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "voice": "NOT_MEASURED",
+  "holdout": "NOT_RUN",
+  "training_steps_this_run": 0,
+  "incremental_paid_compute_usd": 0,
+  "publish_enabled": false,
+  "hashes": {
+    "run.py": "33a023ad1b1e6469746757310f870077a5a2156ddd34524033e778412ac0cb1c",
+    "freeze.json": "1bae785d3794d4bf2575c5c53711b10d0c03042ef1904253b954f4e57b7a7dec",
+    "run.log": "8d672d269317cd17ac7631850193a210b3241a2fbb0501abc516f55fd29d88fe",
+    "run.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "outputs.jsonl": "260cb9d3366d705db20cab5f1c39badc9721ffd9cb540d23d3feda563f3dd5d6",
+    "environment.json": "23e38b9615d84226a6419c9b908bff30913bfe469fe4e70a9e78a72902fa10d9",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "fixed-canonical.jsonl": "f99df3eaa91558e2bfc2289c99a8864c05b76caa66215f90d60ee0c16d1278a8",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "review-packet.json": "fc1eb84d31ded95ca2c408d5e188e836d1f3fa7d26b4acd9146ac2e0887e43cf",
+    "review-key.json": "8f1da2c75078ea05941ccce980c434302591f5f0e25f741ad1591ae1cb49a53b",
+    "pooled-review-packet.json": "f89581d8374ae9899cbae36eadaafce4c9aee91ca143c9a4897e28da3b41eb3e",
+    "pooled-review-key.json": "e832d1929b8137cda48b53fa103ad197fb139078ecce81f44c6d275f1e0a201b",
+    "finish.py": "1cd83d8f81bca48cfc95c62a3d2cbe2af742d71570548f40da993bb77a1f113f"
+  }
+}

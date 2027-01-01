@@ -1,0 +1,163 @@
+{
+  "native_calls": 16,
+  "stats": {
+    "qwen2.5:1.5b json_sentence": {
+      "n": 4,
+      "mean_chars": 37.5,
+      "length_stop": 0,
+      "input_tokens": 1549,
+      "output_tokens": 91
+    },
+    "qwen2.5:1.5b json_roles": {
+      "n": 4,
+      "mean_chars": 33.0,
+      "length_stop": 0,
+      "input_tokens": 1636,
+      "output_tokens": 87
+    },
+    "qwen3:4b-instruct-2507-q4_K_M json_sentence": {
+      "n": 4,
+      "mean_chars": 19.0,
+      "length_stop": 0,
+      "input_tokens": 1549,
+      "output_tokens": 55
+    },
+    "qwen3:4b-instruct-2507-q4_K_M json_roles": {
+      "n": 4,
+      "mean_chars": 22.5,
+      "length_stop": 0,
+      "input_tokens": 1640,
+      "output_tokens": 67
+    }
+  },
+  "seconds": 17.218802496000002,
+  "native_duration_seconds": 17.191324457,
+  "source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "main_readback": "9fc99712401b40b5e281f62cd43a585aae9ac3c6",
+  "fixed_router": {
+    "passed": 7,
+    "n": 7
+  },
+  "freeze_sha256": "757a19c8ac73523abd919cd5798ed1989d2eb0a987377474a841a5cea037ed30",
+  "digests": {
+    "qwen3:4b-instruct-2507-q4_K_M": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "skill_sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+  "opts": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 64,
+    "num_ctx": 16384
+  },
+  "lexical_audit": {
+    "prior_files": 81,
+    "unique_strings": 2213,
+    "checked": 28,
+    "duplicates": []
+  },
+  "hashes": {
+    "outputs.jsonl": "eadae37779701dcb1cbf7c7478800f146f94c4fc7cb200b1eabba52e4d313297",
+    "blind.json": "91f84318a04f7788dc971b936ee0c152817e42c83f33e72d7f81ca8ad90d8e64",
+    "blind-key.json": "ead2b9ec5c169ddb34e1724aa1fa7e2134314ea2184d3315f63d3f82bda08bf7",
+    "run.py": "dec4ce7ed11df75c5545c3282d53376c2a563f07253c543844475d76f9f35b88",
+    "fixed-results.json": "f0eb614b512ddf3e8fd44cbaadf0f73ea8b6f17be337a6177d7ac46dc200b366",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "annotation.json": "8e60acf5cf30c65d6f942f5b32f80e5ce56da00952b04a9cc050491a0ae562c7",
+    "replay.py": "f50d61c82eace048f1eaf79c62702140e48cdbf88044e81bf32096358ec8ef51"
+  },
+  "new_paid_compute_usd": 0,
+  "training_steps": 0,
+  "publish": false,
+  "human_judge_audience_voice": "NOT_MEASURED",
+  "main_precommit": "9fc99712401b40b5e281f62cd43a585aae9ac3c6",
+  "precommit_source_matches": {
+    "comedy/AGENTS.md": true,
+    "skills/comedy-agent/SKILL.md": true,
+    "comedy/COMEDY-AGENT-LOOP.md": true,
+    "comedy/COMEDY-RESEARCH-ROADMAP.md": true,
+    "comedy/benchmarks/README.md": true,
+    "comedy/IMPROV-PLAYBOOK.md": true,
+    "comedy/feedback/KANEKO-2026-11-15.md": true,
+    "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": true,
+    "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": true,
+    "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": true,
+    "products/anicca-products/apps/landing/app/research/page.tsx": true
+  },
+  "limitations": [
+    "four shared DEV settings, one seed; no independent holdout",
+    "fixed authored plans; no autonomous planning",
+    "single research assistant annotated shuffled rows without arm key; not independent, no inter-rater reliability",
+    "input encoding and field labels differ, token counts differ; short stage contract not full Skill",
+    "semantic proposition recall is not humor or factual precision; no human or independent judge",
+    "fixed router checks trusted metadata, not live Voice",
+    "raw data and annotations local; public draft aggregate and generic replay only; no site publish",
+    "exact-match audit does not establish semantic or pretraining disjointness"
+  ],
+  "semantic_researcher_annotation": {
+    "qwen3:4b-instruct-2507-q4_K_M json_sentence": {
+      "n": 4,
+      "directed_role_correct": 1,
+      "downstream_correct": 1,
+      "propositions_correct": 2,
+      "complete": 0
+    },
+    "qwen3:4b-instruct-2507-q4_K_M json_roles": {
+      "n": 4,
+      "directed_role_correct": 0,
+      "downstream_correct": 0,
+      "propositions_correct": 0,
+      "complete": 0
+    },
+    "qwen2.5:1.5b json_sentence": {
+      "n": 4,
+      "directed_role_correct": 0,
+      "downstream_correct": 0,
+      "propositions_correct": 0,
+      "complete": 0
+    },
+    "qwen2.5:1.5b json_roles": {
+      "n": 4,
+      "directed_role_correct": 0,
+      "downstream_correct": 0,
+      "propositions_correct": 0,
+      "complete": 0
+    }
+  },
+  "paired_descriptive": {
+    "improved": 0,
+    "worsened": 2,
+    "unchanged": 6,
+    "delta_sum": -2,
+    "n": 8
+  },
+  "sensitivity": "Strict 0/16 roles vs 2/16 sentence; allow implicit speaker as attendant in one ambiguous roles response -> 1/16. If also allow unspecified stamp issuer in sentence arm, sentence -> 3/16. No promotion in either.",
+  "model_cards": [
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+  ],
+  "references": [
+    "https://aclanthology.org/2021.findings-emnlp.132/",
+    "https://aclanthology.org/2024.inlg-main.47/",
+    "https://github.com/CyberAgentAILab/oogiri-dataset-builder",
+    "https://arxiv.org/abs/2512.21494"
+  ],
+  "data_rights": "New fictional DEV inputs, restricted local research; no external or protected script data for generation, no training; Oogiri builder MIT does not license underlying data; no crawl.",
+  "run_exit": 0,
+  "replay_status": "syntax checked only; exact retained requests required; raw records not bundled"
+}

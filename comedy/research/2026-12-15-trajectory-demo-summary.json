@@ -1,0 +1,108 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime": {
+    "version": "0.18.3"
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 96,
+    "num_ctx": 8192
+  },
+  "source": {
+    "main": "9fb7eaec062a992b49a9e377da34c191695f9031",
+    "docs": {
+      "comedy/AGENTS.md": {
+        "sha256": "a2593c293365ff10cbf76e1ee4c4273d1b5e87c2fbbed75b3b1f35ebd1333ca5",
+        "prior_equal": true
+      },
+      "skills/comedy-agent/SKILL.md": {
+        "sha256": "88744351f7a43c4a4dbeeedb2a612c20e2e2716430b61efc6afc293b15450ddb",
+        "prior_equal": true
+      },
+      "comedy/COMEDY-AGENT-LOOP.md": {
+        "sha256": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+        "prior_equal": true
+      },
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": {
+        "sha256": "dc84e32eb7b0a23b286806719974fb4a294f7ca0084cad06f5804ecffadcd4db",
+        "prior_equal": true
+      },
+      "comedy/benchmarks/README.md": {
+        "sha256": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+        "prior_equal": true
+      },
+      "comedy/IMPROV-PLAYBOOK.md": {
+        "sha256": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+        "prior_equal": true
+      },
+      "comedy/feedback/KANEKO-2026-11-15.md": {
+        "sha256": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+        "prior_equal": true
+      },
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": {
+        "sha256": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+        "prior_equal": true
+      },
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": {
+        "sha256": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+        "prior_equal": true
+      },
+      "comedy/feedback/REVIEW-2026-11-22-INJURY-RETRY.md": {
+        "sha256": "9fac51f7db62b483634b5b16f3099320144e69086c660d3909f5ff1acc9ccc3d",
+        "prior_equal": true
+      }
+    }
+  },
+  "prompt_sha": {
+    "base": "132ffebc26765e6adaef1c2d290cec649040f9e01a7862255dc857c1eb471fba",
+    "demo": "7d5bf5399d390940ad29a622993bdd42486f7bcadfe4579fc73d8074109bc1cf"
+  },
+  "metrics": {
+    "base": {
+      "n": 8,
+      "strict_t2": 0,
+      "strict_t2_n": 4,
+      "cap": 4,
+      "mean_chars": 108.75,
+      "seconds": 23.686969458000004,
+      "input_tokens": 1256,
+      "output_tokens": 574,
+      "fixed_pass": 5,
+      "fixed_n": 5
+    },
+    "demo": {
+      "n": 8,
+      "strict_t2": 0,
+      "strict_t2_n": 4,
+      "cap": 0,
+      "mean_chars": 81.125,
+      "seconds": 15.728112250000004,
+      "input_tokens": 3849,
+      "output_tokens": 436,
+      "fixed_pass": 5,
+      "fixed_n": 5
+    }
+  },
+  "review": "Nonblind researcher LLM structural review, not human preference or independent judge",
+  "exact_user_overlap": 0,
+  "new_user_count": 8,
+  "old_user_count": 78,
+  "historical_logs_parsed": 12,
+  "split": "4 demo families, 4 exploratory dev families, fixed known stage regressions. No independent holdout.",
+  "rights": "Original synthetic examples authored in current ChatGPT session, internal in-context experiment only. No weight training or redistribution clearance. Fixed cases kept local. No external data.",
+  "api_cost_incremental": 0,
+  "hashes": {
+    "freeze.json": "0a8bcdd1a0747b2f16d78e38605a36f57099c78782381e2342fe601cb809f601",
+    "outputs.jsonl": "7d2c928187d4f0909a33d6c1402873acdfedef82617f2d3c24b8ede747dbcc6f",
+    "run.log": "c3f6a74b79edd41aff35d889b0e21403805b8f33abc8158f40c18573af83d6ea",
+    "run.py": "2998d01899c40e784202096aff6119a1b8e464b82cd456781105241842d1ffd6",
+    "router_hardened.py": "9b26f2a0feec144d45565ddd2c18f53a42c4a2d52cbb2b21afadedd670b171a5",
+    "review.json": "c346990e4f26d7ecd52deabb6522002e77fd4909f425ba8ccbc1a5e6dcd17401",
+    "source.json": "ab36f997d9f9bacb8477abd23a4c6b69b3a5bf48c5bd849c1defdbac0ba82016"
+  },
+  "promotion": "DEFERRED",
+  "training": "NOT_RUN",
+  "publish_enabled": false
+}
