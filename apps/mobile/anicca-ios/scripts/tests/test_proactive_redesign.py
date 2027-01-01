@@ -96,6 +96,27 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertIn("sound.isPlaying", voice)
         self.assertIn(".onTapGesture { advance() }", stage)
 
+    def test_first_week_away_gets_a_different_call_every_day(self):
+        """Founder, 2027-01-01: "i dont get so many notifications and i cant come back to app"."""
+        import re
+        path = (ELDER / "ElderPath.swift").read_text(encoding="utf-8")
+        away = re.findall(r'\((\d+), "([^"]+)"\)', path.split("static let away:", 1)[1].split("static let bellDays", 1)[0])
+        self.assertEqual([int(day) for day, _ in away[:7]], list(range(2, 9)))
+        self.assertEqual(len({line for _, line in away[:7]}), 7)
+        planner = (V13 / "OnboardingState.swift").read_text(encoding="utf-8")
+        # iOS keeps 64 pending requests. Leave room for the calls, the last call and the renewal notices.
+        self.assertIn("bells.prefix(max(0, 59 - calls.count)) + calls", planner)
+
+    def test_a_sermon_is_never_silent(self):
+        """Founder, 2027-01-01: "Picture a grower" had words but no voice. A made sermon waits for its voice, or a recorded one is told."""
+        stage = (ELDER / "ElderStage.swift").read_text(encoding="utf-8")
+        room = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
+        timer = stage.split('.task(id: "\\(index) \\(carried) \\(planID ?? "")")', 1)[1].split(".onDisappear", 1)[0]
+        self.assertLess(timer.index("if awaitingVoice { return onSilent() }"), timer.index("ElderVoice.shared.say("))
+        self.assertIn("guard !awaitingVoice else { return }", stage.split("private func advance()", 1)[1][:120])
+        self.assertIn("onSilent: { spare = ElderPath.sermon(record.memory) }", room)
+        self.assertIn("$0.heard(spare ?? name, spare == nil ? made : nil, on: key)", room)
+
     def test_standing_from_the_menu_offers_both_lengths(self):
         room = (ELDER / "ElderRoomView.swift").read_text()
         self.assertIn('guard kind != "stand" else { act = .length(', room)

@@ -749,33 +749,29 @@ struct ElderNotices: Equatable {
     static let responseWindow = 7.0
     private(set) var own = 0
     private(set) var called = 0
-    /// `called` のうち、声でもどった数。
-    private(set) var byVoice = 0
     /// 気づかれずに過ぎた合図。
     private(set) var passed = 0
     /// 一回ごとの記録。始まりからの秒。合図でもどった時は、合図から押すまでのミリ秒を足す（33+2100）。
-    /// 声の合図には v を付ける（33+2100v）。気づかれずに過ぎた合図は 80- か 80-v。
+    /// 気づかれずに過ぎた合図は 80-。
     private(set) var log: [String] = []
     private(set) var returns: [Return] = []
     /// 合図から押すまでの秒。
     private(set) var replies: [Double] = []
     private var last = 0.0
     private var call: Double?
-    private var voice = false
 
     /// `after` は、始まりか、前にもどった時からの秒。
     struct Return: Equatable { let own: Bool; let after: Double }
 
-    mutating func call(at second: Double, voice: Bool = false) {
+    mutating func call(at second: Double) {
         finish(at: second)
         call = second
-        self.voice = voice
     }
 
     private mutating func pass() {
         guard let call else { return }
         passed += 1
-        log.append("\(Int(call))-\(voice ? "v" : "")")
+        log.append("\(Int(call))-")
         self.call = nil
     }
 
@@ -794,10 +790,9 @@ struct ElderNotices: Equatable {
             own += 1
         } else {
             called += 1
-            if voice { byVoice += 1 }
             replies.append(second - (call ?? second))
         }
-        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))\(voice ? "v" : "")")
+        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))")
         returns.append(Return(own: mine, after: second - last))
         call = nil
         last = second
@@ -835,9 +830,6 @@ struct ElderNotices: Equatable {
     func adjusted(_ wait: Double, since index: Int, unanswered: Bool) -> Double {
         unanswered && returns.count == index ? Self.fitted(wait, own: false) : adjusted(wait, since: index)
     }
-
-    /// 合図は、四回に三回が鐘、一回が声。一回ごとのくじなので、どちらでもどりやすいかも比べられる。
-    static func speaks(roll: Double) -> Bool { roll < 0.25 }
 }
 
 /// AIの長老が、その人のために考えた一日。鐘の時刻と文、説法を一つ、座る長さ。
@@ -1475,9 +1467,11 @@ enum ElderPath {
 
     // MARK: 来ない日
 
-    /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
+    /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。
+    /// はじめの七日は毎日ひとこと、ちがう文で。そのあとは、離れるほど間をあける（成田さん、2027-01-01）。
     /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
-    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit"), (121, "home.aware"), (151, "home.sit"),
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (3, "home.sit"), (4, "sermon.chou.4"), (5, "home.walk"), (6, "home.deed"), (7, "home.aware"), (8, "away.7"),
+                                                 (11, "home.sit"), (15, "away.14"), (22, "home.walk"), (31, "away.30"), (61, "home.aware"), (91, "home.sit"), (121, "home.aware"), (151, "home.sit"),
                                                  (181, "home.aware"), (211, "home.sit"), (241, "home.aware"), (271, "home.sit"), (301, "home.aware"), (331, "home.sit"), (361, "home.aware")]
     static let bellDays = 2
 

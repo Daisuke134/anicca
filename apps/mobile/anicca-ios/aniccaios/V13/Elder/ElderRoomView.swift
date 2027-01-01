@@ -873,6 +873,8 @@ private struct SermonView: View {
     let name: String?
     /// AIの長老が考えた話。
     let made: ElderPlan?
+    /// 声が届かなかった時に、代わりに話す録音のある話。
+    @State private var spare: String?
     let sitTitle: String
     let onSit: () -> Void
     let onDone: () -> Void
@@ -880,15 +882,17 @@ private struct SermonView: View {
     private func heard() {
         let key = ElderRecord.dayKey()
         guard record.memory.sermonDay != key else { return }
-        record.remember { $0.heard(name, made, on: key) }
+        record.remember { $0.heard(spare ?? name, spare == nil ? made : nil, on: key) }
         ElderRecord.practised(.sermon)
     }
 
     var body: some View {
+        let name = spare ?? self.name
+        let made = spare == nil ? self.made : nil
         let said = made?.sermon ?? []
         let lines = name.map { ElderScript.ids("sermon." + $0) } ?? said.indices.map { "plan.\($0 + 1)" }
         let precept = ElderPath.precept(for: name, teaching: made?.teaching, heard: record.memory.sermonsHeard, hard: record.memory.hardPrecept)
-        ElderTalk(ids: lines + ["precept." + precept], said: said, planID: made?.planId, source: made.map { DailyWord.source(of: $0.source) } ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
+        ElderTalk(ids: lines + ["precept." + precept], said: said, planID: made?.planId, onSilent: { spare = ElderPath.sermon(record.memory) }, source: made.map { DailyWord.source(of: $0.source) } ?? "", glasses: name == "glass" ? glasses : [], button: ui("next"), onDone: {
             heard()
             onDone()
         }, leadButton: sitTitle, onLead: {

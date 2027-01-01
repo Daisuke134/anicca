@@ -561,9 +561,9 @@
   },
   {
     "scene": "気づいたら、押す",
-    "what": "声の合図の時、「いま、どこにいる？」の字も出る",
+    "what": "座っている間の合図は、鐘だけ",
     "file": "V13/Elder/ElderWorks.swift",
-    "proof": "show(ElderScript.text(\"work.call\"))",
+    "proof": "ElderVoice.shared.bell(soft: night)   // 合図は鐘だけ",
     "picture": ""
   },
   {

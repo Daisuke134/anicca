@@ -4,9 +4,9 @@ import sys, math, os
 from PIL import Image, ImageDraw
 SS = 4                      # supersample factor for the 1024 master
 N = 1024*SS
-K = 1.2
+K = 1.2*1024/620          # big face: reads at home-screen size (Duolingo does the same)
 CX, CY = 512, 535
-OX, OY = 512, 535
+OX, OY = (512-201)*1024/620, (535-139)*1024/620
 WHITE=(255,255,255,255); INK=(60,63,76,255); LEAF=(255,122,92,255)
 def P(x,y): return ((OX+(x-CX)*K)*SS, (OY+(y-CY)*K)*SS)
 def ell(d,cx,cy,rx,ry,fill,rot=0):
