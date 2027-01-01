@@ -378,7 +378,7 @@ enum ReminderPlanner {
     }
 
     /// つらくなりやすい時刻の、次の一回。本人が自分で二日以上、近い時刻に「いま、つらい」を開いた時だけ。
-    static func hardRequest(after now: Date, memory: ElderMemory, calendar: Calendar) -> (Date, UNNotificationRequest)? {
+    @MainActor static func hardRequest(after now: Date, memory: ElderMemory, calendar: Calendar) -> (Date, UNNotificationRequest)? {
         guard let minute = ElderPath.hardHour(memory, on: ElderRecord.dayKey(now)), let line = ElderScript.notice("hard.hour") else { return nil }
         // いま開いている人を、すぐには呼ばない。
         let fire = (0...1).compactMap { offset in
