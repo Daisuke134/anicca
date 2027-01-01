@@ -1,0 +1,1155 @@
+{
+  "n_jokes": 54,
+  "n_pairs": 27,
+  "n_rounds": 9,
+  "source_mean": {
+    "A": 2.5929629629629627,
+    "H": 2.6659259259259254
+  },
+  "best_votes": {
+    "A": 23,
+    "H": 15
+  },
+  "performer_delta": {
+    "A": -0.13888888888888895,
+    "B": 0.10555555555555562,
+    "C": -0.1855555555555555
+  },
+  "game_delta": {
+    "0": 0.07000000000000003,
+    "1": -0.04666666666666666,
+    "2": -0.2422222222222222
+  },
+  "mean_delta": -0.07296296296296294,
+  "round_signflip_p": 0.48046875,
+  "policy": {
+    "always_ai": {
+      "mean": 2.5929629629629636,
+      "regret": 0.2366666666666667,
+      "ai_picks": 27
+    },
+    "always_human": {
+      "mean": 2.6659259259259254,
+      "regret": 0.16370370370370374,
+      "ai_picks": 0
+    },
+    "global": {
+      "mean": 2.6659259259259254,
+      "regret": 0.16370370370370374,
+      "ai_picks": 0
+    },
+    "performer": {
+      "mean": 2.6655555555555557,
+      "regret": 0.16407407407407407,
+      "ai_picks": 8
+    },
+    "game": {
+      "mean": 2.6485185185185185,
+      "regret": 0.18111111111111114,
+      "ai_picks": 12
+    }
+  },
+  "folds": [
+    {
+      "r": 0,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.15,
+      "regret": 0.33000000000000007
+    },
+    {
+      "r": 0,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.48,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.48,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.48,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "A",
+      "k": "game",
+      "pick": "ai",
+      "score": 2.15,
+      "regret": 0.33000000000000007
+    },
+    {
+      "r": 0,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 3.22,
+      "regret": 0.029999999999999805
+    },
+    {
+      "r": 0,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 3.25,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 3.25,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 3.22,
+      "regret": 0.029999999999999805
+    },
+    {
+      "r": 0,
+      "p": "B",
+      "k": "game",
+      "pick": "ai",
+      "score": 3.22,
+      "regret": 0.029999999999999805
+    },
+    {
+      "r": 0,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 1.88,
+      "regret": 0.020000000000000018
+    },
+    {
+      "r": 0,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 1.9,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 1.9,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 1.9,
+      "regret": 0
+    },
+    {
+      "r": 0,
+      "p": "C",
+      "k": "game",
+      "pick": "ai",
+      "score": 1.88,
+      "regret": 0.020000000000000018
+    },
+    {
+      "r": 1,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 3.12,
+      "regret": 0
+    },
+    {
+      "r": 1,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.92,
+      "regret": 0.20000000000000018
+    },
+    {
+      "r": 1,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.92,
+      "regret": 0.20000000000000018
+    },
+    {
+      "r": 1,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.92,
+      "regret": 0.20000000000000018
+    },
+    {
+      "r": 1,
+      "p": "A",
+      "k": "game",
+      "pick": "ai",
+      "score": 3.12,
+      "regret": 0
+    },
+    {
+      "r": 1,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.82,
+      "regret": 0.16000000000000014
+    },
+    {
+      "r": 1,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.98,
+      "regret": 0
+    },
+    {
+      "r": 1,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 2.98,
+      "regret": 0
+    },
+    {
+      "r": 1,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 2.82,
+      "regret": 0.16000000000000014
+    },
+    {
+      "r": 1,
+      "p": "B",
+      "k": "game",
+      "pick": "ai",
+      "score": 2.82,
+      "regret": 0.16000000000000014
+    },
+    {
+      "r": 1,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 1,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.33,
+      "regret": 0.3700000000000001
+    },
+    {
+      "r": 1,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 2.33,
+      "regret": 0.3700000000000001
+    },
+    {
+      "r": 1,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.33,
+      "regret": 0.3700000000000001
+    },
+    {
+      "r": 1,
+      "p": "C",
+      "k": "game",
+      "pick": "ai",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 3.05,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.33,
+      "regret": 0.7199999999999998
+    },
+    {
+      "r": 2,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.33,
+      "regret": 0.7199999999999998
+    },
+    {
+      "r": 2,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.33,
+      "regret": 0.7199999999999998
+    },
+    {
+      "r": 2,
+      "p": "A",
+      "k": "game",
+      "pick": "ai",
+      "score": 3.05,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.62,
+      "regret": 0.08000000000000007
+    },
+    {
+      "r": 2,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 2.62,
+      "regret": 0.08000000000000007
+    },
+    {
+      "r": 2,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "B",
+      "k": "game",
+      "pick": "ai",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.62,
+      "regret": 0.19999999999999973
+    },
+    {
+      "r": 2,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.82,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 2.82,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.82,
+      "regret": 0
+    },
+    {
+      "r": 2,
+      "p": "C",
+      "k": "game",
+      "pick": "ai",
+      "score": 2.62,
+      "regret": 0.19999999999999973
+    },
+    {
+      "r": 3,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 3,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.65,
+      "regret": 0.25
+    },
+    {
+      "r": 3,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.65,
+      "regret": 0.25
+    },
+    {
+      "r": 3,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.65,
+      "regret": 0.25
+    },
+    {
+      "r": 3,
+      "p": "A",
+      "k": "game",
+      "pick": "human",
+      "score": 2.65,
+      "regret": 0.25
+    },
+    {
+      "r": 3,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 3,
+      "regret": 0
+    },
+    {
+      "r": 3,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.58,
+      "regret": 0.41999999999999993
+    },
+    {
+      "r": 3,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 2.58,
+      "regret": 0.41999999999999993
+    },
+    {
+      "r": 3,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 3,
+      "regret": 0
+    },
+    {
+      "r": 3,
+      "p": "B",
+      "k": "game",
+      "pick": "human",
+      "score": 2.58,
+      "regret": 0.41999999999999993
+    },
+    {
+      "r": 3,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.8,
+      "regret": 0.10000000000000009
+    },
+    {
+      "r": 3,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 3,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 3,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 3,
+      "p": "C",
+      "k": "game",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 3.02,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.75,
+      "regret": 0.27
+    },
+    {
+      "r": 4,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.75,
+      "regret": 0.27
+    },
+    {
+      "r": 4,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.75,
+      "regret": 0.27
+    },
+    {
+      "r": 4,
+      "p": "A",
+      "k": "game",
+      "pick": "ai",
+      "score": 3.02,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.68,
+      "regret": 0.6699999999999999
+    },
+    {
+      "r": 4,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 3.35,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 3.35,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 2.68,
+      "regret": 0.6699999999999999
+    },
+    {
+      "r": 4,
+      "p": "B",
+      "k": "game",
+      "pick": "ai",
+      "score": 2.68,
+      "regret": 0.6699999999999999
+    },
+    {
+      "r": 4,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.85,
+      "regret": 0.6999999999999997
+    },
+    {
+      "r": 4,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 3.55,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 3.55,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 3.55,
+      "regret": 0
+    },
+    {
+      "r": 4,
+      "p": "C",
+      "k": "game",
+      "pick": "ai",
+      "score": 2.85,
+      "regret": 0.6999999999999997
+    },
+    {
+      "r": 5,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.38,
+      "regret": 0.52
+    },
+    {
+      "r": 5,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "A",
+      "k": "game",
+      "pick": "human",
+      "score": 2.9,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.85,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 1.92,
+      "regret": 0.9300000000000002
+    },
+    {
+      "r": 5,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 1.92,
+      "regret": 0.9300000000000002
+    },
+    {
+      "r": 5,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 2.85,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "B",
+      "k": "game",
+      "pick": "human",
+      "score": 1.92,
+      "regret": 0.9300000000000002
+    },
+    {
+      "r": 5,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.4,
+      "regret": 0.30000000000000027
+    },
+    {
+      "r": 5,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 5,
+      "p": "C",
+      "k": "game",
+      "pick": "human",
+      "score": 2.7,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 1.92,
+      "regret": 1.0300000000000002
+    },
+    {
+      "r": 6,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.95,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.95,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.95,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "A",
+      "k": "game",
+      "pick": "human",
+      "score": 2.95,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 3.88,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.92,
+      "regret": 0.96
+    },
+    {
+      "r": 6,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 2.92,
+      "regret": 0.96
+    },
+    {
+      "r": 6,
+      "p": "B",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.92,
+      "regret": 0.96
+    },
+    {
+      "r": 6,
+      "p": "B",
+      "k": "game",
+      "pick": "human",
+      "score": 2.92,
+      "regret": 0.96
+    },
+    {
+      "r": 6,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.08,
+      "regret": 0.46999999999999975
+    },
+    {
+      "r": 6,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0
+    },
+    {
+      "r": 6,
+      "p": "C",
+      "k": "game",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.3,
+      "regret": 0.050000000000000266
+    },
+    {
+      "r": 7,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "A",
+      "k": "game",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.62,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0.07000000000000028
+    },
+    {
+      "r": 7,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0.07000000000000028
+    },
+    {
+      "r": 7,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 2.62,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "B",
+      "k": "game",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0.07000000000000028
+    },
+    {
+      "r": 7,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.1,
+      "regret": 0
+    },
+    {
+      "r": 7,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 1.95,
+      "regret": 0.15000000000000013
+    },
+    {
+      "r": 7,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 1.95,
+      "regret": 0.15000000000000013
+    },
+    {
+      "r": 7,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 1.95,
+      "regret": 0.15000000000000013
+    },
+    {
+      "r": 7,
+      "p": "C",
+      "k": "game",
+      "pick": "human",
+      "score": 1.95,
+      "regret": 0.15000000000000013
+    },
+    {
+      "r": 8,
+      "p": "A",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 2.12,
+      "regret": 0.7599999999999998
+    },
+    {
+      "r": 8,
+      "p": "A",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.88,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "A",
+      "k": "global",
+      "pick": "human",
+      "score": 2.88,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "A",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.88,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "A",
+      "k": "game",
+      "pick": "human",
+      "score": 2.88,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "B",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 1.9,
+      "regret": 0.6499999999999999
+    },
+    {
+      "r": 8,
+      "p": "B",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "B",
+      "k": "global",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "B",
+      "k": "performer",
+      "pick": "ai",
+      "score": 1.9,
+      "regret": 0.6499999999999999
+    },
+    {
+      "r": 8,
+      "p": "B",
+      "k": "game",
+      "pick": "human",
+      "score": 2.55,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "C",
+      "k": "always_ai",
+      "pick": "ai",
+      "score": 1.95,
+      "regret": 0.40000000000000013
+    },
+    {
+      "r": 8,
+      "p": "C",
+      "k": "always_human",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "C",
+      "k": "global",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "C",
+      "k": "performer",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    },
+    {
+      "r": 8,
+      "p": "C",
+      "k": "game",
+      "pick": "human",
+      "score": 2.35,
+      "regret": 0
+    }
+  ],
+  "source": "Winters & Van der Stockt 2025, Table 1, p521; numeric-only transcription; no raw audience rows",
+  "python_independent_crosscheck": {
+    "script_sha256": "497b063e81ed3c1852cfeaedbeb8741645617589abbee7f023dea2dd878c1de3",
+    "receipt_sha256": "182384d1e413e710e4a8fc4f325628a0365a95e997463bb7f2432262c93c1d79",
+    "round_bootstrap_ci": [
+      -0.2537037037037037,
+      0.08148148148148147
+    ],
+    "draws": 10000,
+    "seed": 20261223
+  },
+  "limitations": [
+    "post hoc exploratory leave-round-out, not sealed holdout",
+    "same 40 audience members across rounds, cluster inference limited",
+    "human-assisted candidate selection and delivery",
+    "no fresh model inference, training, or ratings",
+    "binary dataset download failed"
+  ],
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "additional_paid_compute": 0,
+  "publish": false
+}
