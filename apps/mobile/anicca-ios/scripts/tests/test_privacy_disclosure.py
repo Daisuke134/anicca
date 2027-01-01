@@ -1,5 +1,6 @@
 """The AI disclosure, the privacy manifest and the code must describe the same data."""
 from pathlib import Path
+import json
 import plistlib
 import re
 import unittest
@@ -36,6 +37,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(manifest["NSPrivacyTrackingDomains"], [])
         prefix = "NSPrivacyCollectedDataType"
         rows = {row[prefix].removeprefix(prefix): row for row in manifest["NSPrivacyCollectedDataTypes"]}
+        self.assertEqual(len(rows), len(manifest["NSPrivacyCollectedDataTypes"]))
         self.assertEqual(set(rows), {
             "EmailAddress", "Name", "UserID", "DeviceID", "AudioData", "OtherUserContent", "Health",
             "PurchaseHistory", "ProductInteraction", "AdvertisingData", "CoarseLocation"})
@@ -54,8 +56,35 @@ class PrivacyDisclosureTests(unittest.TestCase):
         calls = "".join(path.read_text() for path in (APP / "V13/Elder").glob("*.swift"))
         self.assertEqual(sorted(re.findall(r'V13Analytics\.answered\("(\w+)"', calls)), ["drift", "heard", "level", "place", "precepts_kept", "sound", "taste", "worry"])
         self.assertIn('answered("precepts_kept", String(ElderPath.precepts.count - hard.count))', calls)
-        for path in (ROOT.parents[2] / "docs/app-store/1.13.0").glob("*.strings"):
+        descriptions = sorted((ROOT.parents[2] / "docs/app-store/1.13.0").glob("*.strings"))
+        self.assertEqual([path.stem for path in descriptions], ["de-DE", "en-US", "es-ES", "fr-FR", "ja", "pt-BR"])
+        for path in descriptions:
             self.assertNotRegex(path.read_text(), r"記録はこの端末に残ります|records stay on this device", path.name)
+
+    def test_store_declaration_json_matches_privacy_manifest(self):
+        manifest = plistlib.loads((APP / "PrivacyInfo.xcprivacy").read_bytes())
+        store = json.loads((ROOT.parents[2] / "docs/app-store/1.13.0-privacy.json").read_text(encoding="utf-8"))
+        prefix = "NSPrivacyCollectedDataType"
+        categories = {
+            "EmailAddress": "EMAIL_ADDRESS", "Name": "NAME", "UserID": "USER_ID", "DeviceID": "DEVICE_ID",
+            "AudioData": "AUDIO", "OtherUserContent": "OTHER_USER_CONTENT", "Health": "HEALTH",
+            "PurchaseHistory": "PURCHASE_HISTORY", "ProductInteraction": "PRODUCT_INTERACTION",
+            "AdvertisingData": "ADVERTISING_DATA", "CoarseLocation": "COARSE_LOCATION",
+        }
+        purposes = {
+            "Analytics": "ANALYTICS", "ProductPersonalization": "PRODUCT_PERSONALIZATION",
+            "AppFunctionality": "APP_FUNCTIONALITY", "DeveloperAdvertising": "DEVELOPERS_ADVERTISING",
+        }
+        expected = {}
+        for row in manifest["NSPrivacyCollectedDataTypes"]:
+            category = categories[row[prefix].removeprefix(prefix)]
+            expected[category] = [purposes[p.removeprefix(prefix + "Purpose")] for p in row[prefix + "Purposes"]]
+        self.assertCountEqual([row["category"] for row in store["dataUsages"]], expected.keys())
+        for usage in store["dataUsages"]:
+            name = usage["category"]
+            self.assertCountEqual(usage["purposes"], expected[name], name)
+            # The manifest test above requires every category to be linked, with no tracking.
+            self.assertEqual(usage["dataProtections"], ["DATA_LINKED_TO_YOU"], name)
 
 
 if __name__ == "__main__":
