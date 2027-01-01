@@ -164,14 +164,20 @@ def _check_source(rows: list[dict], journal: Path | None) -> None:
     try:
         export = export_journal_cases(journal, include_synthetic=False, require_decisions=True)
         eligible = {
-            trace_key(c['person_id'], c['case_id'])
+            trace_key(c['person_id'], c['case_id']): c['person_id']
             for c in export['cases'] if c['is_synthetic'] is False
             and c['delivery_confirmed']
         }
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         raise LabelError('cannot verify decision journal') from None
-    if any(r['trace_id'] not in eligible for r in rows):
-        raise LabelError('batch includes traces outside the current consented real journal export')
+    person_splits = {}
+    for row in rows:
+        trace = row['trace_id']
+        if trace not in eligible:
+            raise LabelError('batch includes traces outside the current consented real journal export')
+        split = assign_split(trace)
+        if person_splits.setdefault(eligible[trace], split) != split:
+            raise LabelError('one participant appears in multiple splits')
 
 
 def _cards(path: Path) -> dict:
@@ -247,7 +253,7 @@ def _collect(a):
                 raise LabelError('incomplete label file')
 
         def recheck(card):
-            _check_source([card], a.journal)
+            _check_source([*rows, card], a.journal)
             if _cards(a.review_cards).get((card['failure_mode'], card['trace_id'])) != card:
                 raise LabelError('review assignment changed')
 
@@ -268,7 +274,8 @@ def _collect(a):
                 verdict = '合格' if choice == 'p' else '不合格'
                 if input(f'{verdict}で確定する場合だけ y > ').strip().lower() == 'y':
                     recheck(card)
-                    out.write(json.dumps(_vote(card, choice == 'p')) + '\n')
+                    rows.append(_vote(card, choice == 'p'))
+                    out.write(json.dumps(rows[-1]) + '\n')
                     out.flush()
                     break
     return 0
