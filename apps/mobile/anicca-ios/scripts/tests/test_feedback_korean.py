@@ -1,4 +1,4 @@
-"""Korean feedback copy must explain how the note reaches the team."""
+"""The note reaches the team from the app itself, and the page never says so when it did not."""
 from pathlib import Path
 import re
 import unittest
@@ -13,10 +13,14 @@ class FeedbackKoreanTests(unittest.TestCase):
         for call in calls:
             with self.subTest(copy=call.strip()[:32]):
                 self.assertRegex(call, r'ko:\s*"+[^"]*[가-힣]')
-        self.assertIn("메모 작성 여부", SOURCE)
-        self.assertIn("이메일을 보내야", SOURCE)
-        # The page may say the words are read only where it opens the mail that carries them.
-        self.assertIn("이메일로 보내면", SOURCE)
+
+    def test_it_says_arrived_only_when_the_note_arrived(self):
+        self.assertIn('appendingPathComponent("mobile/feedback")', SOURCE)
+        self.assertIn("finish(arrived: await FeedbackInvite.send(text))", SOURCE)
+        self.assertIn("메모는 아직 도착하지 않았어", SOURCE)
+        # Nobody's id travels with the note.
+        for word in ("appUserId", "deviceId", "distinctId"):
+            self.assertNotIn(word, SOURCE)
 
 
 if __name__ == "__main__":
