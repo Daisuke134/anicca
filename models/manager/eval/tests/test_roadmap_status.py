@@ -54,3 +54,12 @@ def test_failing_rows_say_what_is_missing():
 def test_priorities_are_unique_and_contiguous():
     priorities = sorted(item["priority"] for item in _load()["items"])
     assert priorities == list(range(1, len(priorities) + 1))
+
+
+def test_withdrawn_browser_extension_is_not_a_delivery_target():
+    items = {row["id"]: row["title"] for row in _load()["items"]}
+    assert "R-13" not in items
+    assert all("Anicca Aside" not in title for title in items.values())
+    # Preserve references to later work when the priority list closes the gap.
+    assert "YouTube" in items["R-14"]
+    assert "R-20" in items
