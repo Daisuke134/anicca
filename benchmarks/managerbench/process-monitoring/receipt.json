@@ -1,0 +1,79 @@
+{
+  "status": "PARTIAL",
+  "source": "https://doi.org/10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f",
+  "download": "https://data.4tu.nl/file/533f66a4-8911-4ac7-8612-1235d65d1f37/3276db7f-8bee-4f2b-88ee-92dbffb5a893",
+  "attribution": "Boudewijn van Dongen (2012), BPI Challenge 2012, 4TU.ResearchData",
+  "rights": "DataCite rightsList: 4TU General Terms of Use (https://doi.org/10.4121/resource:terms_of_use); public research benchmark use, commercial rights not independently confirmed; no raw records redistributed",
+  "source_sha256": "5cd9cc16b9bcb20bd4aae45666a5d87479ddbf47e6371618b6ad217174cecdf3",
+  "source_md5": "74c7ba9aba85bfcb181a22c9d565e5b5",
+  "code_sha256": "62e4a04275a72be80ad99ad05bb5bdb65ba09da3f1edd731570d12585b497c07",
+  "stdout_sha256": "7a704d7fb12941a8e2d753b4104ff19ed97798f0a9117e260d73641545e6c579",
+  "execution": "Mac mini stdlib Python, normal/-O output cmp exit 0, combined command 6.17s",
+  "failed_attempt": "Initial URL was BPI2013 Incidents (7554 traces, 65533 events), shape guard rejected with ValueError unexpected log shape. Correct source path and MD5 checked against skpm BPI12 class; no results from rejected input.",
+  "metrics": {
+    "cases": 13087,
+    "events": 262200,
+    "adjacent_timestamp_ties": 13995,
+    "order_inversions": 0,
+    "train_cases": 9624,
+    "test_cases": 2618,
+    "purged_overlap": 845,
+    "cutoff_utc": "2012-02-03T16:17:11.047000Z",
+    "prefix3": {
+      "train_n": 6934,
+      "test_n": 1879,
+      "accuracy": {
+        "global": 0.44385311335816924,
+        "last_event": 1,
+        "last_two_backoff": 1
+      },
+      "accuracy_diff_ci95": [
+        0.5327301756253326,
+        0.5790313996806812
+      ],
+      "remaining_hours_mae": {
+        "global": 185.28945281872694,
+        "last_event": 154.91653163650787,
+        "last_two_backoff": 154.91653163650787
+      },
+      "mae_diff_ci95": [
+        -36.288135665468985,
+        -24.565618977587945
+      ],
+      "bootstrap_draws": 2000,
+      "unseen_next_activity_count": 0
+    },
+    "prefix5": {
+      "train_n": 6934,
+      "test_n": 1879,
+      "accuracy": {
+        "global": 0.35125066524747206,
+        "last_event": 0.8014901543374136,
+        "last_two_backoff": 0.8014901543374136
+      },
+      "accuracy_diff_ci95": [
+        0.4278871740287387,
+        0.4725918041511442
+      ],
+      "remaining_hours_mae": {
+        "global": 183.86456186616462,
+        "last_event": 141.90835823746244,
+        "last_two_backoff": 141.90835823746244
+      },
+      "mae_diff_ci95": [
+        -47.219973637644905,
+        -36.6875326811708
+      ],
+      "bootstrap_draws": 2000,
+      "unseen_next_activity_count": 1
+    }
+  },
+  "limitations": [
+    "fixed eligible prefix, not full process; 13995 adjacent ties retain source ordering; next event may be simultaneous or mechanically logged lifecycle transition",
+    "last observed event not verified completion; case selection conditional on length > k; overlap purge may bias duration mix",
+    "bootstrap conditional on fit; no calendar cluster uncertainty or across-company generalization",
+    "last-two backoff equals last-event performance; no incremental evidence",
+    "PM4Py not installed, no native execution, no neural Manager inference, intervention, actual task execution, time/cost savings or revenue",
+    "no employee identifiers, customer attributes or loan decisions used; no raw redistribution"
+  ]
+}

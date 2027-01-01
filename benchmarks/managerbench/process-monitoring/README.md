@@ -1,0 +1,8 @@
+# ManagerBench predictive process monitoring candidate (GTM08)
+Van Dongen (2012), BPI Challenge 2012, 4TU.ResearchData, DOI https://doi.org/10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f. DataCite lists 4TU General Terms of Use; no raw records redistributed, commercial rights not independently established.
+```sh
+curl -fL 'https://data.4tu.nl/file/533f66a4-8911-4ac7-8612-1235d65d1f37/3276db7f-8bee-4f2b-88ee-92dbffb5a893' -o bpi.xes.gz
+python3 replay.py bpi.xes.gz
+```
+Actual Mac CPU 13087 cases/262200 events; 9624 completed observed train before cutoff, 2618 test starts after cutoff, 845 crossing cases excluded. Fixed prefixes 3/5 each 6934 train and 1879 test. Global vs last-event accuracy .443853→1.0 and .351251→.801490; remaining-to-last-log-event MAE 185.289→154.917 h and 183.865→141.908 h. Last-two model ties last-event. 13995 adjacent timestamp ties, source order retained; potentially mechanical transitions and selected cases; not universal forecast. Normal/-O outputs identical. Initial wrong BPI13 file rejected. No PM4Py native or actual Manager inference.
+Integration contract: freeze time split, only available prefix features; separate next event, elapsed/remaining time, log completion vs true completion, uncertainty and coverage. Compare frozen Manager to simple and native process baselines on independent company/period; separate intervention causal effects, artifact quality, actual task success, costs, safety and oversight. No automated loan or employee decisions. No paid pilot or production. Reuse PM4Py subject to AGPL/commercial terms; no dependency bundled here.
