@@ -1,0 +1,148 @@
+{
+  "counts": {
+    "malformed": 0,
+    "duplicate": 0,
+    "incomplete_gauge": 4,
+    "too_few_query": 4
+  },
+  "train": 1195,
+  "test": 397,
+  "pairs": 14177,
+  "ties": 163,
+  "queries": 3494,
+  "metrics": {
+    "global_empirical": {
+      "n": 14177,
+      "nll": 0.6574054574762814,
+      "brier": 0.23249835354350187,
+      "accuracy": 0.6180433095859491,
+      "rmse": null
+    },
+    "self_0": {
+      "n": 14177,
+      "nll": 0.6570297604982174,
+      "brier": 0.23233943514324185,
+      "accuracy": 0.6180433095859491,
+      "rmse": 4.918063975549541
+    },
+    "other_0": {
+      "n": 14177,
+      "nll": 0.6570297604982174,
+      "brier": 0.23233943514324185,
+      "accuracy": 0.6180433095859491,
+      "rmse": 4.918063975549541
+    },
+    "self_1": {
+      "n": 14177,
+      "nll": 0.6575206040517758,
+      "brier": 0.23257682071121005,
+      "accuracy": 0.6169147210270156,
+      "rmse": 4.83564394978224
+    },
+    "other_1": {
+      "n": 14177,
+      "nll": 0.6580787227875128,
+      "brier": 0.2328349086278672,
+      "accuracy": 0.6177611624462157,
+      "rmse": 4.9600663656287445
+    },
+    "self_5": {
+      "n": 14177,
+      "nll": 0.655902690859101,
+      "brier": 0.23180061731996618,
+      "accuracy": 0.6166325738872822,
+      "rmse": 4.735973083040422
+    },
+    "other_5": {
+      "n": 14177,
+      "nll": 0.6584312947089224,
+      "brier": 0.23300345775007622,
+      "accuracy": 0.6165620371023489,
+      "rmse": 5.0255165866789655
+    },
+    "self_10": {
+      "n": 14177,
+      "nll": 0.6525018796621591,
+      "brier": 0.23024739523284432,
+      "accuracy": 0.6210763913380828,
+      "rmse": 4.583805794937303
+    },
+    "other_10": {
+      "n": 14177,
+      "nll": 0.6641101096304316,
+      "brier": 0.23556024179696175,
+      "accuracy": 0.607110107921281,
+      "rmse": 5.27983895807154
+    }
+  },
+  "ci": {
+    "1_vs_self_0": [
+      -0.0014672460606995983,
+      0.0005739981424286084
+    ],
+    "1_vs_other_1": [
+      -0.0008086088120561035,
+      0.0019136024956350121
+    ],
+    "1_vs_global_empirical": [
+      -0.0026255972955385207,
+      0.0025540644534646165
+    ],
+    "5_vs_self_0": [
+      -0.0016313208570577485,
+      0.0038952845938461356
+    ],
+    "5_vs_other_5": [
+      -0.0010568457316857285,
+      0.0061705868085607934
+    ],
+    "5_vs_global_empirical": [
+      -0.002336672070500278,
+      0.00543298524209518
+    ],
+    "10_vs_self_0": [
+      -0.00023861585095514475,
+      0.008984488464150623
+    ],
+    "10_vs_other_10": [
+      0.004768823823291472,
+      0.018620153118248436
+    ],
+    "10_vs_global_empirical": [
+      -0.0006244912497468956,
+      0.010538082528768245
+    ]
+  },
+  "donor_fixed_points": 0,
+  "source_rows": 1600,
+  "repeat_equal": true,
+  "source": {
+    "repo": "shyamsundarko/Joke-Recommender-System",
+    "path": "jester-data-1.csv",
+    "blob_sha": "44abac46d66ce6eb127e27b1c4761d7677f436ca",
+    "ranges": [
+      [
+        1,
+        400
+      ],
+      [
+        401,
+        800
+      ],
+      [
+        801,
+        1200
+      ],
+      [
+        1201,
+        1600
+      ]
+    ],
+    "rights": "Research-use with attribution: Goldberg, Roeder, Gupta, Perkins (2001), Eigentaste: A Constant Time Collaborative Filtering Algorithm, Information Retrieval 4(2), 133-151. Derived CSV mirror, not byte-verified against primary Excel. No raw ratings/joke text/weights released to public repo."
+  },
+  "skill_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "design": "First 1200 source rows train, next 400 test; exact row duplicates removed before selection; 10 pre-specified gauge items and items 21–30 query. Complete gauge and >=2 observed query required. Fixed ridge lambda 10, temp 4, support 0/1/5/10 same fitted prior. Other-person donor derangement, no donor query used. 1000 recipient-row bootstrap replicates; conditional on fixed training and donor assignment; not independent sealed holdout or new stimuli. No actual generation/voice/human collection. Synthetic labels none.",
+  "runtime": "JS isolate; checkpoint serialized and reloaded in memory; CLI not executed",
+  "publish": false,
+  "additional_paid_compute": 0
+}
