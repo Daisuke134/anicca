@@ -201,8 +201,16 @@ case "$KEY_LIMIT_REMAINING" in
     fi ;;
 esac
 
+# /credits is a management-key-only endpoint: the host (runtime) key gets
+# HTTP 403 there (verified live 2026-11-29), which made this check fail-closed
+# forever. Use the management key for check 2 only; checks 1 and 3 keep the host key.
+CREDITS_KEY="${CAPAFY_OPENROUTER_MANAGEMENT_KEY:-}"
+if [ -z "$CREDITS_KEY" ]; then
+  CREDITS_KEY="$(grep '^CAPAFY_OPENROUTER_MANAGEMENT_KEY=' "$LIFE_MANAGER_STATE_HOME/.env" 2>/dev/null | cut -d= -f2-)"
+fi
+[ -n "$CREDITS_KEY" ] || CREDITS_KEY="$KEY"
 REMAIN="$(curl -s --max-time 20 https://openrouter.ai/api/v1/credits \
-  -H "Authorization: Bearer $KEY" | python3 -c "
+  -H "Authorization: Bearer $CREDITS_KEY" | python3 -c "
 import sys,json
 try:
     c=json.load(sys.stdin).get('data')
