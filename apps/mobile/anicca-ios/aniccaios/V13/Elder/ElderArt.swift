@@ -50,11 +50,15 @@ enum ElderInk {
     static let glow = Color(red: 0.969, green: 0.812, blue: 0.525)
     /// 水がめ、道、覚えたことなど、カードの場面の緑。
     static let leaf = Color(red: 0.106, green: 0.231, blue: 0.169)
+    /// 寝る前の話の、終わりの暗さ。#07060c
+    static let sleep = Color(red: 0.027, green: 0.024, blue: 0.047)
 }
 
 /// 見本と同じ、丸い文字。日本語は iPhone に入っているヒラギノ丸ゴ、ほかの言語は丸い欧文。字の大きさの設定にも従う。
 enum ElderFont {
     static let words = make(21, .title3)
+    /// 修行の最中の、大きなボタンと時計。
+    static let big = make(26, .title)
     static let title = make(23, .title2)
     static let label = make(17, .body)
     static let count = make(18, .headline)
@@ -95,19 +99,21 @@ struct ElderButtonStyle: ButtonStyle {
     var faint = false
     /// もう終えたもの。水の色で、影がない。
     var done = false
+    /// 修行の最中の「気づいた」「押す」。画面を見なくても押せる大きさ。
+    var big = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = Capsule()
         let down = configuration.isPressed && !reduceMotion
         configuration.label
-            .font(ElderFont.label)
+            .font(big ? ElderFont.big : ElderFont.label)
             .multilineTextAlignment(.center)
             .elderThick()
             .foregroundStyle(faint ? ElderInk.words : ElderInk.onLamp)
             .padding(.horizontal, AstryxTokens.space.s4)
             .padding(.vertical, AstryxTokens.space.s2)
-            .frame(maxWidth: .infinity, minHeight: AstryxTokens.size.touch)
+            .frame(maxWidth: .infinity, minHeight: big ? AstryxTokens.size.touch * 3 : AstryxTokens.size.touch)
             .background(shape.fill(done ? ElderInk.water : faint ? ElderInk.veil : quiet ? ElderInk.words : ElderInk.lamp))
             .offset(y: down && !faint ? 4 : 0)
             .background { if !faint, !done { shape.fill(quiet ? ElderInk.snowEdge : ElderInk.lampEdge).offset(y: 5) } }

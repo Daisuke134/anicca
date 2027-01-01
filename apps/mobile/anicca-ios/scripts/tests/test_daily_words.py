@@ -115,8 +115,8 @@ precondition(words.allSatisfy { $0.text == $0.ja })
         path = (V13 / "Elder/ElderPath.swift").read_text()
         ids = set(re.findall(r'"((?:bell|away|home)\.[a-z0-9]+)"', path)) | {"offer.ending", "offer.renew", "last", "seat"}
         away = path.split("static let away:", 1)[1].split("static let bellDays", 1)[0]
-        ids.update(re.findall(r'\(\d+,\s*"([^"]+)"\)', away))
-        self.assertIn("sermon.chou.4", ids)
+        ids.update(re.findall(r'\(\d+,\s*"([^"]+)"', away))
+        self.assertIn("gone.3", ids)
         self.assertGreaterEqual(len(ids), 11)
         # Today's menu: a sermon's first line in the morning, a question about it in the evening.
         sermons = {key.split(".")[1] for key in rows if key.startswith("sermon.")}

@@ -13,7 +13,7 @@ import Foundation
 typealias Copy = ElderReliefCopy
 let answers = ElderRelief.Answer.allCases
 func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [String],
-           _ replies: [String], _ skip: String, _ optional: String, _ local: String) {
+           _ replies: [String], _ skip: String) {
     L10n.lang = lang
     let question = Copy.prompt(worry: worry)
     let general = Copy.prompt(worry: nil)
@@ -27,42 +27,39 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     for (answer, phrase) in zip(answers, replies) {
         precondition(Copy.reply(answer).contains(phrase), "\(lang) \(answer)")
     }
-    precondition(Copy.skip == skip && Copy.local == local, lang)
-    precondition(Copy.share.contains("Mixpanel") && Copy.share.contains(optional), lang)
-    if lang == "ko" {
-        precondition(Copy.trialTitle.contains("질문이 표시된 사실"), lang)
-    }
-    let trial = [
-        "ko": ["이 기기에서만 계속하기", "표시 기록을 공유하고 계속하기", "답하지 않아도", "세션", "앱 버전", "언어", "지역",
-               "다음 화면에서 따로", "표시 기록도 답도 보내지 않습니다"],
-        "ja": ["この端末だけで続ける", "表示を共有して続ける", "回答しなくても", "セッション", "アプリの版", "言語", "地域"],
-        "en": ["Continue on this device only", "Share the view and continue", "even if you skip", "session", "app version", "language", "region"],
-        "es": ["Continuar solo en este dispositivo", "Compartir la visualización y continuar", "aunque no respondas", "sesión", "versión", "idioma", "región"],
-        "fr": ["Continuer sur cet appareil uniquement", "Partager l’affichage et continuer", "même sans réponse", "session", "version", "langue", "région"],
-        "de": ["Nur auf diesem Gerät fortfahren", "Aufruf teilen und fortfahren", "auch wenn du nicht antwortest", "Sitzung", "App-Version", "Sprache", "Region"],
-        "pt-BR": ["Continuar só neste dispositivo", "Compartilhar a visualização e continuar", "mesmo sem responder", "sessão", "versão", "idioma", "região"]
+    precondition(Copy.skip == skip, lang)
+    let consent = [
+        "ko": ["보내도 좋아요", "보내지 않기", "질문을 본 시각", "사용자 ID", "세션", "앱 버전", "언어", "지역", "메뉴"],
+        "ja": ["送ってよい", "送らない", "質問を見た時刻", "利用者ID", "セッション", "アプリの版", "言語", "地域", "メニュー"],
+        "en": ["OK to send", "Don’t send", "time you saw the question", "user ID", "session", "app version", "language", "region", "menu"],
+        "es": ["Sí, enviar", "No enviar", "hora en que viste la pregunta", "ID de usuario", "sesión", "versión", "idioma", "región", "menú"],
+        "fr": ["D’accord, envoyer", "Ne pas envoyer", "heure où tu as vu la question", "ID utilisateur", "session", "version", "langue", "région", "menu"],
+        "de": ["Ja, senden", "Nicht senden", "Zeitpunkt, zu dem du die Frage gesehen hast", "Nutzer-ID", "Sitzung", "App-Version", "Sprache", "Region", "Menü"],
+        "pt-BR": ["Pode enviar", "Não enviar", "horário em que você viu a pergunta", "ID de usuário", "sessão", "versão", "idioma", "região", "menu"]
     ][lang]!
-    precondition(!Copy.trialTitle.isEmpty && Copy.keepLocal == trial[0] && Copy.shareView == trial[1], lang)
-    precondition(Copy.trialNotice.contains("\n\n") && !Copy.trialNotice.contains("\\n"), lang)
-    for term in trial.dropFirst(2) + ["Mixpanel", "ID", optional] {
-        precondition(Copy.trialNotice.contains(term), "\(lang) \(term)")
+    precondition(Copy.send == consent[0] && Copy.dontSend == consent[1], lang)
+    precondition(Copy.local.contains(consent[0]), lang)
+    for term in consent.dropFirst(2) + ["Mixpanel"] {
+        precondition(Copy.ask.contains(term), "\(lang) \(term)")
     }
+    precondition(Copy.takenBack.contains("Mixpanel") && Copy.takenBack.contains("@gmail.com"), lang)
+    precondition(Copy.takeBackFailed.contains("@gmail.com") && !Copy.takeBack.isEmpty, lang)
 }
 
 check("ko", "나를 탓해요", "첫날", ["가벼워졌어요", "조금 가벼워졌어요", "그대로예요", "무거워졌어요"],
-      ["가볍게", "조금 가볍게", "그대로", "무겁"], "답하지 않고 넘어가기", "선택", "답은 전송되지 않습니다.")
+      ["가볍게", "조금 가볍게", "그대로", "무겁"], "답하지 않고 넘어가기")
 check("ja", "自分を責める", "初日", ["軽くなった", "少し軽くなった", "変わらない", "重くなった"],
-      ["軽く感じる", "少し軽く", "変わらない", "重い"], "答えずに進む", "任意", "回答は送信されません。")
+      ["軽く感じる", "少し軽く", "変わらない", "重い"], "答えずに進む")
 check("en", "Blaming myself", "first day", ["Less", "A little less", "About the same", "More"],
-      ["feels lighter", "a little lighter", "the same", "heavier"], "Skip", "optional", "Your answer won’t be sent.")
+      ["feels lighter", "a little lighter", "the same", "heavier"], "Skip")
 check("es", "Me culpo", "primer día", ["Menos", "Un poco menos", "Igual", "Más"],
-      ["pesa menos", "un poco menos", "igual", "pesa más"], "Saltar esta pregunta", "opcional", "Tu respuesta no se enviará.")
+      ["pesa menos", "un poco menos", "igual", "pesa más"], "Saltar esta pregunta")
 check("fr", "Je m’en veux", "premier jour", ["Moins", "Un peu moins", "Autant", "Plus"],
-      ["pèse moins", "un peu moins", "toujours autant", "davantage"], "Passer cette question", "facultatif", "Ta réponse ne sera pas envoyée.")
+      ["pèse moins", "un peu moins", "toujours autant", "davantage"], "Passer cette question")
 check("de", "Selbstvorwürfe", "ersten tag", ["Weniger", "Etwas weniger", "Genauso sehr", "Mehr"],
-      ["jetzt weniger", "ein bisschen weniger", "genauso", "jetzt mehr"], "Frage überspringen", "optional", "Deine Antwort wird nicht gesendet.")
+      ["jetzt weniger", "ein bisschen weniger", "genauso", "jetzt mehr"], "Frage überspringen")
 check("pt-BR", "Eu me culpo", "primeiro dia", ["Menos", "Um pouco menos", "O mesmo", "Mais"],
-      ["pesa menos", "um pouco menos", "mesmo jeito", "pesa mais"], "Pular esta pergunta", "opcional", "Sua resposta não será enviada.")
+      ["pesa menos", "um pouco menos", "mesmo jeito", "pesa mais"], "Pular esta pergunta")
 '''
 
 

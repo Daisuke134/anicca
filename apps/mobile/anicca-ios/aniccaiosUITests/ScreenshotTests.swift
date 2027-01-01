@@ -340,10 +340,14 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-menu").exists, "The length screen has no way out.")
         tap("elder-length-usual")
         XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "The sit did not start.")
+        // A tap counts only once the clock runs.
+        let ticking = app.staticTexts.matching(NSPredicate(format: "identifier == 'elder-sit-left' AND label MATCHES '[0-9]+:[0-5][1-9]'")).firstMatch
+        XCTAssertTrue(ticking.waitForExistence(timeout: 15), "The sit's clock did not start.")
+        tap("elder-sit-tap")
         shot("09-sit")
         tap("elder-sit-stop")
-        tap("elder-next")
-        tap("elder-close")   // every practice ends at the water jar
+        XCTAssertTrue(element("elder-sit-returns").waitForExistence(timeout: 10), "The sit did not say how often I came back.")
+        tap("elder-next")   // stopped early: straight home
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 15), "Stopping the sit did not lead home.")
 
         // Menu. The elder speaks first: there is no chat to open.
@@ -433,8 +437,11 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-menu-hard")
         XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10), "Help is missing.")
         shot("13-hard")
+        for _ in 0..<3 { tap("elder-hard-next") }   // two arrows, then one breath
         tap("elder-hard-teaching")
-        XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 10), "The teaching did not open.")
+        // The long night talk, or the short one where it has no voice.
+        let teaching = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN {'elder-long-end', 'elder-skip'}")).firstMatch
+        XCTAssertTrue(teaching.waitForExistence(timeout: 10), "The teaching did not open.")
         tap("elder-hard-crisis")
         XCTAssertTrue(element("v13-crisis-card").waitForExistence(timeout: 10), "Help did not open.")
         tap("elder-close")
@@ -570,10 +577,10 @@ final class OfflineScreensTests: XCTestCase {
                 for answer in ["lighter", "little", "same", "heavier"] {
                     XCTAssertTrue(element("elder-relief-" + answer).exists)
                 }
-                XCTAssertFalse(element("elder-relief-share").exists, "Simulator answers must stay on the device.")
                 reveal(element("elder-relief-heavier"))
                 tap("elder-relief-heavier")
                 XCTAssertTrue(element("elder-relief-next").waitForExistence(timeout: 10))
+                XCTAssertFalse(element("elder-relief-send").exists, "Simulator answers must stay on the device.")
                 shot("67-relief-reply")
                 tap("elder-relief-next")
                 XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10))

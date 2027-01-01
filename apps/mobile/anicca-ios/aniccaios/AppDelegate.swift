@@ -41,9 +41,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         }
 
         Task {
-            // v1.8.7: affirmations are delivered REMOTELY (APNs) — no local scheduling.
-            // Register for remote notifications on launch if already authorized so the
-            // device token reaches the backend and recovers without extra user action.
+            // The elder's bells are made on this phone (ReminderPlanner). This only takes the phone off the server's old pushes.
             await registerForRemoteIfAuthorized()
             await SubscriptionManager.shared.refreshOfferings()
             await AuthHealthCheck.shared.warmBackend()
@@ -61,7 +59,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             }
             DecisionPointRecorder.shared.recordAppOpened()
         }
-        // Best-effort: recover APNs token registration if it was delayed on first run.
+        // If the first try did not reach the server, try again. Otherwise this only keeps the phone off.
         Task { await registerForRemoteIfAuthorized() }
     }
 
@@ -75,20 +73,14 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         AnalyticsManager.shared.suspendCurrentScreenVisit()
     }
 
-    /// Register for remote notifications when the user has granted alert authorization.
-    /// Idempotent; iOS de-dupes. The resulting token is sent to the backend by
-    /// `didRegisterForRemoteNotificationsWithDeviceToken`.
+    /// One registration in a phone's life, and only after alert authorization. The token is sent to the backend by
+    /// `didRegisterForRemoteNotificationsWithDeviceToken`, and the phone then leaves the server's pushes.
     private func registerForRemoteIfAuthorized() async {
         let authorized = await NotificationScheduler.shared.isAuthorizedForAlerts()
         if authorized {
             await MainActor.run {
-                // 長老の知らせは、この端末が記録から作る。サーバーの古い「ひとこと」は記録を知らず、同じ時刻に重なるので受け取らない。
-                // 番号をまだ知らない人だけ、一度登録して、すぐ外す（PushTokenService）。
-                if !PushTokenService.shared.hasRegisteredOnce {
-                    UIApplication.shared.registerForRemoteNotifications()
-                } else {
-                    UIApplication.shared.unregisterForRemoteNotifications()
-                }
+                // 起動のたびに登録し直すと、サーバーの古い知らせがまた届く。番号をまだ届けていない人だけ一度登録し、ほかは外す。
+                PushTokenService.shared.settle()
             }
         }
     }
@@ -165,7 +157,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                         ReminderPlanner.openedWord = alertBody
                         NotificationCenter.default.post(name: ReminderPlanner.openChat, object: nil)
                     }
-                } else {
+                } else if id != ElderBefore.answered {   // the elder's answer after a meeting's bell: home is enough
                     QuoteNavigationCoordinator.shared.request(quoteID: quoteID, alertBody: alertBody, deliveryId: deliveryId)
                 }
             }
@@ -209,8 +201,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
-        // v1.8.7: notifications are remote-only. On registration failure we simply mark
-        // the token unregistered; there is no local-notification fallback by design.
+        // The elder's bells are local, so nothing is lost here. The next launch tries once more.
         print("APNs registration failed: \(error)")
         Task { @MainActor in
             AnalyticsManager.shared.track(.notificationRegistrationResult, properties: [
@@ -218,7 +209,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 "source": "apns",
                 "error_code": String((error as NSError).code),
             ])
-            PushTokenService.shared.markUnregistered()
         }
     }
 }

@@ -1,4 +1,5 @@
 import XCTest
+import UserNotifications
 @testable import aniccaios
 
 /// Records PostHog captures without a network request.
@@ -15,7 +16,7 @@ final class PushTokenServiceTests: XCTestCase {
         NetworkSessionManager.testSession = URLSession(configuration: config)
         TestURLProtocol.interceptedURL = AppConfig.pushTokenRegisterURL
         TestURLProtocol.observedRequestURLs = []
-        UserDefaults.standard.set(false, forKey: "com.anicca.apnsTokenRegistered")
+        UserDefaults.standard.removeObject(forKey: "com.anicca.apnsRegisteredOnce")
     }
 
     override func tearDown() {
@@ -74,11 +75,32 @@ final class PushTokenServiceTests: XCTestCase {
             "Observed requests: \(TestURLProtocol.observedRequestURLs)"
         )
         await fulfillment(of: [exp], timeout: 2.0)
-        XCTAssertTrue(UserDefaults.standard.bool(forKey: "com.anicca.apnsTokenRegistered"))
+        // Production never returns profileId. An accepted token is enough to leave the server's old pushes for good.
+        XCTAssertTrue(PushTokenService.shared.hasRegisteredOnce)
     }
 
-    func testRegister_remoteDisabled_marksUnregistered() async {
-        UserDefaults.standard.set(true, forKey: "com.anicca.apnsTokenRegistered")
+    /// The elder's bells are local. Leaving the server must not cancel them, even when it says it would send nudges itself.
+    func testRegister_keepsTheEldersOwnBells() async {
+        let center = UNUserNotificationCenter.current()
+        let bell = "anicca-dm" + UUID().uuidString, before = "anicca-before-4102444800"
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 86_400, repeats: false)
+        for id in [bell, before] {
+            let content = UNMutableNotificationContent()
+            content.body = "x"
+            try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        }
+        defer { center.removePendingNotificationRequests(withIdentifiers: [bell, before]) }
+        let planned = Set(await center.pendingNotificationRequests().map(\.identifier))
+        TestURLProtocol.requestHandler = { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!,
+             Data("{\"ok\":true,\"remoteProblemNudgesEnabled\":true}".utf8))
+        }
+        await PushTokenService.shared.register(deviceToken: Data((0..<32).map { UInt8($0) }))
+        let left = Set(await center.pendingNotificationRequests().map(\.identifier))
+        XCTAssertTrue(planned.isSubset(of: left), "lost \(planned.subtracting(left))")
+    }
+
+    func testRegister_remoteDisabled_stillLeavesTheServer() async {
         let tokenBytes = Data((0..<32).map { UInt8($0) })
 
         let exp = expectation(description: "request captured")
@@ -90,11 +112,18 @@ final class PushTokenServiceTests: XCTestCase {
 
         await PushTokenService.shared.register(deviceToken: tokenBytes)
         await fulfillment(of: [exp], timeout: 2.0)
-        XCTAssertFalse(UserDefaults.standard.bool(forKey: "com.anicca.apnsTokenRegistered"))
+        XCTAssertTrue(PushTokenService.shared.hasRegisteredOnce)
     }
 
-    func testRegister_nonHTTPResponseRestoresLocalFallback() async {
-        UserDefaults.standard.set(true, forKey: "com.anicca.apnsTokenRegistered")
+    func testRegister_serverErrorIsTriedAgainNextLaunch() async {
+        TestURLProtocol.requestHandler = { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 500, httpVersion: nil, headerFields: nil)!, Data())
+        }
+        await PushTokenService.shared.register(deviceToken: Data((0..<32).map { UInt8($0) }))
+        XCTAssertFalse(PushTokenService.shared.hasRegisteredOnce)
+    }
+
+    func testRegister_nonHTTPResponseIsTriedAgainNextLaunch() async {
         let tokenBytes = Data((0..<32).map { UInt8($0) })
 
         TestURLProtocol.requestHandler = { request in
@@ -109,7 +138,7 @@ final class PushTokenServiceTests: XCTestCase {
 
         await PushTokenService.shared.register(deviceToken: tokenBytes)
 
-        XCTAssertFalse(UserDefaults.standard.bool(forKey: "com.anicca.apnsTokenRegistered"))
+        XCTAssertFalse(PushTokenService.shared.hasRegisteredOnce)
     }
 
     /// T1213-0945: the server returns the profiles.id UUID the sender uses as the

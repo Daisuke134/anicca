@@ -98,7 +98,9 @@ final class ElderRecord: ObservableObject {
         ElderPath.Today(aware: day.aware ?? 0, minutes: day.minutes ?? 0, deeds: day.deeds ?? 0,
                         deedAcknowledged: memory.deedAcknowledgedDay == Self.dayKey(),
                         mirrored: ElderPath.keptIfComplete(day.precepts) != nil,
-                        heard: memory.sermonDay == Self.dayKey())
+                        heard: memory.sermonDay == Self.dayKey(),
+                        bedtime: memory.slept(now: Date(), calendar: .current),
+                        long: memory.longDay != Self.dayKey() && ElderLongTalk.all.contains { $0.id != "night" })
     }
 
     var progress: PracticeProgress { PracticeProgress(days: days, today: Self.dayKey()) }

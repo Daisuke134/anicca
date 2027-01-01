@@ -99,7 +99,7 @@ struct ElderLastBreathView: View {
             .task { ElderVoice.shared.say("ui.last.come") }
         case .breathing:
             ElderStage(face: "blink", text: ui("last.inout"), deep: true, speaker: false) {
-                Button(ui("stop"), action: onStop).buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-last-stop")
+                Button(ui("stophere"), action: onStop).buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-last-stop")
             }
             .task {
                 ElderVoice.shared.say("ui.last.inout")
@@ -121,6 +121,44 @@ struct ElderLastBreathView: View {
             }
             .task { ElderVoice.shared.say("ui.last.done") }
         }
+    }
+}
+
+/// 息をひとつ。押す物はなく、吸って、吐いたら、ひとりで次へ進む。
+struct ElderOneBreathView<Footer: View>: View {
+    let onDone: () -> Void
+    @ViewBuilder var footer: Footer
+
+    var body: some View {
+        ElderStage(face: "blink", text: ui("last.inout"), deep: true, speaker: false) { EmptyView() } footer: { footer }
+            .task {
+                ElderVoice.shared.bell()
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                guard !Task.isCancelled else { return }
+                ElderVoice.shared.say("ui.last.inout")
+                try? await Task.sleep(nanoseconds: UInt64((6.5 - 0.9) * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                ElderVoice.shared.bell()
+                onDone()
+            }
+    }
+}
+
+/// 寝る前の話が終わったあと。暗いまま、何も鳴らさない。どこを押しても、ホームへもどる。
+struct ElderDarkView: View {
+    let onDone: () -> Void
+
+    var body: some View {
+        ElderInk.sleep.ignoresSafeArea()
+            .overlay(alignment: .topLeading) {
+                ElderRound(icon: "line.3.horizontal", label: ui("goback"), id: "elder-dark", action: onDone)
+                    .opacity(0.25)
+                    .padding(.horizontal, AstryxTokens.space.s3)
+                    .padding(.top, AstryxTokens.space.s2)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onDone)
+            .environment(\.colorScheme, .dark)
     }
 }
 

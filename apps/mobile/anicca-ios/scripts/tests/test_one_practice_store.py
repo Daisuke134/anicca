@@ -330,7 +330,7 @@ class OnePracticeStorage(unittest.TestCase):
         section = menu.split("if let onLearned {", 1)[1].split('.accessibilityIdentifier("v13-menu-one-practice")', 1)[0]
         self.assertIn("NavigationLink {", section)
         self.assertEqual(section.count("OnePracticeScreen()"), 1)
-        for route in ("passes", "stones", "walk", "stroll", "bedtime", "week"):
+        for route in ("passes", "stones", "walk", "everyday", "bedtime", "long"):
             self.assertEqual(menu.count(f'onWork("{route}")'), 1, route)
 
 

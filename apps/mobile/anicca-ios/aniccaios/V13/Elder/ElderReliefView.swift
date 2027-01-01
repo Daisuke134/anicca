@@ -11,9 +11,14 @@ struct ElderReliefView: View {
         let today: String
 
         @MainActor
-        func current(_ memory: ElderMemory) -> Bool {
+        func belongs(_ memory: ElderMemory) -> Bool {
             ChatClient.currentOwner() == owner && AppState.shared.chatGeneration == generation
                 && memory.firstDay == firstDay && memory.worry == worry
+        }
+
+        @MainActor
+        func current(_ memory: ElderMemory) -> Bool {
+            belongs(memory)
                 && today == ElderRecord.dayKey() && memory.hardDay != today
                 && memory.relief?.moneyDay != today
         }
@@ -23,10 +28,10 @@ struct ElderReliefView: View {
     let visit: Visit
     let onDone: (Bool) -> Void
     @Environment(\.scenePhase) private var phase
-    @State private var consent = ElderRelief.ViewConsent(build: AnalyticsManager.shared.elderTestBuild)
     @State private var presented = false
-    @State private var offeredBuild: String?
-    @State private var share = false
+    @State private var shownAt: Date?
+    /// 答えた時に送れる人だけに入る。nil なら「送ってよい」を出さない。
+    @State private var offeredID: String?
     @State private var response = ElderRelief.Response()
 
     private var question: String { "relief_\(visit.milestone)" }
@@ -34,31 +39,28 @@ struct ElderReliefView: View {
     var body: some View {
         Group {
             if let answer = response.answer {
-                ElderStage(face: "blink", text: ElderReliefCopy.reply(answer), speaker: false) {
-                    Button(ui("next")) { onDone(answer == .heavier) }
-                        .buttonStyle(ElderButtonStyle())
-                        .accessibilityIdentifier("elder-relief-next")
+                if offeredID != nil {
+                    ElderPanel(title: ElderReliefCopy.reply(answer), face: "blink") {
+                        Text(ElderReliefCopy.ask).font(ElderFont.small)
+                    } footer: {
+                        Button(ElderReliefCopy.send) { settle(send: true) }
+                            .buttonStyle(ElderButtonStyle(quiet: true))
+                            .accessibilityIdentifier("elder-relief-send")
+                        Button(ElderReliefCopy.dontSend) { settle(send: false) }
+                            .buttonStyle(ElderButtonStyle(quiet: true))
+                            .accessibilityIdentifier("elder-relief-dont-send")
+                    }
+                } else {
+                    ElderStage(face: "blink", text: ElderReliefCopy.reply(answer), speaker: false) {
+                        Button(ui("next")) { onDone(answer == .heavier) }
+                            .buttonStyle(ElderButtonStyle())
+                            .accessibilityIdentifier("elder-relief-next")
+                    }
                 }
-            } else if case .pending = consent {
-                ElderPanel(title: ElderReliefCopy.trialTitle) {
-                    Text(ElderReliefCopy.trialNotice).font(ElderFont.small)
-                    Button(ElderReliefCopy.keepLocal) { choose(false) }
-                        .buttonStyle(ElderButtonStyle(quiet: true))
-                        .accessibilityIdentifier("elder-relief-local")
-                    Button(ElderReliefCopy.shareView) { choose(true) }
-                        .buttonStyle(ElderButtonStyle(quiet: true))
-                        .accessibilityIdentifier("elder-relief-share-view")
-                } footer: { EmptyView() }
             } else {
                 ElderPanel(title: ElderReliefCopy.prompt(worry: visit.worry == "none" ? nil : ui("w." + visit.worry))) {
                     ElderFace(face: "happy").frame(height: 110).accessibilityHidden(true)
-                    if offeredBuild != nil {
-                        Toggle(ElderReliefCopy.share, isOn: $share)
-                            .font(ElderFont.small)
-                            .accessibilityIdentifier("elder-relief-share")
-                    } else {
-                        Text(ElderReliefCopy.local).font(ElderFont.small)
-                    }
+                    Text(ElderReliefCopy.local).font(ElderFont.small)
                     VStack(spacing: AstryxTokens.space.s3) {
                         ForEach(ElderRelief.Answer.allCases, id: \.rawValue) { choice in
                             Button(ElderReliefCopy.label(choice)) { submit(choice) }
@@ -73,29 +75,13 @@ struct ElderReliefView: View {
                 }
                 .disabled(!presented || response.isClosed)
                 .onAppear { show(phase) }
-                .onChange(of: phase) {
-                    if $0 == .active { show($0) } else {
-                        share = false
-                        offeredBuild = nil
-                        consent = .local
-                    }
-                }
+                .onChange(of: phase) { if $0 == .active { show($0) } }
             }
         }
     }
 
-    private func choose(_ shareView: Bool) {
-        guard phase == .active else { return }
-        guard visit.current(ElderMemory.load(for: visit.owner)) else { onDone(false); return }
-        consent.choose(share: shareView, currentBuild: AnalyticsManager.shared.elderTestBuild)
-    }
-
     private func show(_ phase: ScenePhase) {
-        guard phase == .active, !response.isClosed else {
-            // 選択直後、問いの初回表示前に前面を離れた場合も許可を持ち越さない。
-            if phase != .active { consent = .local }
-            return
-        }
+        guard phase == .active, !response.isClosed else { return }
         guard visit.current(ElderMemory.load(for: visit.owner)),
               !RenewalNotice.scheduledToday(), RenewalNotice.due() == nil else {
             onDone(false)
@@ -113,8 +99,7 @@ struct ElderReliefView: View {
         }
         guard claimed else { onDone(false); return }
         presented = true
-        offeredBuild = consent.takeBuild(currentBuild: AnalyticsManager.shared.elderTestBuild)
-        if offeredBuild != nil { V13Analytics.offered(question, textOnly: true) }
+        shownAt = Date()
     }
 
     private func submit(_ answer: ElderRelief.Answer?) {
@@ -123,10 +108,19 @@ struct ElderReliefView: View {
             onDone(false)
             return
         }
-        if response.shareable(optedIn: share, offeredBuild: offeredBuild,
-                              currentBuild: AnalyticsManager.shared.elderTestBuild) {
-            V13Analytics.answered(question, answer.rawValue)
-        }
+        offeredID = AnalyticsManager.shared.reliefShareID
         if answer == .heavier { record.remember { $0.hardDay = visit.today } }
+    }
+
+    /// 「送ってよい」を押した人だけ、問いが出たことと答えを送る。つらい日の印は、送るかどうかに関わらず先に付けてある。
+    private func settle(send: Bool) {
+        guard phase == .active, !response.isSettled, let choice = response.answer else { return }
+        let id = offeredID
+        let answer = response.settle(send: send, offeredID: id, currentID: AnalyticsManager.shared.reliefShareID)
+        if let answer, let id, let shownAt, visit.belongs(ElderMemory.load(for: visit.owner)) {
+            record.remember { $0.relief?.recordSent(question, as: id) }
+            V13Analytics.reliefAnswered(question, answer.rawValue, shownAt: shownAt)
+        }
+        onDone(choice == .heavier)
     }
 }

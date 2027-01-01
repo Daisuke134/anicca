@@ -270,9 +270,9 @@ final class ReminderPlannerTests: XCTestCase {
         plan.reserved = [at(10, 435), at(10, 500)] // an earlier choice already used today's two
         XCTAssertTrue(fires(when(10, 9), 1).isEmpty)
         XCTAssertEqual(fires(when(10, 9)), [at(11, 435), at(11, 1290)])
-        // 42 at most, below iOS's limit of 64 pending requests.
+        // 56 at most, below iOS's limit of 64 pending requests.
         XCTAssertEqual(ReminderPlanner.Schedule().fireDates(now: when(6, 1), calendar: calendar, authorized: true,
-            minutes: DailyWordPlan.defaults(count: 3), days: 99).count, 42)
+            minutes: DailyWordPlan.usual, days: 99).count, 56)
     }
 
     func testTalkingOnlySkipsTheNextHour() async {
@@ -322,7 +322,7 @@ final class ReminderPlannerTests: XCTestCase {
         XCTAssertEqual(result.map { tokyo.component(.hour, from: $0) }, [8])
     }
 
-    func testPlanIsPersonalAndKeepsOneToThreeTimes() async {
+    func testPlanIsPersonalAndKeepsOneToFourTimes() async {
         withDefaults { defaults in
             XCTAssertNil(DailyWordPlan.load(for: "A", in: defaults))
             DailyWordPlan(theme: .anger, minutes: [1290, 435, 435, -1, 9999]).save(for: "A", in: defaults)
@@ -335,9 +335,9 @@ final class ReminderPlannerTests: XCTestCase {
             XCTAssertNil(trusted?.own)
             var memory = ElderMemory()
             memory.practise(at: when(6, 8), day: "2026-03-06", minute: 455, sat: true)
-            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [425, 750, 1200]))
+            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [425, 750, 1020, 1200]))
             XCTAssertEqual(DailyWordPlan(minutes: []).minutes, [480])
-            XCTAssertEqual(DailyWordPlan(minutes: [1, 2, 3, 4]).minutes, [1, 2, 3])
+            XCTAssertEqual(DailyWordPlan(minutes: [1, 2, 3, 4, 5]).minutes, [1, 2, 3, 4])
         }
     }
 
@@ -351,7 +351,7 @@ final class ReminderPlannerTests: XCTestCase {
                     for (slot, minute) in plan.minutes.enumerated() {
                         let word = plan.word(at: at(day, minute), calendar: calendar, seed: 12_345)
                         XCTAssertEqual(word, plan.word(at: at(day, minute), calendar: calendar, seed: 12_345))
-                        if slot > 0, minute >= DailyWordPlan.eveningStart { XCTAssertEqual(word?.theme, "review") }
+                        if slot > 0, slot == plan.minutes.count - 1, minute >= DailyWordPlan.eveningStart { XCTAssertEqual(word?.theme, "review") }
                         else if slot > 0 { XCTAssertTrue(["aware", "common"].contains(word?.theme)) }
                         else if theme != .any { XCTAssertEqual(word?.theme, theme.rawValue) }
                         else { XCTAssertNotEqual(word?.theme, "common") }
@@ -369,7 +369,7 @@ final class ReminderPlannerTests: XCTestCase {
             XCTAssertEqual(Set(ids).count, ids.count, "\(minutes)")
         }
         // Without a choice of their own, a person hears from the elder morning, midday and evening.
-        XCTAssertEqual(DailyWordPlan().minutes, DailyWordPlan.defaults(count: 3))
+        XCTAssertEqual(DailyWordPlan().minutes, [480, 750, 1020, 1200])
         let worry = DailyWordPlan(theme: .worry)
         XCTAssertNotEqual(worry.word(at: at(3, 480), calendar: calendar, seed: 0),
                           worry.word(at: at(3, 480), calendar: calendar, seed: 1))
@@ -407,8 +407,11 @@ final class ReminderRequestTests: XCTestCase {
         func at(_ day: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour))! }
         func row(_ current: Int, _ done: Bool) -> PracticeProgress.Streak { .init(current: current, longest: current, doneToday: done, week: []) }
         func key(_ work: ElderCall.Work, _ fire: Date, _ practice: PracticeProgress.Streak) -> String { ElderCall.key(work, on: fire, now: at(1, 7), practice: practice, calendar: cal) }
-        XCTAssertEqual(key(.talk, at(1, 8), row(6, false)), "call.talk.day")
-        XCTAssertEqual(key(.sit, at(1, 8), row(6, false)), "call.sit.day")
+        // 朝は、話でも、すわるでも、同じ題。昼すぎは、するワークの題。
+        XCTAssertEqual(key(.talk, at(1, 8), row(6, false)), "call.morning.day")
+        XCTAssertEqual(key(.sit, at(1, 8), row(6, false)), "call.morning.day")
+        XCTAssertEqual(key(.talk, at(1, 12), row(6, false)), "call.talk.day")
+        XCTAssertEqual(key(.sit, at(1, 12), row(6, false)), "call.sit.day")
         XCTAssertEqual(key(.aware, at(1, 12), row(6, false)), "call.aware")
         XCTAssertEqual(key(.walk, at(1, 12), row(6, false)), "call.walk")
         XCTAssertEqual(key(.minute, at(1, 20), row(6, false)), "call.minute.day")
@@ -417,7 +420,7 @@ final class ReminderRequestTests: XCTestCase {
         XCTAssertEqual(key(.minute, at(2, 20), row(7, true)), "call.minute.day")
         // 先の日は、何日目か分からないので言わない。
         XCTAssertEqual(key(.minute, at(2, 20), row(6, false)), "call.minute")
-        XCTAssertEqual(key(.talk, at(3, 8), row(7, true)), "call.talk")
+        XCTAssertEqual(key(.talk, at(3, 8), row(7, true)), "call.morning")
         XCTAssertEqual(ElderCall.day(on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal), 7)
         XCTAssertEqual(ElderCall.day(on: at(2, 8), now: at(1, 7), practice: row(7, true), calendar: cal), 8)
         XCTAssertTrue(ElderCall.title(.minute, on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal).contains("7"))

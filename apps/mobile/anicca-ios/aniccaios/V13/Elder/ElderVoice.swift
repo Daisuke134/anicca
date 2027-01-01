@@ -191,11 +191,12 @@ final class ElderVoice: ObservableObject {
         start(sound)
     }
 
-    func drop() {
+    /// `inSitting` は、すわる間。音の設定を変えると、ロック画面の時計が消えるので、そのまま重ねる。
+    func drop(inSitting: Bool = false) {
         guard Self.isEnabled, let url = Bundle.main.url(forResource: "elder_drop", withExtension: "m4a"),
               let sound = try? AVAudioPlayer(contentsOf: url) else { return }
         droplet = sound
-        start(sound)
+        if inSitting { sound.play() } else { start(sound) }
     }
 
     /// 電話や、ほかのアプリの音声入力のあと。止められていた「音のない音」を、もう一度流す。
@@ -230,6 +231,10 @@ final class ElderSitting: ObservableObject {
     let kind: String
     let minutes: Int
     let cues: [ElderPath.Cue]
+    /// 途中で鳴る鐘の秒。
+    let bells: [Double]
+    private let before: Int
+    private var rung = 0
     /// 「やめるまで」は、終わりの鐘を十二時間先に置く。
     var total: Double { open ? 43_200 : Double(minutes * 60) }
     private var open: Bool { minutes == 0 }
@@ -243,7 +248,12 @@ final class ElderSitting: ObservableObject {
     init(_ sit: ElderPath.Sit) {
         kind = sit.kind
         minutes = sit.minutes
-        let cues = ElderPath.cues(kind: sit.kind, minutes: max(1, sit.minutes, sit.guide), lines: ElderScript.lines, length: ElderVoice.length)
+        before = sit.before * 60
+        // 眠る前に横になる人は、途中の鐘で起こさない。
+        bells = sit.kind == "rest" ? [] : ElderPath.sitBells(total: sit.minutes == 0 ? 43_200 : Double(sit.minutes * 60)) { .random(in: 0...1) }
+        // はじめの一言は、声がある時だけ、声でも言う。ない時は、字だけが出ている。
+        let hint = ElderPath.hint(sit.kind).flatMap { ElderVoice.url($0) == nil ? nil : $0 }
+        let cues = ElderPath.cues(kind: sit.kind, minutes: max(1, sit.minutes, sit.guide), lines: ElderScript.lines, length: ElderVoice.length, hint: hint)
         // 続けた時は、もう話さない。「やめるまで」の時は、「もうすぐ鐘が鳴る」と言わない。
         self.cues = sit.more ? [] : sit.minutes == 0 ? cues.filter { $0.id != "sit.soon" } : cues
     }
@@ -255,12 +265,18 @@ final class ElderSitting: ObservableObject {
         // 鐘の余韻に声が重なるので、鐘と声は別の線に置く。
         guard let chimes = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid),
               let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { return }
-        await Self.place("elder_bell", at: 0, in: chimes)
         for cue in cues {
             guard let url = ElderVoice.url(cue.id) else { continue }
             await Self.place(url, at: cue.second, in: track)
         }
-        await Self.place("elder_bell", at: total, in: chimes)
+        if let url = Bundle.main.url(forResource: "elder_bell", withExtension: "m4a") {
+            let bell = AVURLAsset(url: url)
+            if let source = try? await bell.loadTracks(withMediaType: .audio).first, let range = try? await source.load(.timeRange) {
+                for second in [0] + bells + [total] {
+                    try? chimes.insertTimeRange(range, of: source, at: CMTime(seconds: second, preferredTimescale: 600))
+                }
+            }
+        }
         guard !Task.isCancelled, phase == .preparing else { return }
 
         // 自分で始めた瞑想なので、消音スイッチが入っていても鐘を鳴らす。
@@ -284,11 +300,6 @@ final class ElderSitting: ObservableObject {
         startActivity()
     }
 
-    private static func place(_ name: String, at second: Double, in track: AVMutableCompositionTrack) async {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a") else { return }
-        await place(url, at: second, in: track)
-    }
-
     private static func place(_ url: URL, at second: Double, in track: AVMutableCompositionTrack) async {
         let asset = AVURLAsset(url: url)
         guard let source = try? await asset.loadTracks(withMediaType: .audio).first,
@@ -301,6 +312,11 @@ final class ElderSitting: ObservableObject {
     private func tick(_ seconds: Double) {
         guard phase == .running, seconds.isFinite else { return }
         elapsed = min(total, max(elapsed, seconds))
+        // 音を消した人にも、鐘がふるえで分かる。
+        while rung < bells.count, bells[rung] <= seconds {
+            rung += 1
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        }
         let current = cues.last { $0.second <= seconds }?.id
         if current != lineID {
             lineID = current
@@ -388,8 +404,8 @@ final class ElderSitting: ObservableObject {
     // MARK: ロック画面とダイナミックアイランド（歩く時だけ。座る時は目を閉じている）
 
     private var activityState: ElderPracticeAttributes.ContentState {
-        .init(endsAt: Date().addingTimeInterval(total - elapsed), left: paused ? Int(open ? elapsed : total - elapsed) : nil,
-              since: open ? Date().addingTimeInterval(-elapsed) : nil)
+        .init(endsAt: Date().addingTimeInterval(total - elapsed), left: paused ? Int(open ? Double(before) + elapsed : total - elapsed) : nil,
+              since: open ? Date().addingTimeInterval(-elapsed - Double(before)) : nil)
     }
 
     private func startActivity() {

@@ -38,38 +38,36 @@ relief = ElderRelief()
 precondition(relief.claim(30, day: 42, worry: "none", today: later, hardDay: nil))
 precondition(due(90) == nil && due(7) == nil)
 
-var ordinary = ElderRelief.ViewConsent(build: nil)
-ordinary.choose(share: true, currentBuild: "a")
-precondition(ordinary.takeBuild(currentBuild: "a") == nil)
-for choice in [false, true] {
-    var consent = ElderRelief.ViewConsent(build: "a")
-    precondition(consent.takeBuild(currentBuild: "a") == nil)
-    consent.choose(share: choice, currentBuild: "a")
-    consent.choose(share: !choice, currentBuild: "a")
-    precondition(consent.takeBuild(currentBuild: "a") == (choice ? "a" : nil))
-    precondition(consent.takeBuild(currentBuild: "a") == nil)
-}
-for changed in [nil, "b"] {
-    var before = ElderRelief.ViewConsent(build: "a")
-    before.choose(share: true, currentBuild: changed)
-    precondition(before.takeBuild(currentBuild: "a") == nil)
-    var after = ElderRelief.ViewConsent(build: "a")
-    after.choose(share: true, currentBuild: "a")
-    precondition(after.takeBuild(currentBuild: changed) == nil)
-    precondition(after.takeBuild(currentBuild: "a") == nil)
-}
-
 precondition(ElderRelief.Answer.allCases.map(\.rawValue) == ["lighter", "little", "same", "heavier"])
 for choice in ElderRelief.Answer.allCases.map(Optional.some) + [nil] {
     var response = ElderRelief.Response()
     precondition(!response.isClosed && response.submit(choice))
     precondition(response.isClosed && !response.submit(.lighter) && !response.submit(nil))
     precondition(response.answer == choice)
-    precondition(!response.shareable(optedIn: false, offeredBuild: "a", currentBuild: "a"))
-    precondition(!response.shareable(optedIn: true, offeredBuild: nil, currentBuild: nil))
-    precondition(!response.shareable(optedIn: true, offeredBuild: "a", currentBuild: "b"))
-    precondition(response.shareable(optedIn: true, offeredBuild: "a", currentBuild: "a") == (choice != nil))
+    // 送るのは「送ってよい」を押した時だけ。押すのは一度、送り先のIDが答えた時と同じ時だけ。
+    for (send, offered, current, goes) in [(true, "a", "a", true), (false, "a", "a", false), (true, nil, nil, false),
+                                           (true, nil, "a", false), (true, "a", "b", false), (true, "a", nil, false)]
+        as [(Bool, String?, String?, Bool)] {
+        var asked = response
+        precondition(asked.settle(send: send, offeredID: offered, currentID: current) == (goes ? choice : nil))
+        precondition(asked.settle(send: true, offeredID: "a", currentID: "a") == nil)
+    }
 }
+var unanswered = ElderRelief.Response()
+precondition(unanswered.settle(send: true, offeredID: "a", currentID: "a") == nil)
+
+// 送った答えだけを、送ったIDで取り消せる。前の版の記録も読める。
+let old = try JSONDecoder().decode(ElderRelief.self, from: Data(#"{"lastMilestone":7}"#.utf8))
+precondition(!old.hasSent && old.sent(as: "a").isEmpty)
+var kept = old
+kept.recordSent("relief_7", as: "a")
+kept.recordSent("relief_30", as: "b")
+kept = try JSONDecoder().decode(ElderRelief.self, from: JSONEncoder().encode(kept))
+precondition(kept.hasSent && kept.sent(as: "a") == ["relief_7"] && kept.sent(as: "c").isEmpty)
+kept.forgetSent(as: "a")
+precondition(kept.hasSent && kept.sent(as: "a").isEmpty && kept.sent(as: "b") == ["relief_30"])
+kept.forgetSent(as: "b")
+precondition(!kept.hasSent)
 '''
 
 

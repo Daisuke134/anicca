@@ -18,6 +18,17 @@ final class PracticeTodayTests: XCTestCase {
         XCTAssertNil(PracticeCheckIn.due(hour: 20, day: day), "A difficult precept and a zero are complete answers.")
     }
 
+    func testASitCountsReturnsAndSaysThem() {
+        var notices = ElderNotices()
+        XCTAssertTrue(notices.tap(at: 10, bells: [25, 60]))
+        XCTAssertTrue(notices.tap(at: 28, bells: [25, 60]))
+        XCTAssertEqual([notices.own, notices.called], [1, 1])
+        XCTAssertTrue(returnedLine(2).contains("2"))
+        XCTAssertTrue(togetherLine(45).contains("45"))
+        XCTAssertTrue(togetherLine(300).contains("5"))
+        XCTAssertEqual(ElderPath.sitBells(total: 60) { 0 }, [20, 40])
+    }
+
     /// 声が主役。消音スイッチで黙る種類の音にしない（TestFlight で声が聞こえなかった不具合）。
     func testTheElderIsHeardWithTheSilentSwitchOn() throws {
         try XCTSkipUnless(ElderVoice.speaks, "This language has no voice.")
