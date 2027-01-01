@@ -61,7 +61,13 @@ class DailyWords(unittest.TestCase):
         state = (V13 / "OnboardingState.swift").read_text()
         self.assertNotRegex(self.swift, r"L10n\.t6\(\s*ja:")
         self.assertIn("content.body = word.text", state)
-        self.assertIn('content.title = L10n.lang == "ko" ? "아니짜"', state)
+        # The bell's own title comes from the script; without one it falls back to the elder's name.
+        self.assertIn('content.title = title.isEmpty ? L10n.t("アニッチャ", "Anicca", ko: "아니짜") : title', state)
+        script = json.loads((V13 / "Elder/elder-script.json").read_text(encoding="utf-8"))
+        titles = [x for x in script if x["id"].startswith("ui.call.")]
+        self.assertGreaterEqual(len(titles), 6)
+        for title in titles:
+            self.assertRegex(title["ko"], "[가-힣]", title["id"])
         self.assertIn('ko: "매일의 한마디"', self.swift)
         empty = self.swift.split("if plan?.bells.isEmpty == true {", 1)[1].split("ForEach(", 1)[0]
         self.assertRegex(empty, r'ko: "[^"]*정기[^"]*밤 10시[^"]*따로[^"]*"')
