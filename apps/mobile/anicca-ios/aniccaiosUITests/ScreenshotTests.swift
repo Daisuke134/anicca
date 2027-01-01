@@ -335,9 +335,10 @@ final class OfflineScreensTests: XCTestCase {
         shot("08-jar")
         tap("elder-close")
         tap("elder-tile-sit")
-        // In the daytime the tile asks how long. Late at night the elder decides.
-        let five = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '5 '")).firstMatch
-        if five.waitForExistence(timeout: 5) { five.tap() }
+        // Every practice asks the same question first: this long, or until I stop. The menu is the way out.
+        XCTAssertTrue(element("elder-length-until").waitForExistence(timeout: 10), "The sit did not ask how long.")
+        XCTAssertTrue(element("elder-menu").exists, "The length screen has no way out.")
+        tap("elder-length-usual")
         XCTAssertTrue(element("elder-sit-stop").waitForExistence(timeout: 20), "The sit did not start.")
         shot("09-sit")
         tap("elder-sit-stop")
@@ -381,13 +382,14 @@ final class OfflineScreensTests: XCTestCase {
         tap("v13-menu-close")
         XCTAssertTrue(element("v13-menu-close").waitForNonExistence(timeout: 10), "The menu did not close.")
 
-        // Standing in the menu offers a guided or open session, with no practice on dismissal.
+        // Standing in the menu offers a guided or open session. Its own menu, once closed, leads home.
         tap("elder-menu")
         reveal(element("v13-menu-stand"))
         tap("v13-menu-stand")
         XCTAssertTrue(element("elder-length-usual").waitForExistence(timeout: 10))
         XCTAssertTrue(element("elder-length-until").exists)
-        tap("elder-length-later")
+        tap("elder-menu")
+        tap("v13-menu-close")
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
 
         // Back in the elder's room: the five mirrors, one of them hard, and the day's first drop
@@ -424,8 +426,11 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertFalse(element("elder-deed-confirm").exists)
         tap("elder-deed-close")
 
-        // A hard moment: safety first, then home
-        tap("elder-hard")
+        // A hard moment, from the menu: safety first, then home
+        XCTAssertFalse(element("elder-hard").exists, "Home shows one thing to do and the jar.")
+        tap("elder-menu")
+        reveal(element("v13-menu-hard"))
+        tap("v13-menu-hard")
         XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10), "Help is missing.")
         shot("13-hard")
         tap("elder-hard-teaching")
@@ -482,7 +487,7 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "The elder's room did not return.")
         if element("elder-main").label == said.listen {
             tap("elder-main")
-            let end = element("elder-main")
+            let end = element("elder-mind-ok")
             XCTAssertTrue(element("elder-skip").waitForExistence(timeout: 10), "The sermon did not start.")
             for _ in 0..<24 where !end.exists {
                 // The skip button turns into the next one when the elder stops speaking. Tap the place, not the button:
@@ -492,7 +497,12 @@ final class OfflineScreensTests: XCTestCase {
                 }
                 RunLoop.current.run(until: Date().addingTimeInterval(0.6))
             }
-            XCTAssertTrue(end.waitForExistence(timeout: 10), "The sermon did not lead home.")
+            XCTAssertTrue(end.waitForExistence(timeout: 30), "The sermon did not lead to the thing to keep in mind.")
+            tap("elder-mind-ok")
+            XCTAssertTrue(element("elder-menu").waitForExistence(timeout: 10), "Today's practice did not open.")
+            tap("elder-menu")
+            tap("v13-menu-close")
+            XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Closing the menu did not lead home.")
         }
 
         // Scenes that come days or months later, opened directly (only the test build has this door)
@@ -612,7 +622,7 @@ final class OfflineScreensTests: XCTestCase {
                 let sermon = app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "elder-note", "SN 36.6")).firstMatch
                 XCTAssertTrue(sermon.waitForExistence(timeout: 90), "Missing source on the sermon")
             }
-            XCTAssertTrue(element("elder-next").waitForExistence(timeout: 90), "No final precept: \(scene)")
+            XCTAssertTrue(element("elder-mind-ok").waitForExistence(timeout: 90), "No final precept: \(scene)")
             let note = element("elder-note")
             XCTAssertTrue(note.waitForExistence(timeout: 5))
             XCTAssertEqual(note.label, "AN 8.39", "The precept has its own source: \(scene)")

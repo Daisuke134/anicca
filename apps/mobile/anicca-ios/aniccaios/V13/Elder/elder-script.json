@@ -6586,5 +6586,113 @@
     "de": "Du hast heute genug gekämpft. Wie war dein Tag?",
     "pt-BR": "Você já lutou o bastante hoje. Como foi o seu dia?",
     "ko": "오늘은 이미 충분히 싸웠구나. 어떤 하루였니?"
+  },
+  {
+    "id": "ui.mindtoday",
+    "face": "",
+    "ref": "",
+    "ja": "今日、意識すること",
+    "en": "To keep in mind today",
+    "es": "Para tener presente hoy",
+    "fr": "À garder à l’esprit aujourd’hui",
+    "de": "Woran du heute denkst",
+    "pt-BR": "Para lembrar hoje",
+    "ko": "오늘, 마음에 둘 것"
+  },
+  {
+    "id": "ui.gotit",
+    "face": "",
+    "ref": "",
+    "ja": "わかった",
+    "en": "OK",
+    "es": "Vale",
+    "fr": "D’accord",
+    "de": "In Ordnung",
+    "pt-BR": "Entendi",
+    "ko": "알겠어"
+  },
+  {
+    "id": "ui.menu.listen",
+    "face": "",
+    "ref": "",
+    "ja": "聞く",
+    "en": "Listen",
+    "es": "Escuchar",
+    "fr": "Écouter",
+    "de": "Hören",
+    "pt-BR": "Ouvir",
+    "ko": "듣기"
+  },
+  {
+    "id": "ui.menu.today",
+    "face": "",
+    "ref": "",
+    "ja": "今日の短い説法",
+    "en": "Today’s short talk",
+    "es": "La charla breve de hoy",
+    "fr": "Le court enseignement du jour",
+    "de": "Die kurze Lehre von heute",
+    "pt-BR": "O ensinamento curto de hoje",
+    "ko": "오늘의 짧은 법문"
+  },
+  {
+    "id": "ui.menu.move",
+    "face": "",
+    "ref": "",
+    "ja": "すわる、動く",
+    "en": "Sit and move",
+    "es": "Sentarse y moverse",
+    "fr": "S’asseoir, bouger",
+    "de": "Sitzen und gehen",
+    "pt-BR": "Sentar e mover",
+    "ko": "앉기, 움직이기"
+  },
+  {
+    "id": "ui.menu.notice",
+    "face": "",
+    "ref": "",
+    "ja": "気づく",
+    "en": "Notice",
+    "es": "Darse cuenta",
+    "fr": "Remarquer",
+    "de": "Bemerken",
+    "pt-BR": "Perceber",
+    "ko": "알아차리기"
+  },
+  {
+    "id": "ui.menu.life",
+    "face": "",
+    "ref": "",
+    "ja": "暮らしの中で",
+    "en": "In daily life",
+    "es": "En la vida diaria",
+    "fr": "Au quotidien",
+    "de": "Im Alltag",
+    "pt-BR": "No dia a dia",
+    "ko": "일상에서"
+  },
+  {
+    "id": "ui.menu.deed",
+    "face": "",
+    "ref": "",
+    "ja": "今日の善いこと",
+    "en": "Today’s good deed",
+    "es": "La buena acción de hoy",
+    "fr": "La bonne action du jour",
+    "de": "Die gute Tat von heute",
+    "pt-BR": "A boa ação de hoje",
+    "ko": "오늘의 선행"
+  },
+  {
+    "id": "ui.menu.mirror",
+    "face": "",
+    "ref": "",
+    "ja": "五戒を振り返る",
+    "en": "Look back at the precepts",
+    "es": "Repasar los preceptos",
+    "fr": "Revoir les préceptes",
+    "de": "Auf die Gebote zurückblicken",
+    "pt-BR": "Rever os preceitos",
+    "ko": "오계 돌아보기"
   }
 ]

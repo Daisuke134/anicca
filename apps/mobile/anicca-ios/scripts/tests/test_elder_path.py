@@ -1808,10 +1808,13 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         works = (V13 / "Elder/ElderWorks.swift").read_text()
         path = (V13 / "Elder/ElderPath.swift").read_text()
         voice = (V13 / "Elder/ElderVoice.swift").read_text()
-        home = room.split("HStack(spacing: AstryxTokens.space.s2) {", 1)[1].split("}\n                .buttonStyle", 1)[0]
+        home = room.split("private var home: some View", 1)[1].split("} footer: {", 1)[1].split(".task(id: homeLine", 1)[0]
         self.assertNotIn("elder-notice", home)
         self.assertIn('accessibilityIdentifier("elder-jar")', home)
-        self.assertIn('accessibilityIdentifier("elder-hard")', home)
+        # Founder, 2027-01-01: home is the one thing to do and the jar. Everything else is in the menu.
+        self.assertEqual(home.count("accessibilityIdentifier("), 1)
+        self.assertIn("mainButton", home)
+        self.assertIn('guard kind != "hard" else { act = .hard; return }', room)
         self.assertIn("recent: record.memory.recent ?? []", room)
         intro = works.split("case .intro:", 1)[1].split("case .running:", 1)[0]
         self.assertNotIn('begin(spacing', intro)  # the person is never asked how the sounds are spaced
@@ -1820,6 +1823,8 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         self.assertIn('Button("\\(plan.minutes) \\(ui("minutes"))") { begin() }', intro)
         self.assertIn('accessibilityIdentifier("elder-work-two")', intro)
         self.assertIn('accessibilityIdentifier("elder-work-until")', intro)
+        self.assertNotIn("notnow", intro)
+        self.assertIn("ElderStartBar(onMenu: onMenu)", intro)
         self.assertNotIn("canChooseLength", intro)
         self.assertNotIn("deep", intro)
         done = works.split("case .done:", 1)[1].split(".task {", 1)[0]

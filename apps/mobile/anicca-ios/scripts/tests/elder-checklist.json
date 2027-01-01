@@ -722,9 +722,9 @@
   },
   {
     "scene": "どのワークも、好きなだけ",
-    "what": "ホームの「やめるまで、ずっと」",
+    "what": "ホームから始めるワークも、先に「決まった長さ」か「やめるまで、ずっと」を選ぶ",
     "file": "V13/Elder/ElderRoomView.swift",
-    "proof": "accessibilityIdentifier(\"elder-sit-until\")",
+    "proof": "act = plan.isWork ? .sit(plan) : .length(plan)",
     "picture": ""
   },
   {
@@ -740,5 +740,40 @@
     "file": "V13/Elder/ElderPractices.swift",
     "proof": "open ? Int(sitting.elapsed)",
     "picture": "93-open"
+  },
+  {
+    "scene": "新しい一日",
+    "what": "ホームは、いまの一つと水がめだけ",
+    "file": "V13/Elder/ElderRoomView.swift",
+    "proof": "ホームは、いまの一つと水がめだけ",
+    "picture": "05-home"
+  },
+  {
+    "scene": "新しい一日",
+    "what": "説法のあとに「今日、意識すること」を一つ渡す",
+    "file": "V13/Elder/ElderRoomView.swift",
+    "proof": "tag: ui(\"mindtoday\")",
+    "picture": "63-arrows"
+  },
+  {
+    "scene": "新しい一日",
+    "what": "「わかった」で、今日のワークが一つ始まる",
+    "file": "V13/Elder/ElderRoomView.swift",
+    "proof": "onSit: { start(plan()) }",
+    "picture": ""
+  },
+  {
+    "scene": "新しい一日",
+    "what": "始める前の画面の左上は、メニュー。閉じるとホーム",
+    "file": "V13/Elder/ElderRoomView.swift",
+    "proof": "ElderStartBar(onMenu: openMenu)",
+    "picture": "92-length"
+  },
+  {
+    "scene": "新しい一日",
+    "what": "メニューに、ぜんぶのワークが4つに分かれて並ぶ",
+    "file": "V13/MenuSheet.swift",
+    "proof": "section(ElderScript.ui(\"menu.life\"))",
+    "picture": "40-menu"
   }
 ]

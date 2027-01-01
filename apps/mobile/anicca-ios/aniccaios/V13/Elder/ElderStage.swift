@@ -118,6 +118,24 @@ extension ElderStage where Center == ElderCount {
     }
 }
 
+/// 始める前の画面の上。左にメニュー、下に四つの数。メニューを閉じると、ホームに出る。
+struct ElderStartBar: View {
+    let onMenu: () -> Void
+
+    var body: some View {
+        VStack(spacing: AstryxTokens.space.s2) {
+            HStack {
+                ElderRound(icon: "line.3.horizontal", label: ui("menu"), id: "elder-menu", action: onMenu)
+                Spacer()
+                ElderSpeaker()
+            }
+            .padding(.horizontal, AstryxTokens.space.s3)
+            .padding(.top, AstryxTokens.space.s2)
+            ElderCount()
+        }
+    }
+}
+
 /// 部屋の上に置く丸いボタン。
 struct ElderRound: View {
     let icon: String
@@ -376,9 +394,6 @@ struct ElderTalk: View {
     let onDone: () -> Void
     var declineButton: String?
     var onDecline: () -> Void = {}
-    /// 話の終わりに、そのまま次のことへ進むボタン。いちばん上に出す。
-    var leadButton: String?
-    var onLead: () -> Void = {}
     /// 話し終わると、押さなくても次へ進む。画面を押せば、待たずに進む。
     var flows = false
     var joy: ElderJoy?
@@ -418,10 +433,7 @@ struct ElderTalk: View {
             if goesOn {
                 Color.clear.frame(height: AstryxTokens.size.touch)
             } else if isLast {
-                if let leadButton {
-                    Button(leadButton, action: onLead).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-lead")
-                }
-                Button(button, action: onDone).buttonStyle(ElderButtonStyle(quiet: leadButton != nil)).accessibilityIdentifier("elder-next")
+                Button(button, action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
                 if let declineButton {
                     Button(declineButton, action: onDecline).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-notnow")
                 }
