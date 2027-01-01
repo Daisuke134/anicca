@@ -67,7 +67,13 @@ class ElderExperience(unittest.TestCase):
         self.assertIn("if listens, !voice {", intro)
         self.assertIn('Button(ui("voiceon")) { ElderVoice.shared.toggle() }', intro)
         self.assertEqual(ROWS["work.notice"]["ja"], "目は、開けたまま。心がそれたと気づいたら、押す。ときどき、鐘が鳴るよ。")
-        self.assertEqual(ROWS["ui.gongwork"]["ja"], "音が鳴ったら、すぐ押す。おくれたら、ゴーンと鳴るよ。")
+        # One sound every five seconds, always, and the words before it say so. No draw decides the spacing.
+        self.assertIn("if listens { beats = ElderBeats() }", works)
+        self.assertNotIn("jitter", works)
+        self.assertEqual(ROWS["ui.gongwork"]["ja"], "五秒ごとに、ポンと鳴る。鳴ったら、すぐ押す。おくれたら、ゴーンと鳴るよ。")
+        for lang, five in {"en": "every five seconds", "es": "Cada cinco segundos", "fr": "Toutes les cinq secondes", "de": "Alle fünf Sekunden",
+                           "pt-BR": "A cada cinco segundos", "ko": "오 초마다"}.items():
+            self.assertIn(five, ROWS["ui.gongwork"][lang])
         self.assertEqual(ROWS["ui.eyesopen"]["ja"], "目は、開けたまま")
 
     def test_every_big_button_can_be_found_without_looking(self):
@@ -84,6 +90,25 @@ class ElderExperience(unittest.TestCase):
         breath = between(read("ElderDay"), "struct ElderOneBreathView", "\n}\n")
         self.assertIn("6.5", breath)
         self.assertIn('say("ui.last.inout")', breath)
+
+    def test_every_vessel_of_the_path_is_drawn(self):
+        """Seven days a bowl, a hundred a jar, three hundred a well, a thousand a river, and then the sea."""
+        art = read("ElderArt")
+        self.assertIn("case bowl, jar, well, river, sea", art)
+        drawing = between(art, "struct Drawing: Shape", "private struct Water: Shape")
+        outlines = {v: between(drawing, f"case (.{v}, .silhouette):", "            case ") for v in ("bowl", "jar", "well", "river", "sea")}
+        self.assertEqual(len(set(outlines.values())), 5)
+        # Every place that draws the water draws it in the vessel of that number of days.
+        for name in ("ElderPractices", "ElderShare", "ElderDay"):
+            for call in re.findall(r"ElderJarArt\([^\n]+", read(name)):
+                self.assertIn("vessel: ", call)
+
+    def test_the_ten_o_clock_breath_has_the_menu_and_no_refusal(self):
+        """Founder, 2027-01-01: before a practice starts there is the menu at the top left, and no "not now"."""
+        come = between(read("ElderDay"), "struct ElderLastBreathView", "case .breathing:")
+        self.assertNotIn("notnow", come)
+        self.assertIn("ElderStartBar(onMenu: onMenu)", come)
+        self.assertIn("ElderLastBreathView(onMenu: openMenu,", read("ElderRoomView"))
 
     def test_a_hard_time_is_two_arrows_a_breath_and_a_talk(self):
         hard = between(read("ElderPractices"), "struct ElderHardView", "struct ElderLearnedView")

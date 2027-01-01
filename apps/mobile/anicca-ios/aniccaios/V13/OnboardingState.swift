@@ -411,8 +411,16 @@ enum ReminderPlanner {
         let time = Calendar.current.dateComponents([.hour, .minute], from: fire)
         return ElderPath.menuBell(memory, on: ElderRecord.dayKey(fire), today: ElderRecord.dayKey(),
                                   minute: (time.hour ?? 0) * 60 + (time.minute ?? 0), last: last ?? 0).flatMap { id in
-            DailyWord.all.first { $0.id == id } ?? ElderScript.notice(id).map { word($0, theme: "menu") }
+            spokenWords.first { $0.id == id } ?? ElderScript.notice(id).map { word($0, theme: "menu") }
         }
+    }
+
+    static let spokenWords = spoken(DailyWord.all, lines: ElderScript.lines) { ElderVoice.url($0) != nil }
+
+    /// 鐘で届けてよい言葉。押して開いたら長老が声で言うので、録音のある物だけ。「毎日のひとこと」の録音がない言語では、台本の、声のある短い言葉を届ける。
+    static func spoken(_ all: [DailyWord], lines: [String: ElderLine], recorded: (String) -> Bool) -> [DailyWord] {
+        let voiced = all.filter { recorded("word." + $0.id) }
+        return voiced.isEmpty ? ElderScript.calls.compactMap { lines[$0] }.filter { recorded($0.id) }.map { word($0, theme: "call") } : voiced
     }
 
     private static func word(_ line: ElderLine, theme: String) -> DailyWord {
@@ -599,14 +607,15 @@ enum ReminderPlanner {
                 let preferred: DailyWord? = plannedWord ?? recall ?? seat(for: placed, on: fire, memory: memory)
                 let evening: DailyWord? = dusk && !rested ? ElderScript.notice("home.dusk").map { word($0, theme: "bell") } : nil
                 let chosen: DailyWord? = preferred ?? hook ?? evening ?? bell.map { word($0, theme: "bell") }
-                guard let line = chosen ?? today ?? words.word(at: fire, calendar: calendar, seed: seed) else { return nil }
+                guard let line = chosen ?? today ?? words.word(at: fire, calendar: calendar, seed: seed, in: spokenWords) else { return nil }
                 let work = rested ? ElderCall.Work.aware : ElderCall.work(line.id, hour: minute / 60)
                 let notification = request(for: fire, calendar: calendar, word: line,
                                            title: ElderCall.title(work, on: fire, now: now, practice: practice, calendar: calendar),
                                            work: work)
                 let date = ElderRecord.dayKey(fire)
                 let drawn = placed == nil || !near ? nil : memory.draw(on: date)
-                let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date) }
+                let kept = ElderPath.opensGap(minute, in: made?.bells.map(\.minute) ?? words.minutes)
+                let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date, kept: kept) }
                 // 自分で選んだ時刻とテーマは、サーバーへ送らない約束。時刻を選んだ人の鐘は測らず、選んだテーマの文は番号を伏せる。
                 if let placed, memory.hardDay != date || lot != nil {
                     rung[notification.identifier] = .init(at: fire, kind: placed.why == .practice ? "practice" : "usual",

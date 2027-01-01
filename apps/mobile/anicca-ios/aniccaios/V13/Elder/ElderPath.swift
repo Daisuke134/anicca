@@ -57,9 +57,13 @@ enum ElderScript {
         return lines[id] == nil ? nil : id
     }
 
+    /// 「毎日のひとこと」の録音がない言語で、鐘が届ける言葉。どの時刻にも合い、七言語とも録音がある。
+    static let calls = ["home.sit", "ui.longend.lute", "ui.longend.drop", "ui.longend.gift", "ui.longend.bowl", "ui.longend.raft"]
+    static func isCall(_ id: String) -> Bool { !id.hasPrefix("ui.") || calls.contains(id) }
+
     static func pushed(_ text: String) -> String? {
         lines.values.first { $0.id.hasPrefix("ui.push.") && $0.text == text }.map { String($0.id.dropFirst(8)) }
-            ?? lines.values.first { !$0.id.hasPrefix("ui.") && $0.text == text }?.id
+            ?? lines.values.first { isCall($0.id) && $0.text == text }?.id
     }
 
     /// 通知を押して開いた言葉を、どの声で言うか。通知の短い文に声があれば、その文のまま。まだ無ければ、元の長い文を見せて、その声で言う。
@@ -274,9 +278,9 @@ struct ElderMemory: Codable, Equatable {
         var assignments: [String: Assignment]?
         var revision: UUID?
 
-        /// つらいと言った日は、必ず鳴らす。
-        func lot(_ slot: Int, hard: Bool) -> Lot {
-            Lot(id: "\(id).\(slot)", sent: hard || roll / 2 != slot, chance: hard ? 1 : Self.chance)
+        /// つらいと言った日と、休むと五時間より長くあく鐘（kept）は、必ず鳴らす。
+        func lot(_ slot: Int, hard: Bool, kept: Bool = false) -> Lot {
+            Lot(id: "\(id).\(slot)", sent: hard || kept || roll / 2 != slot, chance: hard || kept ? 1 : Self.chance)
         }
     }
 
@@ -1652,16 +1656,35 @@ enum ElderPath {
         let moved = shifted(usual, outcomes: memory.bells)
         let practice = memory.practised.map { practiceBell($0.minute) }
         let nearest = practice.flatMap { bell in usual.indices.min { abs(usual[$0] - bell) < abs(usual[$1] - bell) } }
-        return usual.indices.map { slot in
+        func bell(_ slot: Int, rests: Bool) -> Bell {
             if slot == nearest, let practice { return Bell(slot: slot, minute: practice, why: .practice) }
             // 朝と夜の鐘は残し、昼の一つだけを減らす。
-            if slot == 1, usual.count >= 3, noticesAlone(memory) { return Bell(slot: slot, minute: usual[slot], why: .own) }
-            if memory.resting?.contains(usual[slot]) == true { return Bell(slot: slot, minute: usual[slot], why: .rest) }
+            if rests, slot == 1, usual.count >= 3, noticesAlone(memory) { return Bell(slot: slot, minute: usual[slot], why: .own) }
+            if memory.resting?.contains(usual[slot]) == true {
+                if rests { return Bell(slot: slot, minute: usual[slot], why: .rest) }
+                return Bell(slot: slot, minute: usual[slot], why: .watching)
+            }
             let minute = practice.map { abs($0 - moved[slot]) < 60 } == true ? usual[slot] : moved[slot]
             let answers = memory.bells[minute] ?? []
             let why: Why = answers.filter { $0 }.count >= 3 ? .often : minute != usual[slot] ? .moved : answers.isEmpty ? .new : .watching
             return Bell(slot: slot, minute: minute, why: why)
         }
+        var all = usual.indices.map { bell($0, rests: true) }, rung = all.map(\.minute)
+        for slot in all.indices where all[slot].why.silent {
+            if opensGap(all[slot].minute, in: rung) { all[slot] = bell(slot, rests: false) }
+            else { rung.removeAll { $0 == all[slot].minute } }
+        }
+        return all
+    }
+
+    /// 起きている間の、鐘と鐘のいちばん長い間（成田さん 2027-01-01）。朝の鐘から夜の鐘までを一日として数える。
+    static let longestGap = 5 * 60, bellDay = 8 * 60...20 * 60
+
+    /// その鐘を休ませると、次の鐘まで五時間より長くあくか。あくなら、休ませない。
+    static func opensGap(_ minute: Int, in minutes: [Int]) -> Bool {
+        let before = minutes.filter { $0 < minute }.max() ?? min(minute, bellDay.lowerBound)
+        let after = minutes.filter { $0 > minute }.min() ?? max(minute, bellDay.upperBound)
+        return after - before > longestGap
     }
 
     /// 実際に鳴る時刻。本人が選んだ時刻は動かさない。

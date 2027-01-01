@@ -18,6 +18,10 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    def test_counted_practice_walk_uses_a_breath_at_night(self):
+        self.assertIn('ElderFirstMinute.pass(app, worryID: "elder-pick-work")', SWIFT)
+        self.assertIn('tap("elder-sit-tap")', SWIFT)
+
     def test_reveal_keeps_the_tap_below_the_menu_header(self):
         # 430x932 English capture: Daily word was behind the sheet header.
         top = int(re.search(r"sheetHeader: CGFloat = (\d+)", SWIFT).group(1))
@@ -71,7 +75,7 @@ class OfflineScreens(unittest.TestCase):
         view = (APP / "aniccaios/V13/MainTabsView.swift").read_text().split('"v13-practice-title"', 1)[1]
         self.assertIn(".safeAreaInset(edge: .top, spacing: 0)", view.split(".background(Theme.bg.ignoresSafeArea())", 1)[0])
 
-    def run_export(self, names, code, summary):
+    def run_export(self, names, code, summary, lang="ja"):
         with tempfile.TemporaryDirectory() as base:
             folder = Path(base) / "in"
             folder.mkdir()
@@ -81,15 +85,42 @@ class OfflineScreens(unittest.TestCase):
                 file.write_bytes(HEADER + name.encode())
                 assets.append({"suggestedHumanReadableName": f"{name}_0_{uuid4()}.png", "exportedFileName": file.name})
             (folder / "manifest.json").write_text(json.dumps([{"attachments": assets}]))
-            report = Path(base) / "ja.json"
+            report = Path(base) / f"{lang}.json"
             report.write_text(json.dumps(summary))
-            out = Path(base) / "ja"
+            out = Path(base) / lang
             run = subprocess.run([sys.executable, SCRIPT, folder, out, report, code], capture_output=True, text=True)
             return run, sorted(p.stem for p in out.iterdir())
 
     def test_a_full_pass(self):
         run, kept = self.run_export(NAMES, "0", {"passedTests": 1, "failedTests": 0})
         self.assertEqual((run.returncode, kept), (0, sorted(NAMES)), run.stdout)
+
+    def test_only_languages_with_long_talks_require_the_two_long_screens(self):
+        short = tuple(n for n in NAMES if n not in ("98-long", "99-long-talk"))
+        self.assertEqual(len(short), len(NAMES) - 2)
+        passed = {"passedTests": 1, "failedTests": 0}
+        for lang in ("ko", "es", "fr", "de", "pt-BR"):
+            with self.subTest(lang=lang):
+                run, kept = self.run_export(short, "0", passed, lang)
+                self.assertEqual(run.returncode, 0, run.stdout)
+                self.assertEqual(kept, sorted(short))
+                self.assertIn(f"all {len(short)} native screens captured", run.stdout)
+        for lang in ("ja", "en"):
+            with self.subTest(lang=lang):
+                run, _ = self.run_export(short, "0", passed, lang)
+                self.assertEqual(run.returncode, 1)
+                self.assertIn("missing: 98-long, 99-long-talk", run.stdout)
+        run, _ = self.run_export(short[1:], "0", passed, "ko")
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("missing: 00-start", run.stdout)
+        run, _ = self.run_export(short, "65", {"passedTests": 0, "failedTests": 1}, "ko")
+        self.assertEqual(run.returncode, 1)
+
+    def test_the_walk_checks_the_long_talk_menu_before_opening_any_long_scene(self):
+        self.assertIn('let hasLongTalks = lang == "ja" || lang == "en"', SWIFT)
+        self.assertIn('XCTAssertEqual(element("v13-menu-long").exists, hasLongTalks', SWIFT)
+        walk = SWIFT.split("for (name, ready) in later {", 1)[1].split("openScene(scene)", 1)[0]
+        self.assertIn('if scene == "long" && !hasLongTalks { continue }', walk)
 
     def test_a_failure_keeps_earlier_screens_and_names_the_reason(self):
         run, kept = self.run_export(NAMES[:3], "65", {"passedTests": 0, "failedTests": 1,

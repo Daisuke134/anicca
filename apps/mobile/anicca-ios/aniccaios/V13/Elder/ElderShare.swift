@@ -52,7 +52,7 @@ struct ElderSharePicture: View {
             HStack(alignment: .bottom, spacing: AstryxTokens.space.s0) {
                 // 動く長老（Rive）は絵に写らないので、止まった絵を使う。
                 Image("v13-excited").resizable().scaledToFit().frame(width: 200, height: 200)
-                ElderJarArt(fill: fill).frame(width: 120)
+                ElderJarArt(fill: fill, vessel: ElderVessel(days: days)).frame(width: 120)
             }
             Text("\(days)").font(ElderFont.huge).elderThick(1.3)
             Text(label).font(ElderFont.title).elderThick().multilineTextAlignment(.center)

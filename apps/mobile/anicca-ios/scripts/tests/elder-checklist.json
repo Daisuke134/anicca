@@ -707,10 +707,10 @@
     "picture": "89-week"
   },
   {
-    "scene": "ばらばらの音で、押す",
-    "what": "音の間は、人に選ばせず、裏のくじで決める",
+    "scene": "音に合わせて、押す／おくれた時に、ゴーン",
+    "what": "音は、いつも五秒ごと。くじで間を変えない",
     "file": "V13/Elder/ElderWorks.swift",
-    "proof": "Bool.random() ? .fixed : .jitter",
+    "proof": "if listens { beats = ElderBeats() }",
     "picture": ""
   },
   {
