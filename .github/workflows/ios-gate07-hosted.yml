@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: public-ios-gate07-c75f6818
+  group: public-ios-gate07-main
   cancel-in-progress: false
 
 jobs:
@@ -23,13 +23,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: c75f6818fc75f22bf40a938f23342893899578ca
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: apps/mobile/anicca-ios
       - name: Verify the public source and prepare the synthetic UI journey
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = c75f6818fc75f22bf40a938f23342893899578ca
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "APP_SHA=$GITHUB_SHA"
       - name: Check both fixed flows and build only the prerequisite
         run: |
           set -euo pipefail
@@ -181,4 +182,4 @@ jobs:
               sys.exit(1)
           PY
           echo JUNIT_OK >&3
-          echo 'Gate 07 with startup alert guard, diagnostic only · c75f6818 · 1/1 passed' >> "$GITHUB_STEP_SUMMARY"
+          echo "Gate 07 with startup alert guard, diagnostic only · $GITHUB_SHA · 1/1 passed" >> "$GITHUB_STEP_SUMMARY"
