@@ -27,6 +27,15 @@ Each trace may be labelled once per failure mode. Apply the same validation
 in the Python gate and CLI. Each of dev and test needs at least 30 human
 passes and 30 failures per mode. Score the 0.85 threshold on test only.
 
+Keep the trace hash assignment fixed. Within one submitted batch, use the
+trusted journal to reject a person appearing in more than one of train,
+dev and test, including across modes. Check before counting or scoring,
+and check new cards against confirmed votes before display and save.
+Reject the whole affected batch without printing identifiers or moving
+traces between splits. Repeated cases in a single split are allowed.
+The custodian still audits identity and leakage across separate batches.
+See [grouped validation](https://scikit-learn.org/stable/modules/cross_validation.html#group-k-fold).
+
 Run python -m evals.promptfoo.judge_calibration_gate LABELS --journal JOURNAL
 with authorized private files. Legacy ids cannot be verified by guessing
 the subject. A trusted journal and independently collected human labels

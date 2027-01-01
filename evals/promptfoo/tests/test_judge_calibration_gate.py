@@ -30,19 +30,20 @@ def _rows(mode, n_pass, n_fail, *, judge_wrong_pass=0, judge_wrong_fail=0, prefi
     return rows
 
 
-def _fixture_journal(directory, rows):
+def _fixture_journal(directory, rows, *, same_person=False):
     """Simulate the v2 source contract entirely in a temporary unit-test fixture."""
     from evals.promptfoo.judge_calibration_gate import trace_key
 
     journal = Path(directory) / 'fixture.jsonl'
     with journal.open('w', encoding='utf-8') as stream:
-        for row in rows:
+        for i, row in enumerate(rows):
+            person = 'fixture-owner' if same_person or i == 0 else f'fixture-owner-{i}'
             case = row['trace_id']
             record = _v2_decision('unused', case, is_synthetic=False)['record']
-            stream.write(json.dumps(dict(record, person_id='fixture-owner')) + '\n')
+            stream.write(json.dumps(dict(record, person_id=person)) + '\n')
             delivery = _v2_event('unused', case, 'shown', T0 + 1)['record']
-            stream.write(json.dumps(dict(delivery, person_id='fixture-owner')) + '\n')
-            row['trace_id'] = trace_key('fixture-owner', case)
+            stream.write(json.dumps(dict(delivery, person_id=person)) + '\n')
+            row['trace_id'] = trace_key(person, case)
     return journal
 
 
@@ -204,6 +205,19 @@ class GateTest(unittest.TestCase):
         counted = report['modes']['safety']['test']['n_pass'] + report['modes']['safety']['test']['n_fail']
         n_test = sum(1 for r in rows if assign_split(r['trace_id']) == 'test')
         self.assertEqual(counted, n_test)
+
+    def test_one_person_cannot_fill_all_splits(self):
+        rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200)]
+        with tempfile.TemporaryDirectory() as directory:
+            journal = _fixture_journal(directory, rows, same_person=True)
+            with self.assertRaisesRegex(LabelError, 'multiple splits'):
+                evaluate_gate(rows, journal=journal)
+            human = [{k: v for k, v in r.items() if k != 'judge_pass'} for r in rows]
+            with self.assertRaisesRegex(LabelError, 'multiple splits'):
+                evaluate_gate(human, journal=journal, counts_only=True)
+            dev = [r for r in human if assign_split(r['trace_id']) == 'dev']
+            self.assertEqual(evaluate_gate(dev, journal=journal, counts_only=True)['verdict'],
+                             'insufficient')
 
     def test_id_only_labels_cannot_prove_that_traces_are_real(self):
         rows = [r for mode in FAILURE_MODES for r in _rows(mode, 200, 200)]
