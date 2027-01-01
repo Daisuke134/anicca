@@ -166,8 +166,8 @@ struct DailyWordPlan: Codable, Equatable {
         let parts = plain.dateComponents([.hour, .minute], from: fire)
         let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         let slot = minutes.firstIndex(of: minute) ?? 0
-        let pool: [DailyWord]
-        let index: Int
+        var pool: [DailyWord]
+        var index: Int
         if slot == 0 {
             pool = theme == .any ? Self.mixed(words) : words.filter { $0.theme == theme.rawValue }
             index = day + seed
@@ -179,6 +179,8 @@ struct DailyWordPlan: Codable, Equatable {
             let evening = (minutes.last ?? 0) >= Self.eveningStart
             index = day * max(1, minutes.count - (evening ? 2 : 1)) + slot - 1 + seed
         }
+        // 声のある言葉だけにして、その題の言葉がない時は、ある言葉を順に。
+        if pool.isEmpty { pool = words; index = day * minutes.count + slot + seed }
         guard !pool.isEmpty else { return nil }
         return pool[((index % pool.count) + pool.count) % pool.count]
     }
@@ -429,7 +431,7 @@ struct DailyWordsView: View {
         return next.flatMap { fire in
             let today = auto ? ReminderPlanner.menu(on: fire, memory: memory, last: plan.minutes.last) : nil
             return (today?.id.contains("sermon.") == true ? today : nil) ?? ReminderPlanner.seat(for: auto ? bells.first { $0.minute == first } : nil, on: fire, memory: memory)
-                ?? today ?? plan.word(at: fire, calendar: calendar, seed: DailyWordPlan.seed(for: owner))
+                ?? today ?? plan.word(at: fire, calendar: calendar, seed: DailyWordPlan.seed(for: owner), in: ReminderPlanner.spokenWords)
         }
     }
 

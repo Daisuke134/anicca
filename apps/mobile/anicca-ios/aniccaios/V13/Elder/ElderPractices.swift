@@ -295,7 +295,7 @@ private struct ElderBrokenView: View {
     var body: some View {
         ElderPanel(title: "", text: ElderScript.text("jar.broken")) {
             ElderPicture(face: "sad", width: 132)
-            ElderJarArt(fill: fell ? 0 : ElderPath.jar(days: days).fill).frame(maxWidth: 117)
+            ElderJarArt(fill: fell ? 0 : ElderPath.jar(days: days).fill, vessel: ElderVessel(days: days)).frame(maxWidth: 117)
             ElderRowCount(row: fell ? 0 : days, total: total)
                 .modifier(ElderPop(value: fell))
                 .accessibilityIdentifier("elder-jar-days")
@@ -407,7 +407,7 @@ struct ElderJarView: View {
         return ElderPanel(title: "", text: ElderScript.text(line)) {
             if let face { ElderPicture(face: face.name, width: face.width).modifier(ElderPop(value: landed)) }
             if !showsPasses || dropping {
-                ElderJarArt(fill: ElderPath.jar(days: shown).fill, falling: falling && lit == nil).frame(maxWidth: jarWidth)
+                ElderJarArt(fill: ElderPath.jar(days: shown).fill, vessel: ElderVessel(days: shown), falling: falling && lit == nil).frame(maxWidth: jarWidth)
             }
             ElderRowCount(row: shown, total: progress.practiceDays)
                 .modifier(ElderPop(value: landed))

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 
 APP = Path(__file__).resolve().parents[2]
@@ -98,6 +99,64 @@ L10n.lang = "ja"
 precondition(words.allSatisfy { $0.text == $0.ja })
 """, text=True, capture_output=True)
         self.assertEqual(run.returncode, 0, run.stderr[:1200])
+
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_a_bell_only_brings_words_the_elder_can_say(self):
+        """Founder, 2027-01-01: whatever a notification opens is said aloud. A language without recordings of the 63 words
+        gets recorded lines of the script instead, and never a silent one."""
+        state = (V13 / "OnboardingState.swift").read_text()
+        # Both the bell and its preview choose from the words that have a voice, and so does the word of the day's talk.
+        self.assertIn("words.word(at: fire, calendar: calendar, seed: seed, in: spokenWords)", state)
+        self.assertIn("seed: DailyWordPlan.seed(for: owner), in: ReminderPlanner.spokenWords)", self.swift)
+        self.assertIn("spokenWords.first { $0.id == id } ?? ElderScript.notice(id)", state)
+        path = (V13 / "Elder/ElderPath.swift").read_text()
+        locale = (V13 / "OnboardingConfig.swift").read_text().split("enum L10n {", 1)[1].split("\n}", 1)[0]
+        models = self.swift[self.swift.index("struct DailyWord:"):self.swift.index("struct DailyWordPlan:")]
+        bridge = state.split("private static func word(", 1)[1].split("\n    }", 1)[0]
+        spoken = state.split("    /// 鐘で届けてよい言葉。", 1)[1].split("\n    }\n", 1)[0].split("\n", 1)[1]
+        script = path.split("enum ElderScript {", 1)[1].split("\n}\n", 1)[0]
+        choose = self.swift[self.swift.index("    func word(at fire: Date"):self.swift.index("    /// 同じ日に全員が")]
+        source = (path.split("enum ElderScript", 1)[0] + "\nenum L10n {" + locale + "\n}\n" + models + "\nenum ElderScript {" + script + "\n}\n"
+                  + "enum Planner {\nstatic func word(" + bridge + "\n}\n" + spoken + "\n}\n}\n"
+                  + "struct Plan { let theme: DailyWordTheme; let minutes: [Int]; static let eveningStart = 17 * 60\n" + choose + "}\n")
+        voices = sorted(f.stem for f in (V13 / "Elder/Voice").glob("elder_*.m4a"))
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as names:
+            json.dump(voices, names)
+            names.flush()
+            run = subprocess.run(["swift", "-", str(V13 / "daily-words.json"), str(V13 / "Elder/elder-script.json"), names.name],
+                                 input=source + """
+func data(_ n: Int) -> Data { try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[n])) }
+let all = try JSONDecoder().decode([DailyWord].self, from: data(1)), lines = ElderScript.decode(data(2))
+let voices = Set(try JSONDecoder().decode([String].self, from: data(3)))
+var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+for lang in ["ja", "en", "es", "fr", "de", "pt-BR", "ko"] {
+    L10n.lang = lang
+    func recorded(_ id: String) -> Bool { voices.contains("elder_\\(lang)_" + id.replacingOccurrences(of: ".", with: "_")) }
+    let words = Planner.spoken(all, lines: lines, recorded: recorded)
+    for theme in DailyWordTheme.allCases {
+        for minutes in [[480], [480, 1200], [480, 750, 1020, 1200]] {
+            var before = ""
+            for day in 1...14 {
+                for minute in minutes {
+                    let fire = calendar.date(from: DateComponents(year: 2027, month: 1, day: day, hour: minute / 60, minute: minute % 60))!
+                    guard let word = Plan(theme: theme, minutes: minutes).word(at: fire, calendar: calendar, seed: 5, in: words) else { fatalError("no word \\(lang)") }
+                    precondition(recorded("word." + word.id) || recorded(word.id), "silent \\(lang) \\(word.id)")
+                    precondition(word.text != before, "twice in a row \\(lang) \\(word.id)")
+                    before = word.text
+                    // Opening it finds the recording again from the text of the notification.
+                    if !recorded("word." + word.id) {
+                        let key = lines.values.first { ElderScript.isCall($0.id) && $0.text == word.text }?.id
+                        precondition(key == word.id && ElderScript.opening(key, word: word.text, in: lines, recorded: recorded).id == word.id)
+                    }
+                }
+            }
+        }
+    }
+    // Once the 63 are recorded in a language, they are what the bell brings.
+    precondition(Planner.spoken(all, lines: lines) { _ in true } == all)
+}
+""", text=True, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr[:1600])
 
     def test_every_word_is_complete_and_short_in_each_language(self):
         for locale in LOCALES:
