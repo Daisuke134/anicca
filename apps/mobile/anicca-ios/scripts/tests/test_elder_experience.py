@@ -67,7 +67,13 @@ class ElderExperience(unittest.TestCase):
         self.assertIn("if listens, !voice {", intro)
         self.assertIn('Button(ui("voiceon")) { ElderVoice.shared.toggle() }', intro)
         self.assertEqual(ROWS["work.notice"]["ja"], "目は、開けたまま。心がそれたと気づいたら、押す。ときどき、鐘が鳴るよ。")
-        self.assertEqual(ROWS["ui.gongwork"]["ja"], "音が鳴ったら、すぐ押す。おくれたら、ゴーンと鳴るよ。")
+        # One sound every five seconds, always, and the words before it say so. No draw decides the spacing.
+        self.assertIn("if listens { beats = ElderBeats() }", works)
+        self.assertNotIn("jitter", works)
+        self.assertEqual(ROWS["ui.gongwork"]["ja"], "五秒ごとに、ポンと鳴る。鳴ったら、すぐ押す。おくれたら、ゴーンと鳴るよ。")
+        for lang, five in {"en": "every five seconds", "es": "Cada cinco segundos", "fr": "Toutes les cinq secondes", "de": "Alle fünf Sekunden",
+                           "pt-BR": "A cada cinco segundos", "ko": "오 초마다"}.items():
+            self.assertIn(five, ROWS["ui.gongwork"][lang])
         self.assertEqual(ROWS["ui.eyesopen"]["ja"], "目は、開けたまま")
 
     def test_every_big_button_can_be_found_without_looking(self):

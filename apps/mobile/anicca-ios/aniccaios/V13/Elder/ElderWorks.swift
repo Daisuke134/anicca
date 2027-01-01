@@ -59,7 +59,7 @@ struct ElderWorkView: View {
 
     private var listens: Bool { plan.kind == "beat" || plan.kind == "gong" }
     private var walks: Bool { plan.kind == "stroll" }
-    /// 始める前の言葉。ゴーンは音の間が変わるので、「五秒ごと」とは言わない。
+    /// 始める前の言葉。
     private var introLine: String {
         if plan.kind == "gong" { return "ui.gongwork" }
         return walks ? "ui.today." + plan.kind : "work." + plan.kind
@@ -87,7 +87,6 @@ struct ElderWorkView: View {
                 ElderStartBar(onMenu: onMenu)
             } footer: {
                 VStack(spacing: AstryxTokens.space.s3) {
-                    // 音の間がばらばらか、五秒ごとかは、人に選ばせない。裏のくじで決めて、くらべる。
                     if listens, !voice {
                         // 音に合わせるので、声を消している人には、先に音を出してもらう。
                         Button(ui("voiceon")) { ElderVoice.shared.toggle() }
@@ -258,7 +257,8 @@ struct ElderWorkView: View {
         // 続ける時は、くじを引き直さない。さっきと同じ鳴り方のまま続く。
         if wentOn { gongs = gongs.map { ElderGongs(later: $0.later) } }
         else if plan.kind == "gong" { gongs = ElderGongs(later: false) } else if plan.kind == "beat", !plan.chosen { gongs = ElderGongs(later: Bool.random()) }
-        if listens { beats = ElderBeats(spacing: wentOn ? beats.spacing : plan.kind == "beat" && plan.chosen || Bool.random() ? .fixed : .jitter, seed: UInt64.random(in: UInt64.min...UInt64.max)) }
+        // 音は、いつも五秒ごと。くじで間を変えない。
+        if listens { beats = ElderBeats() }
         if !listens {
             // 前の版で「聞かない組」だった人も、どちらかの問いに入れ直す。
             let drawn = record.memory.driftGroup.flatMap { ElderNotices.groups.contains($0) ? $0 : nil }

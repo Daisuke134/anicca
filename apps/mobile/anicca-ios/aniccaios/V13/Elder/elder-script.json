@@ -5631,13 +5631,13 @@
     "id": "ui.gongwork",
     "face": "",
     "ref": "",
-    "ja": "音が鳴ったら、すぐ押す。おくれたら、ゴーンと鳴るよ。",
-    "en": "Tap as soon as you hear the sound. If you are late, the deep gong rings.",
-    "es": "Toca en cuanto oigas el sonido. Si tardas, suena el gong.",
-    "fr": "Touche dès que tu entends le son. Si tu tardes, le gong sonne.",
-    "de": "Tippe, sobald du den Ton hörst. Bist du spät, klingt der Gong.",
-    "pt-BR": "Toque assim que ouvir o som. Se demorar, o gongo soa.",
-    "ko": "소리가 나면 바로 누르렴. 늦으면 큰 종이 울린단다."
+    "ja": "五秒ごとに、ポンと鳴る。鳴ったら、すぐ押す。おくれたら、ゴーンと鳴るよ。",
+    "en": "A soft sound comes every five seconds. Tap as soon as you hear it. If you are late, the deep gong rings.",
+    "es": "Cada cinco segundos suena una nota suave. Toca en cuanto la oigas. Si tardas, suena el gong.",
+    "fr": "Toutes les cinq secondes, une note douce sonne. Touche dès que tu l’entends. Si tu tardes, le gong sonne.",
+    "de": "Alle fünf Sekunden kommt ein leiser Ton. Tippe, sobald du ihn hörst. Bist du spät, klingt der Gong.",
+    "pt-BR": "A cada cinco segundos, há um som suave. Toque assim que ouvir. Se demorar, o gongo soa.",
+    "ko": "오 초마다 퐁 하고 소리가 날 거야. 들리면 바로 누르렴. 늦으면 큰 종이 울린단다."
   },
   {
     "id": "ui.t.stroll",
