@@ -1467,6 +1467,14 @@ class ElderPathTests(unittest.TestCase):
 
     def test_every_spoken_line_has_recordings_in_six_languages(self):
         spoken = [x["id"] for x in json.loads(SCRIPT.read_text()) if not x["id"].startswith(("ui.", "w.", "l."))]
+        code = "".join(f.read_text(encoding="utf-8") for f in sorted((V13 / "Elder").glob("*.swift")))
+        # A screen's own words, when the elder says them: "ui.kindline", or every line under "ui.reply.".
+        named = set(re.findall(r'"(ui\.[a-z0-9.]+)"', code)) - {"ui.", "ui.push."}
+        own = {x["id"] for x in json.loads(SCRIPT.read_text()) if x["id"].startswith("ui.")}
+        said = {x for x in own if x in named or any(n.endswith(".") and x.startswith(n) for n in named)}
+        self.assertEqual({n for n in named if not n.endswith(".")} - own, set())
+        self.assertGreaterEqual(len(said), 20)
+        spoken += sorted(said)
         want = {f"elder_{lang}_{x.replace('.', '_')}.m4a" for x in spoken for lang in VOICE_LANGS}
         have = {f.name for f in (V13 / "Elder/Voice").glob("elder_*_*.m4a")}
         self.assertEqual((sorted(want - have)[:5], sorted(have - want)[:5]), ([], []))
