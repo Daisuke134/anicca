@@ -1,0 +1,321 @@
+{
+  "schema": "anicca-ssr-anchor-draft-v1",
+  "status": "DRAFT_NOT_HUMAN_VALIDATED",
+  "language": "ja",
+  "use": "research only; not causal effect, goal completion, actual purchase, or production scoring",
+  "scales": [
+    {
+      "id": "message_resonance",
+      "question": "このメッセージは今の自分にどの程度しっくりきましたか。",
+      "sets": [
+        {
+          "id": "resonance-ja-1",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "全く自分に合わない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "あまり自分に合わない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "合うか合わないかはどちらとも言えない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "かなり自分に合っている。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "非常に自分に合っている。"
+            }
+          ]
+        },
+        {
+          "id": "resonance-ja-2",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "今の状況には全く響かない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "今の状況にはあまり響かない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "今の状況に響くかはわからない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "今の状況にはかなり響く。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "今の状況にとても響く。"
+            }
+          ]
+        },
+        {
+          "id": "resonance-ja-3",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "この提案は全くしっくりこない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "この提案はあまりしっくりこない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "この提案には中立的だ。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "この提案はかなりしっくりくる。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "この提案はとてもしっくりくる。"
+            }
+          ]
+        },
+        {
+          "id": "resonance-ja-4",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "この言葉には全く共感できない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "この言葉にはあまり共感できない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "共感できるかはどちらとも言えない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "この言葉にはかなり共感できる。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "この言葉には非常に共感できる。"
+            }
+          ]
+        },
+        {
+          "id": "resonance-ja-5",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "自分向けだとは全く感じない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "自分向けだとはあまり感じない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "自分向けかどうか判断できない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "かなり自分向けだと感じる。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "非常に自分向けだと感じる。"
+            }
+          ]
+        },
+        {
+          "id": "resonance-ja-6",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "このメッセージは自分の気持ちに全く合わない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "自分の気持ちにあまり合わない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "気持ちに合うかはどちらとも言えない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "自分の気持ちにかなり合う。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "自分の気持ちにとてもよく合う。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purchase_intent",
+      "question": "表示された価格とプランの条件で、購入する可能性はどの程度ありますか。",
+      "sets": [
+        {
+          "id": "purchase-ja-1",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "この条件では絶対に購入しないと思う。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "この条件ではおそらく購入しないと思う。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "購入するかしないかは半々だと思う。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "この条件ではおそらく購入すると思う。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "この条件ではほぼ確実に購入すると思う。"
+            }
+          ]
+        },
+        {
+          "id": "purchase-ja-2",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "購入するつもりは全くない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "購入するつもりはあまりない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "購入についてはまだ決めていない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "購入するつもりがある。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "購入するつもりが強くある。"
+            }
+          ]
+        },
+        {
+          "id": "purchase-ja-3",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "購入の可能性は極めて低い。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "購入の可能性は低い。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "購入の可能性は中程度だ。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "購入の可能性は高い。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "購入の可能性は極めて高い。"
+            }
+          ]
+        },
+        {
+          "id": "purchase-ja-4",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "この価格なら購入する気は全くない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "この価格なら購入する気はあまりない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "この価格で購入するかはどちらとも言えない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "この価格なら購入する気がある。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "この価格ならぜひ購入したい。"
+            }
+          ]
+        },
+        {
+          "id": "purchase-ja-5",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "購入はまず考えない。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "購入はあまり考えない。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "購入を考えるかはどちらとも言えない。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "購入を前向きに考える。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "購入を非常に前向きに考える。"
+            }
+          ]
+        },
+        {
+          "id": "purchase-ja-6",
+          "anchors": [
+            {
+              "int_response": 1,
+              "sentence": "提示されたプランはまず選ばないと思う。"
+            },
+            {
+              "int_response": 2,
+              "sentence": "提示されたプランはおそらく選ばないと思う。"
+            },
+            {
+              "int_response": 3,
+              "sentence": "提示されたプランを選ぶかは半々だ。"
+            },
+            {
+              "int_response": 4,
+              "sentence": "提示されたプランをおそらく選ぶと思う。"
+            },
+            {
+              "int_response": 5,
+              "sentence": "提示されたプランをほぼ確実に選ぶと思う。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "validation": "Blind human ratings, construct agreement, Japanese embedding model selection and calibration on separate validation data; freeze anchors before held-out comparison. No actual human rating collected."
+}
