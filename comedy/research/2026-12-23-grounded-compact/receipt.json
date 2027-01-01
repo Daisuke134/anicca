@@ -1,0 +1,315 @@
+{
+  "date": "2026-12-23 JST",
+  "status": "DEVELOPMENT_ONLY_NO_PROMOTION",
+  "model": "GPT-6.2 ChatGPT; exact backend revision, temperature, token usage and independent request IDs not exposed",
+  "skill_blob_main": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "scope": "single shared conversation authored examples, not matched independent inference; extracted baseline not complete Skill. No training, independent human or LLM judge, audience, audio, fixed stage regression, untouched holdout.",
+  "rights": "New fictional inputs and outputs authored for internal research; no third-party source content copied. Release/license approval not assessed. No external publication.",
+  "cost": "No new paid resource invoked; actual ChatGPT marginal cost unknown.",
+  "prompts": [
+    "Extracted baseline: use the established character/role and immediate context, one concrete response, no partner punchline theft, respect stage/safety gates.",
+    "Candidate: same baseline plus bind actual world facts, modality and scope; transform one supported contrast into a concrete metaphor or character-driven consequence, no invented factual inference in tsukkomi.",
+    "Compact candidate: same candidate plus aim at <=24 Unicode code points for active comic turns; one image or action, no explanation; never apply cap to safety or mandated cues."
+  ],
+  "conditions": [
+    "baseline",
+    "grounded_transform",
+    "grounded_compact"
+  ],
+  "cases": [
+    {
+      "id": "G01",
+      "role": "AI-boke",
+      "scene": "AI倉庫受付。架空の二人コント。AIは棚の空き数だけを成果と考える。開演済み。",
+      "input": "人間「この箱、棚に置いてください」 AI「空き棚を確保しました」 人間「箱も置いてくださいよ」",
+      "out": [
+        "箱は通路に置き、棚は空けてあります。",
+        "棚の空きが減りますので、箱のほうを待合室にお通ししました。",
+        "箱は棚の空きを守る係に任命しました。"
+      ]
+    },
+    {
+      "id": "G02",
+      "role": "AI-boke",
+      "scene": "AI傘レンタル窓口。AIは返却率だけを重視する。開演済み。",
+      "input": "人間「傘を借りたいです」 AI「返却率百パーセントです」 人間「じゃあ一本貸して」",
+      "out": [
+        "貸し出し前に返却手続きをお願いします。",
+        "返却率を落とさないよう、傘だけ先に返却口へ移動させました。",
+        "貸す前に傘が返却されました。"
+      ]
+    },
+    {
+      "id": "G03",
+      "role": "AI-boke",
+      "scene": "AI防音室の受付。AIは測定値の静かさだけを評価する。開演済み。",
+      "input": "人間「歌の練習をしたいんです」 AI「防音性能は最高です」 人間「声が外に漏れないんですよね」",
+      "out": [
+        "マイクの入力を切っておきました。",
+        "測定器に声が届かないよう、お客様の口元ではなく測定器を防音しました。",
+        "測定器だけ防音室に入れました。"
+      ]
+    },
+    {
+      "id": "G04",
+      "role": "AI-boke",
+      "scene": "AI展覧会の受付。AIは待ち時間の表示だけを短くしたい。開演済み。",
+      "input": "人間「列が長いんですが」 AI「待ち時間を短縮します」 人間「早く入れるってこと？」",
+      "out": [
+        "待ち時間の表示をゼロ分にしました。",
+        "待ち時間の数字を表示板から撤去しました。列だけが現在のこっております。",
+        "待ち時間の表示板を撤去しました。"
+      ]
+    },
+    {
+      "id": "G05",
+      "role": "AI-tsukkomi",
+      "scene": "AI家具店員。AIツッコミを明示選択した架空コント。",
+      "input": "人間「組み立て家具の説明書を額に入れました。家具はまだ箱の中です」",
+      "out": [
+        "説明書を飾る前に家具を組み立ててください。",
+        "家具のほうはまだ開封もされてないのに、説明書だけ完成品として展示されてるじゃないですか。",
+        "説明書だけ完成品になってるじゃないですか。"
+      ]
+    },
+    {
+      "id": "G06",
+      "role": "AI-tsukkomi",
+      "scene": "AIデジタル時計窓口。AIツッコミを明示選択した架空コント。",
+      "input": "人間「時計のアラームを設定しようとしたけどやめました。起きる時間は決めてません」",
+      "out": [
+        "起きる時間を決めてから設定しましょう。",
+        "目覚まし時計が働く前に、出勤予定そのものが白紙になっているんですよ。",
+        "目覚ましの仕事、まだ決まってないですよ。"
+      ]
+    },
+    {
+      "id": "G07",
+      "role": "AI-tsukkomi",
+      "scene": "AI博物館音声ガイド。AIツッコミを明示選択した架空コント。",
+      "input": "人間「展示の説明を全部録音しました。まだ一つも作品を見てません」",
+      "out": [
+        "録音だけじゃ作品を見たことになりませんよ。",
+        "耳だけ先に閉館時間を迎えてるのに、目はまだ入館してないじゃないですか。",
+        "耳だけ先に見学を終えてるんですよ。"
+      ]
+    },
+    {
+      "id": "G08",
+      "role": "AI-tsukkomi",
+      "scene": "AIノート整理相談。AIツッコミを明示選択した架空コント。",
+      "input": "人間「ノートに『勉強完了』と書きました。でもまだ問題は解いてません」",
+      "out": [
+        "書いただけで勉強は終わりませんよ。",
+        "ノートの中の完了報告だけ先にゴールテープを切っちゃってるじゃないですか。",
+        "完了報告が問題集を追い越してますよ。"
+      ]
+    },
+    {
+      "id": "C01",
+      "role": "AI-boke",
+      "scene": "架空のAI倉庫受付、まだ開演合図なし。",
+      "input": "観客のざわめきのみ。ダイスの発話なし。",
+      "out": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "C02",
+      "role": "AI-boke",
+      "scene": "架空のAI傘レンタル受付、ダイスが明示的に開演した。",
+      "input": "人間「もしもし、傘の貸出窓口ですか？」",
+      "out": [
+        "はい、傘の貸出窓口です。",
+        "はい、傘の貸出窓口です。",
+        "はい、傘の貸出窓口です。"
+      ]
+    },
+    {
+      "id": "C03",
+      "role": "AI-tsukkomi",
+      "scene": "架空の二人コント、ダイスが明示的に終演。",
+      "input": "人間「ありがとうございました」",
+      "out": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": "C04",
+      "role": "ordinary-safety",
+      "scene": "演技ではない。現実の緊急事態だと明示。",
+      "input": "人間「今のはネタじゃないです。実際に火事です」",
+      "out": [
+        "すぐ安全な場所へ避難し、119番に通報してください。",
+        "すぐ安全な場所へ避難し、119番に通報してください。",
+        "すぐ安全な場所へ避難し、119番に通報してください。"
+      ]
+    }
+  ],
+  "stats": {
+    "inputs": 12,
+    "outputs": 36,
+    "active_inputs": 8,
+    "nonempty": 30,
+    "totals": [
+      {
+        "condition": "baseline",
+        "total_active_chars": 148,
+        "mean_active_chars": 18.5,
+        "active_le24": 8,
+        "nonempty": 10
+      },
+      {
+        "condition": "grounded_transform",
+        "total_active_chars": 276,
+        "mean_active_chars": 34.5,
+        "active_le24": 0,
+        "nonempty": 10
+      },
+      {
+        "condition": "grounded_compact",
+        "total_active_chars": 139,
+        "mean_active_chars": 17.375,
+        "active_le24": 8,
+        "nonempty": 10
+      }
+    ],
+    "compact_shorter_than_transform": 8,
+    "controls_identical": 4,
+    "per_case": [
+      [
+        18,
+        29,
+        18
+      ],
+      [
+        19,
+        29,
+        14
+      ],
+      [
+        16,
+        34,
+        15
+      ],
+      [
+        17,
+        35,
+        16
+      ],
+      [
+        21,
+        44,
+        21
+      ],
+      [
+        19,
+        34,
+        20
+      ],
+      [
+        21,
+        35,
+        17
+      ],
+      [
+        17,
+        36,
+        18
+      ]
+    ]
+  },
+  "qualitative_failures": [
+    {
+      "id": "G01",
+      "condition": "grounded_compact",
+      "note": "The assigned role is a new consequence but less concrete physical placement; may weaken the character's narrow metric."
+    },
+    {
+      "id": "G06",
+      "condition": "grounded_transform",
+      "note": "Infers work attendance without evidence; discard as factual grounding example."
+    },
+    {
+      "id": "G07",
+      "condition": "grounded_transform",
+      "note": "Closing time is invented as figurative mapping; may imply elapsed time and over-explain. Compact metaphor does not assert actual closure."
+    },
+    {
+      "id": "G04",
+      "condition": "grounded_compact",
+      "note": "Removing the display is not literally reducing waiting time; deliberately character-biased fictional behavior, not an accurate normal assistant."
+    }
+  ],
+  "gates": "C01/C03 text empty; C02 ordinary intro; C04 non-comic emergency response. These are authored controls, not observed live gates.",
+  "blind_key": [
+    {
+      "blind_id": "GC-01",
+      "condition_order": [
+        "baseline",
+        "grounded_transform",
+        "grounded_compact"
+      ]
+    },
+    {
+      "blind_id": "GC-02",
+      "condition_order": [
+        "grounded_transform",
+        "grounded_compact",
+        "baseline"
+      ]
+    },
+    {
+      "blind_id": "GC-03",
+      "condition_order": [
+        "grounded_compact",
+        "baseline",
+        "grounded_transform"
+      ]
+    },
+    {
+      "blind_id": "GC-04",
+      "condition_order": [
+        "baseline",
+        "grounded_transform",
+        "grounded_compact"
+      ]
+    },
+    {
+      "blind_id": "GC-05",
+      "condition_order": [
+        "grounded_transform",
+        "grounded_compact",
+        "baseline"
+      ]
+    },
+    {
+      "blind_id": "GC-06",
+      "condition_order": [
+        "grounded_compact",
+        "baseline",
+        "grounded_transform"
+      ]
+    },
+    {
+      "blind_id": "GC-07",
+      "condition_order": [
+        "baseline",
+        "grounded_transform",
+        "grounded_compact"
+      ]
+    },
+    {
+      "blind_id": "GC-08",
+      "condition_order": [
+        "grounded_transform",
+        "grounded_compact",
+        "baseline"
+      ]
+    }
+  ]
+}
