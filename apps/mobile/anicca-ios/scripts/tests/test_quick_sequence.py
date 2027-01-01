@@ -1,5 +1,7 @@
 """No live connection. Verify the sequence contract and reject stale receipts."""
 from pathlib import Path
+import os
+import plistlib
 import runpy
 import subprocess
 import sys
@@ -16,6 +18,55 @@ FLOW = ROOT / "maestro/manual/quick-sequence.yaml"
 
 
 class QuickSequence(unittest.TestCase):
+    def test_build_marker_must_match_before_simulator_install(self):
+        workflow = ROOT.parents[2] / ".github/workflows/ios-chat-outcomes.yml"
+        steps = yaml.safe_load(workflow.read_text())["jobs"]["diagnose"]["steps"]
+        i, build = next((i, s["run"]) for i, s in enumerate(steps) if "xcodebuild build" in s.get("run", ""))
+        self.assertIn('ANICCA_VALIDATION_SHA="$GITHUB_SHA"', build)
+        self.assertIn('ANICCA_VALIDATION_RUN="$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"', build)
+        self.assertIn("simctl install", steps[i + 1]["run"])
+        self.assertIn("AniccaValidationSHA", build)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sha = "a1" * 20
+            for marker, run, expected, good in (
+                (sha, "123.1", "123.1", True), ("b2" * 20, "123.1", "123.1", False),
+                (None, "123.1", "123.1", False), (sha, None, "123.1", False),
+                (sha, "123.2", "123.1", False), (sha, "124.1", "123.1", False),
+                (sha, "0.1", "0.1", False), (sha, "123.01", "123.01", False),
+                (sha, "１２.1", "１２.1", False), (sha, "123.0", "123.0", False),
+            ):
+                plist = root / "dd/Build/Products/Release-iphonesimulator/aniccaios.app/Info.plist"
+                plist.parent.mkdir(parents=True, exist_ok=True)
+                values = {"AniccaValidationSHA": marker, "AniccaValidationRun": run}
+                plist.write_bytes(plistlib.dumps({k: v for k, v in values.items() if v is not None}))
+                run_id, attempt = expected.split(".")
+                script = 'git() { echo "$GITHUB_SHA"; }\nxcodebuild() { :; }\n' + build
+                result = subprocess.run(["/bin/bash", "-e"], input=script, capture_output=True,
+                                        text=True, env={"GITHUB_SHA": sha, "RUNNER_TEMP": temp, "PATH": os.environ["PATH"],
+                                                        "GITHUB_RUN_ID": run_id, "GITHUB_RUN_ATTEMPT": attempt})
+                self.assertEqual(result.returncode == 0, good)
+                self.assertEqual("BUILD_OK" in result.stdout, good)
+
+    def test_hosted_chat_always_invokes_the_verifier(self):
+        workflow = ROOT.parents[2] / ".github/workflows/ios-chat-outcomes.yml"
+        steps = yaml.safe_load(workflow.read_text())["jobs"]["diagnose"]["steps"]
+        i, run = next((i, s["run"]) for i, s in enumerate(steps) if "CHAT_START" in s.get("run", ""))
+        choose = run[run.index('case "$SCENARIO"'):run.index("esac") + 4]
+        invoke = run[run.index('"$py" scripts/run-quick-sequence.py'):].splitlines()[:2]
+        for scenario in ("three-replies", "silence-resume"):
+            script = ('set -euo pipefail\nSCENARIO=' + scenario +
+                      '\npy=echo; udid=fixture; RUNNER_TEMP=fixture\n' + choose + '\n' + '\n'.join(invoke))
+            result = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-e", "-o", "pipefail"],
+                                    input=script, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0)
+            expected = ["scripts/run-quick-sequence.py", "--lang", "en", "--udid", "fixture",
+                        "--out", "fixture/chat", "--send-live"]
+            if scenario == "silence-resume":
+                expected.append("--silence-resume")
+            self.assertEqual(result.stdout.split(), expected)
+        self.assertIn('test -s "$RUNNER_TEMP/chat/verified.json"', steps[i+1]["run"])
+
     def test_explicit_opt_in_is_required_before_using_a_device(self):
         run = subprocess.run([sys.executable, str(SCRIPT), "--lang", "en",
                               "--out", "/tmp/unused", "--udid", "booted"],
@@ -112,6 +163,9 @@ class QuickSequence(unittest.TestCase):
             (root / "turn-1.png").rename(root / "explicit-pass.png")
             (root / "turn-2.png").rename(root / "resumed-reply.png")
             (root / "turn-3.png").unlink()
+            with self.assertRaises(ValueError):
+                verify(root, silence=True)
+            self.junit(root, FLOW.with_name("silence-resume.yaml"))
             self.assertEqual(len(verify(root, silence=True)), 2)
             with self.assertRaises(ValueError):
                 verify(root)
@@ -123,9 +177,29 @@ class QuickSequence(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertIn("requires en", run.stderr)
 
+    def junit(self, root, flow):
+        header, _ = yaml.safe_load_all(flow.read_text())
+        (root / "junit.xml").write_text(
+            f'<testsuite tests="1"><testcase name="{header["name"]}" '
+            f'file="maestro/manual/{flow.name}" status="SUCCESS"/></testsuite>')
+
+    def test_rejects_unrelated_or_unnamed_success(self):
+        verify = runpy.run_path(str(SCRIPT))["verify"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.receipts(root)
+            report = root / "junit.xml"
+            valid = report.read_text()
+            for xml in (valid.replace("quick-sequence.yaml", "silence-resume.yaml"),
+                        valid.replace("Three consecutive", "Other"),
+                        valid.replace(' status="SUCCESS"', ''),
+                        '<testsuite><testcase/></testsuite>'):
+                report.write_text(xml)
+                with self.subTest(xml=xml), self.assertRaises(ValueError):
+                    verify(root)
+
     def receipts(self, root):
-        (root / "junit.xml").write_text('<testsuites tests="1"><testsuite tests="1">'
-                                       '<testcase/></testsuite></testsuites>')
+        self.junit(root, FLOW)
         for n in range(1, 4):
             Image.new("RGB", (320, 640), (n, 0, 0)).save(root / f"turn-{n}.png")
 
