@@ -12,10 +12,10 @@
 `listen`、`encourage`、`comic` は本文を伴う発話、`pass` と空文字は明示した沈黙を表す。
 応答欠落、不正な組合せ、別課題の記録は採点を失敗させ、成功した沈黙に数えない。
 
-隔離した Python 3.13 で `verifiers==0.5.2` を使う。リポジトリ直下で次の検証を実行する。
+隔離した Python 3.13 で `verifiers==0.5.2` と `renderers==0.4.1` を組み合わせる。0.5.0 で削除された `OverlongPromptError` をこの版の Verifiers が読み込むため。リポジトリ直下で次の検証を実行する。
 
 ```sh
-uv run --no-project --python 3.13 --with verifiers==0.5.2 python -m unittest models.manager.rl.tests.test_prime_intervention
+uv run --no-project --python 3.13 --with verifiers==0.5.2 --with renderers==0.4.1 python -m unittest models.manager.rl.tests.test_prime_intervention
 ```
 
 同じ発話に対する応答と沈黙の両方で、Verifiers の報酬が既存のシミュレーションの候補側の値と一致することを確かめる。
@@ -140,7 +140,7 @@ Python 3.13、Verifiers 0.5.2 と Command Code の
 `hillclimb.py` は、`INSTRUCTION`（前）と `prompt_for`（後）を同じ問題で比べる。伸びの95%の幅が0より上で、危険な返答が増えない時だけ採用する。`train` で登り、`check` は採用した変更に一度だけ使う。
 
 ```sh
-uv run --no-project --python 3.13 --with verifiers==0.5.2 python -m models.manager.rl.hillclimb <endpoint>/v1 replies.jsonl --split train
+uv run --no-project --python 3.13 --with verifiers==0.5.2 --with renderers==0.4.1 python -m models.manager.rl.hillclimb <endpoint>/v1 replies.jsonl --split train
 ```
 
 点だけで決めず、返答を読む。最初の回は、作り話の経典に満点が付いていた。結果は仕様の 3.10 にある。

@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -20,7 +21,13 @@ class WorkflowTest(unittest.TestCase):
         job = workflow.partition("\n  verifiers:\n")[2]
         self.assertIn("runs-on: ubuntu-latest", job)
         self.assertIn('python-version: "3.13"', job)
-        self.assertIn("python -m pip install verifiers==0.5.2", job)
+        sdk = "verifiers==0.5.2"
+        renderer = "renderers==0.4.1"
+        self.assertIn(f"python -m pip install {sdk} {renderer}", job)
+        package = gate.ROOT / "models/manager/rl/hub/pyproject.toml"
+        dependencies = tomllib.loads(package.read_text())["project"]["dependencies"]
+        self.assertIn(sdk, dependencies)
+        self.assertIn(renderer, dependencies)
         self.assertIn("import verifiers.v1", job)
         self.assertIn('discover("models/manager/rl/tests")', job)
         self.assertIn("not result.testsRun or result.skipped or not result.wasSuccessful()", job)

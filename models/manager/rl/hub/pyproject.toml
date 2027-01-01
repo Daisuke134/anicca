@@ -7,7 +7,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 tags = ["multi-turn", "buddhism", "wellbeing", "ja", "en", "eval"]
-dependencies = ["verifiers==0.5.2"]
+dependencies = ["verifiers==0.5.2", "renderers==0.4.1"]
 
 [build-system]
 requires = ["hatchling"]
