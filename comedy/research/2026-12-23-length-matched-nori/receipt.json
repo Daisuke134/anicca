@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-23 JST",
+  "status": "DEV_STIMULI_ONLY_NO_PROMOTION",
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "model": "GPT-6.2 current chat authored all arms; no separate inference; exact build and sampling unavailable",
+  "data": "original fictional Japanese dev material, no third-party excerpts; formal training/release license not established",
+  "runtime": "JavaScript Code Mode, deterministic assembly",
+  "additional_paid_compute": 0,
+  "provider_cost": "unmetered",
+  "publish": false,
+  "train": false,
+  "checkpoint": null,
+  "fixed_regression": "NOT_RUN",
+  "sealed_holdout": "NOT_RUN",
+  "deterministic_replay": true,
+  "cases": 8,
+  "authored_outputs": 24,
+  "means": {
+    "direct": 17.75,
+    "consequence": 17.5,
+    "nori": 17
+  },
+  "lengths": [
+    [
+      19,
+      18,
+      17
+    ],
+    [
+      19,
+      18,
+      16
+    ],
+    [
+      17,
+      18,
+      17
+    ],
+    [
+      18,
+      18,
+      17
+    ],
+    [
+      16,
+      17,
+      16
+    ],
+    [
+      18,
+      16,
+      17
+    ],
+    [
+      19,
+      17,
+      18
+    ],
+    [
+      16,
+      18,
+      18
+    ]
+  ],
+  "max_within_case_range": 3,
+  "within_2_chars": 7,
+  "within_3_chars": 8,
+  "previous_direct_consequence_gap": 8.875,
+  "current_direct_consequence_gap": 0.25,
+  "panels": 6,
+  "panel_slots": 48,
+  "position_counts": {
+    "direct": [
+      16,
+      16,
+      16
+    ],
+    "consequence": [
+      16,
+      16,
+      16
+    ],
+    "nori": [
+      16,
+      16,
+      16
+    ]
+  },
+  "independent_model_calls": 0,
+  "human_ratings": 0,
+  "independent_judge_ratings": 0,
+  "audience_measurements": 0
+}

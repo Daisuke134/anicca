@@ -1,0 +1,33 @@
+{
+  "runtime": "Node.js v22.16.0, local isolated container",
+  "command": "node replay.cjs --write > local-metrics.json",
+  "exit_code": 0,
+  "source_commit": "864a3ed82008c00ecdfde0a2e9da406dd2ae4a1c",
+  "method": "Reconstructed source and cases from GitHub readback; computed git hash-object on exact local bytes and generated outputs, compared to GitHub blob SHA",
+  "blob_matches": {
+    "cases.json": "de542ddc2044a05b4439422b87d792d35df321fa",
+    "replay.cjs": "9ab747240ac181322068550c43d9a9731192c5e0",
+    "blind-panels.json": "f9f9124a5cd6bb08f59cf989a33a1857ed4cad6a",
+    "panel-key.json": "196d21e19dd50b36903a80865918656c7968257e"
+  },
+  "matched": 4,
+  "metrics": {
+    "cases": 8,
+    "outputs": 24,
+    "means": [
+      17.75,
+      17.5,
+      17
+    ],
+    "max_range": 3,
+    "within_2": 7,
+    "panels": 6,
+    "slots": 48,
+    "position_counts_per_arm": [
+      16,
+      16,
+      16
+    ]
+  },
+  "scope": "replay of authored development stimuli only, no independent LLM inference or ratings"
+}
