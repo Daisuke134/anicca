@@ -1,0 +1,48 @@
+{
+  "scenes": 6,
+  "episodes": 12,
+  "new_or_revised_lines": 18,
+  "unchanged_candidate_lines": 18,
+  "comparison_slots": 12,
+  "mean_chars": {
+    "repeat": 29,
+    "causal": 23.833333333333332
+  },
+  "per_scene": [
+    {
+      "id": "caption",
+      "repeat": 90,
+      "causal": 72
+    },
+    {
+      "id": "backup",
+      "repeat": 90,
+      "causal": 77
+    },
+    {
+      "id": "meeting",
+      "repeat": 83,
+      "causal": 72
+    },
+    {
+      "id": "door",
+      "repeat": 89,
+      "causal": 65
+    },
+    {
+      "id": "translation",
+      "repeat": 89,
+      "causal": 75
+    },
+    {
+      "id": "calendar",
+      "repeat": 81,
+      "causal": 68
+    }
+  ],
+  "human_ratings": 0,
+  "independent_model_calls": 0,
+  "independent_judge": 0,
+  "publish": false,
+  "limitations": "v2 revised after detecting v1 design confound, still exploratory dev, neutral stop not genuine payoff, lengths not controlled, no independent ratings"
+}
