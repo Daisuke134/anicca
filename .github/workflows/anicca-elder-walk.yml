@@ -35,6 +35,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             apps/mobile/anicca-ios
+            docs/app-store/1.13.0
             .github
             models/manager/product
             products/anicca-products/apps/api/src/routes
