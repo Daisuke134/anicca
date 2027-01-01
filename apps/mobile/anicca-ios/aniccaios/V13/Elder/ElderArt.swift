@@ -299,10 +299,13 @@ struct ElderGlass: View {
 }
 
 /// 道の器。続いた日が七日をこえると、椀が水がめに、そのあと井戸、川、海になる。番号は `ElderPath.vessel` と同じ。
-enum ElderVessel: Int, CaseIterable {
+enum ElderVessel: Int, CaseIterable, Comparable {
     case bowl, jar, well, river, sea
 
-    init(days: Int) { self = ElderVessel(rawValue: ElderPath.vessel(days: days)) ?? .jar }
+    /// はじめの七日も、絵は水がめ。長老の声が「水がめ」と呼ぶから、見える物と聞こえる言葉をそろえる。
+    init(days: Int) { self = max(ElderVessel(rawValue: ElderPath.vessel(days: days)) ?? .jar, .jar) }
+
+    static func < (a: ElderVessel, b: ElderVessel) -> Bool { a.rawValue < b.rawValue }
 
     /// 空の時と、いっぱいの時の水面。絵の上から、0から1。
     var water: (empty: Double, full: Double) {
