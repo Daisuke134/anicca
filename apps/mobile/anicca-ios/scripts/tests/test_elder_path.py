@@ -934,6 +934,11 @@ for minute in [750, 1020] {
     check(times == fourBells, "an unanswered bell cannot leave 315 minutes between bells: \(times)")
     check(ElderPath.minutes(chosen: [360, 1140], usual: fourBells, memory: quietAtOne) == [360, 1140], "keep chosen times")
 }
+var morningPractice = ElderMemory()
+for (day, minute, first) in [("2026-12-26", 455, 480), ("2026-12-27", 530, 500)] {
+    morningPractice.practise(at: at0, day: day, minute: minute, sat: true)
+    check(ElderPath.minutes(chosen: nil, usual: fourBells, memory: morningPractice) == [first, 750, 1020, 1200], "move a practice bell only within the gap limit")
+}
 var safelyMoved = ElderMemory()
 safelyMoved.bells[480] = quiet
 safelyMoved.bells[750] = quiet
