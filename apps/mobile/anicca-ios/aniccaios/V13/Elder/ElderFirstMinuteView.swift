@@ -23,7 +23,7 @@ struct ElderFirstMinuteView: View {
     static func promise(at now: Date = Date()) -> String {
         let time = Calendar.current.dateComponents([.hour, .minute], from: now)
         let minute = (time.hour ?? 0) * 60 + (time.minute ?? 0)
-        return DailyWordPlan.defaults(count: 3).contains { $0 > minute + 60 } ? "first.promise.today" : "first.promise"
+        return DailyWordPlan.usual.contains { $0 > minute + 60 } ? "first.promise.today" : "first.promise"
     }
 
     private var next: Moment {

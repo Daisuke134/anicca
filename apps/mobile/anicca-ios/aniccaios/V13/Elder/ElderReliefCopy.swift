@@ -82,73 +82,90 @@ enum ElderReliefCopy {
                 fr: "Passer cette question", de: "Frage überspringen", ptBR: "Pular esta pergunta")
     }
 
-    static var trialTitle: String {
-        L10n.t6(
-            ko: "이번 테스트를 위해 질문이 표시된 사실을 공유하시겠어요?",
-            ja: "試験のために、質問が表示されたことを共有しますか？",
-            en: "For this test, can we record that you saw the question?",
-            es: "¿Podemos registrar para esta prueba que viste la pregunta?",
-            fr: "Pour ce test, veux-tu partager le fait que tu as vu la question ?",
-            de: "Dürfen wir für diesen Test erfassen, dass du die Frage gesehen hast?",
-            ptBR: "Para este teste, quer compartilhar que viu a pergunta?"
-        )
-    }
-
-    static var trialNotice: String {
-        L10n.t6(
-            ko: "표시 기록을 공유하면 답하지 않아도 질문이 표시된 사실을 사용자 ID, 세션, 앱 버전, 언어, 지역 등의 정보와 함께 Mixpanel로 보냅니다. 답을 공유할지는 다음 화면에서 따로 선택할 수 있습니다.\n\n이 기기에서만 계속하면 표시 기록도 답도 보내지 않습니다. 질문과 답변에 대한 안내는 동일합니다.",
-            ja: "表示を共有すると、回答しなくても、質問が表示されたことを利用者ID、利用セッション、アプリの版、言語、地域などとともにMixpanelに送ります。回答の共有は任意で、次の画面で別に選べます。\n\nこの端末だけで続けると、表示の記録も回答も送りません。質問と返事は同じです。",
-            en: "If you share, we’ll tell Mixpanel the question was shown even if you skip it. This includes your user ID, session, app version, language and region. Sharing your answer is optional. You decide separately on the next screen.\n\nIf you continue on this device only, we’ll send neither the view nor your answer. You’ll get the same question and reply.",
-            es: "Si compartes la visualización, enviaremos a Mixpanel un registro de que viste la pregunta aunque no respondas. Incluye tu ID de usuario, sesión, versión de la app, idioma y región. Compartir tu respuesta es opcional y se decide aparte en la siguiente pantalla.\n\nSi continúas solo en este dispositivo, no enviaremos ni el registro ni tu respuesta. La pregunta y la contestación que recibas serán las mismas.",
-            fr: "Si tu partages l’affichage, nous signalerons à Mixpanel que la question s’est affichée, même sans réponse. Cela inclut ton ID utilisateur, ta session, la version de l’app, ta langue et ta région. Le partage de ta réponse est facultatif. Tu pourras le choisir séparément à l’écran suivant.\n\nSi tu continues sur cet appareil uniquement, nous ne transmettrons ni l’affichage ni ta réponse. La question et le retour seront les mêmes.",
-            de: "Wenn du den Aufruf teilst, melden wir Mixpanel, dass die Frage angezeigt wurde, auch wenn du nicht antwortest. Dazu gehören deine Nutzer-ID, Sitzung, App-Version, Sprache und Region. Deine Antwort zu teilen ist optional. Das entscheidest du separat auf dem nächsten Bildschirm.\n\nWenn du nur auf diesem Gerät fortfährst, senden wir weder den Aufruf noch deine Antwort. Frage und Rückmeldung bleiben gleich.",
-            ptBR: "Se você compartilhar a visualização, avisaremos ao Mixpanel que a pergunta apareceu, mesmo sem responder. Isso inclui seu ID de usuário, sessão, versão do app, idioma e região. Compartilhar sua resposta é opcional. Você decide isso separadamente na próxima tela.\n\nSe continuar só neste dispositivo, não enviaremos a visualização nem sua resposta. A pergunta e o retorno serão os mesmos."
-        )
-    }
-
-    static var keepLocal: String {
-        L10n.t6(
-            ko: "이 기기에서만 계속하기",
-            ja: "この端末だけで続ける",
-            en: "Continue on this device only",
-            es: "Continuar solo en este dispositivo",
-            fr: "Continuer sur cet appareil uniquement",
-            de: "Nur auf diesem Gerät fortfahren",
-            ptBR: "Continuar só neste dispositivo"
-        )
-    }
-
-    static var shareView: String {
-        L10n.t6(
-            ko: "표시 기록을 공유하고 계속하기",
-            ja: "表示を共有して続ける",
-            en: "Share the view and continue",
-            es: "Compartir la visualización y continuar",
-            fr: "Partager l’affichage et continuer",
-            de: "Aufruf teilen und fortfahren",
-            ptBR: "Compartilhar a visualização e continuar"
-        )
-    }
-
-    static var share: String {
-        L10n.t6(
-            ko: "이 답을 Mixpanel에 공유하기(선택)", ja: "この回答をMixpanelで共有する（任意）",
-            en: "Share this answer with Mixpanel (optional)",
-            es: "Compartir esta respuesta con Mixpanel (opcional)",
-            fr: "Partager cette réponse avec Mixpanel (facultatif)",
-            de: "Diese Antwort mit Mixpanel teilen (optional)",
-            ptBR: "Compartilhar esta resposta com o Mixpanel (opcional)"
-        )
-    }
-
+    /// どの版でも本当のこと。押さなければ、見たことも答えも送らない。
     static var local: String {
         L10n.t6(
-            ko: "답은 전송되지 않습니다.", ja: "回答は送信されません。",
-            en: "Your answer won’t be sent.",
-            es: "Tu respuesta no se enviará.",
-            fr: "Ta réponse ne sera pas envoyée.",
-            de: "Deine Antwort wird nicht gesendet.",
-            ptBR: "Sua resposta não será enviada."
+            ko: "다음에 ‘보내도 좋아요’를 누르지 않는 한, 답은 이 기기에만 머뭅니다.",
+            ja: "次に「送ってよい」を押さないかぎり、答えはこの端末から出ません。",
+            en: "Your answer stays on this device unless you then tap “OK to send”.",
+            es: "Tu respuesta se queda en este dispositivo, salvo que después toques «Sí, enviar».",
+            fr: "Ta réponse reste sur cet appareil, sauf si tu touches ensuite « D’accord, envoyer ».",
+            de: "Deine Antwort bleibt auf diesem Gerät, außer du tippst danach auf „Ja, senden“.",
+            ptBR: "Sua resposta fica neste dispositivo, a menos que você toque depois em “Pode enviar”."
+        )
+    }
+
+    /// 送るものを全部書く。増やす時は、先にここと、プライバシーポリシーを直す。
+    static var ask: String {
+        L10n.t6(
+            ko: "이 답을 저희에게 보내 주시겠어요? 마음의 무게가 달라지는지 알기 위해 답의 수를 셉니다.\n\n보내면 고른 답과 질문을 본 시각이 사용자 ID, 세션, 앱 버전, 언어, 지역 등 평소의 이용 정보와 함께 분석 서비스 Mixpanel로 갑니다. 직접 쓴 글은 들어가지 않습니다. 나중에 메뉴에서 거둘 수 있습니다.",
+            ja: "この答えを、わたしたちに送ってもよいですか？ 心の重さが変わっているかを知るために、数を数えます。\n\n送ると、選んだ答えと質問を見た時刻が、利用者ID、利用セッション、アプリの版、言語、地域などのいつもの利用情報とともに、分析サービスのMixpanelに届きます。自由に書いた文は含みません。あとからメニューで取り消せます。",
+            en: "May we receive this answer? We count answers to learn whether things are getting lighter for people.\n\nIf you send it, your choice and the time you saw the question go to Mixpanel, our analytics service, with the usual usage details such as your user ID, session, app version, language and region. Nothing you have written is included. You can take it back later in the menu.",
+            es: "¿Podemos recibir esta respuesta? Contamos las respuestas para saber si a las personas les pesan menos las cosas.\n\nSi la envías, tu elección y la hora en que viste la pregunta llegan a Mixpanel, nuestro servicio de análisis, con los datos de uso habituales, como tu ID de usuario, sesión, versión de la app, idioma y región. No incluye nada que hayas escrito. Puedes retirarla después en el menú.",
+            fr: "Pouvons-nous recevoir cette réponse ? Nous comptons les réponses pour savoir si les choses pèsent moins aux gens.\n\nSi tu l’envoies, ton choix et l’heure où tu as vu la question vont à Mixpanel, notre service d’analyse, avec les données d’utilisation habituelles, comme ton ID utilisateur, ta session, la version de l’app, ta langue et ta région. Rien de ce que tu as écrit n’est inclus. Tu peux la retirer plus tard dans le menu.",
+            de: "Dürfen wir diese Antwort erhalten? Wir zählen die Antworten, um zu erfahren, ob es für die Menschen leichter wird.\n\nWenn du sie sendest, gehen deine Auswahl und der Zeitpunkt, zu dem du die Frage gesehen hast, an unseren Analysedienst Mixpanel, zusammen mit den üblichen Nutzungsdaten wie Nutzer-ID, Sitzung, App-Version, Sprache und Region. Nichts, was du geschrieben hast, ist dabei. Du kannst die Antwort später im Menü zurücknehmen.",
+            ptBR: "Podemos receber esta resposta? Contamos as respostas para saber se as coisas estão pesando menos para as pessoas.\n\nSe você enviar, sua escolha e o horário em que você viu a pergunta vão para o Mixpanel, nosso serviço de análise, com os dados de uso de sempre, como ID de usuário, sessão, versão do app, idioma e região. Nada do que você escreveu é incluído. Você pode retirar a resposta depois no menu."
+        )
+    }
+
+    static var send: String {
+        L10n.t6(
+            ko: "보내도 좋아요",
+            ja: "送ってよい",
+            en: "OK to send",
+            es: "Sí, enviar",
+            fr: "D’accord, envoyer",
+            de: "Ja, senden",
+            ptBR: "Pode enviar"
+        )
+    }
+
+    static var dontSend: String {
+        L10n.t6(
+            ko: "보내지 않기",
+            ja: "送らない",
+            en: "Don’t send",
+            es: "No enviar",
+            fr: "Ne pas envoyer",
+            de: "Nicht senden",
+            ptBR: "Não enviar"
+        )
+    }
+
+    /// メニューの一行。送った人にだけ出す。
+    static var takeBack: String {
+        L10n.t6(
+            ko: "보낸 답 거두기",
+            ja: "送った答えを取り消す",
+            en: "Take back the answer I sent",
+            es: "Retirar la respuesta que envié",
+            fr: "Retirer la réponse envoyée",
+            de: "Gesendete Antwort zurücknehmen",
+            ptBR: "Retirar a resposta que enviei"
+        )
+    }
+
+    static var takenBack: String {
+        L10n.t6(
+            ko: "거두었습니다. 다음 집계부터 이 답을 빼겠습니다. Mixpanel에 남은 기록까지 지우려면 keiodaisuke@gmail.com으로 알려 주세요.",
+            ja: "取り消しました。次の集計から、この答えを外します。Mixpanelに残る記録も消したい時は、keiodaisuke@gmail.com へお知らせください。",
+            en: "Taken back. We’ll leave this answer out from our next count. To delete the record kept in Mixpanel too, write to keiodaisuke@gmail.com.",
+            es: "Retirada. No la incluiremos a partir del próximo recuento. Para borrar también el registro guardado en Mixpanel, escribe a keiodaisuke@gmail.com.",
+            fr: "Réponse retirée. Nous ne la compterons plus dès le prochain calcul. Pour effacer aussi la trace conservée dans Mixpanel, écris à keiodaisuke@gmail.com.",
+            de: "Zurückgenommen. Ab der nächsten Zählung lassen wir diese Antwort weg. Soll auch der Eintrag bei Mixpanel gelöscht werden, schreib an keiodaisuke@gmail.com.",
+            ptBR: "Resposta retirada. Ela fica fora a partir da próxima contagem. Para apagar também o registro guardado no Mixpanel, escreva para keiodaisuke@gmail.com."
+        )
+    }
+
+    static var takeBackFailed: String {
+        L10n.t6(
+            ko: "지금은 거둘 수 없습니다. 답을 보냈을 때와 같은 계정인지 확인하거나 keiodaisuke@gmail.com으로 알려 주세요.",
+            ja: "いまは取り消せませんでした。送った時と同じアカウントか確かめるか、keiodaisuke@gmail.com へお知らせください。",
+            en: "We couldn’t take it back now. Check that you’re using the same account as when you sent it, or write to keiodaisuke@gmail.com.",
+            es: "Ahora no hemos podido retirarla. Comprueba que usas la misma cuenta con la que la enviaste o escribe a keiodaisuke@gmail.com.",
+            fr: "Impossible de la retirer pour l’instant. Vérifie que tu utilises le même compte qu’à l’envoi, ou écris à keiodaisuke@gmail.com.",
+            de: "Das hat gerade nicht geklappt. Prüfe, ob du dasselbe Konto wie beim Senden nutzt, oder schreib an keiodaisuke@gmail.com.",
+            ptBR: "Não foi possível retirar agora. Confira se você está na mesma conta de quando enviou ou escreva para keiodaisuke@gmail.com."
         )
     }
 }

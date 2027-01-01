@@ -130,12 +130,17 @@ final class AnalyticsManager {
         return sha
     }
 
-    /// 振り返りの試験は、Appleが検証したサンドボックスと指定の版がそろった時だけ。
-    var elderTestBuild: String? {
-        guard verifiedStore == "sandbox", let candidate = validationCandidate,
-              case let .member(owner)? = ChatClient.currentOwner(),
-              identifiedID == owner, Mixpanel.mainInstance().distinctId == owner else { return nil }
-        return candidate
+    /// 振り返りの答えを結び付けるID。製品版と、指定した試験版だけ。ほかの版では nil で、答えは端末から出ない。
+    /// ふだんの計測と同じIDで、新しい識別子は作らない。送るのは、本人が「送ってよい」を押した後だけ。
+    var reliefShareID: String? {
+        guard let id = identifiedID, Mixpanel.mainInstance().distinctId == id,
+              let owner = ChatClient.currentOwner() else { return nil }
+        if case let .member(member) = owner {
+            guard member == id else { return nil }
+        } else if verifiedStore != "production" {
+            return nil
+        }
+        return verifiedStore == "production" || (verifiedStore == "sandbox" && validationCandidate != nil) ? id : nil
     }
 
     private var context: [String: MixpanelType] {

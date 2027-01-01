@@ -36,9 +36,25 @@ struct V13MenuSheet: View {
     @State private var askingForNotifications = false
     @State private var authorization: UNAuthorizationStatus?
     @State private var renewalPrice: String?
+    @State private var reliefSent = false
+    @State private var reliefTakenBack: Bool?
 
     static var back: String {
         L10n.t6(ko: "돌아가기", ja: "もどる", en: "Back", es: "Volver", fr: "Retour", de: "Zurück", ptBR: "Voltar")
+    }
+
+    /// 送った時と同じIDの答えだけを取り消す。IDが違う時は、別の人の集計に印を付けない。
+    private func takeBackRelief() {
+        let owner = ChatClient.currentOwner()
+        guard let id = AnalyticsManager.shared.reliefShareID,
+              let questions = ElderMemory.load(for: owner).relief?.sent(as: id), !questions.isEmpty else {
+            reliefTakenBack = false
+            return
+        }
+        V13Analytics.reliefTakenBack(questions)
+        ElderRecord.remember { $0.relief?.forgetSent(as: id) }
+        reliefSent = ElderMemory.load(for: owner).relief?.hasSent == true
+        reliefTakenBack = true
     }
 
     private func permissionText(_ status: UNAuthorizationStatus) -> String {
@@ -272,6 +288,10 @@ struct V13MenuSheet: View {
                     de: "Datenschutz", ptBR: "Política de privacidade"))
             }
             .accessibilityIdentifier("v13-menu-privacy")
+            if reliefSent {
+                Button { takeBackRelief() } label: { ElderMenuRow(title: ElderReliefCopy.takeBack) }
+                    .accessibilityIdentifier("v13-menu-relief-take-back")
+            }
             Button { paper = .terms } label: {
                 ElderMenuRow(title: L10n.t6(
                     ko: "이용약관", ja: "利用規約", en: "Terms of Use",
@@ -293,10 +313,8 @@ struct V13MenuSheet: View {
     @ViewBuilder private func works(_ onWork: @escaping (String) -> Void) -> some View {
         section(ElderScript.ui("menu.listen")) {
             destination(ElderScript.ui("menu.today"), "today") { onWork("today") }
-            destination(ElderSermonCatalogView.title, "sermons") { onWork("sermons") }
             if !ElderLongTalk.all.isEmpty { destination(ElderLongTalk.title, "long") { onWork("long") } }
             destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
-            destination(ElderScript.ui("heardtales"), "heard") { onWork("heard") }
         }
         section(ElderScript.ui("menu.move")) {
             destination(ElderScript.ui("sit"), "sit") { onWork("sit") }
@@ -307,19 +325,16 @@ struct V13MenuSheet: View {
         section(ElderScript.ui("menu.notice")) {
             destination(ElderScript.ui("t.notice"), "notice") { onWork("notice") }
             destination(ElderScript.ui("t.fit"), "fit") { onWork("fit") }
-            // 音に合わせて押すので、音を切っている人には出さない。
-            if ElderVoice.isEnabled {
-                destination(ElderScript.ui("t.beat"), "beat") { onWork("beat") }
-                destination(ElderScript.ui("t.gong"), "gong") { onWork("gong") }
-            }
+            // 声を消している人にも出す。始まりの画面が、先に音を出してもらう。
+            destination(ElderScript.ui("t.beat"), "beat") { onWork("beat") }
+            destination(ElderScript.ui("t.gong"), "gong") { onWork("gong") }
             destination(OneTapBellView.title, "bell") { onWork("bell") }
-            destination(ElderScript.ui("t.stroll"), "stroll") { onWork("stroll") }
         }
         section(ElderScript.ui("menu.life")) {
+            destination(ElderScript.ui("menu.daily"), "everyday") { onWork("everyday") }
             destination(ElderScript.ui("menu.deed"), "deed") { onWork("deed") }
             destination(ElderScript.ui("menu.mirror"), "mirror") { onWork("mirror") }
             destination(ElderScript.ui("hardnow"), "hard") { onWork("hard") }
-            destination(ElderScript.ui("sevendays"), "week") { onWork("week") }
         }
     }
 
@@ -487,11 +502,16 @@ struct V13MenuSheet: View {
             authorization = settings.authorizationStatus
         }
         .onAppear {
+            reliefSent = ElderMemory.load(for: ChatClient.currentOwner()).relief?.hasSent == true
             V13Analytics.menuOpened()
             proactive = !ReminderPlanner.isPaused
             lastCall = ReminderPlanner.callsLast
             before = ElderBefore.isOn
             passes = ElderRecord.current.practice.passes
+        }
+        .alert(reliefTakenBack == true ? ElderReliefCopy.takenBack : ElderReliefCopy.takeBackFailed,
+               isPresented: Binding(get: { reliefTakenBack != nil }, set: { if !$0 { reliefTakenBack = nil } })) {
+            Button(ui("close")) {}
         }
         .sheet(isPresented: $showDailyWords) { DailyWordsView() }
         .sheet(isPresented: $showFeedbackSheet) { V13FeedbackSheet(surface: "menu") }

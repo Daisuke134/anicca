@@ -139,9 +139,7 @@ struct NotificationPermissionStepView: View {
                 ])
                 savePermission(granted ? "allowed" : "denied")
                 if granted {
-                    // v1.8.7: notifications are remote-only (APNs). Register now that
-                    // the user granted permission so the device token reaches the backend.
-                    UIApplication.shared.registerForRemoteNotifications()
+                    PushTokenService.shared.settle()
                 }
                 next()
             }

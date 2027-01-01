@@ -11,6 +11,9 @@ struct ElderSitView: View {
     let onDone: (_ early: Bool) -> Void
     @State private var early = false
     @State private var counted = false
+    /// 最中に「気づいた」を押した数。自分でか、鐘でか。
+    @State private var notices = ElderNotices()
+    @State private var kept = false
 
     init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onMore: (() -> Void)?,
          onDone: @escaping (_ early: Bool) -> Void) {
@@ -23,64 +26,79 @@ struct ElderSitView: View {
     }
 
     private var scene: ElderScene { plan.kind == "walk" ? .outdoors : .now }
-    /// 声が始まる前は、することを一つだけ言う。止めている間は、急がせない。
+    /// 声が始まる前は、することを一つだけ言う。止まっている間は、急がせない。
     private var words: String {
         if sitting.paused { return ui("paused") }
         if let line = sitting.lineID { return ElderScript.text(line) }
-        return ["breath", "stand"].contains(plan.kind) ? ui("hint." + plan.kind) : ui("t." + plan.kind)
+        switch plan.kind {
+        case "stand": return ui("hint.stand")
+        case "kind", "rest": return ui("t." + plan.kind)
+        default: return ElderScript.text(ElderPath.hint(plan.kind) ?? "ui.hint.sit")
+        }
     }
     private var goesOn: Bool { !early && !open && onMore != nil }
     /// 長さを決めずに、やめるまで続ける。
     private var open: Bool { plan.minutes == 0 }
-    private var endLine: String {
+    /// 眠る前に横になる人には、押す物を出さない。
+    private var taps: Bool { plan.kind != "rest" }
+    /// 途中で止めた人には、説かない。いた時間と、もどれた数だけを見せる。
+    private var endLine: String? {
+        if early { return nil }
         if plan.kind == "walk" { return "walk.end" }
-        if early { return "sit.early" }
-        if plan.kind == "stand" || plan.kind == "kind" { return "ui.end." + plan.kind }
-        return "sit.end"
+        return plan.kind == "stand" || plan.kind == "kind" ? "ui.end." + plan.kind : "sit.end"
     }
 
     var body: some View {
         Group {
             if sitting.phase == .finished {
-                ElderStage(scene: scene, face: ElderScript.lines[endLine]?.face ?? "laughing", text: ElderScript.text(endLine), joy: early ? ElderJoy(drops: false) : ElderJoy(tile: 1)) {
-                    VStack(spacing: AstryxTokens.space.s3) {
-                        if !early, plan.full > plan.minutes, record.memory.mayOfferDeep(on: ElderRecord.dayKey()) {
-                            Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
-                        }
-                        // 続けたあとに、すぐやめても、はじめの一座は終えている。
-                        Button(ui("next")) { onDone(early && !plan.more) }
-                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
-                        if goesOn, let onMore {
-                            Button(ui("stay"), action: onMore)
-                                .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-stay")
-                        }
-                        if !early, !goesOn, plan.full <= plan.minutes {
-                            ElderShareButton(surface: .friend)
-                        }
+                ElderPanel(title: togetherLine(plan.before * 60 + Int(sitting.elapsed)), text: endLine.map { ElderScript.text($0) } ?? "") {
+                    ElderPicture(face: "laughing", width: 172)
+                    if notices.own + notices.called > 0 {
+                        Text(returnedLine(notices.own + notices.called)).font(ElderFont.words).elderThick().multilineTextAlignment(.center)
+                            .accessibilityIdentifier("elder-sit-returns")
+                    }
+                } footer: {
+                    // 続けたあとに、すぐやめても、はじめの一座は終えている。
+                    Button(ui("next")) { onDone(early && !plan.more) }
+                        .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
+                    // 二つ目は、多くて一つ。
+                    if goesOn, let onMore {
+                        Button(ui("stay"), action: onMore).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-stay")
+                    } else if !early, plan.full > plan.minutes, record.memory.mayOfferDeep(on: ElderRecord.dayKey()) {
+                        Button(ui("d.try"), action: onDeep).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-deep")
+                    } else if !early {
+                        ElderShareButton(surface: .friend)
                     }
                 }
+                .overlay { ElderJoy(drops: !early) }
                 .task {
                     // 終わりの鐘の余韻を待ってから話す。
-                    if !early { try? await Task.sleep(nanoseconds: 4_000_000_000) }
+                    guard let endLine else { return }
+                    try? await Task.sleep(nanoseconds: 4_000_000_000)
                     if !Task.isCancelled { ElderVoice.shared.say(endLine) }
                 }
             } else {
+                // 最中
                 ElderStage(scene: scene, face: plan.kind == "walk" ? "happy" : "blink", text: words,
-                           note: ui("t." + plan.kind) + "  " + (open ? ui("until") : "\(plan.minutes) \(ui("minutes"))"),
                            deep: true, ring: open ? nil : sitting.elapsed / sitting.total, speaker: false,
-                           joy: sitting.phase == .running ? ElderJoy(drops: false) : nil, plain: plan.kind != "walk") {
-                    VStack(spacing: AstryxTokens.space.s2) {
+                           joy: sitting.phase == .running ? ElderJoy(drops: false) : nil, plain: plan.kind != "walk", tall: taps) {
+                    EmptyView()
+                } footer: {
+                    VStack(spacing: AstryxTokens.space.s3) {
                         Text(remaining)
-                            .font(ElderFont.label.monospacedDigit())
+                            .font(ElderFont.big.monospacedDigit())
                             .foregroundStyle(ElderInk.soft)
                             .accessibilityIdentifier("elder-sit-left")
-                        HStack(spacing: AstryxTokens.space.s2) {
-                            Button(ui(sitting.paused ? "goon" : "pauseit")) { sitting.paused ? sitting.resume() : sitting.pause() }
-                                .accessibilityIdentifier("elder-sit-pause")
-                            Button(ui("stop"), action: halt)
-                            .accessibilityIdentifier("elder-sit-stop")
+                        if sitting.paused {
+                            // 電話などで止まった時だけ。
+                            Button(ui("goon"), action: sitting.resume)
+                                .buttonStyle(ElderButtonStyle(big: taps)).accessibilityIdentifier("elder-sit-goon")
+                        } else if taps {
+                            Button(ui("noticed"), action: notice)
+                                .buttonStyle(ElderButtonStyle(big: true)).accessibilityIdentifier("elder-sit-tap")
                         }
-                        .buttonStyle(ElderButtonStyle(quiet: true))
+                        Button(ui("stophere"), action: halt)
+                            .buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-sit-stop")
                     }
                 }
             }
@@ -97,7 +115,22 @@ struct ElderSitView: View {
             if sitting.phase == .running { count(sitting.stop(), interrupted: true) }
             else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
+            keepNotices()
         }
+    }
+
+    private func notice() {
+        guard sitting.phase == .running, !sitting.paused else { return }
+        notices.tap(at: sitting.elapsed, bells: sitting.bells)
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        ElderVoice.shared.drop(inSitting: true)
+    }
+
+    /// 途中で止めても、もどれた数は残す。
+    private func keepNotices() {
+        guard !kept, notices.own + notices.called > 0 else { return }
+        kept = true
+        record.recordWorkNotices(own: notices.own, called: notices.called)
     }
 
     private func halt() {
@@ -109,7 +142,7 @@ struct ElderSitView: View {
     }
 
     private var remaining: String {
-        let left = open ? Int(sitting.elapsed) : max(0, Int((sitting.total - sitting.elapsed).rounded(.up)))
+        let left = open ? Int(sitting.elapsed) + plan.before * 60 : max(0, Int((sitting.total - sitting.elapsed).rounded(.up)))
         return String(format: "%d:%02d", left / 60, left % 60)
     }
 
@@ -120,6 +153,21 @@ struct ElderSitView: View {
         let minutes = record.sat(seconds: seconds, finished: !interrupted)
         if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: interrupted) }
     }
+}
+
+/// 何分いっしょにいたか。一分より短い時は、秒で言う。
+func togetherLine(_ seconds: Int) -> String {
+    let n = seconds < 60 ? seconds : seconds / 60
+    return seconds < 60
+        ? L10n.t6(ko: "\(n)초 함께 있었구나", ja: "\(n)秒、いっしょにいたね", en: "\(n) seconds together", es: "\(n) segundos juntos", fr: "\(n) secondes ensemble", de: "\(n) Sekunden zusammen", ptBR: "\(n) segundos juntos")
+        : L10n.t6(ko: "\(n)분 함께 있었구나", ja: "\(n)分、いっしょにいたね", en: "\(n) min together", es: "\(n) min juntos", fr: "\(n) min ensemble", de: "\(n) Min. zusammen", ptBR: "\(n) min juntos")
+}
+
+/// 「気づいた」を押した数。
+func returnedLine(_ n: Int) -> String {
+    L10n.t6(ko: "\(n)번 돌아왔구나.", ja: "\(n)回、もどれたね。", en: n == 1 ? "You came back 1 time." : "You came back \(n) times.",
+            es: n == 1 ? "Volviste 1 vez." : "Volviste \(n) veces.", fr: "Tu es revenu \(n) fois.", de: "Du bist \(n)-mal zurückgekommen.",
+            ptBR: n == 1 ? "Você voltou 1 vez." : "Você voltou \(n) vezes.")
 }
 
 /// はじめは一つだけ受け取る。本人が同じ日に開き直したときだけ、実施を記録できる。
@@ -538,20 +586,17 @@ struct ElderJarView: View {
     }
 }
 
-/// いま、つらい。教えより先に、安全をたずねる。売り物は出さない。
-/// 「いま、つらい」は仏教ファーストで応答する（まず足のうらと三つの息、そして短い説法「二本目の矢」）。
-/// ただし App Store ガイドラインと安全配慮義務のため、命の危険・自傷の衝動があるときの緊急相談窓口（CrisisSupportCard）は安全網として必ず残す。
+/// いま、つらい。二本の矢 → 息をひとつ → 話、の順に、長老がいっしょに歩く。売り物は出さない。
+/// 命の危険・自傷の衝動があるときの緊急相談窓口（CrisisSupportCard）は、安全網としてどの画面にも残す。外すかは成田さんが決める。
 struct ElderHardView: View {
     private enum Step { case grounding, teaching, crisis }
 
     @ObservedObject var record: ElderRecord
+    let onMenu: () -> Void
     let onDone: () -> Void
     @State private var step = Step.grounding
-
-    private var teachingTitle: String {
-        L10n.t6(ko: "짧은 설법 듣기", ja: "短い説法を聞く", en: "Hear a short teaching", es: "Escuchar una enseñanza",
-                fr: "Écouter un enseignement", de: "Eine kurze Lehre hören", ptBR: "Ouvir um ensinamento")
-    }
+    /// 0〜2は言葉、3は息、4は話へのさそい。
+    @State private var turn = 0
 
     private var crisisTitle: String {
         L10n.t6(ko: "지금 위험하거나 스스로를 해치고 싶을 때", ja: "命の危険や自傷の衝動があるとき", en: "In immediate danger or self-harm?",
@@ -564,23 +609,43 @@ struct ElderHardView: View {
             .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-crisis")
     }
 
+    private var words: String { [ui("hard.come"), ui("hard.arrows"), ui("hard.breath"), "", ui("hard.listen")][turn] }
+    /// 同じ言葉を、声でも言う。息の番は、息の画面が言う。
+    private var spoken: String { ["ui.hard.come", "ui.hard.arrows", "ui.hard.breath", "ui.last.inout", "ui.hard.listen"][turn] }
+
+    /// 寝る前の長い話。その言葉の声がない国では、二本の矢の短い説法。
+    private var night: ElderLongTalk? { ElderLongTalk.all.first { $0.id == "night" } }
+
     var body: some View {
         Group {
             switch step {
             case .grounding:
-                ElderStage(face: "happy", text: ElderScript.text("hard.safe"), joy: ElderJoy(tile: 0)) {
-                    VStack(spacing: AstryxTokens.space.s3) {
-                        Button(teachingTitle) { step = .teaching }
-                            .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-teaching")
-                        Button(ui("next"), action: onDone)
-                            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-close")
-                        crisisButton
+                if turn == 3 {
+                    ElderOneBreathView(onDone: { turn = 4 }) { crisisButton }
+                } else {
+                    ElderStage(face: turn == 1 ? "blink" : "happy", text: words, speaker: false) {
+                        ElderStartBar(onMenu: onMenu)
+                    } footer: {
+                        VStack(spacing: AstryxTokens.space.s3) {
+                            if turn == 4 {
+                                Button(ui("listen")) { step = .teaching }
+                                    .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-teaching")
+                            } else {
+                                Button(ui("next")) { turn += 1 }
+                                    .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-next")
+                            }
+                            crisisButton
+                        }
                     }
+                    .task(id: turn) { ElderVoice.shared.say(spoken) }
                 }
-                .task { ElderVoice.shared.say("hard.safe") }
             case .teaching:
                 VStack(spacing: AstryxTokens.space.s0) {
-                    ElderTalk(ids: ElderScript.ids("sermon.arrows"), button: ui("next"), onDone: onDone, carries: true)
+                    if let night {
+                        ElderLongTalkView(talk: night, onEnd: onDone, onFinish: onDone)
+                    } else {
+                        ElderTalk(ids: ElderScript.ids("sermon.arrows"), button: ui("next"), onDone: onDone, carries: true)
+                    }
                     crisisButton.padding(.horizontal, AstryxTokens.space.s5)
                 }
                 .background(ElderInk.leaf)

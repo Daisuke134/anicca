@@ -270,9 +270,9 @@ final class ReminderPlannerTests: XCTestCase {
         plan.reserved = [at(10, 435), at(10, 500)] // an earlier choice already used today's two
         XCTAssertTrue(fires(when(10, 9), 1).isEmpty)
         XCTAssertEqual(fires(when(10, 9)), [at(11, 435), at(11, 1290)])
-        // 42 at most, below iOS's limit of 64 pending requests.
+        // 56 at most, below iOS's limit of 64 pending requests.
         XCTAssertEqual(ReminderPlanner.Schedule().fireDates(now: when(6, 1), calendar: calendar, authorized: true,
-            minutes: DailyWordPlan.defaults(count: 3), days: 99).count, 42)
+            minutes: DailyWordPlan.usual, days: 99).count, 56)
     }
 
     func testTalkingOnlySkipsTheNextHour() async {
@@ -322,7 +322,7 @@ final class ReminderPlannerTests: XCTestCase {
         XCTAssertEqual(result.map { tokyo.component(.hour, from: $0) }, [8])
     }
 
-    func testPlanIsPersonalAndKeepsOneToThreeTimes() async {
+    func testPlanIsPersonalAndKeepsOneToFourTimes() async {
         withDefaults { defaults in
             XCTAssertNil(DailyWordPlan.load(for: "A", in: defaults))
             DailyWordPlan(theme: .anger, minutes: [1290, 435, 435, -1, 9999]).save(for: "A", in: defaults)
@@ -335,9 +335,9 @@ final class ReminderPlannerTests: XCTestCase {
             XCTAssertNil(trusted?.own)
             var memory = ElderMemory()
             memory.practise(at: when(6, 8), day: "2026-03-06", minute: 455, sat: true)
-            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [425, 750, 1200]))
+            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [425, 750, 1020, 1200]))
             XCTAssertEqual(DailyWordPlan(minutes: []).minutes, [480])
-            XCTAssertEqual(DailyWordPlan(minutes: [1, 2, 3, 4]).minutes, [1, 2, 3])
+            XCTAssertEqual(DailyWordPlan(minutes: [1, 2, 3, 4, 5]).minutes, [1, 2, 3, 4])
         }
     }
 
@@ -369,7 +369,7 @@ final class ReminderPlannerTests: XCTestCase {
             XCTAssertEqual(Set(ids).count, ids.count, "\(minutes)")
         }
         // Without a choice of their own, a person hears from the elder morning, midday and evening.
-        XCTAssertEqual(DailyWordPlan().minutes, DailyWordPlan.defaults(count: 3))
+        XCTAssertEqual(DailyWordPlan().minutes, [480, 750, 1020, 1200])
         let worry = DailyWordPlan(theme: .worry)
         XCTAssertNotEqual(worry.word(at: at(3, 480), calendar: calendar, seed: 0),
                           worry.word(at: at(3, 480), calendar: calendar, seed: 1))

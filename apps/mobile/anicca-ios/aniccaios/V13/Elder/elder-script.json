@@ -1224,6 +1224,42 @@
     "ko": "아직 안 잤구나. 화면을 엎어 놓고, 숨소리를 한 번 들어 보렴."
   },
   {
+    "id": "home.bedtime",
+    "face": "blink",
+    "ref": "",
+    "ja": "横になって、聞いていなさい。",
+    "en": "Lie down and just listen.",
+    "es": "Acuéstate y solo escucha.",
+    "fr": "Allonge-toi et écoute, simplement.",
+    "de": "Leg dich hin und hör einfach zu.",
+    "pt-BR": "Deite-se e apenas escute.",
+    "ko": "누워서 가만히 듣고 있으렴."
+  },
+  {
+    "id": "home.dusk",
+    "face": "happy",
+    "ref": "",
+    "ja": "おかえり。すわって、一日をおろそう。",
+    "en": "Welcome back. Sit, and set the day down.",
+    "es": "Qué bueno que volviste. Siéntate y deja el día en el suelo.",
+    "fr": "Te revoilà. Assieds-toi et dépose ta journée.",
+    "de": "Willkommen zurück. Setz dich und leg den Tag ab.",
+    "pt-BR": "Que bom que voltou. Sente-se e deixe o dia no chão.",
+    "ko": "어서 오렴. 앉아서 하루를 내려놓자."
+  },
+  {
+    "id": "home.long",
+    "face": "happy",
+    "ref": "",
+    "ja": "外に出たかい。歩くあいだに、話をひとつ、してあげよう。",
+    "en": "Are you out walking? Let me tell you a story on the way.",
+    "es": "¿Has salido a caminar? Te contaré una historia por el camino.",
+    "fr": "Tu marches dehors ? Je te raconte une histoire en chemin.",
+    "de": "Bist du unterwegs? Ich erzähle dir eine Geschichte beim Gehen.",
+    "pt-BR": "Saiu para caminhar? Conto uma história pelo caminho.",
+    "ko": "밖에 나왔니? 걷는 동안 이야기 하나 들려줄게."
+  },
+  {
     "id": "home.jar",
     "face": "laughing",
     "ref": "",
@@ -2724,18 +2760,6 @@
     "ko": "어려웠어요"
   },
   {
-    "id": "ui.stop",
-    "face": "",
-    "ref": "",
-    "ja": "途中でやめる",
-    "en": "Stop early",
-    "es": "Parar aquí",
-    "fr": "M’arrêter ici",
-    "de": "Hier aufhören",
-    "pt-BR": "Parar aqui",
-    "ko": "그만하기"
-  },
-  {
     "id": "ui.hardnow",
     "face": "",
     "ref": "",
@@ -3946,18 +3970,6 @@
     "de": "Verlauf",
     "pt-BR": "Registro",
     "ko": "기록"
-  },
-  {
-    "id": "ui.pauseit",
-    "face": "",
-    "ref": "",
-    "ja": "止める",
-    "en": "Pause",
-    "es": "Pausar",
-    "fr": "Pause",
-    "de": "Pause",
-    "pt-BR": "Pausar",
-    "ko": "멈추기"
   },
   {
     "id": "ui.goon",
@@ -5259,13 +5271,13 @@
     "id": "work.notice",
     "face": "happy",
     "ref": "",
-    "ja": "目は、開けたまま。心がそれたと気づいたら、押す。ときどき、わたしも呼ぶよ。",
-    "en": "Keep your eyes open. When you notice the mind has drifted, tap. Now and then I will call you too.",
-    "es": "Ten los ojos abiertos. Cuando notes que la mente se ha ido, toca. De vez en cuando también te llamaré yo.",
-    "fr": "Garde les yeux ouverts. Quand tu remarques que l’esprit est parti, touche. De temps en temps, je t’appellerai aussi.",
-    "de": "Lass die Augen offen. Wenn du merkst, dass der Geist abgeschweift ist, tippe. Ab und zu rufe ich dich auch.",
-    "pt-BR": "Fique de olhos abertos. Quando notar que a mente se foi, toque. De vez em quando, eu também chamo você.",
-    "ko": "눈은 뜬 채로 두렴. 마음이 다른 데로 갔다는 걸 알아차리면 눌러 보렴. 가끔은 나도 불러 줄게."
+    "ja": "目は、開けたまま。心がそれたと気づいたら、押す。ときどき、鐘が鳴るよ。",
+    "en": "Keep your eyes open. Tap when you notice your mind has drifted. Now and then, a bell will ring.",
+    "es": "Ten los ojos abiertos. Cuando notes que la mente se ha ido, toca. De vez en cuando sonará una campana.",
+    "fr": "Garde les yeux ouverts. Quand tu remarques que l’esprit est parti, touche. De temps en temps, une cloche sonnera.",
+    "de": "Lass die Augen offen. Wenn du merkst, dass der Geist abgeschweift ist, tippe. Ab und zu läutet eine Glocke.",
+    "pt-BR": "Fique de olhos abertos. Quando notar que a mente se foi, toque. De vez em quando, um sino vai tocar.",
+    "ko": "눈은 뜬 채로 두렴. 마음이 다른 데로 갔다는 걸 알아차리면 눌러 보렴. 가끔 종이 울릴 거야."
   },
   {
     "id": "work.beat",
@@ -6228,18 +6240,6 @@
     "ko": "서두르지 않아도 된단다. 돌아오면 다시 시작하자."
   },
   {
-    "id": "ui.hint.breath",
-    "face": "",
-    "ref": "",
-    "ja": "鼻の先で、入る息、出る息を知りなさい。",
-    "en": "At the tip of the nose, know the breath coming in and going out.",
-    "es": "En la punta de la nariz, conoce el aire que entra y sale.",
-    "fr": "Au bout du nez, connais l’air qui entre et qui sort.",
-    "de": "An der Nasenspitze: kenne den Atem, der kommt und geht.",
-    "pt-BR": "Na ponta do nariz, conheça o ar que entra e sai.",
-    "ko": "코끝에서 들어오는 숨, 나가는 숨을 알아차리렴."
-  },
-  {
     "id": "ui.hint.stand",
     "face": "",
     "ref": "",
@@ -6250,6 +6250,198 @@
     "de": "Kenne deine Fußsohlen. Das Gewicht sinkt in den Boden.",
     "pt-BR": "Conheça a sola dos seus pés. O peso desce para o chão.",
     "ko": "발바닥을 알아차리렴. 몸의 무게가 바닥으로 내려간단다."
+  },
+  {
+    "id": "ui.hint.sit",
+    "face": "",
+    "ref": "",
+    "ja": "息を、見ていなさい。それたと気づいたら、押す。",
+    "en": "Watch the breath. When you notice you drifted, tap.",
+    "es": "Observa la respiración. Cuando notes que te has ido, toca.",
+    "fr": "Observe le souffle. Quand tu remarques que tu es parti, touche.",
+    "de": "Beobachte den Atem. Wenn du merkst, dass du abgeschweift bist, tippe.",
+    "pt-BR": "Observe a respiração. Quando notar que se foi, toque.",
+    "ko": "숨을 지켜보렴. 다른 데로 갔다는 걸 알아차리면 누르렴."
+  },
+  {
+    "id": "ui.hint.walk",
+    "face": "",
+    "ref": "",
+    "ja": "足のうらを、知りなさい。それたと気づいたら、押す。",
+    "en": "Know the soles of your feet. When you notice you drifted, tap.",
+    "es": "Siente las plantas de los pies. Cuando notes que te has ido, toca.",
+    "fr": "Sens la plante de tes pieds. Quand tu remarques que tu es parti, touche.",
+    "de": "Spüre deine Fußsohlen. Wenn du merkst, dass du abgeschweift bist, tippe.",
+    "pt-BR": "Sinta a sola dos pés. Quando notar que se foi, toque.",
+    "ko": "발바닥을 느껴 보렴. 다른 데로 갔다는 걸 알아차리면 누르렴."
+  },
+  {
+    "id": "ui.eyesopen",
+    "face": "",
+    "ref": "",
+    "ja": "目は、開けたまま",
+    "en": "Keep your eyes open",
+    "es": "Ten los ojos abiertos",
+    "fr": "Garde les yeux ouverts",
+    "de": "Lass die Augen offen",
+    "pt-BR": "Fique de olhos abertos",
+    "ko": "눈은 뜬 채로"
+  },
+  {
+    "id": "ui.hard.come",
+    "face": "",
+    "ref": "",
+    "ja": "来たね。いま、つらいんだね。ここにいるよ。",
+    "en": "You came. It is hard now. I am here.",
+    "es": "Has venido. Ahora es difícil. Estoy aquí.",
+    "fr": "Te voilà. C’est dur en ce moment. Je suis là.",
+    "de": "Da bist du. Es ist gerade schwer. Ich bin hier.",
+    "pt-BR": "Você veio. Agora está difícil. Estou aqui.",
+    "ko": "왔구나. 지금 힘들구나. 내가 여기 있단다."
+  },
+  {
+    "id": "ui.hard.arrows",
+    "face": "",
+    "ref": "",
+    "ja": "痛みは、一本目の矢。「どうして、わたしだけ」が、二本目の矢。",
+    "en": "The pain is the first arrow. “Why me?” is the second.",
+    "es": "El dolor es la primera flecha. «¿Por qué a mí?» es la segunda.",
+    "fr": "La douleur est la première flèche. « Pourquoi moi ? » est la seconde.",
+    "de": "Der Schmerz ist der erste Pfeil. „Warum ich?“ ist der zweite.",
+    "pt-BR": "A dor é a primeira flecha. “Por que eu?” é a segunda.",
+    "ko": "아픔은 첫 번째 화살. ‘왜 나만’이 두 번째 화살이란다."
+  },
+  {
+    "id": "ui.hard.breath",
+    "face": "",
+    "ref": "",
+    "ja": "二本目は、いま、抜ける。息をひとつ、いっしょに。",
+    "en": "The second one can come out now. One breath, together.",
+    "es": "La segunda puede salir ahora. Una respiración, juntos.",
+    "fr": "La seconde peut sortir maintenant. Un souffle, ensemble.",
+    "de": "Der zweite kann jetzt heraus. Ein Atemzug, zusammen.",
+    "pt-BR": "A segunda pode sair agora. Uma respiração, juntos.",
+    "ko": "두 번째 화살은 지금 뽑을 수 있단다. 숨 한 번, 함께하자."
+  },
+  {
+    "id": "ui.hard.listen",
+    "face": "",
+    "ref": "",
+    "ja": "ひとつ、抜けたね。このまま、話を聞いていきなさい。",
+    "en": "One is out. Stay, and listen to a story.",
+    "es": "Una ya salió. Quédate y escucha una historia.",
+    "fr": "En voilà une de retirée. Reste, et écoute une histoire.",
+    "de": "Einer ist heraus. Bleib und hör dir eine Geschichte an.",
+    "pt-BR": "Uma já saiu. Fique e ouça uma história.",
+    "ko": "하나가 빠졌구나. 이대로 이야기를 듣고 가렴."
+  },
+  {
+    "id": "ui.longend.walk",
+    "face": "",
+    "ref": "",
+    "ja": "ひとつ、くよくよに気づいたら、それで十分。",
+    "en": "Notice yourself worrying once. That is plenty.",
+    "es": "Date cuenta una vez de que te preocupas. Con eso basta.",
+    "fr": "Remarque une seule fois que tu t’inquiètes. Cela suffit.",
+    "de": "Bemerke einmal, dass du grübelst. Das genügt.",
+    "pt-BR": "Perceba uma vez que está se preocupando. Já basta.",
+    "ko": "끙끙대는 마음을 한 번 알아차리면, 그걸로 충분하단다."
+  },
+  {
+    "id": "ui.longend.gift",
+    "face": "",
+    "ref": "",
+    "ja": "だれかひとりに、やさしい言葉を渡したら、それで十分。",
+    "en": "One kind word to one person. That is plenty.",
+    "es": "Una palabra amable a una persona. Con eso basta.",
+    "fr": "Un mot gentil à une personne. Cela suffit.",
+    "de": "Ein freundliches Wort für einen Menschen. Das genügt.",
+    "pt-BR": "Uma palavra gentil a uma pessoa. Já basta.",
+    "ko": "한 사람에게 다정한 말을 건네면, 그걸로 충분하단다."
+  },
+  {
+    "id": "ui.longend.lute",
+    "face": "",
+    "ref": "",
+    "ja": "一度、肩の力をぬけたら、それで十分。",
+    "en": "Let your shoulders drop once. That is plenty.",
+    "es": "Suelta los hombros una vez. Con eso basta.",
+    "fr": "Relâche les épaules une fois. Cela suffit.",
+    "de": "Lass einmal die Schultern sinken. Das genügt.",
+    "pt-BR": "Solte os ombros uma vez. Já basta.",
+    "ko": "어깨 힘을 한 번 빼면, 그걸로 충분하단다."
+  },
+  {
+    "id": "ui.longend.bowl",
+    "face": "",
+    "ref": "",
+    "ja": "電話を見る前に、息をひとつ。それで十分。",
+    "en": "One breath before you pick up your phone. That is plenty.",
+    "es": "Una respiración antes de mirar el teléfono. Con eso basta.",
+    "fr": "Un souffle avant de prendre ton téléphone. Cela suffit.",
+    "de": "Ein Atemzug, bevor du zum Telefon greifst. Das genügt.",
+    "pt-BR": "Uma respiração antes de pegar o telefone. Já basta.",
+    "ko": "전화기를 보기 전에 숨 한 번. 그걸로 충분하단다."
+  },
+  {
+    "id": "ui.longend.drop",
+    "face": "",
+    "ref": "",
+    "ja": "小さな善いことを、ひとつ。それで十分。",
+    "en": "One small good deed. That is plenty.",
+    "es": "Una pequeña buena acción. Con eso basta.",
+    "fr": "Une petite bonne action. Cela suffit.",
+    "de": "Eine kleine gute Tat. Das genügt.",
+    "pt-BR": "Uma pequena boa ação. Já basta.",
+    "ko": "작은 선행 하나. 그걸로 충분하단다."
+  },
+  {
+    "id": "ui.longend.raft",
+    "face": "",
+    "ref": "",
+    "ja": "いらない物を、ひとつ置いたら、それで十分。",
+    "en": "Set one thing down. That is plenty.",
+    "es": "Deja una cosa en el suelo. Con eso basta.",
+    "fr": "Pose une seule chose. Cela suffit.",
+    "de": "Leg eine Sache ab. Das genügt.",
+    "pt-BR": "Deixe uma coisa de lado. Já basta.",
+    "ko": "필요 없는 것을 하나 내려놓으면, 그걸로 충분하단다."
+  },
+  {
+    "id": "ui.longwait",
+    "face": "",
+    "ref": "",
+    "ja": "何も押さなければ、{n}秒後に「{x}」が始まるよ",
+    "en": "If you press nothing, “{x}” starts in {n} s",
+    "es": "Si no tocas nada, «{x}» empieza en {n} s",
+    "fr": "Si tu ne touches rien, « {x} » commence dans {n} s",
+    "de": "Wenn du nichts drückst, beginnt „{x}“ in {n} s",
+    "pt-BR": "Se você não tocar em nada, “{x}” começa em {n} s",
+    "ko": "아무것도 누르지 않으면 {n}초 뒤에 ‘{x}’가 시작된단다"
+  },
+  {
+    "id": "ui.longnext",
+    "face": "",
+    "ref": "",
+    "ja": "このまま、次の話を聞く",
+    "en": "Go on to the next talk",
+    "es": "Escuchar la siguiente charla",
+    "fr": "Écouter la causerie suivante",
+    "de": "Den nächsten Vortrag hören",
+    "pt-BR": "Ouvir a próxima palestra",
+    "ko": "이대로 다음 이야기 듣기"
+  },
+  {
+    "id": "ui.longstop",
+    "face": "",
+    "ref": "",
+    "ja": "今日は、ここまで",
+    "en": "That is all for today",
+    "es": "Hasta aquí por hoy",
+    "fr": "C’est tout pour aujourd’hui",
+    "de": "Genug für heute",
+    "pt-BR": "Por hoje é só",
+    "ko": "오늘은 여기까지"
   },
   {
     "id": "ui.end.stand",
@@ -6696,6 +6888,18 @@
     "ko": "일상에서"
   },
   {
+    "id": "ui.menu.daily",
+    "face": "",
+    "ref": "",
+    "ja": "日常の気づき",
+    "en": "Noticing in daily life",
+    "es": "Darse cuenta en el día a día",
+    "fr": "Remarquer au quotidien",
+    "de": "Im Alltag bemerken",
+    "pt-BR": "Perceber no dia a dia",
+    "ko": "일상의 알아차림"
+  },
+  {
     "id": "ui.menu.deed",
     "face": "",
     "ref": "",
@@ -6780,6 +6984,42 @@
     "ko": "지금은 아니에요"
   },
   {
+    "id": "ui.before.noticed",
+    "face": "",
+    "ref": "",
+    "ja": "矢が来る前に、気づいたね。",
+    "en": "You noticed before the arrow came.",
+    "es": "Te diste cuenta antes de que llegara la flecha.",
+    "fr": "Tu as remarqué avant que la flèche n’arrive.",
+    "de": "Du hast es bemerkt, bevor der Pfeil kam.",
+    "pt-BR": "Você percebeu antes de a flecha chegar.",
+    "ko": "화살이 오기 전에 알아차렸구나."
+  },
+  {
+    "id": "ui.before.again",
+    "face": "",
+    "ref": "",
+    "ja": "矢が来る前に、気づいたね。次の{day}も、この時間に来よう。",
+    "en": "You noticed before the arrow came. I will come at this time next {day} too.",
+    "es": "Te diste cuenta antes de que llegara la flecha. El próximo {day} vendré también a esta hora.",
+    "fr": "Tu as remarqué avant que la flèche n’arrive. Je reviendrai {day} prochain à cette heure.",
+    "de": "Du hast es bemerkt, bevor der Pfeil kam. Nächsten {day} komme ich wieder um diese Zeit.",
+    "pt-BR": "Você percebeu antes de a flecha chegar. Volto nesta hora também {day} que vem.",
+    "ko": "화살이 오기 전에 알아차렸구나. 다음 {day}에도 이 시간에 올게."
+  },
+  {
+    "id": "ui.before.mute",
+    "face": "",
+    "ref": "",
+    "ja": "違ったか。教えてくれて、よかった。{day}のこの時間は、そっとしておこう。",
+    "en": "I was wrong. Good that you told me. I will leave this hour on {day} be.",
+    "es": "Me equivoqué. Gracias por decírmelo. Dejaré tranquila esta hora del {day}.",
+    "fr": "Je me suis trompé. Merci de me l’avoir dit. Je laisserai cette heure du {day} tranquille.",
+    "de": "Ich lag falsch. Gut, dass du es sagst. Am {day} lasse ich diese Stunde in Ruhe.",
+    "pt-BR": "Eu me enganei. Que bom que me disse. Vou deixar esta hora de {day} em paz.",
+    "ko": "틀렸구나. 말해 줘서 고맙다. {day} 이 시간은 가만히 둘게."
+  },
+  {
     "id": "ui.call.talk",
     "face": "",
     "ref": "",
@@ -6831,25 +7071,25 @@
     "id": "ui.call.minute",
     "face": "",
     "ref": "",
-    "ja": "今日の一滴が、まだだよ。1分すわろう",
-    "en": "Today’s drop is missing. Sit 1 minute",
-    "es": "Falta la gota de hoy. Siéntate 1 minuto",
-    "fr": "Il manque la goutte du jour. Assieds-toi 1 min",
-    "de": "Der heutige Tropfen fehlt. Sitz 1 Minute",
-    "pt-BR": "Falta a gota de hoje. Sente-se 1 minuto",
-    "ko": "오늘의 한 방울이 아직이야. 1분만 앉자"
+    "ja": "今日の一滴が、まだだよ。1分でできる",
+    "en": "Today still needs its drop. 1 minute",
+    "es": "A hoy le falta su gota. 1 minuto",
+    "fr": "Il manque la goutte du jour. 1 minute",
+    "de": "Heute fehlt noch der Tropfen. 1 Minute",
+    "pt-BR": "Hoje ainda falta a gota. 1 minuto",
+    "ko": "오늘의 한 방울이 아직이야. 1분이면 돼"
   },
   {
     "id": "ui.call.minute.day",
     "face": "",
     "ref": "",
-    "ja": "{day}日目の一滴が、まだだよ。1分すわろう",
-    "en": "Day {day} needs its drop. Sit 1 minute",
-    "es": "Al día {day} le falta su gota. Siéntate 1 minuto",
-    "fr": "Il manque la goutte du jour {day}. Assieds-toi 1 min",
-    "de": "Tag {day} braucht seinen Tropfen. Sitz 1 Minute",
-    "pt-BR": "O dia {day} espera a sua gota. Sente-se 1 minuto",
-    "ko": "{day}일째의 한 방울이 아직이야. 1분만 앉자"
+    "ja": "{day}日目の一滴が、まだだよ。1分でできる",
+    "en": "Day {day} still needs its drop. 1 minute",
+    "es": "Al día {day} le falta su gota. 1 minuto",
+    "fr": "Il manque la goutte du jour {day}. 1 minute",
+    "de": "Tag {day} braucht noch seinen Tropfen. 1 Minute",
+    "pt-BR": "Falta a gota do dia {day}. 1 minuto",
+    "ko": "{day}일째 한 방울이 아직이야. 1분이면 돼"
   },
   {
     "id": "ui.call.walk",
@@ -6982,5 +7222,101 @@
     "de": "Ich erzähle dir der Reihe nach die, die du noch nicht gehört hast.",
     "pt-BR": "Estou contando, em ordem, as que você ainda não ouviu.",
     "ko": "아직 듣지 않은 이야기를 차례로 들려주고 있단다."
+  },
+  {
+    "id": "ui.push.gone.1",
+    "face": "",
+    "ref": "",
+    "ja": "昨日は会えなかったね。今日は、息をひとつだけ、いっしょにしよう。",
+    "en": "I missed you yesterday. Today, let us take just one breath together.",
+    "es": "Ayer no nos vimos. Hoy, respiremos juntos una sola vez.",
+    "fr": "On ne s’est pas vus hier. Aujourd’hui, une seule respiration ensemble.",
+    "de": "Gestern haben wir uns nicht gesehen. Heute nur ein Atemzug zusammen.",
+    "pt-BR": "Ontem não nos vimos. Hoje, só uma respiração juntos.",
+    "ko": "어제는 못 만났구나. 오늘은 숨 한 번만 함께하자."
+  },
+  {
+    "id": "ui.push.gone.2",
+    "face": "",
+    "ref": "",
+    "ja": "外に出たかい。歩くあいだに、話をひとつ、してあげよう。",
+    "en": "Are you out walking? Let me tell you a story on the way.",
+    "es": "¿Has salido a caminar? Te contaré una historia por el camino.",
+    "fr": "Tu marches dehors ? Je te raconte une histoire en chemin.",
+    "de": "Bist du unterwegs? Ich erzähle dir eine Geschichte beim Gehen.",
+    "pt-BR": "Saiu para caminhar? Conto uma história pelo caminho.",
+    "ko": "밖에 나왔니? 걷는 동안 이야기 하나 들려줄게."
+  },
+  {
+    "id": "ui.push.gone.3",
+    "face": "",
+    "ref": "",
+    "ja": "三日たったね。座らなくていい。声だけ、聞いていきなさい。",
+    "en": "Three days now. You need not sit. Just come and listen.",
+    "es": "Ya son tres días. No hace falta sentarse. Ven solo a escuchar.",
+    "fr": "Trois jours déjà. Pas besoin de t’asseoir. Viens juste écouter.",
+    "de": "Drei Tage sind es nun. Du musst nicht sitzen. Komm nur und hör zu.",
+    "pt-BR": "Já são três dias. Não precisa se sentar. Venha só escutar.",
+    "ko": "사흘이 지났구나. 앉지 않아도 돼. 목소리만 듣고 가렴."
+  },
+  {
+    "id": "ui.push.gone.7",
+    "face": "",
+    "ref": "",
+    "ja": "まだ聞いていない話が、待っているよ。ひとつだけ、聞きにおいで。",
+    "en": "There are stories you have not heard yet. Come and hear just one.",
+    "es": "Hay historias que aún no has oído. Ven a escuchar solo una.",
+    "fr": "Des histoires t’attendent encore. Viens en écouter une seule.",
+    "de": "Es warten noch Geschichten auf dich. Komm und hör nur eine.",
+    "pt-BR": "Há histórias que você ainda não ouviu. Venha ouvir só uma.",
+    "ko": "아직 듣지 못한 이야기가 기다린단다. 하나만 들으러 오렴."
+  },
+  {
+    "id": "ui.push.gone.30",
+    "face": "",
+    "ref": "",
+    "ja": "また会えたら、うれしい。戸は、開いているよ。",
+    "en": "I would be glad to see you. The door is open.",
+    "es": "Me alegraría verte de nuevo. La puerta está abierta.",
+    "fr": "Je serais heureux de te revoir. La porte est ouverte.",
+    "de": "Ich würde mich freuen, dich zu sehen. Die Tür ist offen.",
+    "pt-BR": "Ficaria feliz em ver você. A porta está aberta.",
+    "ko": "다시 만나면 기쁘겠구나. 문은 열려 있단다."
+  },
+  {
+    "id": "ui.push.hard.hour",
+    "face": "",
+    "ref": "",
+    "ja": "この時間は、胸が重くなりやすいね。ひとつ、話をしよう。",
+    "en": "This hour tends to be heavy for you. Let me tell you one thing.",
+    "es": "A esta hora suele pesarte el pecho. Déjame contarte algo.",
+    "fr": "Cette heure te pèse souvent. Laisse-moi te dire une chose.",
+    "de": "Um diese Zeit wird es dir oft schwer. Ich erzähle dir etwas.",
+    "pt-BR": "Esta hora costuma pesar para você. Deixe-me contar uma coisa.",
+    "ko": "이 시간에는 마음이 무거워지기 쉽지. 이야기 하나 하자꾸나."
+  },
+  {
+    "id": "ui.call.morning",
+    "face": "",
+    "ref": "",
+    "ja": "おはよう。1分から",
+    "en": "Good morning. Start with 1 minute",
+    "es": "Buenos días. Empieza con 1 minuto",
+    "fr": "Bonjour. Commence par 1 minute",
+    "de": "Guten Morgen. Fang mit 1 Minute an",
+    "pt-BR": "Bom dia. Comece com 1 minuto",
+    "ko": "좋은 아침이야. 1분부터"
+  },
+  {
+    "id": "ui.call.morning.day",
+    "face": "",
+    "ref": "",
+    "ja": "{day}日目の朝。1分から",
+    "en": "Day {day} is here. Start with 1 minute",
+    "es": "Llegó el día {day}. Empieza con 1 minuto",
+    "fr": "Voici le jour {day}. Commence par 1 minute",
+    "de": "Tag {day} ist da. Fang mit 1 Minute an",
+    "pt-BR": "Chegou o dia {day}. Comece com 1 minuto",
+    "ko": "{day}일째 아침이야. 1분부터"
   }
 ]

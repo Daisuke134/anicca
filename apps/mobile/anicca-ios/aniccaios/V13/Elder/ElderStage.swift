@@ -27,6 +27,10 @@ struct ElderStage<Center: View, Footer: View>: View {
     var plain = false
     /// これが変わると、もう一度はねる。新しい知らせを開いた時に使う。
     var hopKey: String?
+    /// 寝る前の話で、0から1へ、だんだん暗くなる。
+    var dim = 0.0
+    /// 大きなボタンを置く時は、下の地面を広くとる。
+    var tall = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drift = false
     @State private var arrived = false
@@ -37,7 +41,7 @@ struct ElderStage<Center: View, Footer: View>: View {
 
     var body: some View {
         GeometryReader { space in
-            let ground = max(space.size.height * 0.42, 300)
+            let ground = tall ? max(space.size.height * 0.5, 340) : max(space.size.height * 0.42, 300)
             ZStack(alignment: .bottom) {
                 plain ? ElderInk.leaf : scene.ground
                 Image(scene.image)
@@ -55,6 +59,7 @@ struct ElderStage<Center: View, Footer: View>: View {
                     .animation(reduceMotion ? nil : .easeInOut(duration: AstryxTokens.duration.medium), value: glass > 0)
                     .opacity(plain ? 0 : 1)
                     .accessibilityHidden(true)
+                ElderInk.sleep.opacity(dim).accessibilityHidden(true)
                 VStack(spacing: AstryxTokens.space.s0) {
                     ZStack(alignment: .bottom) {
                         center
@@ -62,7 +67,7 @@ struct ElderStage<Center: View, Footer: View>: View {
                         HStack(alignment: .bottom, spacing: AstryxTokens.space.s2) {
                             ZStack {
                                 if let ring { ElderRing(progress: ring).padding(-AstryxTokens.space.s6) }
-                                ElderFace(face: face, deep: deep)
+                                ElderFace(face: face, deep: deep).opacity(max(0.25, 1 - dim))
                             }
                             .frame(width: space.size.width * (glass > 0 ? 0.42 : 0.46))
                             .scaleEffect(x: lands ? 1.04 : 1, y: lands ? 0.88 : 1, anchor: .bottom)
@@ -82,7 +87,7 @@ struct ElderStage<Center: View, Footer: View>: View {
                         .animation(.easeInOut(duration: AstryxTokens.duration.medium), value: glass > 0)
                     }
                     .frame(height: max(0, space.size.height - ground), alignment: .bottom)   // 長老はいつも床に立つ
-                    ElderWords(text: text, note: note, tag: tag, steps: steps) { footer }
+                    ElderWords(text: text, note: note, tag: tag, steps: steps, fade: max(0.25, 1 - dim)) { footer }
                         .frame(height: ground)
                 }
             }
@@ -92,7 +97,8 @@ struct ElderStage<Center: View, Footer: View>: View {
                 if speaker { ElderSpeaker().padding(.horizontal, AstryxTokens.space.s3).padding(.top, AstryxTokens.space.s2) }
             }
         }
-        .background((plain ? ElderInk.leaf : scene.ground).ignoresSafeArea())
+        .animation(.linear(duration: 1), value: dim)
+        .background((plain ? ElderInk.leaf : scene.ground).overlay(ElderInk.sleep.opacity(dim)).ignoresSafeArea())
         .environment(\.colorScheme, .dark)
     }
 }
@@ -112,8 +118,8 @@ struct ElderCount: View {
 
 extension ElderStage where Center == ElderCount {
     init(scene: ElderScene = .now, face: String, text: String, note: String? = nil, tag: String? = nil, steps: Int? = nil, deep: Bool = false,
-         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, pulse: Bool = false, plain: Bool = false, @ViewBuilder footer: () -> Footer) {
-        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn, pulse: pulse, plain: plain,
+         glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, pulse: Bool = false, plain: Bool = false, dim: Double = 0, @ViewBuilder footer: () -> Footer) {
+        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn, pulse: pulse, plain: plain, dim: dim,
                   center: { ElderCount() }, footer: footer)
     }
 }
@@ -177,6 +183,8 @@ struct ElderWords<Footer: View>: View {
     var note: String?
     var tag: String?
     var steps: Int?
+    /// 寝る前の話では、言葉だけがうすくなる。ボタンは見えたまま。
+    var fade = 1.0
     @ViewBuilder var footer: Footer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = (text: "", count: 1)
@@ -206,6 +214,7 @@ struct ElderWords<Footer: View>: View {
                 ScrollView { words }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .opacity(fade)
             footer
         }
         .padding(.horizontal, AstryxTokens.space.s5)
@@ -401,6 +410,8 @@ struct ElderTalk: View {
     var steps: Int?
     /// 画面を消しても、最後まで話す。
     var carries = false
+    /// 寝る前の話。話が進むほど、画面が暗くなる。
+    var darkens = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var index = 0
     @State private var left = false
@@ -429,7 +440,8 @@ struct ElderTalk: View {
     var body: some View {
         ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? (index % 2 == 0 ? "happy" : "blink"), text: text,
                    note: note, steps: steps,
-                   glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
+                   glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn,
+                   dim: darkens ? Double(index) / Double(ids.count) : 0) {
             if goesOn, isLast {
                 Color.clear.frame(height: AstryxTokens.size.touch)
             } else if isLast {

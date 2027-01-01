@@ -424,7 +424,7 @@ struct NotificationsSettingsView: View {
                             notificationsAllowed = await NotificationScheduler.shared.isAuthorizedForAlerts()
                             permissionLogger.notice("permission prompt completed alerts=\(notificationsAllowed, privacy: .public)")
                             AnalyticsManager.shared.track(.notificationPermissionResult, properties: ["source": "settings", "result": notificationsAllowed ? "allowed" : "denied"])
-                            if notificationsAllowed { UIApplication.shared.registerForRemoteNotifications() }
+                            if notificationsAllowed { PushTokenService.shared.settle() }
                             // A permission choice finishes here. Opening Settings is
                             // a separate, explicit action after permission is settled.
                             return

@@ -5,8 +5,8 @@ import Foundation
 enum ElderCall {
     /// 通知が連れてくるワーク。題と、押したあとの画面は、どちらもこれで決まる。
     enum Work: String {
-        /// 今日の説法 / 長さを選んですわる / いますぐ1分すわる / 歩く / 善いこと / その場で気づく
-        case talk, sit, minute, walk, deed, aware
+        /// 今日の説法 / 長さを選んですわる / いますぐ1分すわる / 歩く / 善いこと / その場で気づく / つらい時の話
+        case talk, sit, minute, walk, deed, aware, hard
         /// アプリを開いて始めるワーク。「気づいた」だけで終わらせない。
         var opensApp: Bool { self != .aware }
     }
@@ -31,11 +31,17 @@ enum ElderCall {
 
     /// 題の番号。
     static func key(_ work: Work, on fire: Date, now: Date, practice: PracticeProgress.Streak, calendar: Calendar) -> String {
+        // つらい時は、何日目も、残りも言わない。
+        if work == .hard { return "call.away" }
+        let hour = calendar.component(.hour, from: fire), counts = [.talk, .sit, .minute].contains(work)
+        // 朝は「7日目の朝。1分から」、夕方からは「まだだよ。1分でできる」。話でも、すわるでも、同じ題。
+        let work = counts && hour >= 17 ? .minute : work
         // 今日の分がすんだ人の夜は、もうすわらせない。ふり返るだけ。
         if work == .minute, practice.doneToday, calendar.isDate(fire, inSameDayAs: now) { return "call.done" }
-        guard [.talk, .sit, .minute].contains(work), let day = day(on: fire, now: now, practice: practice, calendar: calendar), day > 1,
-              !(practice.doneToday && calendar.isDate(fire, inSameDayAs: now)) else { return "call." + work.rawValue }
-        return "call.\(work.rawValue).day"
+        let name = counts && hour < 11 ? "morning" : work.rawValue
+        guard counts, let day = day(on: fire, now: now, practice: practice, calendar: calendar), day > 1,
+              !(practice.doneToday && calendar.isDate(fire, inSameDayAs: now)) else { return "call." + name }
+        return "call.\(name).day"
     }
 
     static func title(_ work: Work, on fire: Date, now: Date, practice: PracticeProgress.Streak, calendar: Calendar) -> String {

@@ -112,8 +112,22 @@ enum V13Analytics {
 
     /// 長老がホームで何をすすめたか。`elder_practice` と並べると、すすめた言葉で人が本当に動いた割合がわかる。
     /// すすめの種類と、声か字かだけを送る。
-    static func offered(_ offer: String, textOnly: Bool = false) {
-        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": textOnly ? "text_only" : elderVoice])
+    static func offered(_ offer: String) {
+        AnalyticsManager.shared.track(.elderOffer, properties: ["flow": flow, "offer": offer, "voice": elderVoice])
+    }
+
+    /// 7日目と30日目の「楽になった？」。本人が「送ってよい」を押した時だけ、問いが出たことと答えを続けて送る。
+    /// 集計は表示→回答の順に数えるので、表示には実際に見た時刻を付ける。
+    static func reliefAnswered(_ question: String, _ answer: String, shownAt: Date) {
+        AnalyticsManager.shared.track(.elderOffer, properties: [
+            "flow": flow, "offer": question, "voice": "text_only", "time": Int(shownAt.timeIntervalSince1970 * 1_000)
+        ])
+        AnalyticsManager.shared.track(.elderAnswer, properties: ["flow": flow, "question": question, "answer": answer])
+    }
+
+    /// 取り消した人の答えは、集計（anicca-ops の elder_relief.py）がこの印を見て外す。
+    static func reliefTakenBack(_ questions: [String]) {
+        for question in questions { AnalyticsManager.shared.setUserProperty(question + "_withdrawn", value: true) }
     }
 
     /// 「友だちに見せる」を押した。共有画面の表示と操作の完了は別に数える。

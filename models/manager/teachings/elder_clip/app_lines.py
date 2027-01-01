@@ -22,11 +22,18 @@ def lines(lang, shard, of):
 
 def ear(lang):
     """Hears a sound file and says how close it is to the text, 0 to 1. The name may be written the way it is said."""
+    from math import gcd
+
+    import soundfile
     from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
     model = WhisperModel('small', device='cpu', compute_type='int8')
 
     def hear(path, text, said=''):
-        heard = ' '.join(s.text for s in model.transcribe(path, language=lang[:2])[0]).strip()
+        # Read here, not by faster-whisper: its reader broke with PyAV's newest version (run 53155185351, 2027-01-01).
+        sound, rate = soundfile.read(path, dtype='float32', always_2d=True)
+        sound = resample_poly(sound.mean(1), 16000 // gcd(rate, 16000), rate // gcd(rate, 16000)).astype('float32')
+        heard = ' '.join(s.text for s in model.transcribe(sound, language=lang[:2])[0]).strip()
         return {'text': text, 'heard': heard, 'same': max(close(text, heard), close(said or text, heard))}
     return hear
 
@@ -41,6 +48,6 @@ if __name__ == '__main__':
     chosen = lines(lang, int(shard), int(of))
     if len(sys.argv) > 5:  # only the lines named in this file, shared out evenly
         again = sorted(json.loads(Path(sys.argv[5]).read_text()).get(lang, []))
-        every = {**lines(lang, 0, 2), **lines(lang, 1, 2)}
+        every = {x['id'].replace('.', '_'): x[lang] for x in json.loads(SCRIPT.read_text()) if x.get(lang)}  # ui lines have a voice too
         chosen = {name: every[name] for name in again[int(shard)::int(of)]}
     Path(out).write_text(json.dumps(chosen, ensure_ascii=False))

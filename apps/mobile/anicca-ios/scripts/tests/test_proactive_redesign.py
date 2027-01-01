@@ -100,7 +100,7 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         """Founder, 2027-01-01: "i dont get so many notifications and i cant come back to app"."""
         import re
         path = (ELDER / "ElderPath.swift").read_text(encoding="utf-8")
-        away = re.findall(r'\((\d+), "([^"]+)"\)', path.split("static let away:", 1)[1].split("static let bellDays", 1)[0])
+        away = re.findall(r'\((\d+), "([^"]+)", [^)]+\)', path.split("static let away:", 1)[1].split("static let bellDays", 1)[0])
         self.assertEqual([int(day) for day, _ in away[:7]], list(range(2, 9)))
         self.assertEqual(len({line for _, line in away[:7]}), 7)
         planner = (V13 / "OnboardingState.swift").read_text(encoding="utf-8")
@@ -135,8 +135,10 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertEqual(len(kinds), len(set(kinds)))
         self.assertEqual(works.count("section("), 4)
         handled = set(re.findall(r'guard kind != "(\w+)"', (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")))
-        self.assertEqual(set(kinds) - handled, {"notice", "fit", "beat", "gong", "stroll"})   # the works with their own first screen
-        self.assertTrue({"today", "sermons", "bedtime", "sit", "walk", "stand", "kind", "deed", "mirror", "hard"} <= set(kinds))
+        self.assertEqual(set(kinds) - handled, {"notice", "fit", "beat", "gong"})   # the works with their own first screen
+        self.assertTrue({"today", "long", "bedtime", "sit", "walk", "stand", "kind", "everyday", "deed", "mirror", "hard"} <= set(kinds))
+        # Rows the approved experience does not have (2027-01-02, CHECK-1.15.21 row 83).
+        self.assertFalse({"sermons", "heard", "stroll", "week"} & set(kinds))
 
     def test_a_sermon_ends_with_one_thing_to_keep_in_mind_then_todays_practice(self):
         room = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
@@ -201,11 +203,12 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertIn('en: "Reminders from Anicca"', toggle)
 
     def test_long_sermons_restored_in_menu_and_daily_proactive_slot(self):
-        """Menu exposes all 14 elder sermons, today's talk and standing. Home hands over today's talk in the morning."""
+        """Menu exposes the long talks, today's talk and standing. Home hands over today's talk in the morning and one long talk a day."""
         menu = (V13 / "MenuSheet.swift").read_text(encoding="utf-8")
         room = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
         day = (ELDER / "ElderDay.swift").read_text(encoding="utf-8")
-        self.assertIn('onWork("sermons")', menu)
+        self.assertIn('onWork("long")', menu)
+        self.assertIn('case .long: main(ui("listen")) { startLongTalk() }', room)
         self.assertIn('onWork("stand")', menu)
         self.assertIn("ElderSermonCatalogView", room)
         self.assertIn('onWork("today")', menu)

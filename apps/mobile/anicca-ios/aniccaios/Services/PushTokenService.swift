@@ -1,31 +1,39 @@
 import Foundation
 import UIKit
-import UserNotifications
 import OSLog
 
-/// APNs device token registration (v1.6.3).
-/// Stores a local "registered" flag to safely disable local Problem notifications (avoid duplicates).
+/// この端末を、サーバーの知らせから抜けさせる。
+///
+/// 長老の知らせは、この端末が本人の記録から作る（ReminderPlanner）。サーバーの古い「ひとこと」は記録を知らず、
+/// 英語のまま同じ時刻に重なるので受け取らない（成田さん 2027-01-01「本人向けでもない」）。
+/// 番号を一度だけ届け、受け取られたら（2xx）登録を外し、次の起動からは登録しない。
+/// 返事の中身では決めない。本番は profileId を返さないので、それを待つと、ずっと外れない。
+/// 登録を外すのは遠隔の知らせだけ。端末の鐘の予約（anicca-d…、anicca-before-…）には、ここでは触れない。
 @MainActor
 final class PushTokenService {
     static let shared = PushTokenService()
 
     private let logger = Logger(subsystem: "com.anicca.ios", category: "PushTokenService")
     private let defaults = UserDefaults.standard
-    private let registeredKey = "com.anicca.apnsTokenRegistered"
-
     private let onceKey = "com.anicca.apnsRegisteredOnce"
 
     private init() {}
 
-    /// 番号を一度受け取ったか。受け取ったら、サーバーの知らせの登録は外す。
+    /// 番号を一度受け取ったか。受け取ったあとは、もう登録しない。
     var hasRegisteredOnce: Bool { defaults.bool(forKey: onceKey) }
 
-    var isRegistered: Bool {
-        defaults.bool(forKey: registeredKey)
+    /// 登録のただ一つの入口。起動、許可、設定のどこから来ても、済んだ端末は外すだけ。
+    func settle() {
+        if hasRegisteredOnce {
+            UIApplication.shared.unregisterForRemoteNotifications()
+        } else {
+            UIApplication.shared.registerForRemoteNotifications()
+        }
     }
 
-    func markUnregistered() {
-        defaults.set(false, forKey: registeredKey)
+    private func leaveServerPushes() {
+        defaults.set(true, forKey: onceKey)
+        UIApplication.shared.unregisterForRemoteNotifications()
     }
 
     /// Stamps authenticated foreground activity so the backend stops sending
@@ -78,7 +86,7 @@ final class PushTokenService {
         do {
             let (data, response) = try await NetworkSessionManager.shared.session.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                await restoreLocalProblemNotifications()
+                retryNextLaunch()
                 AnalyticsManager.shared.track(.notificationRegistrationResult, properties: [
                     "result": "failed",
                     "source": "server",
@@ -87,19 +95,11 @@ final class PushTokenService {
                 return
             }
             if (200..<300).contains(http.statusCode) {
-                // Backend must confirm remote delivery is enabled. Otherwise disabling local
-                // scheduling can cause a notification blackout.
+                leaveServerPushes()
                 let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
                 // T1213-0945: learn the server profile UUID so PostHog opens join
                 // `notification_sent` (the backend returns it from this endpoint).
                 PostHogIdentity.recordServerProfileId(json?["profileId"] as? String)
-                if json?["profileId"] is String {
-                    defaults.set(true, forKey: onceKey)
-                    UIApplication.shared.unregisterForRemoteNotifications()
-                }
-                // Only disable local Problem notifications when the server confirms
-                // the user is actually eligible for remote Problem nudges (entitlement-gated).
-                // This avoids a "free user blackout" if APNs config is OK but server won't send.
                 let isRemoteEnabled = (json?["remoteProblemNudgesEnabled"] as? Bool) == true
                 AnalyticsManager.shared.track(.notificationRegistrationResult, properties: [
                     "result": json?["remoteProblemNudgesEnabled"] is Bool ? "registered" : "response_unrecognized",
@@ -108,28 +108,9 @@ final class PushTokenService {
                     "remote_enabled": isRemoteEnabled,
                     "plan_tier": AppState.shared.subscriptionInfo.isEntitled ? "pro" : "free",
                 ])
-                if isRemoteEnabled {
-                    defaults.set(true, forKey: registeredKey)
-                    // Remove any locally scheduled problem notifications to avoid duplicates once
-                    // server-side APNs delivery is active.
-                    await ProblemNotificationScheduler.shared.cancelAllNotifications()
-                    // Also clear any free-plan scheduled ids (defensive; avoids double-delivery if plan changes).
-                    let freeIds = (0..<3).map { "free_nudge_\($0)" }
-                    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: freeIds)
-                } else {
-                    // If remote delivery is not enabled, ensure local scheduling is NOT disabled.
-                    markUnregistered()
-                    logger.warning("Remote delivery not enabled; keeping local Problem notifications active")
-                    // Best-effort: re-schedule local Problem notifications if we already have struggles.
-                    let problems = AppState.shared.userProfile.struggles
-                    if !problems.isEmpty {
-                        await ProblemNotificationScheduler.shared.scheduleNotifications(for: problems)
-                    }
-                }
                 return
             }
-            // Fail-safe: if registration fails, do not keep remote-only mode enabled.
-            await restoreLocalProblemNotifications()
+            retryNextLaunch()
             AnalyticsManager.shared.track(.notificationRegistrationResult, properties: [
                 "result": "failed",
                 "source": "server",
@@ -137,8 +118,7 @@ final class PushTokenService {
             ])
             logger.error("Push token register failed http=\(http.statusCode, privacy: .public)")
         } catch {
-            // Fail-safe: network errors should not keep remote-only mode enabled.
-            await restoreLocalProblemNotifications()
+            retryNextLaunch()
             AnalyticsManager.shared.track(.notificationRegistrationResult, properties: [
                 "result": "failed",
                 "source": "server",
@@ -148,11 +128,8 @@ final class PushTokenService {
         }
     }
 
-    private func restoreLocalProblemNotifications() async {
-        markUnregistered()
-        let problems = AppState.shared.userProfile.struggles
-        if !problems.isEmpty {
-            await ProblemNotificationScheduler.shared.scheduleNotifications(for: problems)
-        }
+    /// 届けられなかった。前の版で番号を知っているサーバーから古い知らせが来ないよう、いまは外し、次の起動でもう一度だけ試す。
+    private func retryNextLaunch() {
+        UIApplication.shared.unregisterForRemoteNotifications()
     }
 }

@@ -94,18 +94,18 @@ enum DailyWordTheme: String, CaseIterable, Codable, Identifiable {
 
 /// 本人が選んだテーマ、回数、時刻と、時刻を長老にまかせるか。この端末に本人別で保存し、サーバーには送らない。
 struct DailyWordPlan: Codable, Equatable {
-    static let countChoices = 1...3
+    static let countChoices = 1...4
 
     var theme: DailyWordTheme = .any
     /// 0時からの分。小さい順で、重複なし。
-    private(set) var minutes: [Int] = DailyWordPlan.defaults(count: 3)
+    private(set) var minutes: [Int] = DailyWordPlan.usual
     /// 時刻を長老にまかせるか。前の版で保存した人は nil で、自分で決めた時刻のまま。
     var auto: Bool?
 
     /// 自分で決めた時刻。長老にまかせた人は nil。
     var own: [Int]? { auto == true ? nil : minutes }
 
-    init(theme: DailyWordTheme = .any, minutes: [Int] = DailyWordPlan.defaults(count: 3), auto: Bool? = nil) {
+    init(theme: DailyWordTheme = .any, minutes: [Int] = DailyWordPlan.usual, auto: Bool? = nil) {
         self.theme = theme
         self.auto = auto
         self.minutes = Self.normalized(minutes)
@@ -115,9 +115,13 @@ struct DailyWordPlan: Codable, Equatable {
         switch count {
         case ...1: return [8 * 60]
         case 2: return [8 * 60, 20 * 60]
-        default: return [8 * 60, 12 * 60 + 30, 20 * 60]
+        case 3: return [8 * 60, 12 * 60 + 30, 20 * 60]
+        default: return [8 * 60, 12 * 60 + 30, 17 * 60, 20 * 60]
         }
     }
+
+    /// 長老にまかせた人の、いつもの時刻。朝、昼、夕方、夜。起きている間に、五時間より長くあけない（成田さん 2027-01-01）。
+    static let usual = defaults(count: 4)
 
     static func normalized(_ values: [Int]) -> [Int] {
         let valid = Array(Set(values.filter { (0..<1440).contains($0) })).sorted().prefix(countChoices.upperBound)
@@ -145,7 +149,7 @@ struct DailyWordPlan: Codable, Equatable {
     /// 実際に鳴る鐘。本人が決めていれば、そのまま。決めていなければ、悩みに合う題と、長老が決めた時刻。
     static func effective(saved: DailyWordPlan?, memory: ElderMemory) -> DailyWordPlan {
         DailyWordPlan(theme: saved?.theme ?? DailyWordTheme(rawValue: ElderPath.theme(for: memory.worry)) ?? .any,
-                      minutes: ElderPath.minutes(chosen: saved?.own, usual: defaults(count: 3), memory: memory))
+                      minutes: ElderPath.minutes(chosen: saved?.own, usual: usual, memory: memory))
     }
 
     /// 夜の最後の1通は、五戒・善行・瞑想の振り返りに使う。
@@ -239,7 +243,7 @@ struct ElderBellList: View {
                 de: "Für morgen sind keine regulären Glocken geplant. Den Hinweis um 22 Uhr stellst du getrennt ein.",
                 ptBR: "Não há sinos habituais previstos para amanhã. O lembrete das 22h é configurado à parte."))
         }
-        ForEach(ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3), plan: plan), id: \.slot) { bell in
+        ForEach(ElderPath.bells(memory, usual: DailyWordPlan.usual, plan: plan), id: \.slot) { bell in
             HStack(spacing: AstryxTokens.space.s2) {
                 VStack(alignment: .leading, spacing: AstryxTokens.space.s0_5) {
                     Text(title(bell))
@@ -271,6 +275,7 @@ struct ElderBellList: View {
         case .rest, .own:
             return [L10n.t6(ko: "아침 종은 쉬어 가요", ja: "朝の鐘は、休み", en: "No morning bell", es: "Sin campana por la mañana", fr: "Pas de cloche le matin", de: "Keine Morgenglocke", ptBR: "Sem sino de manhã"),
                     L10n.t6(ko: "한낮의 종은 쉬어 가요", ja: "昼の鐘は、休み", en: "No midday bell", es: "Sin campana a mediodía", fr: "Pas de cloche à midi", de: "Keine Mittagsglocke", ptBR: "Sem sino ao meio-dia"),
+                    L10n.t6(ko: "늦은 오후 종은 쉬어 가요", ja: "夕方の鐘は、休み", en: "No late afternoon bell", es: "Sin campana al atardecer", fr: "Pas de cloche en fin d’après-midi", de: "Keine Nachmittagsglocke", ptBR: "Sem sino no fim da tarde"),
                     L10n.t6(ko: "저녁 종은 쉬어 가요", ja: "夜の鐘は、休み", en: "No evening bell", es: "Sin campana por la noche", fr: "Pas de cloche le soir", de: "Keine Abendglocke", ptBR: "Sem sino à noite")][bell.slot]
         default:
             return L10n.t6(ko: "알아차림의 종", ja: "気づきの鐘", en: "Noticing bell", es: "Campana para darte cuenta", fr: "Cloche de l’attention",
@@ -302,7 +307,7 @@ struct ElderBellList: View {
             return L10n.t6(ko: "이 시간에 자주 알아차렸거든요", ja: "この時刻に、よく気づいているから", en: "You often notice at this hour", es: "A esta hora te das cuenta a menudo",
                            fr: "À cette heure, tu remarques souvent", de: "Um diese Zeit merkst du es oft", ptBR: "Neste horário você percebe com frequência")
         case .moved:
-            let usual = ElderPath.clock(DailyWordPlan.defaults(count: 3)[bell.slot])
+            let usual = ElderPath.clock(DailyWordPlan.usual[bell.slot])
             return L10n.t6(ko: "\(usual)에는 답이 없어서 45분 옮겨 볼게요", ja: "\(usual)は、返事がなかった。45分ずらして試す", en: "No answer at \(usual). I try 45 minutes later",
                            es: "Sin respuesta a las \(usual). Pruebo 45 minutos después", fr: "Pas de réponse à \(usual). J’essaie 45 minutes plus tard",
                            de: "Keine Antwort um \(usual). Ich versuche es 45 Minuten später", ptBR: "Sem resposta às \(usual). Tento 45 minutos depois")
@@ -400,7 +405,7 @@ struct DailyWordsView: View {
 
     private var plan: DailyWordPlan { DailyWordPlan(theme: theme, minutes: minutes, auto: auto) }
 
-    private var bells: [ElderPath.Bell] { ElderPath.bells(memory, usual: DailyWordPlan.defaults(count: 3)) }
+    private var bells: [ElderPath.Bell] { ElderPath.bells(memory, usual: DailyWordPlan.usual) }
 
     private var preview: DailyWord? {
         guard let owner = DecisionRecorder.shared.account() else { return nil }
@@ -437,15 +442,17 @@ struct DailyWordsView: View {
         return date(range.lowerBound)...date(range.upperBound)
     }
 
-    /// 三つの時は、朝・昼・夜。
+    /// 三つの時は、朝・昼・夜。四つの時は、夕方が入る。
     private func bellName(_ index: Int) -> String {
-        guard minutes.count == 3 else {
+        guard minutes.count >= 3 else {
             return L10n.t6(ko: "\(index + 1)번째 알림", ja: "\(index + 1)回目", en: "Time \(index + 1)", es: "Hora \(index + 1)",
                            fr: "Heure \(index + 1)", de: "Uhrzeit \(index + 1)", ptBR: "Horário \(index + 1)")
         }
-        return [L10n.t6(ko: "아침 종", ja: "朝の鐘", en: "Morning bell", es: "Campana de la mañana", fr: "Cloche du matin", de: "Morgenglocke", ptBR: "Sino da manhã"),
+        let names = [L10n.t6(ko: "아침 종", ja: "朝の鐘", en: "Morning bell", es: "Campana de la mañana", fr: "Cloche du matin", de: "Morgenglocke", ptBR: "Sino da manhã"),
                 L10n.t6(ko: "한낮의 종", ja: "昼の鐘", en: "Midday bell", es: "Campana del mediodía", fr: "Cloche de midi", de: "Mittagsglocke", ptBR: "Sino do meio-dia"),
-                L10n.t6(ko: "저녁 종", ja: "夜の鐘", en: "Evening bell", es: "Campana de la noche", fr: "Cloche du soir", de: "Abendglocke", ptBR: "Sino da noite")][index]
+                L10n.t6(ko: "늦은 오후 종", ja: "夕方の鐘", en: "Late afternoon bell", es: "Campana del atardecer", fr: "Cloche de fin d’après-midi", de: "Nachmittagsglocke", ptBR: "Sino do fim da tarde"),
+                L10n.t6(ko: "저녁 종", ja: "夜の鐘", en: "Evening bell", es: "Campana de la noche", fr: "Cloche du soir", de: "Abendglocke", ptBR: "Sino da noite")]
+        return index == minutes.count - 1 ? names[3] : names[index]
     }
 
     private func time(_ index: Int) -> Binding<Date> {

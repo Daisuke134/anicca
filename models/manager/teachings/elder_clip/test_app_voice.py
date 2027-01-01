@@ -41,3 +41,16 @@ def test_the_sample_is_the_elder_and_not_the_earlier_monk():
                                                               capture_output=True, check=True).stdout, np.float32), 'en')
     assert not hear('elder-1227-en.flac')
     assert hear('app-en.flac')
+
+
+def test_every_asked_line_is_in_the_script_in_its_language(tmp_path):
+    """A ui line can be asked for as well: on 2027-01-02 twelve of them got a voice."""
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+    here = Path(__file__).resolve().parent
+    for lang, names in json.loads((here / 'again.json').read_text()).items():
+        out = tmp_path / f'{lang}.json'
+        subprocess.run([sys.executable, here / 'app_lines.py', lang, '0', '1', out, here / 'again.json'], check=True)
+        assert sorted(json.loads(out.read_text())) == sorted(names)

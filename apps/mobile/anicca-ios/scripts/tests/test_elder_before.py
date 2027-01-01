@@ -2,6 +2,9 @@
 import json
 import plistlib
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -47,6 +50,43 @@ class ElderBefore(unittest.TestCase):
             for lang in LANGS:
                 text = (APP / f"Resources/{lang}.lproj/InfoPlist.strings").read_text(encoding="utf-8")
                 self.assertRegex(text, rf'"{re.escape(key)}" = ".+";')
+
+    def test_the_words_after_the_answer_say_what_will_happen(self):
+        """Approved words: "I will come at this time next Monday too." Said only when that meeting is in the calendar."""
+        rows = {x["id"]: x for x in json.loads((APP / "V13/Elder/elder-script.json").read_text(encoding="utf-8"))}
+        self.assertEqual(rows["ui.before.again"]["ja"], "矢が来る前に、気づいたね。次の{day}も、この時間に来よう。")
+        self.assertEqual(rows["ui.before.mute"]["ja"], "違ったか。教えてくれて、よかった。{day}のこの時間は、そっとしておこう。")
+        for key in ("ui.before.again", "ui.before.noticed", "ui.before.mute"):
+            for lang in LANGS:
+                self.assertEqual("{day}" in rows[key][lang], key != "ui.before.noticed", (key, lang))
+        answer = CODE.split("static func answer(", 1)[1]
+        self.assertIn("await plan()", answer.split("case .breathed:", 1)[1].split("case .wrong:", 1)[0])
+        self.assertIn("isPlanned(", answer)
+
+    @unittest.skipUnless(shutil.which("swiftc"), "needs a Swift compiler")
+    def test_the_hour_that_helped_is_kept(self):
+        calls = CODE[CODE.index("    static func slot("):CODE.index("    /// 入れる時だけ")]
+        main = """
+import Foundation
+struct Meeting: Equatable { let start: Date }
+let most = 3, lead: TimeInterval = 300
+""" + calls.replace("static func", "func") + """
+var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+func at(_ day: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour))! }
+let all = [at(5, 9), at(6, 9), at(7, 9), at(11, 9), at(11, 14)].map { Meeting(start: $0) }
+let plain = calls(all, muted: [], now: at(4, 9), calendar: cal)
+precondition(plain.map { $0.start } == [at(5, 9), at(6, 9), at(7, 9)])
+let kept = calls(all, muted: [], kept: [slot(at(4, 14), cal)], now: at(4, 14), calendar: cal)
+precondition(kept.map { $0.start } == [at(5, 9), at(6, 9), at(11, 14)], "next Monday at two is kept, not crowded out")
+precondition(calls(all, muted: [slot(at(4, 14), cal)], kept: [slot(at(4, 14), cal)], now: at(4, 14), calendar: cal).contains { $0.start == at(11, 14) } == false)
+print("ok")
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "main.swift"
+            path.write_text(main, encoding="utf-8")
+            build = subprocess.run(["swiftc", str(path), "-o", tmp + "/before"], capture_output=True, text=True)
+            self.assertEqual(build.returncode, 0, build.stderr[-1500:])
+            self.assertEqual(subprocess.run([tmp + "/before"], capture_output=True, text=True).stdout.strip(), "ok")
 
     def test_the_sixty_four_notifications_are_not_passed(self):
         code = (APP / "V13/OnboardingState.swift").read_text(encoding="utf-8")

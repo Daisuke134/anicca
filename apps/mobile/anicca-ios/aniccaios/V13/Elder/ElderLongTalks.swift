@@ -25,6 +25,13 @@ struct ElderLongTalk: Decodable, Equatable {
 
     static var title: String { L10n.t("長い説法", "Long talks") }
 
+    /// 昼の話は、輪になって続く。夜の話だけは、次へ行かずに暗くなる。
+    var next: ElderLongTalk? {
+        let order = ["walk", "gift", "lute", "bowl", "drop", "raft"]
+        guard let at = order.firstIndex(of: id) else { return nil }
+        return Self.all.first { $0.id == order[(at + 1) % order.count] }
+    }
+
     var audio: URL? { Bundle.main.url(forResource: "long_\(L10n.lang)_\(id)", withExtension: "m4a") }
     var minutes: Int { max(1, Int((seconds / 60).rounded())) }
 
@@ -42,6 +49,8 @@ final class ElderLongPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var player: AVAudioPlayer?
     private var signals: Set<AnyCancellable> = []
     private var commands: [(MPRemoteCommand, Any)] = []
+    /// 次の話へ進む話か。
+    private var goesOn = false
 
     func start(_ talk: ElderLongTalk) {
         guard player == nil, let url = talk.audio, let sound = try? AVAudioPlayer(contentsOf: url) else { return }
@@ -50,6 +59,7 @@ final class ElderLongPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
         // 「音なし」を選んだ人には鳴らさない。言葉はそのまま進む。
         sound.volume = ElderVoice.isEnabled ? 1 : 0
         player = sound
+        goesOn = talk.next != nil
         let center = MPRemoteCommandCenter.shared()
         commands = [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand].map { command in
             (command, command.addTarget { @Sendable [weak self] _ in Task { @MainActor in self?.toggle() }; return .success })
@@ -102,19 +112,40 @@ final class ElderLongPlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor in
             guard flag, self.player != nil else { return }
+            // 画面が消えていても、次の話まで眠らない。終わりの画面が引きつぎ、閉じる時に止める。
+            if self.goesOn { ElderVoice.shared.hold() }
             self.ended = true
         }
     }
 }
 
-/// メニューの「長い説法」。選ぶと、そのまま話し始める。終わるか［やめる］で、ここへもどる。
+/// メニューの「長い説法」。選ぶと、そのまま話し始める。［やめる］で、ここへもどる。終わると、一言のあと、次の話へ進む。
 struct ElderLongTalksView: View {
     let onDone: () -> Void
+    private let single: Bool
     @State private var talk: ElderLongTalk?
+    /// 聞き終えた話。
+    @State private var heard: ElderLongTalk?
+
+    /// `start` を渡すと、一覧をはさまず、その話から始まる。長老が今日の一つを渡す時に使う。
+    init(start: ElderLongTalk? = nil, onDone: @escaping () -> Void) {
+        self.onDone = onDone
+        single = start != nil
+        _talk = State(initialValue: start)
+    }
 
     var body: some View {
-        if let talk {
-            ElderLongTalkView(talk: talk) { self.talk = nil }
+        if let heard {
+            if let next = heard.next {
+                ElderLongEndView(talk: heard, next: next, onNext: {
+                    self.heard = nil
+                    talk = next
+                }, onStop: onDone)
+            } else {
+                ElderDarkView(onDone: onDone)
+            }
+        } else if let talk {
+            ElderLongTalkView(talk: talk, onEnd: { if single { onDone() } else { self.talk = nil } }, onFinish: { heard = talk })
         } else {
             ElderPanel(title: ElderLongTalk.title) {
                 ForEach(ElderLongTalk.all, id: \.id) { talk in
@@ -136,11 +167,51 @@ struct ElderLongTalksView: View {
     }
 }
 
-/// 話している間。長老は輪の中にいて、輪が進む。下にはいつも［とめる］と［やめる］。
-private struct ElderLongTalkView: View {
+/// 話の終わり。一言だけ渡す。何も押さなければ、次の話が始まる。
+private struct ElderLongEndView: View {
+    static let wait = 12
+
     let talk: ElderLongTalk
+    let next: ElderLongTalk
+    let onNext: () -> Void
+    let onStop: () -> Void
+    @State private var left = ElderLongEndView.wait
+
+    var body: some View {
+        ElderStage(face: "happy", text: ui("longend." + talk.id),
+                   note: ui("longwait").replacingOccurrences(of: "{n}", with: "\(left)").replacingOccurrences(of: "{x}", with: next.title),
+                   speaker: false) { EmptyView() } footer: {
+            VStack(spacing: AstryxTokens.space.s3) {
+                Button(ui("longnext"), action: onNext).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-long-next")
+                Button(ui("longstop"), action: onStop).buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-long-stop")
+            }
+        }
+        .task {
+            // 歩いている人は、画面を消している。眠らずに、次の話まで数える。
+            ElderVoice.shared.hold()
+            ElderVoice.shared.say("ui.longend." + talk.id)
+            while left > 0 {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard !Task.isCancelled else { return }
+                left -= 1
+            }
+            onNext()
+        }
+        .onDisappear { ElderVoice.shared.letGo() }
+    }
+}
+
+/// 話している間。長老は輪の中にいて、輪が進む。下にはいつも［とめる］と［やめる］。
+struct ElderLongTalkView: View {
+    let talk: ElderLongTalk
+    /// ［やめる］。
     let onEnd: () -> Void
+    /// 最後まで聞いた。
+    let onFinish: () -> Void
     @StateObject private var player = ElderLongPlayer()
+
+    /// 夜は、白いボタンで目をさまさせない。
+    private var buttons: ElderButtonStyle { talk.id == "night" ? ElderButtonStyle(faint: true) : ElderButtonStyle(quiet: true) }
 
     private var left: String {
         let seconds = max(0, Int(talk.seconds - player.now))
@@ -151,14 +222,15 @@ private struct ElderLongTalkView: View {
 
     var body: some View {
         ElderStage(scene: talk.id == "night" ? .night : .now, face: "blink", text: talk.line(at: player.now)?.text ?? talk.title,
-                   note: left, ring: player.now / max(1, talk.seconds), speaker: false) {
+                   note: left, ring: player.now / max(1, talk.seconds), speaker: false,
+                   dim: talk.id == "night" ? min(1, player.now / max(1, talk.seconds)) : 0) {
             EmptyView()
         } footer: {
             HStack(spacing: AstryxTokens.space.s3) {
                 Button(player.playing ? L10n.t("とめる", "Pause") : L10n.t("つづける", "Go on")) { player.toggle() }
-                    .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-long-pause")
+                    .buttonStyle(buttons).accessibilityIdentifier("elder-long-pause")
                 Button(L10n.t("やめる", "End"), action: onEnd)
-                    .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-long-end")
+                    .buttonStyle(buttons).accessibilityIdentifier("elder-long-end")
             }
         }
         .onAppear { player.start(talk) }
@@ -166,7 +238,7 @@ private struct ElderLongTalkView: View {
         .onChange(of: player.ended) { ended in
             guard ended else { return }
             ElderRecord.practised(.sermon)
-            onEnd()
+            onFinish()
         }
     }
 }
