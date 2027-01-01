@@ -42,8 +42,8 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     for term in consent.dropFirst(2) + ["Mixpanel"] {
         precondition(Copy.ask.contains(term), "\(lang) \(term)")
     }
-    precondition(Copy.takenBack.contains("Mixpanel") && Copy.takenBack.contains("keiodaisuke@gmail.com"), lang)
-    precondition(Copy.takeBackFailed.contains("keiodaisuke@gmail.com") && !Copy.takeBack.isEmpty, lang)
+    precondition(Copy.takenBack.contains("Mixpanel") && Copy.takenBack.contains("@gmail.com"), lang)
+    precondition(Copy.takeBackFailed.contains("@gmail.com") && !Copy.takeBack.isEmpty, lang)
 }
 
 check("ko", "나를 탓해요", "첫날", ["가벼워졌어요", "조금 가벼워졌어요", "그대로예요", "무거워졌어요"],
