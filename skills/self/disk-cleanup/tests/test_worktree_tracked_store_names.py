@@ -46,6 +46,8 @@ def _repo_with_merged_worktree(tmp_path: Path) -> tuple[Path, Path, Path]:
     head = _git(done, "rev-parse", "HEAD")
     _git(repo, "merge", "--ff-only", head)  # merged: head is an ancestor of main
     _git(repo, "update-ref", "refs/remotes/origin/main", _git(repo, "rev-parse", "HEAD"))
+    _git(repo, "update-ref", "refs/remotes/origin/done", head)
+    _git(done, "branch", "--set-upstream-to=origin/done")
     stale = time.time() - 4 * 3600
     os.utime(done, (stale, stale))
     return home, repo, done
@@ -83,7 +85,7 @@ def test_ignored_build_output_directories_are_regenerable_but_ignored_secret_fil
     assert not MODULE._only_regenerable_status("?? docs/new-note.md\n")
 
 
-def test_ls_remote_runs_once_per_repository_per_pass(tmp_path, monkeypatch):
+def test_main_ref_is_cached_but_each_target_proof_is_fresh(tmp_path, monkeypatch):
     home, _repo, done = _repo_with_merged_worktree(tmp_path)
     governor = _governor(home)
     calls = []
@@ -97,7 +99,9 @@ def test_ls_remote_runs_once_per_repository_per_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(MODULE, "_run_git", counting)
     assert governor._worktree_identity(done) is not None
     assert governor._worktree_identity(done) is not None
-    assert len(calls) == 1
+    assert calls.count(("ls-remote", "--exit-code", "origin")) == 1
+    assert calls.count(("ls-remote", "--exit-code", "origin", "refs/heads/done")) == 2
+    assert len(calls) == 3
 
 
 def test_a_stale_local_origin_main_is_fetched_instead_of_failing_the_proof(tmp_path):

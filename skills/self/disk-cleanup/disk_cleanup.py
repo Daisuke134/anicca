@@ -601,26 +601,79 @@ PUSHED_WORKTREE_MIN_AGE_SECONDS = 72 * 3600
 FRESH_MAIN_TTL_SECONDS = 50
 WORKTREE_PROOF_SHARE = 0.4
 MIN_PROOF_SECONDS = 1.5
+WORKTREE_MODE_ENV = "LIFE_MANAGER_DISK_WORKTREE_MODE"
+
+
+def _worktree_cleanup_enabled() -> bool:
+    """Worktree retirement is opt-in: unset and unknown modes both fail closed."""
+    return os.environ.get(WORKTREE_MODE_ENV) == "enabled"
+
+
+def _exact_upstream_head(
+    worktree: Path, *, deadline: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
+) -> str | None:
+    """Return HEAD when the checkout is on a branch whose upstream equals fresh origin.
+
+    A cached tracking ref can outlive remote deletion or lag a remote rewrite, so it is never
+    trusted alone: the checked-out branch, its tracking ref, and ``ls-remote origin`` must all
+    name the same branch at the exact commit of HEAD.
+    """
+    head = _run_git(worktree, "rev-parse", "--verify", "--quiet", "HEAD^{commit}",
+                    deadline=deadline, clock=clock)
+    if head is None or re.fullmatch(r"[0-9a-f]{40,64}", head.stdout.strip()) is None:
+        return None
+    head_sha = head.stdout.strip()
+    symbolic = _run_git(worktree, "rev-parse", "--symbolic-full-name", "HEAD",
+                        deadline=deadline, clock=clock)
+    upstream_ref = _run_git(worktree, "rev-parse", "--symbolic-full-name", "@{upstream}",
+                            deadline=deadline, clock=clock)
+    if (symbolic is None or upstream_ref is None
+            or not upstream_ref.stdout.strip().startswith("refs/remotes/origin/")):
+        return None
+    branch = upstream_ref.stdout.strip()[len("refs/remotes/origin/"):]
+    if not re.fullmatch(r"[A-Za-z0-9_./-]+", branch) or branch.endswith("/") or ".." in branch:
+        return None
+    if symbolic.stdout.strip() != f"refs/heads/{branch}":
+        return None
+    remote_ref = f"refs/heads/{branch}"
+    # A custom fetch refspec may map a different upstream branch into the expected
+    # local tracking name. Require Git's actual configured remote and remote ref.
+    metadata = _run_git(worktree, "for-each-ref",
+                        "--format=%(refname)%00%(upstream)%00%(upstream:remotename)%00%(upstream:remoteref)",
+                        remote_ref, deadline=deadline, clock=clock)
+    if metadata is None or metadata.stdout.splitlines() != [
+        f"{remote_ref}\0refs/remotes/origin/{branch}\0origin\0{remote_ref}"
+    ]:
+        return None
+    upstream = _run_git(worktree, "rev-parse", "--verify", "--quiet", "@{upstream}^{commit}",
+                        deadline=deadline, clock=clock)
+    if upstream is None or upstream.stdout.strip() != head_sha:
+        return None
+    fresh = _run_git(worktree, "ls-remote", "--exit-code", "origin", remote_ref,
+                     deadline=deadline, clock=clock)
+    if fresh is None or fresh.stdout.split() != [head_sha, remote_ref]:
+        return None
+    return head_sha
 
 
 def _pushed_and_stale(
     worktree: Path, *, deadline: float | None = None,
     clock: Callable[[], float] = time.monotonic,
 ) -> bool:
-    """True when every commit of the checkout is on its upstream and nobody touched it for 72h.
+    """True when HEAD equals its fresh origin branch and nobody touched it for 72h.
 
-    Removing such a worktree loses nothing: the branch stays on origin and a new checkout
-    restores it. This is the proof that survives the squash-then-append pattern: PRs land as
-    squashes and main keeps appending to BOARD/SSOT, so ``_content_in_main``'s merge attempt
-    conflicts forever (70 worktrees, ~9 GiB, 2026-10-26) while the work itself is long merged.
+    Removing such a worktree loses nothing: HEAD, its tracking ref, and the fresh remote branch
+    all name the same commit, so a new checkout restores it. This is the proof that survives the
+    squash-then-append pattern: PRs land as squashes and main keeps appending to BOARD/SSOT, so
+    ``_content_in_main``'s merge attempt conflicts forever (70 worktrees, ~9 GiB, 2026-10-26)
+    while the work itself is long merged.
     """
-    upstream = _run_git(worktree, "rev-parse", "--verify", "--quiet", "@{upstream}^{commit}",
-                        deadline=deadline, clock=clock)
-    if upstream is None or re.fullmatch(r"[0-9a-f]{40,64}", upstream.stdout.strip()) is None:
-        return False
-    ahead = _run_git(worktree, "rev-list", "--count", "@{upstream}..HEAD", deadline=deadline, clock=clock)
-    if ahead is None or ahead.stdout.strip() != "0":
-        return False
+    return (_exact_upstream_head(worktree, deadline=deadline, clock=clock) is not None
+            and _worktree_stale(worktree))
+
+
+def _worktree_stale(worktree: Path) -> bool:
     try:
         age = time.time() - worktree.stat().st_mtime
     except OSError:
@@ -845,7 +898,7 @@ class HostDiskGovernor:
         self._lock_fd: int | None = None
         self.full_inventory_marker = self.state_dir / "host-inventory-full.at"
         self.full_inventory_attempt_marker = self.state_dir / "host-inventory-full.attempt"
-        self._fresh_main: dict[str, tuple[float, str]] = {}
+        self._fresh_refs: dict[str, tuple[float, dict[str, str]]] = {}
         self.candidate_cursor_path = self.state_dir / "candidate-cursor.json"
         self.lsof = lsof
         self.usage = usage or self._usage
@@ -1327,25 +1380,39 @@ class HostDiskGovernor:
                 return self.home / repository, self.home / root
         return None
 
+    def _fresh_remote_refs(self, repository: Path, *, deadline: float | None) -> dict[str, str] | None:
+        """All origin refs as the remote has them, one ``ls-remote`` per repository per pass."""
+        key = str(repository)
+        now = self.clock()
+        cached = self._fresh_refs.get(key)
+        if cached is not None and now - cached[0] < FRESH_MAIN_TTL_SECONDS:
+            return cached[1]
+        listed = _run_git(repository, "ls-remote", "--exit-code", "origin",
+                          deadline=deadline, clock=self.clock)
+        if listed is None:
+            return None
+        refs: dict[str, str] = {}
+        for line in listed.stdout.splitlines():
+            parts = line.split()
+            if len(parts) != 2 or re.fullmatch(r"[0-9a-f]{40,64}", parts[0]) is None:
+                continue
+            refs[parts[1]] = parts[0]
+        if "refs/heads/main" not in refs:
+            return None
+        self._fresh_refs[key] = (now, refs)
+        return refs
+
     def _fresh_main_head(self, repository: Path, *, deadline: float | None) -> str | None:
         """origin/main as the remote has it, fetched into the repository when the local ref lags.
 
-        One ``ls-remote`` (0.5 s) per repository per pass; a stale local ``origin/main`` used to
-        fail the proof outright, so nothing retired between other agents' fetches (2026-10-26).
+        The pass-wide ref map costs one ``ls-remote`` (0.5 s) per repository; a stale local
+        ``origin/main`` used to fail the proof outright, so nothing retired between other
+        agents' fetches (2026-10-26).
         """
-        key = str(repository)
-        now = self.clock()
-        cached = self._fresh_main.get(key)
-        if cached is not None and now - cached[0] < FRESH_MAIN_TTL_SECONDS:
-            return cached[1]
-        listed = _run_git(repository, "ls-remote", "--exit-code", "origin", "refs/heads/main",
-                          deadline=deadline, clock=self.clock)
-        if listed is None or listed.returncode != 0:
+        refs = self._fresh_remote_refs(repository, deadline=deadline)
+        if refs is None:
             return None
-        parts = listed.stdout.split()
-        if len(parts) != 2 or parts[1] != "refs/heads/main" or re.fullmatch(r"[0-9a-f]{40,64}", parts[0]) is None:
-            return None
-        remote = parts[0]
+        remote = refs["refs/heads/main"]
         local = _run_git(repository, "rev-parse", "--verify", "refs/remotes/origin/main^{commit}",
                          deadline=deadline, clock=self.clock)
         if local is None or local.returncode != 0 or local.stdout.strip() != remote:
@@ -1357,7 +1424,6 @@ class HostDiskGovernor:
                              deadline=deadline, clock=self.clock)
             if local is None or local.returncode != 0 or local.stdout.strip() != remote:
                 return None
-        self._fresh_main[key] = (now, remote)
         return remote
 
     def _worktree_identity(
@@ -1433,6 +1499,10 @@ class HostDiskGovernor:
         else:
             if not _lease_expired(lease):
                 return None
+        # Always establish the exact current target-branch proof before any
+        # main ancestry, merge-content or stale-pushed retirement path.
+        if _exact_upstream_head(lexical, deadline=deadline, clock=self.clock) != head:
+            return None
         if deadline is not None and self.clock() >= deadline:
             return None
         ancestry_timeout = 5.0 if deadline is None else min(5.0, deadline - self.clock())
@@ -1450,9 +1520,11 @@ class HostDiskGovernor:
             return None
         if ancestry.stderr.strip():
             return None
-        if (ancestry.returncode != 0
-                and not _content_in_main(repository, head, remote_head, deadline=deadline, clock=self.clock)
-                and not _pushed_and_stale(lexical, deadline=deadline, clock=self.clock)):
+        ancestor_or_content = (
+            ancestry.returncode == 0
+            or _content_in_main(repository, head, remote_head, deadline=deadline, clock=self.clock)
+        )
+        if not ancestor_or_content and not _worktree_stale(lexical):
             return None
         if deadline is not None and self.clock() >= deadline:
             return None
@@ -2047,6 +2119,10 @@ class HostDiskGovernor:
 
         for item in candidates:
             path = Path(item["path"]).expanduser()
+            if (not _worktree_cleanup_enabled()
+                    and item.get("owner") in {"zombie-worktree", "worktree-dependencies"}):
+                preserve("worktree_cleanup_disabled")
+                continue
             if deadline is not None and self.clock() >= deadline:
                 preserve("probe-budget-exhausted", stage="before_candidate")
                 continue
@@ -2364,7 +2440,8 @@ class HostDiskGovernor:
         # after it never ran, so no worktree was ever retired. The other families keep the rest.
         worktree_deadline = (None if deadline is None
                              else self.clock() + WORKTREE_PROOF_SHARE * max(0.0, deadline - self.clock()))
-        candidates.extend(self._worktree_candidates(deadline=worktree_deadline))
+        if _worktree_cleanup_enabled():
+            candidates.extend(self._worktree_candidates(deadline=worktree_deadline))
         if expired():
             return candidates
         cache = _darwin_clang_cache(self.home)
