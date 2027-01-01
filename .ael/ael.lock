@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "invariant.decision_taxonomy_is_closed": {
+      "verifier_symbols": {
+        "models::manager::ontology::tests::test_taxonomy::BehavioralOntologyTest::test_validates_known_ontology_and_rejects_unknown_or_conflated": {
+          "file": "models/manager/ontology/tests/test_taxonomy.py",
+          "signature_hash": "f819c9c92883d264eb4755a6bc9e9730e03c29dc09c52f0e7faac31a12d30b7a",
+          "body_hash": "39efe20e4a988698740dd91552024fa4a6239f4ba2b256e4f5bae12136372a69"
+        }
+      }
+    },
+    "invariant.served_decision_has_one_source": {
+      "verifier_symbols": {
+        "models::manager::api::tests::test_openai_compat::OpenAICompatTest::test_prior_chat_returns_the_same_decision_as_intervene": {
+          "file": "models/manager/api/tests/test_openai_compat.py",
+          "signature_hash": "866e8897b8bad6a43073a85c55ac5f7294272d5ceeb377bcdf48c853d9b1a89f",
+          "body_hash": "6a98f1367300b0c5fce8da8a0c62ce71cdedd10b55ca9de106986b85f12224bd"
+        }
+      }
+    },
+    "invariant.simulation_fails_closed_without_real_evidence": {
+      "verifier_symbols": {
+        "models::manager::simulation::tests::test_variance_audit::test_missing_real_source_fails_closed": {
+          "file": "models/manager/simulation/tests/test_variance_audit.py",
+          "signature_hash": "1c593f6d222ca12be14bda95f58396430351a2a7a893379ed2bb9e7970aeea36",
+          "body_hash": "bea23b66b5295386ef3cea1ff3c1bb49c2e3e444e9fda3e8e1324c83520abf15"
+        },
+        "models::manager::simulation::tests::test_variance_audit::test_zero_control_spread_fails_closed": {
+          "file": "models/manager/simulation/tests/test_variance_audit.py",
+          "signature_hash": "c68f586b6e7ce37f0dd6eb8a1f4e0ff5a8b600cbb29c56e0c603f9cbea910844",
+          "body_hash": "cabaf982a82d8273f08df292764d6efba011b29da95aeb2f4666a2dafe4a9a35"
+        }
+      }
+    },
+    "invariant.unavailable_backend_refuses_instead_of_faking": {
+      "verifier_symbols": {
+        "models::manager::api::tests::test_openai_compat::OpenAICompatTest::test_prior_refuses_free_text_instead_of_faking_an_answer": {
+          "file": "models/manager/api/tests/test_openai_compat.py",
+          "signature_hash": "11bd1f9547805dca31d9cec988ced4bdd4c8ddbf107de68725a62aeb650b1a70",
+          "body_hash": "c64dcca59618b26bad5b5f62bd3164a17e99f5b93bc8a550516941551044b535"
+        }
+      }
+    },
+    "invariant.unmeasured_usage_is_never_zero": {
+      "verifier_symbols": {
+        "runtime::loop::tests::test_ceo_unit_economics::CEOUnitEconomicsTests::test_missing_provider_cost_keeps_profitability_unknown": {
+          "file": "runtime/loop/tests/test_ceo_unit_economics.py",
+          "signature_hash": "3bc35ef809897f2688b715c06d58a7f787b182e3fb4e6ea894f4209cad602fe1",
+          "body_hash": "a2980e0d2def009b26b2e215601823d15e3e05d400300a7d247d8d118294dca8"
+        },
+        "runtime::loop::tests::test_ceo_unit_economics::CEOUnitEconomicsTests::test_missing_settled_revenue_keeps_profitability_unknown": {
+          "file": "runtime/loop/tests/test_ceo_unit_economics.py",
+          "signature_hash": "f330ecaa2f9de539728866aa20d534eda34daa8157879ba4b6c3b5f52a2e74ec",
+          "body_hash": "b7d7615f6a5c05d07c10ad4bcf26e367e13786b63cd8bed90c050ea02d735ab3"
+        },
+        "runtime::loop::tests::test_ceo_unit_economics::CEOUnitEconomicsTests::test_unavailable_usage_is_not_zero_and_blocks_eligibility": {
+          "file": "runtime/loop/tests/test_ceo_unit_economics.py",
+          "signature_hash": "50fda1a6481efc61d60f5eb591ad7ececef3830064c31982f653793a1480208c",
+          "body_hash": "dd38b7cd021bf9b8c0cdcf2a8e6282e2d9627749d9e08a0600ab3f8488284292"
+        }
+      }
+    },
+    "operation.ceo_economics::snapshot_unit_economics": {
+      "signatures": {
+        "lib::ceo_unit_economics::build_snapshot": {
+          "file": "lib/ceo_unit_economics.py",
+          "signature_hash": "89d1f6527f1fb6d953aa7b51dbc72c7f7c20da7ad6c33a6bea90ba2467a778a1"
+        },
+        "lib::ceo_unit_economics::validate_allocation_policy": {
+          "file": "lib/ceo_unit_economics.py",
+          "signature_hash": "61740414aca7311b6dd7991fe60d1b1ddb2e7cbe8a57dd6c5eea0beea5cf0b41"
+        }
+      }
+    },
+    "operation.manager_api::decide": {
+      "signatures": {
+        "models::manager::api::server::_intervene": {
+          "file": "models/manager/api/server.py",
+          "signature_hash": "a9e7bb9852248aee9b550af4e68451d14ef57505234578d64213a42bd7143ccc"
+        },
+        "models::manager::api::server::ingest_decision": {
+          "file": "models/manager/api/server.py",
+          "signature_hash": "fa7e236bb3d4a0ad3e63240705ba56910f8c18b88e9426e9b2c4b01281ae1e5e"
+        },
+        "models::manager::api::server::intervene": {
+          "file": "models/manager/api/server.py",
+          "signature_hash": "c3590c855683ad7db9d77d386f694805a39af864f40a3c6fe765b7908b911524"
+        }
+      }
+    },
+    "operation.manager_ontology::validate_decision": {
+      "signatures": {
+        "models::manager::ontology::taxonomy::validate_decision_taxonomy": {
+          "file": "models/manager/ontology/taxonomy.py",
+          "signature_hash": "397a3dd60bf36ede246da6ae2b06435573158fa0775072154a2548c1132247fb"
+        }
+      }
+    },
+    "operation.manager_simulation::audit_same_scale_variance": {
+      "signatures": {
+        "models::manager::simulation::variance_audit::same_scale_audit": {
+          "file": "models/manager/simulation/variance_audit.py",
+          "signature_hash": "7c801c7b94f1109a575dafa2a65606d2018be3e0d1babc3c48fbad529757ee04"
+        }
+      }
+    }
+  }
+}
