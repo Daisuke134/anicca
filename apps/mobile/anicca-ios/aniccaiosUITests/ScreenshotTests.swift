@@ -355,6 +355,8 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         XCTAssertTrue(element("v13-menu-daily").waitForExistence(timeout: 10), "The menu has no daily word row.")
         XCTAssertFalse(element("v13-menu-talk").exists, "The retired chat row is visible.")
+        let hasLongTalks = lang == "ja" || lang == "en"
+        XCTAssertEqual(element("v13-menu-long").exists, hasLongTalks, "Long talks do not match the selected language.")
         for work in ["notice", "fit", "beat", "gong"] {
             XCTAssertTrue(element("v13-menu-" + work).exists, "A work cannot be started from the menu: \(work)")
         }
@@ -527,6 +529,7 @@ final class OfflineScreensTests: XCTestCase {
                      ("66-relief", "elder-relief-skip"), ("68-reliefskip", "elder-relief-skip")]
         for (name, ready) in later {
             let scene = String(name.dropFirst(3))
+            if scene == "long" && !hasLongTalks { continue }
             openScene(scene)
             XCTAssertTrue(element(ready).waitForExistence(timeout: 60), "The scene did not open: \(scene)")
             shot(name)
