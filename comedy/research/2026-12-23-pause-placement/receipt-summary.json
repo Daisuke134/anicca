@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-23 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "engine": "eSpeak 1.48.15, Python 3.13.5, 22050 Hz PCM mono 16-bit",
+  "skill_main_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "skill_condition": "not a Skill ablation; identical content across timing arms",
+  "scenes": 6,
+  "arms": {
+    "early": [
+      800,
+      100
+    ],
+    "even": [
+      450,
+      450
+    ],
+    "reveal": [
+      100,
+      800
+    ]
+  },
+  "wavs": 18,
+  "render_runs": 2,
+  "segment_hash_checks": 108,
+  "matched_duration_sets": 6,
+  "deterministic_wav_replay": true,
+  "elapsed_seconds": [
+    0.1917936240000131,
+    0.19876770000001898
+  ],
+  "total_audio_seconds": 149.74761904761905,
+  "scene_seconds": [
+    9.601632653061225,
+    8.037278911564625,
+    8.245034013605443,
+    7.727256235827665,
+    7.147891156462585,
+    9.156780045351473
+  ],
+  "initial_failure": "Python rounding at 450 ms produced a one-sample total-duration mismatch; fixed by using the remainder for second pause",
+  "local_full_receipt_sha256": "6c950984bdb786e835be36508cbc42b3031a1b9270e8a646cf4cfadd74b208d9",
+  "local_code_sha256": "586086490caa2ad4b7a89619fbbbc15c7d01234db06b5841150e4af3910d2aac",
+  "human_labels": 0,
+  "independent_judge_labels": 0,
+  "external_llm_calls": 0,
+  "training": false,
+  "additional_paid_compute": 0,
+  "split": "original chat-generated English development examples; no holdout; no third-party text; publication rights review pending",
+  "publish": false
+}
