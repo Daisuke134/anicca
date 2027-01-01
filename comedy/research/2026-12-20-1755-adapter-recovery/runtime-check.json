@@ -1,0 +1,66 @@
+[
+  {
+    "arm": "sft",
+    "scale": 0,
+    "active": [
+      {
+        "id": 0,
+        "path": "sft.gguf",
+        "scale": 0,
+        "task_name": "",
+        "prompt_prefix": ""
+      }
+    ],
+    "response": "茶碗を焼いてください。",
+    "expected": "茶碗を焼いてください。",
+    "matches": true
+  },
+  {
+    "arm": "sft",
+    "scale": 1,
+    "active": [
+      {
+        "id": 0,
+        "path": "sft.gguf",
+        "scale": 1,
+        "task_name": "",
+        "prompt_prefix": ""
+      }
+    ],
+    "response": "茶碗を火上に熱く運行しました。",
+    "expected": "茶碗を火上に熱く運行しました。",
+    "matches": true
+  },
+  {
+    "arm": "dpo",
+    "scale": 0,
+    "active": [
+      {
+        "id": 0,
+        "path": "dpo.gguf",
+        "scale": 0,
+        "task_name": "",
+        "prompt_prefix": ""
+      }
+    ],
+    "response": "茶碗を焼いてください。",
+    "expected": "茶碗を焼いてください。",
+    "matches": true
+  },
+  {
+    "arm": "dpo",
+    "scale": 1,
+    "active": [
+      {
+        "id": 0,
+        "path": "dpo.gguf",
+        "scale": 1,
+        "task_name": "",
+        "prompt_prefix": ""
+      }
+    ],
+    "response": "茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃",
+    "expected": "茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃",
+    "matches": true
+  }
+]

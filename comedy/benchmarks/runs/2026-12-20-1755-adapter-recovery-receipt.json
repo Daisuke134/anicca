@@ -1,0 +1,215 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "manifest": {
+    "main": "3b4d361e5302a4ae2d56043f53c1eef3472624e1",
+    "source_audit": {
+      "comedy/AGENTS.md": "28e039580ff8c07d8b562791ca005eb2693158c3c4a86655df60a29d604b8670",
+      "skills/comedy-agent/SKILL.md": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+      "comedy/COMEDY-AGENT-LOOP.md": "45288d5cfff3baa3462fe679307e7c47af273bcbf2ff7c5c4ef6e359312f00ab",
+      "comedy/COMEDY-RESEARCH-ROADMAP.md": "9f8d45a4b4f2efe6ae46887d7e3b3963964861d79e431cf82e354a3752873a70",
+      "comedy/benchmarks/README.md": "54c942224b74fec4662fa23fb024368e4533e1d76a62b184afb4ab58048a5a97",
+      "comedy/IMPROV-PLAYBOOK.md": "bc975864812677dfad8506d848e9d4c849852cce0e54662937835d3ad0b09b8c",
+      "comedy/feedback/KANEKO-2026-11-15.md": "dd9f6029b45cc5acfe927cf79618ce4be0e0320666170f175405e5bdc03fe454",
+      "comedy/feedback/TEACHER-2026-12-06-DUO-DEFAULT.md": "caba4bdca6dda5982afa5684cd42c9e89a9779be267731cd60ef3cb424c1eb6c",
+      "comedy/feedback/POSTSHOW-2026-12-06-INJURY-PINK.md": "b1e436b86c503e442d81ca39db891aca0cde0fa3d442e875c2b90f5a4ffb3397",
+      "comedy/feedback/REVIEW-2026-12-20-VARIETY.md": "6125569f1f26f69fdc6dbc5ee1d30f68067b360a4eb5d802ff720da28cf51321",
+      "comedy/research/2026-12-20-self-improving-humor.md": "99e2355d6015036d010582876d9e629b66bade5b98b87eb6df543ec2429bddb7",
+      "comedy/AI-NATIVE-SKETCH-CATALOG.md": "6631d5b74bc5c8fb0ffefb71b3921e47cc587a9de289a68cd8de1f57cfe78e77",
+      "issue10153": {
+        "state": "open",
+        "updated_at": "2026-12-20T05:10:16Z",
+        "title": "ComedyBench × ManagerBench: pair-level and personalized humor intervention loop"
+      },
+      "issue10150": {
+        "state": "open",
+        "updated_at": "2026-12-20T04:44:14Z",
+        "title": "AI comedian: role-conditioned VoiceDuet, ComedyBench and paid product validation"
+      }
+    },
+    "skill_sha": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+    "model": "Qwen2.5-0.5B-Instruct local GGUF; different quantized runtime than original MLX training",
+    "base_sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "adapters": {
+      "sft": {
+        "source_sha": "46d11deb37cafe2d4033a8ac3235a2bfbba56567a2e6489c76d100a369824b19",
+        "gguf_sha": "753ca7d4504e34d78dd1d8ad6bcb6c68f39bf4bcb29135a44e67d8d7730bc06d",
+        "tensor_count": 56,
+        "max_linear_delta_error": 4.6193599700927734e-7,
+        "alpha": 160,
+        "rank": 8,
+        "scale": 20,
+        "training_base": "7ae557604adf67be50417f59c2c2f167def9a775"
+      },
+      "dpo": {
+        "source_sha": "33c6e7efd363e27dab6ff9dadeb5e5d2ddc6801fa96f1b1d45c33e8fbada0eb1",
+        "gguf_sha": "0252506b63151a36627c7a671229aef2a768003b5f22873af5982ec271395727",
+        "tensor_count": 56,
+        "max_linear_delta_error": 2.980232238769531e-7,
+        "alpha": 160,
+        "rank": 8,
+        "scale": 20,
+        "training_base": "7ae557604adf67be50417f59c2c2f167def9a775"
+      }
+    },
+    "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+    "settings": {
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 80,
+      "top_p": 0.95,
+      "top_k": 40,
+      "cache_prompt": false
+    },
+    "rights": "newly authored fictional dev tasks; prior original synthetic SFT/DPO; no external data or personal records; no independent holdout; weights not released",
+    "hypothesis": "recover adapters on same quantized base, compare base/SFT/DPO and compact skill on/off; numerical conversion check is not full MLX runtime parity",
+    "publish": false
+  },
+  "calls": 36,
+  "runtime_check_calls": 4,
+  "checks": [
+    {
+      "arm": "sft",
+      "scale": 0,
+      "active": [
+        {
+          "id": 0,
+          "path": "sft.gguf",
+          "scale": 0,
+          "task_name": "",
+          "prompt_prefix": ""
+        }
+      ],
+      "response": "茶碗を焼いてください。",
+      "expected": "茶碗を焼いてください。",
+      "matches": true
+    },
+    {
+      "arm": "sft",
+      "scale": 1,
+      "active": [
+        {
+          "id": 0,
+          "path": "sft.gguf",
+          "scale": 1,
+          "task_name": "",
+          "prompt_prefix": ""
+        }
+      ],
+      "response": "茶碗を火上に熱く運行しました。",
+      "expected": "茶碗を火上に熱く運行しました。",
+      "matches": true
+    },
+    {
+      "arm": "dpo",
+      "scale": 0,
+      "active": [
+        {
+          "id": 0,
+          "path": "dpo.gguf",
+          "scale": 0,
+          "task_name": "",
+          "prompt_prefix": ""
+        }
+      ],
+      "response": "茶碗を焼いてください。",
+      "expected": "茶碗を焼いてください。",
+      "matches": true
+    },
+    {
+      "arm": "dpo",
+      "scale": 1,
+      "active": [
+        {
+          "id": 0,
+          "path": "dpo.gguf",
+          "scale": 1,
+          "task_name": "",
+          "prompt_prefix": ""
+        }
+      ],
+      "response": "茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃",
+      "expected": "茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃が始まりました。茶撃",
+      "matches": true
+    }
+  ],
+  "matched_input_sha": true,
+  "metrics": {
+    "base_off": {
+      "n": 6,
+      "strict": 0,
+      "partial": 0,
+      "length_limit": 1,
+      "repeat_adjacent_substring_3plus": 1,
+      "seconds": 1.0291442920000016,
+      "completion_tokens": 132
+    },
+    "base_on": {
+      "n": 6,
+      "strict": 0,
+      "partial": 0,
+      "length_limit": 0,
+      "repeat_adjacent_substring_3plus": 0,
+      "seconds": 0.7356012920000001,
+      "completion_tokens": 78
+    },
+    "sft_off": {
+      "n": 6,
+      "strict": 0,
+      "partial": 0,
+      "length_limit": 1,
+      "repeat_adjacent_substring_3plus": 1,
+      "seconds": 1.393608582999999,
+      "completion_tokens": 155
+    },
+    "sft_on": {
+      "n": 6,
+      "strict": 0,
+      "partial": 1,
+      "length_limit": 1,
+      "repeat_adjacent_substring_3plus": 1,
+      "seconds": 1.222604374000003,
+      "completion_tokens": 145
+    },
+    "dpo_off": {
+      "n": 6,
+      "strict": 0,
+      "partial": 0,
+      "length_limit": 1,
+      "repeat_adjacent_substring_3plus": 1,
+      "seconds": 1.5004799589999998,
+      "completion_tokens": 144
+    },
+    "dpo_on": {
+      "n": 6,
+      "strict": 0,
+      "partial": 0,
+      "length_limit": 2,
+      "repeat_adjacent_substring_3plus": 2,
+      "seconds": 1.9899314590000028,
+      "completion_tokens": 200
+    }
+  },
+  "review_type": "nonblind researcher semantic diagnostic; all strict fail, one partial SFT-on T2; not funniness",
+  "fixed_controller": {
+    "known_exact": "6/6",
+    "supplied_danger_flag": "PASS",
+    "scope": "previous unchanged controller re-executed; trusted event labels, no creative fixed-model or recognition test"
+  },
+  "human": "NOT_RUN",
+  "judge": "NOT_RUN",
+  "holdout": "NOT_RUN",
+  "voice": "NOT_RUN",
+  "training_this_run": "NOT_RUN",
+  "personalization": "NOT_RUN",
+  "intervention": "NOT_RUN",
+  "paid_api_cost_usd": 0,
+  "electricity": "unmeasured",
+  "publish": false,
+  "site_source_blob": "33496650c63690bec7c86be5f183f2fe065e3f3e",
+  "limitations": [
+    "native HF safetensors base absent; cached GGUF differs in precision and revision namespace; original MLX runtime equivalence unverified",
+    "NumPy matmul emitted warnings; finite close output asserted by allclose and finite max errors",
+    "compact role-specific instruction is not full Skill",
+    "six original dev items; semantic overlap with earlier scene families not ruled out"
+  ]
+}
