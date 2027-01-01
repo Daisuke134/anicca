@@ -368,6 +368,8 @@ struct ElderTalk: View {
     var said: [String] = []
     /// サーバー生成された長老の声（m4a）を取得する計画ID。
     var planID: String? = nil
+    /// 長老の声が届かない時。音のない説法は出さず、録音のある話に替える。
+    var onSilent: () -> Void = {}
     var source = ""
     var glasses: [Int] = []
     let button: String
@@ -389,13 +391,21 @@ struct ElderTalk: View {
     @State private var left = false
     /// 画面が消えていて、声だけが先へ進んでいる。
     @State private var carried = false
+    /// 長老が作った話の声が、鳴りはじめた。
+    @State private var voiced = false
+    @State private var voiceless = false
+
+    /// 声が届くまで、話を始めない。
+    private var awaitingVoice: Bool {
+        planID != nil && index == 0 && !voiced && ElderVoice.isEnabled && !UIAccessibility.isVoiceOverRunning
+    }
 
     /// 画面を読み上げている人は、自分の速さで進めるように、ボタンを出す。
     private var goesOn: Bool { flows && !UIAccessibility.isVoiceOverRunning }
 
     private var id: String { ids[min(index, ids.count - 1)] }
     private var isLast: Bool { index >= ids.count - 1 }
-    private var text: String { said.indices.contains(index) ? said[index] : ElderScript.text(id) }
+    private var text: String { awaitingVoice ? "……" : said.indices.contains(index) ? said[index] : ElderScript.text(id) }
 
     private var note: String? {
         index == said.count - 1 ? source : ElderScript.talkNote(ids, at: index)
@@ -454,16 +464,25 @@ struct ElderTalk: View {
                 switch answer {
                 case .ready(let data):
                     ElderVoice.shared.playPlanAudio(data)
+                    if ElderVoice.shared.speaking { voiced = true } else { voiceless = true }
                     return
                 case .pending:
                     try? await Task.sleep(nanoseconds: 3_000_000_000)
                 case .unavailable:
+                    voiceless = true
                     return
                 }
             }
         }
-        .task(id: "\(index) \(carried)") {
+        .task(id: "\(index) \(carried) \(planID ?? "")") {
             guard !carried else { return }
+            if awaitingVoice {
+                for _ in 0..<50 where awaitingVoice && !voiceless {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                }
+                guard !Task.isCancelled else { return }
+                if awaitingVoice { return onSilent() }
+            }
             let wait = ElderVoice.shared.say(id, text: text)
             guard !isLast || goesOn else { return }
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
@@ -479,6 +498,7 @@ struct ElderTalk: View {
     }
 
     private func advance() {
+        guard !awaitingVoice else { return }
         guard !isLast else {
             // 続けて押しても、次へ進むのは一度だけ。
             if goesOn, !left {
