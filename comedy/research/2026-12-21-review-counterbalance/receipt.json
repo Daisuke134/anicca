@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-21",
+  "status": "DEVELOPMENT_ONLY_NO_PROMOTION",
+  "publish": false,
+  "parent": "204ce5d34ed4ef2b64244fabfcfe89849083b9fa",
+  "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "canonical_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "site_path": "products/anicca-products/apps/landing/app/research/page.tsx",
+  "site_sha": "33496650c63690bec7c86be5f183f2fe065e3f3e",
+  "source": [
+    {
+      "path": "comedy/research/2026-12-21-1557-partner-affordance/data.json",
+      "blob": "22f94e3b5a5b00282519b95e2f4126d5538c5b39"
+    },
+    {
+      "path": "comedy/research/2026-12-21-1657-cue-uptake/data.json",
+      "blob": "f88ab5729b93e8cd5cd0a5a67ce26ef2a51954c6"
+    },
+    {
+      "path": "comedy/research/2026-12-21-1757-grounded-analogy/data.json",
+      "blob": "ec879d9b16ccfd0a93a38009aac616271ef2132e"
+    },
+    {
+      "path": "comedy/research/2026-12-21-1855-episode-mechanism/data.json",
+      "blob": "ad954d86611bc3c87533f3116aeab7c00893b2d2"
+    }
+  ],
+  "stats": [
+    {
+      "panel": "P1-1",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P1-2",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P2-1",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P2-2",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P3-1",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P3-2",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P4-1",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P4-2",
+      "items": 8,
+      "candidate_A": 4,
+      "candidate_B": 4
+    },
+    {
+      "panel": "P5-1",
+      "items": 4,
+      "candidate_A": 2,
+      "candidate_B": 2
+    },
+    {
+      "panel": "P5-2",
+      "items": 4,
+      "candidate_A": 2,
+      "candidate_B": 2
+    }
+  ],
+  "unique_pairs": 36,
+  "nominal_families": 20,
+  "presentations": 72,
+  "exact_overlap_shared": 8,
+  "new_model_calls": 0,
+  "new_training": 0,
+  "independent_judges": 0,
+  "human_ratings": 0,
+  "audience_measurements": 0,
+  "additional_paid_compute_usd": 0,
+  "execution": "JS function executed in current tool runtime; no external model. Source texts from previous single-chat authored dev, not old/new policy experiment. No train or holdout.",
+  "runtime_block": "Desktop Commander monthly limit; sandbox torch available but no transformers/tokenizers/llama_cpp/MLX or HF cache; HF DNS failed.",
+  "rights": "Internal author-generated dev only; release license not established; no external works retrieved or distributed. Reviewer recruitment not executed."
+}

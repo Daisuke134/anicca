@@ -1,0 +1,124 @@
+{
+  "source_blob": "c66bc5edda0052148551b5e1d52de5003ac844c1",
+  "source_read_at": "2026-12-12T21:20:00+09:00",
+  "rows": [
+    {
+      "round": 7266,
+      "posted": "2026-12-03",
+      "result_published": "2026-12-05",
+      "net": -1,
+      "rank": 7,
+      "n": 11,
+      "deviation": 43.3,
+      "good": 1,
+      "bad": 1
+    },
+    {
+      "round": 7329,
+      "posted": "2026-12-03",
+      "result_published": "2026-12-05",
+      "net": -10,
+      "rank": 95,
+      "n": 100,
+      "deviation": 32,
+      "good": 0,
+      "bad": 5
+    },
+    {
+      "round": 7422,
+      "posted": "2026-12-04",
+      "result_published": "2026-12-06",
+      "net": 4,
+      "rank": 8,
+      "n": 22,
+      "deviation": 55.1,
+      "good": 4,
+      "bad": 0
+    },
+    {
+      "round": 7484,
+      "posted": "2026-12-04",
+      "result_published": "2026-12-06",
+      "net": 0,
+      "rank": 3,
+      "n": 5,
+      "deviation": 48.2,
+      "good": 1,
+      "bad": 1
+    },
+    {
+      "round": 7564,
+      "posted": "2026-12-05",
+      "result_published": "2026-12-06",
+      "net": 1,
+      "rank": 8,
+      "n": 12,
+      "deviation": 50,
+      "good": 1,
+      "bad": 0
+    },
+    {
+      "round": 7626,
+      "posted": "2026-12-05",
+      "result_published": "2026-12-07",
+      "net": 3,
+      "rank": 8,
+      "n": null,
+      "deviation": 53.4,
+      "good": 5,
+      "bad": 1
+    },
+    {
+      "round": 7716,
+      "posted": "2026-12-05",
+      "result_published": "2026-12-07",
+      "net": 3,
+      "rank": 4,
+      "n": null,
+      "deviation": 57.5,
+      "good": 3,
+      "bad": 0
+    },
+    {
+      "round": 7792,
+      "posted": "2026-12-06",
+      "result_published": "2026-12-08",
+      "net": 2,
+      "rank": 10,
+      "n": 17,
+      "deviation": 49.7,
+      "good": 2,
+      "bad": 0
+    },
+    {
+      "round": 8350,
+      "posted": "2026-12-09",
+      "net": 3,
+      "rank": 5,
+      "n": 12,
+      "deviation": 56.3,
+      "good": 3,
+      "bad": 0
+    },
+    {
+      "round": 8410,
+      "posted": "2026-12-10",
+      "net": -4,
+      "rank": 32,
+      "n": 32,
+      "deviation": 29.7,
+      "good": 2,
+      "bad": 3
+    },
+    {
+      "round": 8498,
+      "posted": "2026-12-10",
+      "net": 7,
+      "rank": 3,
+      "n": 19,
+      "deviation": 65.5,
+      "good": 7,
+      "bad": 0
+    }
+  ]
+}

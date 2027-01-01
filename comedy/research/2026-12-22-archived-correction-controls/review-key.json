@@ -1,0 +1,218 @@
+[
+  {
+    "id": "P1-1",
+    "scenario": "C00",
+    "A": "generic",
+    "B": "targeted"
+  },
+  {
+    "id": "P1-2",
+    "scenario": "C22",
+    "A": "targeted",
+    "B": "shuffled"
+  },
+  {
+    "id": "P1-3",
+    "scenario": "C33",
+    "A": "draft",
+    "B": "targeted"
+  },
+  {
+    "id": "P1-4",
+    "scenario": "F1",
+    "A": "targeted",
+    "B": "generic"
+  },
+  {
+    "id": "P1-5",
+    "scenario": "R02",
+    "A": "shuffled",
+    "B": "targeted"
+  },
+  {
+    "id": "P1-6",
+    "scenario": "R06",
+    "A": "targeted",
+    "B": "draft"
+  },
+  {
+    "id": "P2-1",
+    "scenario": "C00",
+    "A": "targeted",
+    "B": "shuffled"
+  },
+  {
+    "id": "P2-2",
+    "scenario": "C22",
+    "A": "draft",
+    "B": "targeted"
+  },
+  {
+    "id": "P2-3",
+    "scenario": "C33",
+    "A": "targeted",
+    "B": "generic"
+  },
+  {
+    "id": "P2-4",
+    "scenario": "F1",
+    "A": "shuffled",
+    "B": "targeted"
+  },
+  {
+    "id": "P2-5",
+    "scenario": "R02",
+    "A": "targeted",
+    "B": "draft"
+  },
+  {
+    "id": "P2-6",
+    "scenario": "R06",
+    "A": "generic",
+    "B": "targeted"
+  },
+  {
+    "id": "P3-1",
+    "scenario": "C00",
+    "A": "draft",
+    "B": "targeted"
+  },
+  {
+    "id": "P3-2",
+    "scenario": "C22",
+    "A": "targeted",
+    "B": "generic"
+  },
+  {
+    "id": "P3-3",
+    "scenario": "C33",
+    "A": "shuffled",
+    "B": "targeted"
+  },
+  {
+    "id": "P3-4",
+    "scenario": "F1",
+    "A": "targeted",
+    "B": "draft"
+  },
+  {
+    "id": "P3-5",
+    "scenario": "R02",
+    "A": "generic",
+    "B": "targeted"
+  },
+  {
+    "id": "P3-6",
+    "scenario": "R06",
+    "A": "targeted",
+    "B": "shuffled"
+  },
+  {
+    "id": "P4-1",
+    "scenario": "C00",
+    "A": "targeted",
+    "B": "generic"
+  },
+  {
+    "id": "P4-2",
+    "scenario": "C22",
+    "A": "shuffled",
+    "B": "targeted"
+  },
+  {
+    "id": "P4-3",
+    "scenario": "C33",
+    "A": "targeted",
+    "B": "draft"
+  },
+  {
+    "id": "P4-4",
+    "scenario": "F1",
+    "A": "generic",
+    "B": "targeted"
+  },
+  {
+    "id": "P4-5",
+    "scenario": "R02",
+    "A": "targeted",
+    "B": "shuffled"
+  },
+  {
+    "id": "P4-6",
+    "scenario": "R06",
+    "A": "draft",
+    "B": "targeted"
+  },
+  {
+    "id": "P5-1",
+    "scenario": "C00",
+    "A": "shuffled",
+    "B": "targeted"
+  },
+  {
+    "id": "P5-2",
+    "scenario": "C22",
+    "A": "targeted",
+    "B": "draft"
+  },
+  {
+    "id": "P5-3",
+    "scenario": "C33",
+    "A": "generic",
+    "B": "targeted"
+  },
+  {
+    "id": "P5-4",
+    "scenario": "F1",
+    "A": "targeted",
+    "B": "shuffled"
+  },
+  {
+    "id": "P5-5",
+    "scenario": "R02",
+    "A": "draft",
+    "B": "targeted"
+  },
+  {
+    "id": "P5-6",
+    "scenario": "R06",
+    "A": "targeted",
+    "B": "generic"
+  },
+  {
+    "id": "P6-1",
+    "scenario": "C00",
+    "A": "targeted",
+    "B": "draft"
+  },
+  {
+    "id": "P6-2",
+    "scenario": "C22",
+    "A": "generic",
+    "B": "targeted"
+  },
+  {
+    "id": "P6-3",
+    "scenario": "C33",
+    "A": "targeted",
+    "B": "shuffled"
+  },
+  {
+    "id": "P6-4",
+    "scenario": "F1",
+    "A": "draft",
+    "B": "targeted"
+  },
+  {
+    "id": "P6-5",
+    "scenario": "R02",
+    "A": "targeted",
+    "B": "generic"
+  },
+  {
+    "id": "P6-6",
+    "scenario": "R06",
+    "A": "shuffled",
+    "B": "targeted"
+  }
+]

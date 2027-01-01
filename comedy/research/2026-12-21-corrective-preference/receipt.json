@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-21",
+  "status": "CANDIDATE_NOT_TRAINED_NO_PROMOTION",
+  "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "canonical_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "source": {
+    "path": "comedy/research/2026-12-21-1155-diversity-matched/data.json",
+    "ref": "84e3bbc2f6101eb6f57399ebeb27af4264e156c7",
+    "blob": "119307629509ad3e9f8cbbc832c9c67916abd3d6",
+    "split": "train only"
+  },
+  "prior_failure_source": "comedy/research/2026-12-21-1258-role-routing/receipt.json (prior actual model output, conceptual error type only; no dev text used as training target)",
+  "authoring_model": "current ChatGPT GPT-6.2 chat, exact build/seed/temperature unavailable",
+  "data_rights": "Internal original synthetic candidate text, no external collection, release and training license confirmation pending",
+  "pairs": 24,
+  "controls": 12,
+  "by_role": {
+    "boke": 12,
+    "tsukkomi": 12
+  },
+  "by_axis": {
+    "explicit_role_fidelity": 12,
+    "pathological_prefix_repetition": 12
+  },
+  "exact_prefix_edit": 12,
+  "same_end_punctuation": 24,
+  "new_external_model_calls": 0,
+  "new_training_steps": 0,
+  "independent_judge": 0,
+  "human_labels": 0,
+  "audience": 0,
+  "extra_paid_compute_usd": 0,
+  "first_draft_rejected_C03": "ではなく、棚の裏側に読書席を移設します。",
+  "limitations": [
+    "Author-defined role constraints not independent humor preference.",
+    "Repetition transform uses the same prefix in all examples; may overfit lexical marker; natural repetition can be valid.",
+    "T30 goal ambiguity: exclude from first training pending review; role contrast not necessarily valid.",
+    "12 contexts across 4 domains; no independent holdout or fixed regression executed.",
+    "Runtime blocked by Desktop Commander usage limit; local environment lacks model cache, transformers/tokenizers/llama_cpp/MLX; HF DNS failure."
+  ],
+  "publish": false
+}

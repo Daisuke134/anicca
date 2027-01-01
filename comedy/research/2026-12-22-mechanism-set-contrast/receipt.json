@@ -1,0 +1,103 @@
+{
+  "status": "PARTIAL_NO_PROMOTION",
+  "generation": "24 jointly authored candidate lines in one chat, no independent calls",
+  "counts": {
+    "scenarios": 4,
+    "lines": 24,
+    "unique": 24,
+    "panels": 2,
+    "comparison_sets": 4,
+    "presentations": 8
+  },
+  "lengths": [
+    {
+      "id": "museum-audio",
+      "generic": [
+        27,
+        20,
+        22
+      ],
+      "guided": [
+        21,
+        23,
+        27
+      ],
+      "intended_mechanisms": [
+        "role_reversal",
+        "literalization",
+        "medium_reveal"
+      ]
+    },
+    {
+      "id": "smart-fridge",
+      "generic": [
+        25,
+        25,
+        17
+      ],
+      "guided": [
+        24,
+        29,
+        30
+      ],
+      "intended_mechanisms": [
+        "role_reversal",
+        "literalization",
+        "medium_reveal"
+      ]
+    },
+    {
+      "id": "cloud-choir",
+      "generic": [
+        25,
+        20,
+        23
+      ],
+      "guided": [
+        25,
+        32,
+        24
+      ],
+      "intended_mechanisms": [
+        "role_reversal",
+        "literalization",
+        "medium_reveal"
+      ]
+    },
+    {
+      "id": "digital-seating",
+      "generic": [
+        20,
+        18,
+        21
+      ],
+      "guided": [
+        20,
+        24,
+        20
+      ],
+      "intended_mechanisms": [
+        "role_reversal",
+        "literalization",
+        "medium_reveal"
+      ]
+    }
+  ],
+  "mean_chars": {
+    "generic": 21.916666666666668,
+    "guided": 24.916666666666668
+  },
+  "human_ratings": 0,
+  "independent_judge": 0,
+  "open_weight_inference": 0,
+  "training": 0,
+  "additional_paid_compute_usd": 0,
+  "limitations": [
+    "No independent prompt ablation; generator knows both arms.",
+    "Mechanism labels are intended, not independent verification; generic may use same mechanisms.",
+    "Unequal length and quality, generic arm can be less creative; no causal comparison.",
+    "No corpus-wide dedup, frozen stage regression, or holdout."
+  ],
+  "runtime": "JavaScript execution in tool",
+  "publish": false
+}

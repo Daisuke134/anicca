@@ -1,0 +1,836 @@
+{
+  "source_blob": "c66bc5edda0052148551b5e1d52de5003ac844c1",
+  "n": 11,
+  "totals": {
+    "good": 29,
+    "bad": 11,
+    "net": 8
+  },
+  "formula_mismatches": [
+    {
+      "round": 7484,
+      "recorded": 0,
+      "formula": -1
+    }
+  ],
+  "targets": {
+    "net_positive": {
+      "positive": 7,
+      "all": {
+        "n": 11,
+        "nll": 0.743296964040513,
+        "brier": 0.27204545454545453
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.8310590851315067,
+        "brier": 0.31062500000000004
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7626,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7716,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 1,
+          "support": 2,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 8,
+          "p": 0.6,
+          "nll": 0.5108256237659907,
+          "brier": 0.16000000000000003
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 8,
+          "p": 0.6,
+          "nll": 0.916290731874155,
+          "brier": 0.36
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 8,
+          "p": 0.6,
+          "nll": 0.5108256237659907,
+          "brier": 0.16000000000000003
+        }
+      ]
+    },
+    "good_gt_bad": {
+      "positive": 7,
+      "all": {
+        "n": 11,
+        "nll": 0.743296964040513,
+        "brier": 0.27204545454545453
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.8310590851315067,
+        "brier": 0.31062500000000004
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7626,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7716,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 1,
+          "support": 2,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 8,
+          "p": 0.6,
+          "nll": 0.5108256237659907,
+          "brier": 0.16000000000000003
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 8,
+          "p": 0.6,
+          "nll": 0.916290731874155,
+          "brier": 0.36
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 8,
+          "p": 0.6,
+          "nll": 0.5108256237659907,
+          "brier": 0.16000000000000003
+        }
+      ]
+    },
+    "above_mean_deviation": {
+      "positive": 5,
+      "all": {
+        "n": 11,
+        "nll": 0.680283583989609,
+        "brier": 0.24477272727272725
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.6577722899915204,
+        "brier": 0.235625
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7626,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7716,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 0,
+          "support": 2,
+          "p": 0.25,
+          "nll": 0.2876820724517809,
+          "brier": 0.0625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 8,
+          "p": 0.4,
+          "nll": 0.916290731874155,
+          "brier": 0.36
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 8,
+          "p": 0.4,
+          "nll": 0.5108256237659907,
+          "brier": 0.16000000000000003
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 8,
+          "p": 0.4,
+          "nll": 0.916290731874155,
+          "brier": 0.36
+        }
+      ]
+    },
+    "strict_top_half": {
+      "positive": 3,
+      "all": {
+        "n": 9,
+        "nll": 0.7570765299936744,
+        "brier": 0.2777777777777778
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.8369882167858358,
+        "brier": 0.3125
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 0,
+          "support": 2,
+          "p": 0.25,
+          "nll": 0.2876820724517809,
+          "brier": 0.0625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 6,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 6,
+          "p": 0.25,
+          "nll": 0.2876820724517809,
+          "brier": 0.0625
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 6,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        }
+      ]
+    }
+  },
+  "disagreements": {
+    "net_positive__good_gt_bad": {
+      "n": 11,
+      "rounds": []
+    },
+    "net_positive__above_mean_deviation": {
+      "n": 11,
+      "rounds": [
+        7564,
+        7792
+      ]
+    },
+    "net_positive__strict_top_half": {
+      "n": 9,
+      "rounds": [
+        7564,
+        7792
+      ]
+    },
+    "good_gt_bad__above_mean_deviation": {
+      "n": 11,
+      "rounds": [
+        7564,
+        7792
+      ]
+    },
+    "good_gt_bad__strict_top_half": {
+      "n": 9,
+      "rounds": [
+        7564,
+        7792
+      ]
+    },
+    "above_mean_deviation__strict_top_half": {
+      "n": 9,
+      "rounds": []
+    }
+  },
+  "weights": {
+    "0": {
+      "sum": 29,
+      "positive": 10
+    },
+    "1": {
+      "sum": 18,
+      "positive": 7
+    },
+    "2": {
+      "sum": 7,
+      "positive": 7
+    },
+    "3": {
+      "sum": -4,
+      "positive": 7
+    },
+    "4": {
+      "sum": -15,
+      "positive": 7
+    }
+  },
+  "common_cohort": {
+    "net_positive": {
+      "positive": 5,
+      "all": {
+        "n": 9,
+        "nll": 0.7701635339554948,
+        "brier": 0.2847222222222222
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.8664339756999316,
+        "brier": 0.328125
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 1,
+          "support": 2,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 6,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 6,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 6,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        }
+      ]
+    },
+    "good_gt_bad": {
+      "positive": 5,
+      "all": {
+        "n": 9,
+        "nll": 0.7701635339554948,
+        "brier": 0.2847222222222222
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.8664339756999316,
+        "brier": 0.328125
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 1,
+          "support": 2,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 6,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 6,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 6,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        }
+      ]
+    },
+    "above_mean_deviation": {
+      "positive": 3,
+      "all": {
+        "n": 9,
+        "nll": 0.7570765299936744,
+        "brier": 0.2777777777777778
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.8369882167858358,
+        "brier": 0.3125
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 0,
+          "support": 2,
+          "p": 0.25,
+          "nll": 0.2876820724517809,
+          "brier": 0.0625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 6,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 6,
+          "p": 0.25,
+          "nll": 0.2876820724517809,
+          "brier": 0.0625
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 6,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        }
+      ]
+    },
+    "strict_top_half": {
+      "positive": 3,
+      "all": {
+        "n": 9,
+        "nll": 0.7570765299936744,
+        "brier": 0.2777777777777778
+      },
+      "warm": {
+        "n": 4,
+        "nll": 0.8369882167858358,
+        "brier": 0.3125
+      },
+      "records": [
+        {
+          "round": 7266,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7329,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7422,
+          "y": 1,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7484,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7564,
+          "y": 0,
+          "support": 0,
+          "p": 0.5,
+          "nll": 0.6931471805599453,
+          "brier": 0.25
+        },
+        {
+          "round": 7792,
+          "y": 0,
+          "support": 2,
+          "p": 0.25,
+          "nll": 0.2876820724517809,
+          "brier": 0.0625
+        },
+        {
+          "round": 8350,
+          "y": 1,
+          "support": 6,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        },
+        {
+          "round": 8410,
+          "y": 0,
+          "support": 6,
+          "p": 0.25,
+          "nll": 0.2876820724517809,
+          "brier": 0.0625
+        },
+        {
+          "round": 8498,
+          "y": 1,
+          "support": 6,
+          "p": 0.25,
+          "nll": 1.3862943611198906,
+          "brier": 0.5625
+        }
+      ]
+    }
+  },
+  "execution": "Executed same compute function in JS connector runtime; independent Python subprocess compared all four full/warm primary metrics and disagreements. Node CLI NOT_RUN in this run.",
+  "skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "source": "Existing first-party aggregate snapshot; no raw third-party texts or voter identities; rights for new external training/redistribution not established; no model training.",
+  "model": "Beta(1,1) sequential statistical predictor; no LLM inference",
+  "baseline": {
+    "p": 0.5,
+    "nll": 0.6931471805599453,
+    "brier": 0.25
+  },
+  "split": "Exploratory reused historical development data, no independent holdout; strictly earlier result publication dates, no same-day outcomes; publication date proxy, historical actual observation time unknown.",
+  "paid_extra_usd": 0,
+  "publish": false
+}

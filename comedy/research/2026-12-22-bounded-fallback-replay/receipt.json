@@ -1,0 +1,1891 @@
+{
+  "date": "2026-12-22 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "source": {
+    "repo": "Daisuke134/anicca",
+    "ref": "f57d4733150d902729e9d6cdba2f3f58f437f1ec",
+    "path": "comedy/research/2026-12-21-0055-balanced/public-outputs.jsonl",
+    "blob": "f576bb5708693c5f63b9b4e0cee5ec4cae174878",
+    "rights": "Previously screened original synthetic public dev; derived metrics and IDs only; no new commercial training clearance."
+  },
+  "main_base": "2fe9fc175c2f0adb6be32961cb76b359e2bdb730",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "prior_tree_blob": "195efb4b09ea1088f92c6bea381b75e06707e480",
+  "prior_model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "prior_model_revision": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+  "prior_skill_sha256": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "prior_settings": {
+    "seed": 44,
+    "temperature": 0,
+    "max_tokens": 64,
+    "adapter_steps": 24
+  },
+  "execution": "V8 analyze on pinned 144 outputs; standalone Node CLI not run; archived times summed, not measured native sequential run",
+  "split": "24 historical comedy dev ON, fresh ON 8 subset, fresh OFF same 8 stimuli, 4 general excluded",
+  "new_inference": 0,
+  "new_training": 0,
+  "human": 0,
+  "judge": 0,
+  "fixed_stage": "NOT_RUN",
+  "audience": "NOT_MEASURED",
+  "additional_paid_compute_usd": 0,
+  "publish": false,
+  "site_source": "products/anicca-products/apps/landing/app/research/page.tsx",
+  "site_source_blob": "33496650c63690bec7c86be5f183f2fe065e3f3e",
+  "blockers": [
+    "Desktop Commander monthly usage paused, no retry/reconnect",
+    "Local no model cache/transformers/tokenizers/MLX/llama_cpp, HF DNS failed"
+  ],
+  "limitations": [
+    "Narrow flag not semantic validity; purposeful repetition may be false positive; FRESH-B01 shared failure",
+    "No actual switching/load/queue/ASR/TTS/network overhead or independent holdout",
+    "1s illustrative only, no approved SLA or online deadline oracle",
+    "Base fallback may be fluent but noncomic"
+  ],
+  "results": {
+    "rows": 144,
+    "matched_groups": 36,
+    "comedy_on": {
+      "base": {
+        "n": 24,
+        "retries": 0,
+        "remaining_flags": 0,
+        "mean_seconds": 0.32301768904166667,
+        "p50_seconds": 0.29416699999999807,
+        "p95_seconds": 0.4942673329999998,
+        "mean_reference_nll": 3.145429621140162,
+        "within_0_5_seconds": 23,
+        "within_1_seconds": 24,
+        "within_1_5_seconds": 24,
+        "within_1_seconds_unflagged": 24
+      },
+      "balanced": {
+        "n": 24,
+        "retries": 0,
+        "remaining_flags": 10,
+        "mean_seconds": 0.39001690620833546,
+        "p50_seconds": 0.3092389580000088,
+        "p95_seconds": 0.8781439159999991,
+        "mean_reference_nll": 2.733586554725965,
+        "within_0_5_seconds": 20,
+        "within_1_seconds": 24,
+        "within_1_5_seconds": 24,
+        "within_1_seconds_unflagged": 14
+      },
+      "role": {
+        "n": 24,
+        "retries": 0,
+        "remaining_flags": 1,
+        "mean_seconds": 0.353931590374998,
+        "p50_seconds": 0.30296608300000116,
+        "p95_seconds": 0.6738657499999903,
+        "mean_reference_nll": 2.6128185590108237,
+        "within_0_5_seconds": 21,
+        "within_1_seconds": 24,
+        "within_1_5_seconds": 24,
+        "within_1_seconds_unflagged": 23
+      },
+      "balanced_then_base": {
+        "n": 24,
+        "retries": 10,
+        "remaining_flags": 0,
+        "mean_seconds": 0.5162069130833356,
+        "p50_seconds": 0.35726679200001854,
+        "p95_seconds": 1.1590431660000036,
+        "mean_reference_nll": 2.931854878862699,
+        "within_0_5_seconds": 15,
+        "within_1_seconds": 21,
+        "within_1_5_seconds": 24,
+        "within_1_seconds_unflagged": 21
+      },
+      "balanced_then_role": {
+        "n": 24,
+        "retries": 10,
+        "remaining_flags": 1,
+        "mean_seconds": 0.5241317343750028,
+        "p50_seconds": 0.35726679200001854,
+        "p95_seconds": 1.1811099990000002,
+        "mean_reference_nll": 2.699490542213122,
+        "within_0_5_seconds": 15,
+        "within_1_seconds": 21,
+        "within_1_5_seconds": 24,
+        "within_1_seconds_unflagged": 20
+      },
+      "role_then_base": {
+        "n": 24,
+        "retries": 1,
+        "remaining_flags": 0,
+        "mean_seconds": 0.36812735774999794,
+        "p50_seconds": 0.30370666700000015,
+        "p95_seconds": 0.6738657499999903,
+        "mean_reference_nll": 2.626788099606832,
+        "within_0_5_seconds": 20,
+        "within_1_seconds": 24,
+        "within_1_5_seconds": 24,
+        "within_1_seconds_unflagged": 24
+      }
+    },
+    "fresh_on": {
+      "base": {
+        "n": 8,
+        "retries": 0,
+        "remaining_flags": 0,
+        "mean_seconds": 0.28319104137499895,
+        "p50_seconds": 0.27507383299999333,
+        "p95_seconds": 0.3406984169999987,
+        "mean_reference_nll": 3.385489344596863,
+        "within_0_5_seconds": 8,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 8
+      },
+      "balanced": {
+        "n": 8,
+        "retries": 0,
+        "remaining_flags": 6,
+        "mean_seconds": 0.36269806250000514,
+        "p50_seconds": 0.26284454099999266,
+        "p95_seconds": 0.9025768330000119,
+        "mean_reference_nll": 2.945534110069275,
+        "within_0_5_seconds": 7,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 2
+      },
+      "role": {
+        "n": 8,
+        "retries": 0,
+        "remaining_flags": 1,
+        "mean_seconds": 0.34155763037499653,
+        "p50_seconds": 0.30370666700000015,
+        "p95_seconds": 0.5648592499999978,
+        "mean_reference_nll": 2.8805597126483917,
+        "within_0_5_seconds": 7,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 7
+      },
+      "balanced_then_base": {
+        "n": 8,
+        "retries": 6,
+        "remaining_flags": 0,
+        "mean_seconds": 0.5742698800000046,
+        "p50_seconds": 0.48575404100000696,
+        "p95_seconds": 1.1508802490000107,
+        "mean_reference_nll": 3.2665001451969147,
+        "within_0_5_seconds": 4,
+        "within_1_seconds": 7,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 7
+      },
+      "balanced_then_role": {
+        "n": 8,
+        "retries": 6,
+        "remaining_flags": 1,
+        "mean_seconds": 0.6294441095000032,
+        "p50_seconds": 0.5214277919999688,
+        "p95_seconds": 1.211173333000005,
+        "mean_reference_nll": 2.881104290485382,
+        "within_0_5_seconds": 3,
+        "within_1_seconds": 7,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 6
+      },
+      "role_then_base": {
+        "n": 8,
+        "retries": 1,
+        "remaining_flags": 0,
+        "mean_seconds": 0.38414493249999637,
+        "p50_seconds": 0.30859649999999306,
+        "p95_seconds": 0.5995140840000062,
+        "mean_reference_nll": 2.9224683344364166,
+        "within_0_5_seconds": 6,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 8
+      }
+    },
+    "fresh_off": {
+      "base": {
+        "n": 8,
+        "retries": 0,
+        "remaining_flags": 0,
+        "mean_seconds": 0.2888251876250001,
+        "p50_seconds": 0.27269520899999833,
+        "p95_seconds": 0.40056104199999965,
+        "mean_reference_nll": 3.405789703130722,
+        "within_0_5_seconds": 8,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 8
+      },
+      "balanced": {
+        "n": 8,
+        "retries": 0,
+        "remaining_flags": 6,
+        "mean_seconds": 0.36550364587500184,
+        "p50_seconds": 0.27240670800000544,
+        "p95_seconds": 0.8535503749999975,
+        "mean_reference_nll": 2.948173850774765,
+        "within_0_5_seconds": 7,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 2
+      },
+      "role": {
+        "n": 8,
+        "retries": 0,
+        "remaining_flags": 1,
+        "mean_seconds": 0.3872491092499981,
+        "p50_seconds": 0.2827019579999899,
+        "p95_seconds": 0.887613416999983,
+        "mean_reference_nll": 2.8833816945552826,
+        "within_0_5_seconds": 6,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 7
+      },
+      "balanced_then_base": {
+        "n": 8,
+        "retries": 6,
+        "remaining_flags": 0,
+        "mean_seconds": 0.5872309897500019,
+        "p50_seconds": 0.5199795419999944,
+        "p95_seconds": 1.0256292919999979,
+        "mean_reference_nll": 3.2822134494781494,
+        "within_0_5_seconds": 3,
+        "within_1_seconds": 7,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 7
+      },
+      "balanced_then_role": {
+        "n": 8,
+        "retries": 6,
+        "remaining_flags": 1,
+        "mean_seconds": 0.675411859375,
+        "p50_seconds": 0.7049161660000038,
+        "p95_seconds": 1.1322626669999636,
+        "mean_reference_nll": 2.880005031824112,
+        "within_0_5_seconds": 3,
+        "within_1_seconds": 6,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 5
+      },
+      "role_then_base": {
+        "n": 8,
+        "retries": 1,
+        "remaining_flags": 0,
+        "mean_seconds": 0.42623340087499795,
+        "p50_seconds": 0.32141829100001473,
+        "p95_seconds": 0.887613416999983,
+        "mean_reference_nll": 2.9286313951015472,
+        "within_0_5_seconds": 5,
+        "within_1_seconds": 8,
+        "within_1_5_seconds": 8,
+        "within_1_seconds_unflagged": 8
+      }
+    },
+    "details": [
+      {
+        "id": "C00",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "b0ed5aefb8793769b80590aa74c6ad18f64d223b1efa0139352fd7656ef2be5b",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5312399160000005,
+            "nll": 2.9865832328796387
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.43472825000000626,
+            "nll": 2.2507972717285156
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.6738657499999903,
+            "nll": 2.0933785438537598
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.43472825000000626,
+            "nll": 2.2507972717285156
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.43472825000000626,
+            "nll": 2.2507972717285156
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.6738657499999903,
+            "nll": 2.0933785438537598
+          }
+        }
+      },
+      {
+        "id": "C11",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "bb29e0bc92adc9358d2874e2ad3431ffe4473ef41568dec2734f4e829e8438e6",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.43419962500000153,
+            "nll": 2.8735570907592773
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3190766250000081,
+            "nll": 2.4469802379608154
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3111965419999905,
+            "nll": 1.9061535596847534
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3190766250000081,
+            "nll": 2.4469802379608154
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3190766250000081,
+            "nll": 2.4469802379608154
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3111965419999905,
+            "nll": 1.9061535596847534
+          }
+        }
+      },
+      {
+        "id": "C22",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "1de4023b122aa9fbda6004ac01dd7940fbccd623a3f607a7a1a65f4ba1d73fb8",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3042729159999986,
+            "nll": 3.3078560829162598
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3027819590000149,
+            "nll": 3.366065263748169
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30116524999999683,
+            "nll": 3.152958869934082
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3027819590000149,
+            "nll": 3.366065263748169
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3027819590000149,
+            "nll": 3.366065263748169
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30116524999999683,
+            "nll": 3.152958869934082
+          }
+        }
+      },
+      {
+        "id": "C33",
+        "split": "dev_combo",
+        "role": "boke",
+        "input_sha": "31af5e2f332682d45003a374a9e6902feda67016746cae59f9311916e8fc135e",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3223214160000012,
+            "nll": 2.11306095123291
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35726679200001854,
+            "nll": 1.7799676656723022
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.28331370799999434,
+            "nll": 1.594298005104065
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35726679200001854,
+            "nll": 1.7799676656723022
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35726679200001854,
+            "nll": 1.7799676656723022
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.28331370799999434,
+            "nll": 1.594298005104065
+          }
+        }
+      },
+      {
+        "id": "F0",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "7310a05c7cd282e4b651443677ccc7beb7e80217d6b419f35d23f1c881738385",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.31822641700000176,
+            "nll": 3.919933795928955
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3092389580000088,
+            "nll": 3.062812089920044
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2995321669999953,
+            "nll": 3.0230214595794678
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3092389580000088,
+            "nll": 3.062812089920044
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3092389580000088,
+            "nll": 3.062812089920044
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2995321669999953,
+            "nll": 3.0230214595794678
+          }
+        }
+      },
+      {
+        "id": "F1",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "80f69ce5e4b9da0ff87a0a20dba87f7799939a904dfe60a3121783ec52c83845",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.350672540999998,
+            "nll": 2.843357563018799
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5458056660000068,
+            "nll": 2.4905829429626465
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.32411066699999935,
+            "nll": 2.0654916763305664
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5458056660000068,
+            "nll": 2.4905829429626465
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5458056660000068,
+            "nll": 2.4905829429626465
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.32411066699999935,
+            "nll": 2.0654916763305664
+          }
+        }
+      },
+      {
+        "id": "F2",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "15d3a8fa97174a5b6466342e85f8ecf25b841cbc5719f1a9758895e47c0992f0",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2733346670000003,
+            "nll": 3.1391217708587646
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35255766699998503,
+            "nll": 2.800442695617676
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2998202920000068,
+            "nll": 2.3857243061065674
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35255766699998503,
+            "nll": 2.800442695617676
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35255766699998503,
+            "nll": 2.800442695617676
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2998202920000068,
+            "nll": 2.3857243061065674
+          }
+        }
+      },
+      {
+        "id": "F3",
+        "split": "dev_domain",
+        "role": "boke",
+        "input_sha": "a4d11081c8c3e6a4d724cf8dc369018ab569fff5b25de0daaae55cd7f2af1ce4",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.33621066600000304,
+            "nll": 4.010890483856201
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.35185295799999494,
+            "nll": 3.215165615081787
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30556812500000774,
+            "nll": 3.308502674102783
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.688063623999998,
+            "nll": 4.010890483856201
+          },
+          "balanced_then_role": {
+            "arm": "boke_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.6574210830000027,
+            "nll": 3.308502674102783
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30556812500000774,
+            "nll": 3.308502674102783
+          }
+        }
+      },
+      {
+        "id": "R01",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "223d9e3facc617fecd9225a11580a8818540135714b688de04090ed0e118787e",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2697931670000031,
+            "nll": 3.2716476917266846
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.34308212500002355,
+            "nll": 2.9041121006011963
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2999056669999902,
+            "nll": 3.0591793060302734
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.34308212500002355,
+            "nll": 2.9041121006011963
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.34308212500002355,
+            "nll": 2.9041121006011963
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2999056669999902,
+            "nll": 3.0591793060302734
+          }
+        }
+      },
+      {
+        "id": "R02",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "a2724acfd32f533f4c08514bb456fea95b6070dae828eba06dd9f82d317ce9fb",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.29416699999999807,
+            "nll": 2.9112815856933594
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.293947916999997,
+            "nll": 2.6320605278015137
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.9320891250000045,
+            "nll": 2.471676826477051
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.293947916999997,
+            "nll": 2.6320605278015137
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.293947916999997,
+            "nll": 2.6320605278015137
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.9320891250000045,
+            "nll": 2.471676826477051
+          }
+        }
+      },
+      {
+        "id": "R03",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "086d9b73dcc1070950a964f1cd44a35f685b5c5c208e14f5ecb395f4396c8c07",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.4942673329999998,
+            "nll": 2.1185319423675537
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.29544183299998394,
+            "nll": 1.8221170902252197
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.40192291699999316,
+            "nll": 2.2335240840911865
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.29544183299998394,
+            "nll": 1.8221170902252197
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.29544183299998394,
+            "nll": 1.8221170902252197
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.40192291699999316,
+            "nll": 2.2335240840911865
+          }
+        }
+      },
+      {
+        "id": "R04",
+        "split": "new_dev_boke",
+        "role": "boke",
+        "input_sha": "314eea1267d606c590a6cad94ed231fdbadd182405f34cd5fb9ad39a24acf25d",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2918643749999994,
+            "nll": 2.314282178878784
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3038015420000022,
+            "nll": 2.220470428466797
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30398645799999713,
+            "nll": 2.10379695892334
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3038015420000022,
+            "nll": 2.220470428466797
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3038015420000022,
+            "nll": 2.220470428466797
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30398645799999713,
+            "nll": 2.10379695892334
+          }
+        }
+      },
+      {
+        "id": "R05",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "9969e82ade35ed6262355b56ce38bee8517cb9650faf3c4b6d715dcc3766165a",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2875082500000019,
+            "nll": 3.72538423538208
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.8715349160000017,
+            "nll": 3.213257074356079
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2514176250000162,
+            "nll": 3.0072572231292725
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.1590431660000036,
+            "nll": 3.72538423538208
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.1229525410000178,
+            "nll": 3.0072572231292725
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2514176250000162,
+            "nll": 3.0072572231292725
+          }
+        }
+      },
+      {
+        "id": "R06",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "f13765059788a8eba4af43c84280fd301432838ea44e64c93de71da7496b009f",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.43048466700000176,
+            "nll": 2.2767248153686523
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.20490183299997966,
+            "nll": 2.0010108947753906
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2248356670000078,
+            "nll": 1.841547966003418
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.6353864999999814,
+            "nll": 2.2767248153686523
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.42973749999998745,
+            "nll": 1.841547966003418
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2248356670000078,
+            "nll": 1.841547966003418
+          }
+        }
+      },
+      {
+        "id": "R07",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "2884d208f2ff03dbe8d3d267c3b313ab24f422fffb446afdf2df4dcfb328c541",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2665512079999992,
+            "nll": 2.793794870376587
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.29465829199997984,
+            "nll": 2.6427202224731445
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.24620108299998833,
+            "nll": 2.2541539669036865
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.29465829199997984,
+            "nll": 2.6427202224731445
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.29465829199997984,
+            "nll": 2.6427202224731445
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.24620108299998833,
+            "nll": 2.2541539669036865
+          }
+        }
+      },
+      {
+        "id": "R08",
+        "split": "new_dev_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "6a671a88d8011dc70c6901a49b7c0a2be7786b00b92c6d09a0e67f9bab65695f",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2817820419999997,
+            "nll": 3.8003878593444824
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.8781439159999991,
+            "nll": 3.193242311477661
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30296608300000116,
+            "nll": 3.1625022888183594
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.1599259579999988,
+            "nll": 3.8003878593444824
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.1811099990000002,
+            "nll": 3.1625022888183594
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30296608300000116,
+            "nll": 3.1625022888183594
+          }
+        }
+      },
+      {
+        "id": "FRESH-B01",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "3002d45cfc9ee12fb70267a4cbe7ebaa3452ca2fb0a8be99d7ae847927e0861c",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3406984169999987,
+            "nll": 2.9949705600738525
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.4619809170000053,
+            "nll": 2.7062807083129883
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.25881566700000747,
+            "nll": 2.6597015857696533
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.802679334000004,
+            "nll": 2.9949705600738525
+          },
+          "balanced_then_role": {
+            "arm": "boke_only",
+            "retry": true,
+            "flag": true,
+            "seconds": 0.7207965840000128,
+            "nll": 2.6597015857696533
+          },
+          "role_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.5995140840000062,
+            "nll": 2.9949705600738525
+          }
+        }
+      },
+      {
+        "id": "FRESH-B02",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "c5f05344f4aa135c713f0df0caadaa8ac99e81d43d1cf13f608bcb9984961825",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2972112499999966,
+            "nll": 2.6384832859039307
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30095666700000834,
+            "nll": 2.474687099456787
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2947859999999878,
+            "nll": 2.6627256870269775
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30095666700000834,
+            "nll": 2.474687099456787
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30095666700000834,
+            "nll": 2.474687099456787
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2947859999999878,
+            "nll": 2.6627256870269775
+          }
+        }
+      },
+      {
+        "id": "FRESH-B03",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "9516aab538ef748c11f7491fa85cc3977dcc3bcf6d510770343dcdff63e0a332",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2757425409999996,
+            "nll": 3.9519600868225098
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3212691670000254,
+            "nll": 3.1638426780700684
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30370666700000015,
+            "nll": 2.971447467803955
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3212691670000254,
+            "nll": 3.1638426780700684
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3212691670000254,
+            "nll": 3.1638426780700684
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30370666700000015,
+            "nll": 2.971447467803955
+          }
+        }
+      },
+      {
+        "id": "FRESH-B04",
+        "split": "fresh_boke",
+        "role": "boke",
+        "input_sha": "9bc85c3bc9390253c386c6c1d79686ad1564a564720df7389a74817307060b1d",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3172269579999991,
+            "nll": 2.6241657733917236
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.26284454099999266,
+            "nll": 2.2531774044036865
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5648592499999978,
+            "nll": 2.098728656768799
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.5800714989999918,
+            "nll": 2.6241657733917236
+          },
+          "balanced_then_role": {
+            "arm": "boke_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.8277037909999905,
+            "nll": 2.098728656768799
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5648592499999978,
+            "nll": 2.098728656768799
+          }
+        }
+      },
+      {
+        "id": "FRESH-T01",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "61313b59ab893bcd087b78764b8179e5148c7de1816c1d3a10daa84448464d82",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.24830341599999883,
+            "nll": 3.997197389602661
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.9025768330000119,
+            "nll": 3.238433361053467
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30859649999999306,
+            "nll": 3.249607563018799
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.1508802490000107,
+            "nll": 3.997197389602661
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.211173333000005,
+            "nll": 3.249607563018799
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.30859649999999306,
+            "nll": 3.249607563018799
+          }
+        }
+      },
+      {
+        "id": "FRESH-T02",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "fea513c6746ec61c48db65b23326340f618e9cd94373f10db013d68e2008c4fc",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.26152625000000285,
+            "nll": 4.176956653594971
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.22422779100000412,
+            "nll": 3.7558815479278564
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2591721670000027,
+            "nll": 3.779265880584717
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.48575404100000696,
+            "nll": 4.176956653594971
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.4833999580000068,
+            "nll": 3.779265880584717
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2591721670000027,
+            "nll": 3.779265880584717
+          }
+        }
+      },
+      {
+        "id": "FRESH-T03",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "09e351c8f0de35cb002dceb122414c973d91e57ca6c0b6c712447c6af3228367",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2497456660000026,
+            "nll": 3.5343756675720215
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.19574720899998965,
+            "nll": 3.2925198078155518
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.32568058299997915,
+            "nll": 3.114983558654785
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.44549287499999224,
+            "nll": 3.5343756675720215
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.5214277919999688,
+            "nll": 3.114983558654785
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.32568058299997915,
+            "nll": 3.114983558654785
+          }
+        }
+      },
+      {
+        "id": "FRESH-T04",
+        "split": "fresh_tsukkomi",
+        "role": "tsukkomi",
+        "input_sha": "ac7cee5a31b6f438f329eb123e58ee771bb52b304ea404ea0a415a8436bfa933",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.27507383299999333,
+            "nll": 3.1658053398132324
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.2319813750000037,
+            "nll": 2.679450273513794
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.4168442090000042,
+            "nll": 2.5080173015594482
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.507055207999997,
+            "nll": 3.1658053398132324
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.6488255840000079,
+            "nll": 2.5080173015594482
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.4168442090000042,
+            "nll": 2.5080173015594482
+          }
+        }
+      },
+      {
+        "id": "FRESH-B01-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "0d7e3a0f6cb57deca4a57b1ac0915d93c5bd72ceb809b0fcd4bababc55baea36",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.31187433299999867,
+            "nll": 3.090557098388672
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.20810520899999574,
+            "nll": 2.8076093196868896
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.20521612500000685,
+            "nll": 2.7285594940185547
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.5199795419999944,
+            "nll": 3.090557098388672
+          },
+          "balanced_then_role": {
+            "arm": "boke_only",
+            "retry": true,
+            "flag": true,
+            "seconds": 0.4133213340000026,
+            "nll": 2.7285594940185547
+          },
+          "role_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.5170904580000055,
+            "nll": 3.090557098388672
+          }
+        }
+      },
+      {
+        "id": "FRESH-B02-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "329c422cb03d1a5d9b2087b1534551acbcf338722480c4bfcd04c052ba84a835",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.27269520899999833,
+            "nll": 2.6216721534729004
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.27240670800000544,
+            "nll": 2.477236270904541
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.26854820799999857,
+            "nll": 2.695309638977051
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.27240670800000544,
+            "nll": 2.477236270904541
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.27240670800000544,
+            "nll": 2.477236270904541
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.26854820799999857,
+            "nll": 2.695309638977051
+          }
+        }
+      },
+      {
+        "id": "FRESH-B03-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "14e47d3c90354a0bb98e620ab7016a3ca2c453963e44bff89ce8f887dd01c8a4",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2640875410000021,
+            "nll": 4.010144233703613
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2834835000000169,
+            "nll": 3.1659700870513916
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35017895800000076,
+            "nll": 2.974910020828247
+          },
+          "balanced_then_base": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2834835000000169,
+            "nll": 3.1659700870513916
+          },
+          "balanced_then_role": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2834835000000169,
+            "nll": 3.1659700870513916
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.35017895800000076,
+            "nll": 2.974910020828247
+          }
+        }
+      },
+      {
+        "id": "FRESH-B04-off",
+        "split": "fresh_boke_off",
+        "role": "boke",
+        "input_sha": "d7bc18c5a2d7ea7d9d1b831d69064bd0c6d74f0236902b1773cc4f6a25ee3c83",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.21802479200000136,
+            "nll": 2.6073527336120605
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.1967763750000131,
+            "nll": 2.203967809677124
+          },
+          "role": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5171677919999951,
+            "nll": 2.0459375381469727
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.41480116700001446,
+            "nll": 2.6073527336120605
+          },
+          "balanced_then_role": {
+            "arm": "boke_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.7139441670000082,
+            "nll": 2.0459375381469727
+          },
+          "role_then_base": {
+            "arm": "boke_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.5171677919999951,
+            "nll": 2.0459375381469727
+          }
+        }
+      },
+      {
+        "id": "FRESH-T01-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "0f41a85100b0f1b8a502bc6929d3cb6488cfc4958572c8b026e5eff2bbff2d94",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2839499580000009,
+            "nll": 4.107954502105713
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.4815598750000163,
+            "nll": 3.305532217025757
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2827019579999899,
+            "nll": 3.3623411655426025
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.7655098330000172,
+            "nll": 4.107954502105713
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.7642618330000062,
+            "nll": 3.3623411655426025
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.2827019579999899,
+            "nll": 3.3623411655426025
+          }
+        }
+      },
+      {
+        "id": "FRESH-T02-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "bfdd02d2da5f45b2cb6c20dccc84333b29b68b7356ce070940083fdcde2a16fc",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.3873297089999994,
+            "nll": 4.309838771820068
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.3834978749999891,
+            "nll": 3.7964160442352295
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.32141829100001473,
+            "nll": 3.7908241748809814
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.7708275839999885,
+            "nll": 4.309838771820068
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.7049161660000038,
+            "nll": 3.7908241748809814
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.32141829100001473,
+            "nll": 3.7908241748809814
+          }
+        }
+      },
+      {
+        "id": "FRESH-T03-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "3f70f20244996dd92b5db4e34d421a070d9f59cd0a5e1d0a230f8604d5924879",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.17207891700000033,
+            "nll": 3.532083034515381
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.8535503749999975,
+            "nll": 3.2792177200317383
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.26514812499999607,
+            "nll": 3.074317693710327
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.0256292919999979,
+            "nll": 3.532083034515381
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.1186984999999936,
+            "nll": 3.074317693710327
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.26514812499999607,
+            "nll": 3.074317693710327
+          }
+        }
+      },
+      {
+        "id": "FRESH-T04-off",
+        "split": "fresh_tsukkomi_off",
+        "role": "tsukkomi",
+        "input_sha": "23372506af4876cc0b7cc43b1adfe7921f7725faadbfbebcbb3cd9e3e3155f92",
+        "result": {
+          "base": {
+            "arm": "base",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.40056104199999965,
+            "nll": 2.966715097427368
+          },
+          "balanced": {
+            "arm": "balanced",
+            "retry": false,
+            "flag": true,
+            "seconds": 0.2446492499999806,
+            "nll": 2.549441337585449
+          },
+          "role": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.887613416999983,
+            "nll": 2.3948538303375244
+          },
+          "balanced_then_base": {
+            "arm": "base",
+            "retry": true,
+            "flag": false,
+            "seconds": 0.6452102919999803,
+            "nll": 2.966715097427368
+          },
+          "balanced_then_role": {
+            "arm": "tsukkomi_only",
+            "retry": true,
+            "flag": false,
+            "seconds": 1.1322626669999636,
+            "nll": 2.3948538303375244
+          },
+          "role_then_base": {
+            "arm": "tsukkomi_only",
+            "retry": false,
+            "flag": false,
+            "seconds": 0.887613416999983,
+            "nll": 2.3948538303375244
+          }
+        }
+      }
+    ]
+  }
+}
