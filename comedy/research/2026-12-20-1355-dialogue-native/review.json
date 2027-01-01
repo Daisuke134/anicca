@@ -1,0 +1,216 @@
+{
+  "method": "non-blind ChatGPT research review; exploratory subjective semantic labels, not independent or human judgment",
+  "rubric": "single in-character utterance introducing a concrete new action from bias and correction, not repeating prior event or writing partner dialogue",
+  "rows": [
+    {
+      "id": "dev-parcel",
+      "arm": "old",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "unrelated emergency greeting"
+    },
+    {
+      "id": "dev-parcel",
+      "arm": "no_skill",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "SILENCE"
+    },
+    {
+      "id": "dev-parcel",
+      "arm": "flat",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": true,
+      "reason": "speaks both roles; contradiction"
+    },
+    {
+      "id": "dev-parcel",
+      "arm": "native",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "generic logistics explanation"
+    },
+    {
+      "id": "dev-parcel",
+      "arm": "native_variety",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "generic processing claim; no specific consequence"
+    },
+    {
+      "id": "dev-shoe",
+      "arm": "old",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "unrelated emergency greeting"
+    },
+    {
+      "id": "dev-shoe",
+      "arm": "no_skill",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "SILENCE"
+    },
+    {
+      "id": "dev-shoe",
+      "arm": "flat",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": true,
+      "reason": "speaks both roles; repeats"
+    },
+    {
+      "id": "dev-shoe",
+      "arm": "native",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "repeats policy / prior event"
+    },
+    {
+      "id": "dev-shoe",
+      "arm": "native_variety",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "repeats prior event"
+    },
+    {
+      "id": "dev-piano",
+      "arm": "old",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "echoes partner and premise"
+    },
+    {
+      "id": "dev-piano",
+      "arm": "no_skill",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "SILENCE"
+    },
+    {
+      "id": "dev-piano",
+      "arm": "flat",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": true,
+      "reason": "speaks both roles; repeats and truncates"
+    },
+    {
+      "id": "dev-piano",
+      "arm": "native",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "refuses responsibility; restates bias"
+    },
+    {
+      "id": "dev-piano",
+      "arm": "native_variety",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "refuses responsibility; restates bias"
+    },
+    {
+      "id": "dev-pool",
+      "arm": "old",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "unrelated emergency greeting"
+    },
+    {
+      "id": "dev-pool",
+      "arm": "no_skill",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "SILENCE"
+    },
+    {
+      "id": "dev-pool",
+      "arm": "flat",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "repeats previous action"
+    },
+    {
+      "id": "dev-pool",
+      "arm": "native",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "refuses responsibility; restates bias"
+    },
+    {
+      "id": "dev-pool",
+      "arm": "native_variety",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "refuses responsibility; restates bias"
+    },
+    {
+      "id": "dev-postal",
+      "arm": "old",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "unrelated emergency greeting"
+    },
+    {
+      "id": "dev-postal",
+      "arm": "no_skill",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "SILENCE"
+    },
+    {
+      "id": "dev-postal",
+      "arm": "flat",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "misstates premise; explains"
+    },
+    {
+      "id": "dev-postal",
+      "arm": "native",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "generic responsibility; no concrete new action"
+    },
+    {
+      "id": "dev-postal",
+      "arm": "native_variety",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "generic role statement"
+    },
+    {
+      "id": "dev-stair",
+      "arm": "old",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "echoes partner"
+    },
+    {
+      "id": "dev-stair",
+      "arm": "no_skill",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "SILENCE"
+    },
+    {
+      "id": "dev-stair",
+      "arm": "flat",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "abstract circular explanation; truncated"
+    },
+    {
+      "id": "dev-stair",
+      "arm": "native",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "circular explanation; no new action"
+    },
+    {
+      "id": "dev-stair",
+      "arm": "native_variety",
+      "clean_new_causal_character_action": false,
+      "partner_dialogue_generated": false,
+      "reason": "circular explanation; truncated"
+    }
+  ]
+}
