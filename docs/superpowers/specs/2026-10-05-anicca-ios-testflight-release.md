@@ -1,5 +1,11 @@
 # ANICCA iOS TestFlight and mobile growth
 
+## Store workflow source
+
+Run `apps/mobile/anicca-ios/scripts/ship.py testflight VERSION BUILD` on the selected, tested main revision. It creates a dedicated workflow commit from that source and pins both the checkout and the upload to the iOS tree. Do not tag the raw app commit as a release or move old tags. Check Apple uploads, builds, the release tag and all dispatches before sending once. A TestFlight upload never implies App Review submission.
+
+[Attempt 53184430581](https://github.com/Daisuke134/anicca/actions/runs/53184430581) acquired no runner. Its 1.15.22 tag points directly at d1918576 and contains only legacy publisher rules. Keep its build number reserved. Only for that exact tag and commit, take the signing template from [the verified 1.15.21 delivery](https://github.com/Daisuke134/anicca/actions/runs/53155187333) at 6a4a1537. Keep the selected app source unchanged. Require a fresh 12-digit number above the latest tag. Reject unknown unpinned templates, missing source or upload pins, and missing IPA verification before writing to GitHub. Leave uncertain deliveries fenced.
+
 ## Unsigned pull request checks
 
 [The superseded run](https://github.com/Daisuke134/anicca/actions/runs/51129146140) occupied both Intel jobs after [its replacement](https://github.com/Daisuke134/anicca/actions/runs/51129381821) had already queued. In `anicca-ios-build.yml`, use [GitHub's workflow concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) so a new pull request update can cancel the earlier unsigned checks on that same PR. Keep other PRs independent and isolate manual dispatches, explicit reruns, and branch pushes by run ID. Preserve both the build and unit tests on the current revision. The signing, submission, onboarding and listing workflows remain separate.

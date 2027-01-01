@@ -69,15 +69,47 @@ def allow(text: str, version: str, build: str, tree: str) -> str:
     return text
 
 
+def release_text(sha: str) -> str:
+    return base64.b64decode(api(f"contents/{PUBLISH}?ref={sha}")["content"]).decode()
+
+
+def store_template(tags: list, build: str) -> str:
+    """Use the pinned publisher without repurposing a failed tag or rolling back unknown changes."""
+    ordered = sorted(((t["ref"], t["object"]["sha"]) for t in tags),
+                     key=lambda item: item[0].rsplit("-", 1)[1], reverse=True)
+    if not ordered or not re.fullmatch(r"[0-9]{12}", build) or build <= ordered[0][0].rsplit("-", 1)[1]:
+        raise SystemExit("A new build above every existing store tag is required.")
+    # Run 53184430581 tagged the plain app commit, which lacks the store signing checks for 1.15.22.
+    ref, sha = ordered[0]
+    if ref == "refs/tags/r02-store-1.15.22-202701020359":
+        prior = ("refs/tags/r02-store-1.15.21-202701012357", "6a4a1537539d466026aabac83034ab75f17b78bf")
+        if sha != "d19185769218db6a13b946944f416b0eb53bd9b4" or len(ordered) < 2 or ordered[1] != prior:
+            raise SystemExit("Cannot verify the prior 1.15.21 publisher.")
+        ref, sha = ordered[1]
+    text = release_text(sha)
+    _, version, number = ref.rsplit("-", 2)
+    require_pins(text, version, number)
+    return text
+
+
+def require_pins(text: str, version: str, number: str) -> None:
+    lines = [line.strip() for line in text.splitlines()]
+    if (lines.count(f"{version}:{number})") != 2
+            or not any(line.startswith('if expected["CFBundleShortVersionString"] in (')
+                       and line.endswith(f'"{version}"):') for line in lines)):
+        raise SystemExit("Missing store release pins or IPA verification.")
+
+
 def testflight(version: str, build: str) -> None:
     commit = run("git", "rev-parse", "HEAD").strip()
     tree = run("git", "rev-parse", f"HEAD:{FOLDER}").strip()
     if api(f"commits/{commit}")["commit"]["tree"]["sha"] != run("git", "rev-parse", "HEAD^{tree}").strip():
         raise SystemExit("Push first.")
     tags = json.loads(run("gh", "api", f"repos/{REPO}/git/matching-refs/tags/r02-store-"))
-    last = max(tags, key=lambda t: t["ref"].rsplit("-", 1)[1])["object"]["sha"]
-    text = base64.b64decode(api(f"contents/{PUBLISH}?ref={last}")["content"]).decode()
-    blob = api("git/blobs", content=allow(text, version, build, tree), encoding="utf-8")["sha"]
+    text = store_template(tags, build)
+    workflow = allow(text, version, build, tree)
+    require_pins(workflow, version, build)
+    blob = api("git/blobs", content=workflow, encoding="utf-8")["sha"]
     base = api(f"commits/{commit}")["commit"]["tree"]["sha"]
     new = api("git/trees", base_tree=base, tree=[dict(path=PUBLISH, mode="100644", type="blob", sha=blob)])["sha"]
     sha = api("git/commits", message=f"ci(ios): allow {version} store {build}", tree=new, parents=[commit])["sha"]

@@ -20,6 +20,45 @@ WORKFLOW = """if: inputs.marketing_version == '1.13.0'
 
 
 class Ship(unittest.TestCase):
+    def test_release_template_keeps_the_unused_tag_reserved(self):
+        previous = {"ref": "refs/tags/r02-store-1.15.21-202701012357",
+                    "object": {"sha": "6a4a1537539d466026aabac83034ab75f17b78bf"}}
+        unassigned = {"ref": "refs/tags/r02-store-1.15.22-202701020359",
+                      "object": {"sha": "d19185769218db6a13b946944f416b0eb53bd9b4"}}
+        next_tag = {"ref": "refs/tags/r02-store-1.15.22-202701020435", "object": {"sha": "a" * 40}}
+        good = WORKFLOW.replace("1.13.0", "1.15.21").replace("202612261300", "202701012357")
+        good += '  if expected["CFBundleShortVersionString"] in ("1.15.21"):\n'
+        def load(ref):
+            if ref == previous["object"]["sha"]:
+                return good
+            if ref == next_tag["object"]["sha"]:
+                return ship.allow(good, "1.15.22", "202701020435", "new")
+            return WORKFLOW
+
+        with mock.patch.object(ship, "release_text", side_effect=load):
+            self.assertEqual(ship.store_template([unassigned, previous], "202701020435"), good)
+            live = ship.store_template([unassigned, next_tag, previous], "202701020436")
+            self.assertIn("1.15.22:202701020435)", live)
+            for tags, build in [([previous, unassigned], "202701020359"),
+                                ([previous, unassigned], "202701012357"),
+                                ([previous, unassigned], "9999"),
+                                ([unassigned], "202701020435"),
+                                ([previous, dict(unassigned, object={"sha": "b" * 40})], "202701020435"),
+                                ([dict(previous, object={"sha": "c" * 40}), unassigned], "202701020435"),
+                                ([], "202701020435")]:
+                with self.subTest(tags=tags, build=build), self.assertRaises(SystemExit):
+                    ship.store_template(tags, build)
+
+    def test_store_template_requires_checkout_upload_and_signature_verification(self):
+        tags = [{"ref": "refs/tags/r02-store-1.13.0-202612261300", "object": {"sha": "a" * 40}}]
+        good = WORKFLOW + '  if expected["CFBundleShortVersionString"] in ("1.13.0"):\n'
+        for text in (WORKFLOW, good.replace("1.13.0:", "1.12.9:", 1),
+                     good.replace("1.13.0:", "11.13.0:"), good.replace("if expected", "# if expected"),
+                     good.replace('"1.13.0"', '"1.12.9"')):
+            with self.subTest(text=text), mock.patch.object(ship, "release_text", return_value=text):
+                with self.assertRaises(SystemExit):
+                    ship.store_template(tags, "202701020435")
+
     def test_a_new_build_is_added_everywhere_and_the_old_one_stays(self):
         text = ship.allow(WORKFLOW, "1.13.0", "202612261700", "new")
         self.assertEqual(text.count("202612261700"), WORKFLOW.count("202612261300"))
