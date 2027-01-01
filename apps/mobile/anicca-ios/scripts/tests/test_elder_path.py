@@ -571,9 +571,8 @@ check(ElderNotices.wait(roll: 0, night: true) == 40 && ElderNotices.wait(roll: 1
 check(abs(ElderNotices.fitted(20, own: true) - 22) < 0.001 && ElderNotices.fitted(20, own: false) == 16, "further when noticed alone, closer when called")
 check(ElderNotices.fitted(10, own: false) == 10 && ElderNotices.fitted(600, own: true) == 600, "never too often, never too late")
 var spokenTo = ElderNotices()
-spokenTo.call(at: 20, voice: true); spokenTo.tap(at: 22); spokenTo.call(at: 40, voice: true); spokenTo.call(at: 60); spokenTo.tap(at: 61)
-check(spokenTo.called == 2 && spokenTo.byVoice == 1 && spokenTo.log == ["22+2000v", "40-v", "61+1000"], "voice and bell are counted apart")
-check((0..<100).filter { ElderNotices.speaks(roll: Double($0) / 100) }.count == 25, "three bells for each voice")
+spokenTo.call(at: 20); spokenTo.tap(at: 22); spokenTo.call(at: 40); spokenTo.call(at: 60); spokenTo.tap(at: 61)
+check(spokenTo.called == 2 && spokenTo.log == ["22+2000", "40-", "61+1000"], "answered and unanswered bells are counted apart")
 // A final response window can expire without another call or tap.
 for delta in [6.999, 7.0, 7.001, 10.0] {
     for tapped in [false, true] {
@@ -591,26 +590,26 @@ unanswered.call(at: 25)
 unanswered.call(at: 49)
 unanswered.finish(at: 60)
 check(unanswered.passed == 2 && unanswered.log == ["25-", "49-"], "count the first and last unanswered calls")
-var finalVoice = ElderNotices()
-finalVoice.call(at: 28.5, voice: true)
-finalVoice.finish(at: 35.5)
-finalVoice.finish(at: 60)
-check(finalVoice.passed == 1 && finalVoice.byVoice == 0 && finalVoice.log == ["28-v"], "a final unanswered voice is logged exactly once")
-var shortVoice = ElderNotices()
-shortVoice.call(at: 28.5, voice: true)
-shortVoice.finish(at: 35.499)
-shortVoice.finish(at: 60)
-check(shortVoice.passed == 0 && shortVoice.log.isEmpty, "exclude an incomplete voice window even after a second finish")
-var voiceBoundary = ElderNotices()
-voiceBoundary.call(at: 30, voice: true)
-voiceBoundary.tap(at: 37)
-voiceBoundary.finish(at: 44)
-check(voiceBoundary.own == 1 && voiceBoundary.byVoice == 0 && voiceBoundary.passed == 1 && voiceBoundary.log == ["30-v", "37"], "a late return does not answer the voice")
+var finalBell = ElderNotices()
+finalBell.call(at: 28.5)
+finalBell.finish(at: 35.5)
+finalBell.finish(at: 60)
+check(finalBell.passed == 1 && finalBell.log == ["28-"], "a final unanswered bell is logged exactly once")
+var shortBell = ElderNotices()
+shortBell.call(at: 28.5)
+shortBell.finish(at: 35.499)
+shortBell.finish(at: 60)
+check(shortBell.passed == 0 && shortBell.log.isEmpty, "exclude an incomplete window even after a second finish")
+var bellBoundary = ElderNotices()
+bellBoundary.call(at: 30)
+bellBoundary.tap(at: 37)
+bellBoundary.finish(at: 44)
+check(bellBoundary.own == 1 && bellBoundary.passed == 1 && bellBoundary.log == ["30-", "37"], "a late return does not answer the bell")
 var overlapped = ElderNotices()
-overlapped.call(at: 40, voice: true)
+overlapped.call(at: 40)
 overlapped.call(at: 46)
 overlapped.tap(at: 47)
-check(overlapped.log == ["47+1000"] && overlapped.called == 1 && overlapped.byVoice == 0 && overlapped.passed == 0, "a superseded short window is unmeasured")
+check(overlapped.log == ["47+1000"] && overlapped.called == 1 && overlapped.passed == 0, "a superseded short window is unmeasured")
 func checkGongAndFitting() {
     var g = ElderBeats(), immediate = ElderGongs(later: false)
     func ring(_ beat: Int, at time: Double) -> Bool {
@@ -1784,6 +1783,13 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         plan = record.split("static func askPlan()", 1)[1].split("let known =", 1)[0]
         self.assertIn("ElderPath.keptIfComplete(", plan)
         self.assertIn("let practice = current", plan)
+
+    def test_only_the_bell_calls_while_sitting(self):
+        works = (V13 / "Elder/ElderWorks.swift").read_text()
+        loop = works.split("private func run() async", 1)[1].split("private func reach(", 1)[0]
+        self.assertIn("ElderVoice.shared.bell(soft: night)   // 合図は鐘だけ", loop)
+        for gone in ("work.call", "speaks", "byvoice", "byVoice"):
+            self.assertNotIn(gone, works)
 
     def test_ai_teaching_reaches_the_closing_precept_only(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
