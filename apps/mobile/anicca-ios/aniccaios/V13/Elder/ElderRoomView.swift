@@ -12,7 +12,7 @@ struct ElderRoomView: View {
         case taste, tasteSit(ElderPath.Sit), tasteAfter
         case stones(Int?), passes, week, bedtime
         /// 夜の終わりの息。一日の気づきのまとめ。聞いた話のならび。全14本の長老の説法一覧。
-        case lastBreath, day, heard, sermons
+        case lastBreath, day, heard, sermons, longTalks
         /// 決まった長さか、やめるまでかを選ぶ。
         case length(ElderPath.Sit)
     }
@@ -26,6 +26,8 @@ struct ElderRoomView: View {
     @State private var noticed = false
     /// 開いた通知の番号。同じ言葉から始めて、そのまま次へ導く。
     @State private var openedKey: String?
+    /// 「1分で、もどれるよ」から帰ってきた人は、あいさつのあと、1分すわる。
+    @State private var sitsAfterReturn = false
     /// 夜の話の、いま何番目か。
     @State private var nightStep = 0
     @State private var replied: String?
@@ -93,6 +95,7 @@ struct ElderRoomView: View {
                 guard kind != "bedtime" else { act = .bedtime; return }
                 guard kind != "heard" else { act = .heard; return }
                 guard kind != "sermons" else { act = .sermons; return }
+                guard kind != "long" else { act = .longTalks; return }
                 guard kind != "stand" else { act = .length(.init(kind: "stand", minutes: 5, full: 5, chosen: true)); return }
                 guard kind != "kind" else { act = .length(kindness); return }
                 let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : 0
@@ -303,19 +306,24 @@ struct ElderRoomView: View {
         act = plan.isWork ? .sit(plan) : .length(plan)
     }
 
+    /// 通知の「1分すわろう」。長さは選ばせず、すぐ始める。
+    private func sitOneMinute() {
+        act = .sit(ElderPath.Sit(kind: "breath", minutes: 1, full: 1))
+    }
+
     /// 始める前の画面の左上。メニューを閉じると、ホームに出る。
     private func openMenu() {
         finish()
         showMenu = true
     }
 
-    private func lengthText(_ kind: String) -> String {
+    /// 長さを選ぶ画面の言葉。声でも言う。
+    private func lengthLine(_ kind: String) -> String {
         switch kind {
-        case "walk": return ui("today.stroll")
-        case "kind": return ui("kindline")
-        case "stand": return ui("t.stand")
-        case "rest": return ui("t.rest")
-        default: return ui("sitline")
+        case "walk": return "ui.today.stroll"
+        case "kind": return "ui.kindline"
+        case "breath", "just": return "ui.sitline"
+        default: return "ui.howlong"   // 立つ、横になる
         }
     }
 
@@ -401,6 +409,7 @@ struct ElderRoomView: View {
         case .day: return "room.day"
         case .heard: return "room.heard"
         case .sermons: return "room.sermons"
+        case .longTalks: return "room.long_talks"
         }
     }
 
@@ -410,7 +419,12 @@ struct ElderRoomView: View {
             ElderFirstMinuteView(record: record) { finish(); openSevenDrops() }
         case .back:
             ElderTalk(ids: ElderScript.returnLines(worry: record.memory.worry, streak: record.progress.practice.current),
-                      button: ui("next")) { finish() }
+                      button: ui(sitsAfterReturn ? "sit" : "next")) {
+                let sits = sitsAfterReturn
+                sitsAfterReturn = false
+                finish()
+                if sits { sitOneMinute() }
+            }
                 .overlay(alignment: .top) { ElderMoonOpens().padding(.top, AstryxTokens.space.s10 * 3) }
                 .onAppear { ElderVoice.shared.bell() }
         case .hundred where record.memory.greetedHundred: BeyondView(record: record) { finish(); if $0 { self.act = .vessels } }
@@ -485,7 +499,7 @@ struct ElderRoomView: View {
             }, onDone: { early in afterSit(plan, early: early) })
             .id(sitting)
         case .length(let plan):
-            ElderStage(scene: plan.kind == "walk" ? .outdoors : .now, face: "happy", text: lengthText(plan.kind), speaker: false) {
+            ElderStage(scene: plan.kind == "walk" ? .outdoors : .now, face: "happy", text: ElderScript.text(lengthLine(plan.kind)), speaker: false) {
                 ElderStartBar(onMenu: openMenu)
             } footer: {
                 VStack(spacing: AstryxTokens.space.s3) {
@@ -495,6 +509,7 @@ struct ElderRoomView: View {
                         .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-length-until")
                 }
             }
+            .task { ElderVoice.shared.say(lengthLine(plan.kind)) }
         case .deed:
             ElderDeedView(record: record) { completed in
                 if completed {
@@ -525,6 +540,8 @@ struct ElderRoomView: View {
             ElderHeardView(names: record.memory.roundSoFar, onPick: { self.act = .sermon($0) }, onDone: finish)
         case .sermons:
             ElderSermonCatalogView(names: ElderPath.sermons, heard: record.memory.roundSoFar, onPick: { self.act = .sermon($0) }, onDone: finish)
+        case .longTalks:
+            ElderLongTalksView(onDone: finish)
         case .week:
             ElderWeekView(days: weekAhead, recent: record.memory.recent ?? [], onDone: finish)
         case .times:
@@ -632,6 +649,8 @@ struct ElderRoomView: View {
         // 一度見せたら消す。残すと、アプリへ戻るたびに同じ文が出る。
         ReminderPlanner.openedWord = nil
         let away = ReminderPlanner.openedAway, inUse = ReminderPlanner.openedInUse
+        let work = ReminderPlanner.openedWork
+        ReminderPlanner.openedWork = nil
         ReminderPlanner.openedAway = false
         ReminderPlanner.openedInUse = false
         // 座っている人と、久しぶりに帰ってきた人を、鐘の文で中断しない。
@@ -644,6 +663,7 @@ struct ElderRoomView: View {
         // 離れていた人は、どの日でも「おかえり」で迎える。
         if away {
             opened = nil
+            sitsAfterReturn = work == .minute
             act = .back
             return
         }
@@ -660,6 +680,12 @@ struct ElderRoomView: View {
             act = .deed
             return
         }
+        // 「昨日の席が、あいているよ」を押したら、ホームで止まらず、座る画面へ。今日もう座った人は、ホームで迎える。
+        if key?.hasPrefix("seat") == true, record.today.minutes == 0 {
+            opened = nil
+            start(plan())
+            return
+        }
         if key == "last" || ElderLastCall.has(word) {
             opened = nil
             act = .lastBreath
@@ -671,6 +697,13 @@ struct ElderRoomView: View {
             opened = nil
             act = .sermon(name)
             return
+        }
+        // 題で「歩こう」「1分すわろう」と言ったら、そのワークを始める。今日の分がすんだ夜は、問いだけ。
+        switch work {
+        case .walk: opened = nil; return start(walk)
+        case .sit where record.today.minutes == 0: opened = nil; return start(plan())
+        case .minute where !record.progress.practice.doneToday: opened = nil; return sitOneMinute()
+        default: break
         }
         act = nil
         openedKey = key
@@ -729,6 +762,7 @@ struct ElderRoomView: View {
             case "bedtime": act = .bedtime
             case "lastbreath": act = .lastBreath
             case "heard": act = .heard
+            case "long": act = .longTalks
             case "day":
                 record.remember {
                     for (minute, own) in [(495, true), (752, false), (1010, true), (1150, true)] { $0.moment(on: ElderRecord.dayKey(), minute: minute, own: own) }

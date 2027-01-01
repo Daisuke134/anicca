@@ -120,7 +120,7 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
     def test_standing_from_the_menu_offers_both_lengths(self):
         room = (ELDER / "ElderRoomView.swift").read_text()
         self.assertIn('guard kind != "stand" else { act = .length(', room)
-        self.assertIn('case "stand": return ui("t.stand")', room)
+        self.assertIn('default: return "ui.howlong"', room)
         length = room.split("case .length(let plan):\n", 1)[1].split("case .deed:", 1)[0]
         self.assertEqual(length.count("Button("), 2)   # this long, or until I stop. The way out is the menu.
         self.assertIn("ElderStartBar(onMenu: openMenu)", length)
@@ -219,9 +219,31 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         en_all = " ".join(items[f"sit.kind.{i}"]["en"] for i in (1, 2, 3))
         self.assertIn("生きとし生けるものが幸せでありますように", ja_all)
         self.assertIn("May all beings be happy", en_all)
-        voice = (ELDER / "ElderVoice.swift").read_text().split("static func url(_ id: String)")[1].split("return Bundle.main")[0]
-        self.assertIn('["ja", "en"].contains(L10n.lang)', voice)
-        self.assertIn('["sit.kind.1", "sit.kind.2", "sit.kind.3"].contains(id) { return nil }', voice)
+        # The words of 2026-12-31 are recorded, so nothing is held back any more.
+        self.assertNotIn("\"sit.kind.1\"", (ELDER / "ElderVoice.swift").read_text())
+
+    def test_the_seat_notification_goes_straight_to_sitting(self):
+        room = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
+        opened = room.split("private func readOpenedWord()", 1)[1].split("private func markMoneyDay", 1)[0]
+        seat = opened.split('hasPrefix("seat") == true', 1)[1].split("return", 1)[0]
+        self.assertIn("record.today.minutes == 0", seat)
+        self.assertIn("start(plan())", seat)
+
+    def test_every_screen_the_elder_speaks_on_has_a_voice(self):
+        """Founder, 2027-01-01: the guided practices must all have a voice. Words on a stage are said, in every language."""
+        import re
+        ids = set()
+        for path in sorted(ELDER.glob("*.swift")):
+            code = path.read_text(encoding="utf-8")
+            for name in re.findall(r'ElderStage\([^\n]*text: ui\("([a-z0-9.]+)"\)', code):
+                self.assertIn(f'say("ui.{name}")', code, f"{path.name}: ui.{name} is shown and never said")
+                ids.add("ui." + name)
+        ids |= {"ui.today.stroll", "ui.kindline", "ui.sitline", "ui.howlong", "ui.gongwork", "ui.drift.feel", "ui.drift.think"}
+        ids |= {"sit.kind.1", "sit.kind.2", "sit.kind.3"}
+        for lang in ("ja", "en", "es", "fr", "de", "pt-BR", "ko"):
+            for name in sorted(ids):
+                with self.subTest(lang=lang, line=name):
+                    self.assertTrue((ELDER / f"Voice/elder_{lang}_{name.replace('.', '_')}.m4a").exists())
 
 
 if __name__ == "__main__":

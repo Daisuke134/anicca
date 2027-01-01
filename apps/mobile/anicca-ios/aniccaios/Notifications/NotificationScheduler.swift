@@ -145,7 +145,18 @@ final class NotificationScheduler {
         }
         let back = action(.back, "home.back")
 
-        center.setNotificationCategories([nudgeCategory, problemNudgeCategory, bell,
+        // 予定の前の声かけ。どちらも、アプリを開かずに答えられる。
+        let before = UNNotificationCategory(
+            identifier: ElderBefore.category,
+            actions: [
+                UNNotificationAction(identifier: ElderBefore.Action.breathed.rawValue, title: ElderScript.ui("before.breathed")),
+                UNNotificationAction(identifier: ElderBefore.Action.wrong.rawValue, title: ElderScript.ui("before.wrong"))
+            ],
+            intentIdentifiers: [],
+            options: [.customDismissAction]
+        )
+
+        center.setNotificationCategories([nudgeCategory, problemNudgeCategory, bell, before,
                                           category(ReminderPlanner.deedCategory, [action(.show, "trydeed"), action(.later, "later")]),
                                           category(ReminderPlanner.awayCategory, [back, action(.fewer, "fewer")]),
                                           category(ReminderPlanner.lateAwayCategory, [back])])

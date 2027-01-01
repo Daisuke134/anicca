@@ -105,6 +105,29 @@ enum FeedbackInvite {
         return c.url
     }
 
+    /// サーバーが受け取るのは2000字まで。評価と項目の分を残す。入力の所で止め、だまって切らない。
+    static let noteLimit = 1800
+
+    /// サーバーへ送る文。評価と項目を先頭に付けるので、短いメモでもそのまま通る。だれが書いたかは付けない。
+    static func message(sentiment: Sentiment, topics: [String], note: String) -> String {
+        let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        return String("[\(sentiment.rawValue)] \(topics.isEmpty ? "none" : topics.sorted().joined(separator: ","))\n\n\(note)".prefix(2000))
+    }
+
+    /// メモの本文を、作っている人へ届ける。届いた時だけtrue。
+    static func send(_ text: String) async -> Bool {
+        var request = URLRequest(url: AppConfig.proxyBaseURL.appendingPathComponent("mobile/feedback"), timeoutInterval: 12)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: [
+            "text": text, "locale": L10n.lang,
+            "appVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
+        ])
+        guard let (_, response) = try? await URLSession.shared.data(for: request) else { return false }
+        // 202は「あとで送る」。作っている人に届いたと言えるのは、200だけ。
+        return (response as? HTTPURLResponse)?.statusCode == 200
+    }
+
     private static func dayString(_ date: Date) -> String {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
@@ -114,7 +137,7 @@ enum FeedbackInvite {
     }
 }
 
-/// 長老の顔をひとつ押すだけで送れる感想の画面（メール未設定でも終わる）。
+/// 長老の顔をひとつ押すだけで送れる感想の画面。メモの本文も、そのまま届く。
 struct V13FeedbackSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -126,6 +149,9 @@ struct V13FeedbackSheet: View {
     @State private var topics: Set<FeedbackInvite.Topic> = []
     @State private var note = ""
     @State private var submitted = false
+    @State private var sending = false
+    /// メモの本文が届いたか。メモがない時は、いつも届いたとみなす。
+    @State private var arrived = true
 
     private var hasNote: Bool { !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -170,42 +196,54 @@ struct V13FeedbackSheet: View {
                               fr: "Un petit mot (facultatif)", de: "Eine kurze Notiz (freiwillig)", ptBR: "Uma nota curta (opcional)"), text: $note, axis: .vertical)
                 .font(ElderFont.label)
                 .lineLimit(3...6)
+                .onChange(of: note) { text in
+                    if text.count > FeedbackInvite.noteLimit { note = String(text.prefix(FeedbackInvite.noteLimit)) }
+                }
                 .padding(AstryxTokens.space.s3)
                 .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
                 .accessibilityLabel(L10n.t6(ko: "짧은 메모", ja: "ひとことメモ", en: "Note", es: "Nota", fr: "Note", de: "Notiz", ptBR: "Nota"))
                 .accessibilityIdentifier("v13-feedback-note")
-            Text(L10n.t6(ko: "앱에는 평가, 항목, 메모 작성 여부만 기록됩니다. 메모 내용은 이메일을 보내야 전달됩니다.",
-                         ja: "アプリでは評価・項目・メモの有無を記録します。メモの本文は、次の画面のメールで届きます。",
-                         en: "The app records your rating, topics and whether you wrote a note. The note itself reaches us by email, on the next screen.",
-                         es: "La app registra tu valoración, los temas y si escribiste una nota. La nota nos llega por correo, en la siguiente pantalla.",
-                         fr: "L’app note ton avis, les sujets et si tu as écrit un mot. Le mot lui-même nous parvient par e-mail, à l’écran suivant.",
-                         de: "Die App speichert deine Bewertung, die Themen und ob du etwas notiert hast. Die Notiz selbst kommt per E-Mail, auf der nächsten Seite.",
-                         ptBR: "O app registra sua avaliação, os temas e se você escreveu uma nota. A nota em si chega por e-mail, na próxima tela."))
+            Text(L10n.t6(ko: "평가와 항목과 메모가 만드는 사람들에게 전해진단다. 메모에는 이름이나 번호를 붙이지 않아.",
+                         ja: "評価と項目とメモが、つくっている人にとどくよ。メモに、名前や番号は付けない。",
+                         en: "Your rating, topics and note go to the people who make this. No name or ID is attached to the note.",
+                         es: "Tu valoración, los temas y la nota llegan a quienes hacen la app. La nota va sin nombre ni número.",
+                         fr: "Ton avis, les sujets et ton mot vont à ceux qui font l’app. Le mot part sans nom ni numéro.",
+                         de: "Bewertung, Themen und Notiz gehen an die Menschen hinter der App. Die Notiz trägt weder Namen noch Nummer.",
+                         ptBR: "Sua avaliação, os temas e a nota chegam a quem faz o app. A nota vai sem nome nem número."))
                 .font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
         } footer: {
             Button(L10n.t6(ko: "의견 보내기", ja: "感想を送る", en: "Send", es: "Enviar", fr: "Envoyer", de: "Senden", ptBR: "Enviar"), action: submit)
                 .buttonStyle(ElderButtonStyle())
-                .disabled(sentiment == nil)
-                .opacity(sentiment == nil ? 0.45 : 1)
+                .disabled(sentiment == nil || sending)
+                .opacity(sentiment == nil || sending ? 0.45 : 1)
                 .accessibilityIdentifier("v13-feedback-submit")
             Button(V13MenuSheet.back) {
                 V13Analytics.feedbackSkipped(surface: surface)
                 dismiss()
             }
             .buttonStyle(ElderButtonStyle(quiet: true))
+            .disabled(sending)
             .accessibilityIdentifier("v13-feedback-sheet-close")
         }
         .scrollDismissesKeyboard(.interactively)
+        // 送っている間に閉じると、とどかなかった時に伝えられない。
+        .interactiveDismissDisabled(sending)
     }
 
     private var thanks: some View {
-        ElderPanel(title: L10n.t6(ko: "고맙구나. 잘 받았단다", ja: "ありがとう。とどいたよ", en: "Thank you. It arrived", es: "Gracias. Ha llegado", fr: "Merci. C’est bien arrivé",
-                                  de: "Danke. Es ist angekommen", ptBR: "Obrigado. Chegou"),
-                   // 書いた言葉は、メールを送った時だけ届く。届いていない言葉を「読む」とは言わない。
-                   text: hasNote ? L10n.t6(ko: "쓴 말은 이메일로 보내면 만드는 사람들이 모두 읽는단다.", ja: "書いてくれた言葉は、メールで送ると、作っている人が全部読むよ。",
-                                           en: "Send your note by email, and the people who make this read every word.", es: "Envía tu nota por correo y quienes hacen esto leerán cada palabra.",
-                                           fr: "Envoie ton mot par e-mail : ceux qui font l’app en lisent chaque ligne.", de: "Schick deine Notiz per E-Mail. Die Menschen hinter der App lesen jedes Wort.",
-                                           ptBR: "Envie sua nota por e-mail, e quem faz o app lê cada palavra.") : "",
+        ElderPanel(title: arrived ? L10n.t6(ko: "고맙구나. 잘 받았단다", ja: "ありがとう。とどいたよ", en: "Thank you. It arrived", es: "Gracias. Ha llegado", fr: "Merci. C’est bien arrivé",
+                                            de: "Danke. Es ist angekommen", ptBR: "Obrigado. Chegou")
+                                  : L10n.t6(ko: "메모는 아직 도착하지 않았어", ja: "メモは、まだとどいていない", en: "Your note hasn’t arrived yet", es: "Tu nota aún no ha llegado", fr: "Ton mot n’est pas encore arrivé",
+                                            de: "Deine Notiz ist noch nicht da", ptBR: "Sua nota ainda não chegou"),
+                   // 届いた時だけ「読む」と言う。届かない時は、同じ言葉をメールで送れるようにする。
+                   text: !arrived ? L10n.t6(ko: "아래에서 이메일로 보내면, 쓴 말이 그대로 전해진단다.", ja: "下のメールで送ると、書いた言葉が、そのままとどくよ。",
+                                            en: "Send it by email below. Your words are already in it.", es: "Envíala por correo aquí abajo. Tus palabras ya están dentro.",
+                                            fr: "Envoie-le par e-mail ci-dessous. Tes mots y sont déjà.", de: "Schick sie unten per E-Mail. Deine Worte stehen schon drin.",
+                                            ptBR: "Envie por e-mail abaixo. Suas palavras já estão lá.")
+                       : hasNote ? L10n.t6(ko: "쓴 말은 만드는 사람들이 모두 읽는단다.", ja: "書いてくれた言葉は、つくっている人が全部読むよ。",
+                                           en: "The people who make this read every word.", es: "Quienes hacen esto leen cada palabra.",
+                                           fr: "Ceux qui font l’app en lisent chaque mot.", de: "Die Menschen hinter der App lesen jedes Wort.",
+                                           ptBR: "Quem faz o app lê cada palavra.") : "",
                    face: "laughing") {
         } footer: {
             Button(L10n.t6(ko: "메뉴로 돌아가기", ja: "メニューにもどる", en: "Back to the menu", es: "Volver al menú", fr: "Retour au menu", de: "Zurück zum Menü", ptBR: "Voltar ao menu")) { dismiss() }
@@ -229,6 +267,15 @@ struct V13FeedbackSheet: View {
             surface: surface
         )
         FeedbackInvite.close()
+        guard hasNote else { return finish(arrived: true) }
+        sending = true
+        let text = FeedbackInvite.message(sentiment: sentiment, topics: topics.map(\.rawValue), note: note)
+        Task { @MainActor in finish(arrived: await FeedbackInvite.send(text)) }
+    }
+
+    private func finish(arrived: Bool) {
+        self.arrived = arrived
+        sending = false
         submitted = true
         onSubmitted?()
     }

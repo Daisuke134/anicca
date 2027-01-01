@@ -141,6 +141,10 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCalendarsUsageDescription</key>
+	<string>To call you before you meet someone, Anicca looks only at the time of your events and whether you are seeing someone. Nothing leaves this device.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>To call you before you meet someone, Anicca looks only at the time of your events and whether you are seeing someone. Nothing leaves this device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Used to save the picture of your jar to Photos.</string>
 </dict>

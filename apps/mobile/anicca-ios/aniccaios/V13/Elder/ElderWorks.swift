@@ -58,9 +58,10 @@ struct ElderWorkView: View {
 
     private var listens: Bool { plan.kind == "beat" || plan.kind == "gong" }
     private var walks: Bool { plan.kind == "stroll" }
-    private var introText: String {
-        if plan.kind == "gong" { return ui("gongwork") }
-        return walks ? ui("today." + plan.kind) : ElderScript.text("work." + plan.kind)
+    /// 始める前の言葉。ゴーンは音の間が変わるので、「五秒ごと」とは言わない。
+    private var introLine: String {
+        if plan.kind == "gong" { return "ui.gongwork" }
+        return walks ? "ui.today." + plan.kind : "work." + plan.kind
     }
     /// 何分いっしょにいたか。一分より短い時は、秒で言う。
     private var together: String {
@@ -85,7 +86,7 @@ struct ElderWorkView: View {
     var body: some View {
         switch phase {
         case .intro:
-            ElderStage(scene: walks ? .outdoors : .now, face: "happy", text: introText,
+            ElderStage(scene: walks ? .outdoors : .now, face: "happy", text: ElderScript.text(introLine),
                        note: listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil, speaker: false) {
                 ElderStartBar(onMenu: onMenu)
             } footer: {
@@ -102,8 +103,7 @@ struct ElderWorkView: View {
                         .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-until")
                 }
             }
-            // ゴーンは音の間が変わるので、「五秒ごと」と話す声は流さない。
-            .task { if !["gong", "stroll"].contains(plan.kind) { ElderVoice.shared.say("work." + plan.kind) } }
+            .task { ElderVoice.shared.say(introLine) }
         case .running:
             awake
             .task { await run() }
@@ -129,6 +129,7 @@ struct ElderWorkView: View {
                     }
                 }
             }
+            .task { ElderVoice.shared.say("ui.drift." + group) }
         case .done:
             ElderPanel(title: listens ? ui("mindpath") : together, text: endLine.map { ElderScript.text($0) } ?? "") {
                 Image("v13-happy").resizable().scaledToFit().frame(height: AstryxTokens.size.touch * 2).accessibilityHidden(true)

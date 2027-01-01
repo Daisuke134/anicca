@@ -10,3 +10,5 @@
 "NSMicrophoneUsageDescription" = "許可すると、アニッチャは会話に応答するために、通話中のマイク音声をリアルタイムでOpenAIに送信します。";
 "NSSpeechRecognitionUsageDescription" = "声をこの端末内で文字に変換します。AIに送る前に文章を確認・編集できます。";
 "NSPhotoLibraryAddUsageDescription" = "水がめの絵を、写真に保存するために使います。";
+"NSCalendarsUsageDescription" = "人と会う予定の前に知らせるために、予定の時刻と、人に会う予定かどうかだけを見ます。この端末の外へは送りません。";
+"NSCalendarsFullAccessUsageDescription" = "人と会う予定の前に知らせるために、予定の時刻と、人に会う予定かどうかだけを見ます。この端末の外へは送りません。";

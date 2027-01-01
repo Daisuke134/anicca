@@ -13,7 +13,12 @@ final class PushTokenService {
     private let defaults = UserDefaults.standard
     private let registeredKey = "com.anicca.apnsTokenRegistered"
 
+    private let onceKey = "com.anicca.apnsRegisteredOnce"
+
     private init() {}
+
+    /// 番号を一度受け取ったか。受け取ったら、サーバーの知らせの登録は外す。
+    var hasRegisteredOnce: Bool { defaults.bool(forKey: onceKey) }
 
     var isRegistered: Bool {
         defaults.bool(forKey: registeredKey)
@@ -88,6 +93,10 @@ final class PushTokenService {
                 // T1213-0945: learn the server profile UUID so PostHog opens join
                 // `notification_sent` (the backend returns it from this endpoint).
                 PostHogIdentity.recordServerProfileId(json?["profileId"] as? String)
+                if json?["profileId"] is String {
+                    defaults.set(true, forKey: onceKey)
+                    UIApplication.shared.unregisterForRemoteNotifications()
+                }
                 // Only disable local Problem notifications when the server confirms
                 // the user is actually eligible for remote Problem nudges (entitlement-gated).
                 // This avoids a "free user blackout" if APNs config is OK but server won't send.
