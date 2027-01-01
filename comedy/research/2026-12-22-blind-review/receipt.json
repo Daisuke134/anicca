@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-22",
+  "status": "DEVELOPMENT_PACKET_ONLY_NO_PROMOTION",
+  "skill_blob_main": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "source_blobs": {
+    "counterfactual-adlib": "dd0d1f3d323df7743157d3494a162e277aeef729",
+    "reaction-affordance": "1d8f7c85fbb6b63205ec1045717a1e3511fc20fb",
+    "episode-mechanism-contrast": "c24fff55004c1fa5b2c7af486bb6d9fcd8c519b0",
+    "mechanism-set-contrast": "79c26493cde0f3e04bedc345135247ccf8ba4edc"
+  },
+  "families": 22,
+  "tracks": {
+    "adlib": 6,
+    "reaction": 8,
+    "episode": 4,
+    "set": 4
+  },
+  "panels": 4,
+  "questions_per_panel": 22,
+  "presentation_slots": 88,
+  "planned_rating_fields": 176,
+  "actual_human_ratings": 0,
+  "actual_judge_ratings": 0,
+  "independent_model_generations": 0,
+  "trained_checkpoints": 0,
+  "balanced_family_orientation": 22,
+  "balanced_adlib_context_orientation": 6,
+  "seed": 20261222,
+  "execution": "JavaScript build executed in current tool runtime with explicit invariant checks; standalone Node CLI not executed in this call; browser UI not executed",
+  "publish": false,
+  "additional_paid_compute": "none purchased",
+  "limitations": [
+    "Jointly authored prior development outputs, not independently generated",
+    "No human data collected, no model improvement measured",
+    "No corpus-wide semantic deduplication; known dev families only",
+    "Review panel assignment external; no recruitment or data transmission",
+    "Source rights pending public release and training review"
+  ]
+}
