@@ -15,11 +15,15 @@ function containsRetiredSurvey(page) {
       const value = (quoted ?? single ?? plain).trim().toLowerCase();
       if (name === 'id' && value === 'survey') return true;
       if (name === 'class' && value.split(/\s+/).includes('question')) return true;
-      if (name === 'href' && value.endsWith('#survey')) return true;
+      if (name === 'href') {
+        if (value.endsWith('#survey')) return true;
+        const url = new URL(value, 'https://aniccaai.com/');
+        if (url.origin === 'https://aniccaai.com' && /^\/let-go\/?$/.test(url.pathname)) return true;
+      }
     }
   }
   const copy = html.replace(tags, ' ').replace(/&nbsp;|\s+/gi, ' ');
-  return /利用者アンケートの設計|質問票の見本|利用\s*7\s*日後に聞く\s*3\s*問|Questionnaire preview only|Did it feel right for you\?|Preview the questionnaire|Three optional questions after seven days/i.test(copy);
+  return /Rate difficulty letting go and distress|苦しさを各0[–-]4で回答|join an optional comparison|任意で比較に参加|利用者アンケートの設計|質問票の見本|利用\s*7\s*日後に聞く\s*3\s*問|Questionnaire preview only|Did it feel right for you\?|Preview the questionnaire|Three optional questions after seven days/i.test(copy);
 }
 
 const out=process.argv[2] || 'out';
