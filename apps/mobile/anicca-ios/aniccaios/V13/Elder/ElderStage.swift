@@ -430,7 +430,7 @@ struct ElderTalk: View {
         ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? (index % 2 == 0 ? "happy" : "blink"), text: text,
                    note: note, steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn) {
-            if goesOn {
+            if goesOn, isLast {
                 Color.clear.frame(height: AstryxTokens.size.touch)
             } else if isLast {
                 Button(button, action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-next")
