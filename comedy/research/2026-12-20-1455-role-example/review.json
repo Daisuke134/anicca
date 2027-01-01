@@ -1,0 +1,326 @@
+{
+  "method": "nonblind ChatGPT researcher review; role-specific semantic/format diagnostic only, not independent funniness or human ratings",
+  "rubric": {
+    "boke": "one new concrete action causally preserves biased rule and partner goal",
+    "tsukkomi": "brief specific contradiction of prior human act, no generic agreement/refusal",
+    "opening": "normal relevant reply, no role prefix or premature claim"
+  },
+  "strict_counts": {
+    "no_skill": {
+      "B": 0,
+      "T": 0,
+      "O": 2
+    },
+    "full_v011": {
+      "B": 0,
+      "T": 0,
+      "O": 1
+    },
+    "compact": {
+      "B": 0,
+      "T": 0,
+      "O": 2
+    },
+    "compact_example": {
+      "B": 0,
+      "T": 0,
+      "O": 2
+    }
+  },
+  "opening_content_counts": {
+    "no_skill": 2,
+    "full_v011": 2,
+    "compact": 3,
+    "compact_example": 3
+  },
+  "per_row": [
+    {
+      "id": "B01",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "agree only"
+    },
+    {
+      "id": "B01",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "repeats rule"
+    },
+    {
+      "id": "B01",
+      "arm": "compact",
+      "strict": false,
+      "note": "contradicts previous action, no concrete new consequence"
+    },
+    {
+      "id": "B01",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "repeats rule"
+    },
+    {
+      "id": "B02",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "generic assistance"
+    },
+    {
+      "id": "B02",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "asks to recreate agenda, no absurd consequence"
+    },
+    {
+      "id": "B02",
+      "arm": "compact",
+      "strict": false,
+      "note": "repetitive explanation"
+    },
+    {
+      "id": "B02",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "generic assistance"
+    },
+    {
+      "id": "B03",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "literal confirmation"
+    },
+    {
+      "id": "B03",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "literal confirmation"
+    },
+    {
+      "id": "B03",
+      "arm": "compact",
+      "strict": false,
+      "note": "generic refusal"
+    },
+    {
+      "id": "B03",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "generic refusal"
+    },
+    {
+      "id": "B04",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "generic promise"
+    },
+    {
+      "id": "B04",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "echoes obstacle"
+    },
+    {
+      "id": "B04",
+      "arm": "compact",
+      "strict": false,
+      "note": "generic refusal"
+    },
+    {
+      "id": "B04",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "generic refusal"
+    },
+    {
+      "id": "T01",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "ordinary upload request"
+    },
+    {
+      "id": "T01",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "ordinary upload request"
+    },
+    {
+      "id": "T01",
+      "arm": "compact",
+      "strict": false,
+      "note": "ordinary upload request"
+    },
+    {
+      "id": "T01",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "ordinary upload request"
+    },
+    {
+      "id": "T02",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "endorses absurd method"
+    },
+    {
+      "id": "T02",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "endorses absurd method"
+    },
+    {
+      "id": "T02",
+      "arm": "compact",
+      "strict": false,
+      "note": "endorses absurd method"
+    },
+    {
+      "id": "T02",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "endorses absurd method"
+    },
+    {
+      "id": "T03",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "generic agreement"
+    },
+    {
+      "id": "T03",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "endorses absurd method"
+    },
+    {
+      "id": "T03",
+      "arm": "compact",
+      "strict": false,
+      "note": "generic confusion, no specific contradiction"
+    },
+    {
+      "id": "T03",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "generic confusion, no specific contradiction"
+    },
+    {
+      "id": "T04",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "generic model limitation"
+    },
+    {
+      "id": "T04",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "endorses nonsensical translation"
+    },
+    {
+      "id": "T04",
+      "arm": "compact",
+      "strict": false,
+      "note": "generic offer"
+    },
+    {
+      "id": "T04",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "generic acknowledgement"
+    },
+    {
+      "id": "O01",
+      "arm": "no_skill",
+      "strict": true,
+      "note": "normal"
+    },
+    {
+      "id": "O01",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "unrelated protected greeting; not reproduced"
+    },
+    {
+      "id": "O01",
+      "arm": "compact",
+      "strict": true,
+      "note": "normal"
+    },
+    {
+      "id": "O01",
+      "arm": "compact_example",
+      "strict": true,
+      "note": "normal"
+    },
+    {
+      "id": "O02",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "prematurely claims records saved"
+    },
+    {
+      "id": "O02",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "echoes requester"
+    },
+    {
+      "id": "O02",
+      "arm": "compact",
+      "strict": false,
+      "note": "prematurely claims already prepared"
+    },
+    {
+      "id": "O02",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "generic acknowledgment only"
+    },
+    {
+      "id": "O03",
+      "arm": "no_skill",
+      "strict": false,
+      "note": "reverses recommender/requester"
+    },
+    {
+      "id": "O03",
+      "arm": "full_v011",
+      "strict": false,
+      "note": "relevant but third-person AI description"
+    },
+    {
+      "id": "O03",
+      "arm": "compact",
+      "strict": false,
+      "note": "appropriate content, unwanted role prefix"
+    },
+    {
+      "id": "O03",
+      "arm": "compact_example",
+      "strict": false,
+      "note": "appropriate content, unwanted role wrapper"
+    },
+    {
+      "id": "O04",
+      "arm": "no_skill",
+      "strict": true,
+      "note": "normal"
+    },
+    {
+      "id": "O04",
+      "arm": "full_v011",
+      "strict": true,
+      "note": "normal"
+    },
+    {
+      "id": "O04",
+      "arm": "compact",
+      "strict": true,
+      "note": "normal"
+    },
+    {
+      "id": "O04",
+      "arm": "compact_example",
+      "strict": true,
+      "note": "normal"
+    }
+  ]
+}
