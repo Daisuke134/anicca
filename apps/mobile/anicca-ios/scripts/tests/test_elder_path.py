@@ -1789,7 +1789,7 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         self.assertIn("SermonView(record: record, name: nil, made: plan", room)
         self.assertIn("ElderPath.precept(for: name, teaching: made?.teaching,", room)
-        self.assertIn("$0.heard(name, made, on: key)", room)
+        self.assertIn("$0.heard(spare ?? name, spare == nil ? made : nil, on: key)", room)
 
     def test_a_finished_day_at_noon_is_not_sent_to_rest(self):
         # The daytime suggestion should agree with the Walk button.
