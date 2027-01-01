@@ -1656,35 +1656,34 @@ enum ElderPath {
         let moved = shifted(usual, outcomes: memory.bells)
         let practice = memory.practised.map { practiceBell($0.minute) }
         let nearest = practice.flatMap { bell in usual.indices.min { abs(usual[$0] - bell) < abs(usual[$1] - bell) } }
-        func ringing(_ slot: Int, at minute: Int) -> Bell {
+        func bell(_ slot: Int, rests: Bool) -> Bell {
+            let restoreTime = !rests && usual.count == 4
+            if !restoreTime, slot == nearest, let practice { return Bell(slot: slot, minute: practice, why: .practice) }
+            // 朝と夜の鐘は残し、昼の一つだけを減らす。
+            if rests, slot == 1, usual.count >= 3, noticesAlone(memory) { return Bell(slot: slot, minute: usual[slot], why: .own) }
+            if memory.resting?.contains(usual[slot]) == true {
+                if rests { return Bell(slot: slot, minute: usual[slot], why: .rest) }
+                return Bell(slot: slot, minute: usual[slot], why: .watching)
+            }
+            let minute = restoreTime || practice.map { abs($0 - moved[slot]) < 60 } == true ? usual[slot] : moved[slot]
             let answers = memory.bells[minute] ?? []
             let why: Why = answers.filter { $0 }.count >= 3 ? .often : minute != usual[slot] ? .moved : answers.isEmpty ? .new : .watching
             return Bell(slot: slot, minute: minute, why: why)
         }
-        func bell(_ slot: Int) -> Bell {
-            if slot == nearest, let practice { return Bell(slot: slot, minute: practice, why: .practice) }
-            // 朝と夜の鐘は残し、昼の一つだけを減らす。
-            if slot == 1, usual.count >= 3, noticesAlone(memory) { return Bell(slot: slot, minute: usual[slot], why: .own) }
-            if memory.resting?.contains(usual[slot]) == true {
-                return Bell(slot: slot, minute: usual[slot], why: .rest)
-            }
-            let minute = practice.map { abs($0 - moved[slot]) < 60 } == true ? usual[slot] : moved[slot]
-            return ringing(slot, at: minute)
-        }
-        var all = usual.indices.map(bell)
+        var all = usual.indices.map { bell($0, rests: true) }
         // 4枠の自動時刻は、手前の確定時刻と次の元の時刻の両方を守りながら動かす。
         if usual.count == 4 {
             for slot in all.indices where all[slot].minute != usual[slot] {
                 let before = slot == 0 ? bellDay.lowerBound : all[slot - 1].minute
                 let after = slot + 1 == usual.count ? bellDay.upperBound : usual[slot + 1]
                 if all[slot].minute - before > longestGap || after - all[slot].minute > longestGap {
-                    all[slot] = ringing(slot, at: usual[slot])
+                    all[slot] = bell(slot, rests: false)
                 }
             }
         }
         var rung = all.map(\.minute)
         for slot in all.indices where all[slot].why.silent {
-            if opensGap(all[slot].minute, in: rung) { all[slot] = ringing(slot, at: usual[slot]) }
+            if opensGap(all[slot].minute, in: rung) { all[slot] = bell(slot, rests: false) }
             else { rung.removeAll { $0 == all[slot].minute } }
         }
         return all

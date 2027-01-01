@@ -469,6 +469,9 @@ for n in 0..<16 { alone.moment(on: "2026-12-2\(2 + n % 7)", minute: 600 + n, own
 check(ElderPath.noticesAlone(alone), "fourteen on their own, two with a bell")
 check(ElderPath.bells(alone, usual: [480, 600, 750, 1200]).map(\.why.silent) == [false, true, false, false], "only the second bell rests")
 check(ElderPath.bells(alone, usual: [480, 750, 1020, 1200]).map(\.why) == [.new, .new, .new, .new], "it rings on when five hours would pass without one")
+var threeOnTheirOwn = alone
+threeOnTheirOwn.bells[750] = Array(repeating: false, count: 5)
+check(ElderPath.minutes(chosen: nil, usual: [480, 750, 1200], memory: threeOnTheirOwn) == [480, 795, 1200], "keep the old three-bell shift when a rest is cancelled")
 for n in 0..<4 { alone.moment(on: "2026-12-28", minute: 700 + n, own: false) }
 check(!ElderPath.noticesAlone(alone) && !ElderPath.noticesAlone(ElderMemory()), "leaning on the bell keeps it")
 
