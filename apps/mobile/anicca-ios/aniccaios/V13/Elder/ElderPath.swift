@@ -239,6 +239,8 @@ struct ElderMemory: Codable, Equatable {
         let day: String
         let minute: Int
         let own: Bool
+        // 旧版は自動で開いた支援画面にも own が付いた。入口が分かる記録だけで時刻を決める。
+        var fromHardMenu: Bool?
     }
 
     mutating func moment(on day: String, minute: Int, own: Bool) {
@@ -246,7 +248,7 @@ struct ElderMemory: Codable, Equatable {
     }
 
     mutating func saidHard(on day: String, minute: Int) {
-        hardTimes = Array(((hardTimes ?? []) + [Moment(day: day, minute: minute, own: true)]).suffix(20))
+        hardTimes = Array(((hardTimes ?? []) + [Moment(day: day, minute: minute, own: true, fromHardMenu: true)]).suffix(20))
     }
 
     /// 今夜の寝る前の話は、もう聞いたか。朝4時までは、前の夜の続き。
@@ -1570,7 +1572,7 @@ enum ElderPath {
     static func hardHour(_ memory: ElderMemory, on today: String) -> Int? {
         guard let end = date(today) else { return nil }
         let recent = (memory.hardTimes ?? []).filter { time in
-            guard let day = date(time.day) else { return false }
+            guard time.fromHardMenu == true, let day = date(time.day) else { return false }
             return (0...(60 * 86_400)).contains(end.timeIntervalSince(day)) && time.minute >= earliestBell
         }
         return recent.last { last in recent.contains { $0.day != last.day && abs($0.minute - last.minute) <= 60 } }?.minute

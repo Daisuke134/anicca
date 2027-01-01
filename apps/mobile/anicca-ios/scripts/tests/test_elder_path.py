@@ -958,6 +958,16 @@ for silent in 0..<16 {
 }
 
 // The hour that is heavy comes from the person's own record: two different days near the same time. Never a guess.
+// Older builds marked even automatic support visits as own. Keep the data, but do not infer intent from it.
+var legacyHard = ElderMemory()
+let oldVisits = Data(#"[{"day":"2026-12-07","minute":790,"own":true},{"day":"2026-12-30","minute":800,"own":true}]"#.utf8)
+legacyHard.hardTimes = try! JSONDecoder().decode([ElderMemory.Moment].self, from: oldVisits)
+check(ElderPath.hardHour(legacyHard, on: "2027-01-02") == nil, "old visits alone must not schedule a hard-hour call")
+legacyHard.saidHard(on: "2027-01-01", minute: 810)
+check(ElderPath.hardHour(legacyHard, on: "2027-01-02") == nil, "one menu tap cannot combine with an old visit")
+legacyHard.saidHard(on: "2027-01-02", minute: 830)
+legacyHard = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(legacyHard))
+check(legacyHard.hardTimes?.count == 4 && ElderPath.hardHour(legacyHard, on: "2027-01-02") == 830, "two explicit days survive reload")
 var heavy = ElderMemory()
 check(ElderPath.hardHour(heavy, on: "2026-12-28") == nil, "nobody said anything")
 heavy.saidHard(on: "2026-12-20", minute: 1390)
@@ -1936,6 +1946,21 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         self.assertIn('case .done: return "home.walk"', room)
         self.assertIn('case .done: main(ui("walkbtn")', room)
 
+    def test_only_the_hard_menu_tap_teaches_the_hour(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        menu = room.split("onWork: { kind in", 1)[1].split('guard kind != "stones"', 1)[0]
+        tap = menu.split('guard kind != "hard" else {', 1)[1].split("return", 1)[0]
+        self.assertIn("act = .hard", tap)
+        self.assertIn(".saidHard(", tap)
+        self.assertEqual(room.count(".saidHard("), 1)
+        self.assertIn("ReminderPlanner.scheduleNextDays()", tap)
+        support = room.split("ElderReliefView(record: record, visit: visit)", 1)[1].split("case .renew", 1)[0]
+        self.assertLess(support.index("guard self.act == .relief(visit)"), support.index("self.act = .hard"))
+        self.assertIn("if needsSupport, visit.belongs(", support)
+        opened = room.split("private func readOpenedWord()", 1)[1].split("private func markMoneyDay", 1)[0]
+        self.assertLess(opened.index("let work = ReminderPlanner.openedWork"), opened.index("ReminderPlanner.openedWork = nil"))
+        self.assertIn("act = .hard", opened.split("if work == .hard", 1)[1].split("return", 1)[0])
+
     def test_open_practice_home_and_work(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         works = (V13 / "Elder/ElderWorks.swift").read_text()
@@ -1947,7 +1972,6 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         # Founder, 2027-01-01: home is the one thing to do and the jar. Everything else is in the menu.
         self.assertEqual(home.count("accessibilityIdentifier("), 1)
         self.assertIn("mainButton", home)
-        self.assertIn('guard kind != "hard" else { act = .hard; return }', room)
         self.assertIn("recent: record.memory.recent ?? []", room)
         intro = works.split("case .intro:", 1)[1].split("case .running:", 1)[0]
         self.assertNotIn('begin(spacing', intro)  # the person is never asked how the sounds are spaced
