@@ -69,7 +69,8 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install Prime Intellect Verifiers
-        run: python -m pip install verifiers==0.5.2
+        # verifiers 0.5.2 imports OverlongPromptError, removed in renderers 0.5.0.
+        run: python -m pip install verifiers==0.5.2 renderers==0.4.1
       - name: Check intervention scoring without inference
         run: |
           python - <<'PY'
