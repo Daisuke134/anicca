@@ -749,33 +749,29 @@ struct ElderNotices: Equatable {
     static let responseWindow = 7.0
     private(set) var own = 0
     private(set) var called = 0
-    /// `called` のうち、声でもどった数。
-    private(set) var byVoice = 0
     /// 気づかれずに過ぎた合図。
     private(set) var passed = 0
     /// 一回ごとの記録。始まりからの秒。合図でもどった時は、合図から押すまでのミリ秒を足す（33+2100）。
-    /// 声の合図には v を付ける（33+2100v）。気づかれずに過ぎた合図は 80- か 80-v。
+    /// 気づかれずに過ぎた合図は 80-。
     private(set) var log: [String] = []
     private(set) var returns: [Return] = []
     /// 合図から押すまでの秒。
     private(set) var replies: [Double] = []
     private var last = 0.0
     private var call: Double?
-    private var voice = false
 
     /// `after` は、始まりか、前にもどった時からの秒。
     struct Return: Equatable { let own: Bool; let after: Double }
 
-    mutating func call(at second: Double, voice: Bool = false) {
+    mutating func call(at second: Double) {
         finish(at: second)
         call = second
-        self.voice = voice
     }
 
     private mutating func pass() {
         guard let call else { return }
         passed += 1
-        log.append("\(Int(call))-\(voice ? "v" : "")")
+        log.append("\(Int(call))-")
         self.call = nil
     }
 
@@ -794,10 +790,9 @@ struct ElderNotices: Equatable {
             own += 1
         } else {
             called += 1
-            if voice { byVoice += 1 }
             replies.append(second - (call ?? second))
         }
-        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))\(voice ? "v" : "")")
+        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))")
         returns.append(Return(own: mine, after: second - last))
         call = nil
         last = second
@@ -835,9 +830,6 @@ struct ElderNotices: Equatable {
     func adjusted(_ wait: Double, since index: Int, unanswered: Bool) -> Double {
         unanswered && returns.count == index ? Self.fitted(wait, own: false) : adjusted(wait, since: index)
     }
-
-    /// 合図は、四回に三回が鐘、一回が声。一回ごとのくじなので、どちらでもどりやすいかも比べられる。
-    static func speaks(roll: Double) -> Bool { roll < 0.25 }
 }
 
 /// AIの長老が、その人のために考えた一日。鐘の時刻と文、説法を一つ、座る長さ。

@@ -133,8 +133,7 @@ struct ElderWorkView: View {
                 if listens { path } else {
                     HStack(alignment: .top, spacing: AstryxTokens.space.s2) {
                         count(ui("own"), notices.own)
-                        count(ui(sign == "touch" ? "bytouch" : "bybell"), notices.called - notices.byVoice)
-                        if notices.byVoice > 0 { count(ui("byvoice"), notices.byVoice) }
+                        count(ui(sign == "touch" ? "bytouch" : "bybell"), notices.called)
                     }
                     if !notices.returns.isEmpty { wander }
                     if !notices.replies.isEmpty {
@@ -329,17 +328,13 @@ struct ElderWorkView: View {
                     continue
                 }
                 guard next < total else { break }
-                let speaks = sign == "sound" && ElderVoice.url("work.call") != nil && ElderNotices.speaks(roll: .random(in: 0..<1))
                 // 次の間隔も七秒の判定も、実際に合図を出す時点から測る。
                 let issued = CACurrentMediaTime() - begun
                 guard issued < total else { break }
-                notices.call(at: issued, voice: speaks)
+                notices.call(at: issued)
                 rang = issued
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                if speaks {
-                    ElderVoice.shared.say("work.call")
-                    show(ElderScript.text("work.call"))
-                } else { ElderVoice.shared.bell(soft: night) }
+                ElderVoice.shared.bell(soft: night)   // 合図は鐘だけ
                 guard await reach(min(issued + ElderNotices.responseWindow, total), unless: moved) else { return }
                 if fitting { wait = notices.adjusted(wait, since: count, unanswered: issued + ElderNotices.responseWindow <= total && !moved()) }
             }
