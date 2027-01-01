@@ -57,9 +57,13 @@ enum ElderScript {
         return lines[id] == nil ? nil : id
     }
 
+    /// 「毎日のひとこと」の録音がない言語で、鐘が届ける言葉。どの時刻にも合い、七言語とも録音がある。
+    static let calls = ["home.sit", "ui.longend.lute", "ui.longend.drop", "ui.longend.gift", "ui.longend.bowl", "ui.longend.raft"]
+    static func isCall(_ id: String) -> Bool { !id.hasPrefix("ui.") || calls.contains(id) }
+
     static func pushed(_ text: String) -> String? {
         lines.values.first { $0.id.hasPrefix("ui.push.") && $0.text == text }.map { String($0.id.dropFirst(8)) }
-            ?? lines.values.first { !$0.id.hasPrefix("ui.") && $0.text == text }?.id
+            ?? lines.values.first { isCall($0.id) && $0.text == text }?.id
     }
 
     /// 通知を押して開いた言葉を、どの声で言うか。通知の短い文に声があれば、その文のまま。まだ無ければ、元の長い文を見せて、その声で言う。
@@ -1665,10 +1669,6 @@ enum ElderPath {
             let why: Why = answers.filter { $0 }.count >= 3 ? .often : minute != usual[slot] ? .moved : answers.isEmpty ? .new : .watching
             return Bell(slot: slot, minute: minute, why: why)
         }
-    }
-
-    /// 実際に鳴る時刻。本人が選んだ時刻は動かさない。
-    static func minutes(chosen: [Int]?, usual: [Int], memory: ElderMemory) -> [Int] {
         var all = usual.indices.map { bell($0, rests: true) }, rung = all.map(\.minute)
         for slot in all.indices where all[slot].why.silent {
             if opensGap(all[slot].minute, in: rung) { all[slot] = bell(slot, rests: false) }
@@ -1685,6 +1685,10 @@ enum ElderPath {
         let before = minutes.filter { $0 < minute }.max() ?? min(minute, bellDay.lowerBound)
         let after = minutes.filter { $0 > minute }.min() ?? max(minute, bellDay.upperBound)
         return after - before > longestGap
+    }
+
+    /// 実際に鳴る時刻。本人が選んだ時刻は動かさない。
+    static func minutes(chosen: [Int]?, usual: [Int], memory: ElderMemory) -> [Int] {
         chosen ?? bells(memory, usual: usual).filter { !$0.why.silent }.map(\.minute)
     }
 
