@@ -2,7 +2,7 @@
   "schema_version": 1,
   "spec": "docs/superpowers/specs/2026-12-10-anicca-7pillar-architecture-and-roadmap.md",
   "spec_section": "13.2",
-  "updated_at": "2026-12-14T08:49:03Z",
+  "updated_at": "2027-01-01T13:48:27Z",
   "how_to_use": "One item per PR. Pick the lowest-priority-number item with passes=false whose needs list is empty, make it pass with a real artifact, then flip passes and add evidence in the same PR. Change only passes, evidence, gap and needs; never edit the spec text to record status. passes=true needs a merged PR or a run id in evidence.",
   "items": [
     {
@@ -206,26 +206,8 @@
       ]
     },
     {
-      "id": "R-13",
-      "priority": 13,
-      "title": "Anicca Aside Chrome MV3 extension MVP shipped + demo GIF",
-      "wave": 3,
-      "passes": false,
-      "evidence": [
-        "anicca#10235 integrated the four icons and packaging from draft #9882. The draft ZIP and accelerated demo are obsolete.",
-        "anicca-products#1211 serves the English and Japanese policy at https://aniccaai.com/aside/privacy/. The extension uses only sidePanel, disables incognito and keeps optional answers in memory.",
-        "anicca#10521: 26 tests passed. The 11-file build includes the CSS and MIT notice. SHA-256 4a99fc9b25b289ff19bee427547cc13e7c4e9c87f97caddf012dac9f7fa58c3b.",
-        "anicca-ops#5316 and #5331: isolated Chrome 159 verified silence until Check now, answer clearing, pause and fresh resume. The real panel GIF is 15 seconds. Local installation only.",
-        "anicca-ops#5365: English and Japanese 1280x800 Chrome window screenshots show the current ZIP in use. Store acceptance is unverified."
-      ],
-      "gap": "Confirm the publisher and item, verify approval and installation from the Chrome Web Store, and publish the 15-second workflow GIF on X and Product Hunt. Public post URLs remain unverified.",
-      "needs": [
-        "public-post"
-      ]
-    },
-    {
       "id": "R-14",
-      "priority": 14,
+      "priority": 13,
       "title": "30-minute YouTube Live AI co-host pilots",
       "wave": 3,
       "passes": false,
@@ -239,7 +221,7 @@
     },
     {
       "id": "R-15",
-      "priority": 15,
+      "priority": 14,
       "title": "Wire send_message/pass coordination into the agent fleet",
       "wave": 3,
       "passes": false,
@@ -255,7 +237,7 @@
     },
     {
       "id": "R-16",
-      "priority": 16,
+      "priority": 15,
       "title": "Sim-to-real calibration audit + 3-speed RSI loops",
       "wave": 4,
       "passes": false,
@@ -267,7 +249,7 @@
     },
     {
       "id": "R-17",
-      "priority": 17,
+      "priority": 16,
       "title": "Technical outreach to humans&, Simile and AI-native VCs; SF events",
       "wave": 4,
       "passes": false,
@@ -283,7 +265,7 @@
     },
     {
       "id": "R-18",
-      "priority": 18,
+      "priority": 17,
       "title": "Full-funnel revenue + OpenAI-compatible Manager API on Vercel AI Gateway",
       "wave": 4,
       "passes": false,
@@ -298,7 +280,7 @@
     },
     {
       "id": "R-19",
-      "priority": 19,
+      "priority": 18,
       "title": "L4 sealed ManagerBench (n>=1000) + real DR uplift; promote M4",
       "wave": 5,
       "passes": false,
@@ -312,7 +294,7 @@
     },
     {
       "id": "R-20",
-      "priority": 20,
+      "priority": 19,
       "title": "Publish MIT weights, ManagerBench v2, AniccaWorld OSS, open dashboard, paper",
       "wave": 5,
       "passes": false,
