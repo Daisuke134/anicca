@@ -1,4 +1,6 @@
 """Exercise the production Swift strings in all seven supported languages."""
+import hashlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -6,6 +8,9 @@ import unittest
 from pathlib import Path
 
 V13 = Path(__file__).resolve().parents[2] / "aniccaios/V13"
+
+# Deletion contact verified against both published privacy policies (/privacy/ja and /privacy/en).
+CONTACT_SHA256 = "72da7c3df82fcf0ec537e9ce9dfea74b0706d0e42d3b9f9da724e5c8966cd12f"
 
 HARNESS = r'''
 import Foundation
@@ -42,8 +47,9 @@ func check(_ lang: String, _ worry: String, _ firstDay: String, _ labels: [Strin
     for term in consent.dropFirst(2) + ["Mixpanel"] {
         precondition(Copy.ask.contains(term), "\(lang) \(term)")
     }
-    precondition(Copy.takenBack.contains("Mixpanel") && Copy.takenBack.contains("@gmail.com"), lang)
-    precondition(Copy.takeBackFailed.contains("@gmail.com") && !Copy.takeBack.isEmpty, lang)
+    precondition(Copy.takenBack.contains("Mixpanel") && !Copy.takeBack.isEmpty, lang)
+    print(Copy.takenBack)
+    print(Copy.takeBackFailed)
 }
 
 check("ko", "나를 탓해요", "첫날", ["가벼워졌어요", "조금 가벼워졌어요", "그대로예요", "무거워졌어요"],
@@ -72,4 +78,16 @@ class ElderReliefCopyTests(unittest.TestCase):
             exe = Path(tmp) / "copy-test"
             subprocess.run(["swiftc", V13 / "OnboardingConfig.swift", V13 / "Elder/ElderRelief.swift",
                             V13 / "Elder/ElderReliefCopy.swift", main, "-o", exe], check=True)
-            subprocess.run([exe], check=True)
+            result = subprocess.run([exe], check=True, capture_output=True, text=True)
+            messages = result.stdout.splitlines()
+            self.assertEqual(len(messages), 14)
+            for index, message in enumerate(messages):
+                with self.subTest(message_index=index):
+                    self.assertEqual(message.count("@"), 1)
+                    # The Japanese copy uses a prefixed comma, Korean attaches the particle 으로.
+                    address = re.search(
+                        r"(?:^|[\s、])([A-Za-z0-9_.%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})(?=\.?\Z|\s|으로\s)",
+                        message,
+                    )
+                    self.assertIsNotNone(address)
+                    self.assertEqual(hashlib.sha256(address.group(1).encode()).hexdigest(), CONTACT_SHA256)
