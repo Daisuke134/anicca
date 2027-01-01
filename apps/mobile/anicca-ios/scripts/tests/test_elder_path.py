@@ -1472,6 +1472,7 @@ class ElderPathTests(unittest.TestCase):
         named = set(re.findall(r'"(ui\.[a-z0-9.]+)"', code)) - {"ui.", "ui.push."}
         own = {x["id"] for x in json.loads(SCRIPT.read_text()) if x["id"].startswith("ui.")}
         said = {x for x in own if x in named or any(n.endswith(".") and x.startswith(n) for n in named)}
+        said -= {x for x in said if x.startswith("ui.drift.") and x[9:] not in ("think", "feel")}  # the other seven are the answers on the buttons
         self.assertEqual({n for n in named if not n.endswith(".")} - own, set())
         self.assertGreaterEqual(len(said), 20)
         spoken += sorted(said)
