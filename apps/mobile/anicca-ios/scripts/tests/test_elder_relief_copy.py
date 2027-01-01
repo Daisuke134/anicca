@@ -84,6 +84,10 @@ class ElderReliefCopyTests(unittest.TestCase):
             for index, message in enumerate(messages):
                 with self.subTest(message_index=index):
                     self.assertEqual(message.count("@"), 1)
-                    address = re.search(r"[A-Za-z0-9_.%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", message)
+                    # The Japanese copy uses a prefixed comma, Korean attaches the particle 으로.
+                    address = re.search(
+                        r"(?:^|[\s、])([A-Za-z0-9_.%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})(?=\.?\Z|\s|으로\s)",
+                        message,
+                    )
                     self.assertIsNotNone(address)
-                    self.assertEqual(hashlib.sha256(address.group().encode()).hexdigest(), CONTACT_SHA256)
+                    self.assertEqual(hashlib.sha256(address.group(1).encode()).hexdigest(), CONTACT_SHA256)
