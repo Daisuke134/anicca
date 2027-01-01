@@ -1,0 +1,16 @@
+{
+  "main": "a7d812b17da59432b021fdd37b69e63fbae785da",
+  "skill_sha": "182e81e7f011999232675d1710bc2d60a1f8b36e81958a81c1197ac1ff432cbc",
+  "model_sha": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "runtime": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 17.0.0.17000604 for Darwin arm64\n",
+  "data": "new original fictional development, not train or holdout, no personal records",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 80,
+    "cache_prompt": false
+  },
+  "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+  "publish": false,
+  "predeclared": "compare direct and plan_then_realize on strict new action or specific contradiction; no_skill reference; compare output quality and cost; plan extra call is a compute confound"
+}
