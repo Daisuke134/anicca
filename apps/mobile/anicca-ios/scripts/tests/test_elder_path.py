@@ -467,7 +467,8 @@ check(ElderPath.habit(recent: [did(1290, "kind", 10), did(1300, "breath", 10)], 
 var alone = ElderMemory(); alone.lastDay = "2026-12-28"
 for n in 0..<16 { alone.moment(on: "2026-12-2\(2 + n % 7)", minute: 600 + n, own: n % 8 != 0) }
 check(ElderPath.noticesAlone(alone), "fourteen on their own, two with a bell")
-check(ElderPath.bells(alone, usual: [480, 750, 1200]).map(\.why.silent) == [false, true, false], "only the noon bell rests")
+check(ElderPath.bells(alone, usual: [480, 600, 750, 1200]).map(\.why.silent) == [false, true, false, false], "only the second bell rests")
+check(ElderPath.bells(alone, usual: [480, 750, 1020, 1200]).map(\.why) == [.new, .new, .new, .new], "it rings on when five hours would pass without one")
 for n in 0..<4 { alone.moment(on: "2026-12-28", minute: 700 + n, own: false) }
 check(!ElderPath.noticesAlone(alone) && !ElderPath.noticesAlone(ElderMemory()), "leaning on the bell keeps it")
 
@@ -970,19 +971,33 @@ tired.bells[795] = quiet
 tired.bells[1200] = [true, false, true, true, false]
 tired.bells[480] = [true, false]
 tired.settle(usual: usual)
-check(rings(tired) == [480, 1200] && why(tired) == [.watching, .rest, .often], "then it rests")
+check(tired.resting == [750] && rings(tired) == usual, "it would rest, but five hours would pass without a bell, so it rings at its usual time")
 tired.came(on: "2026-12-01"); tired.came(on: "2026-12-02"); tired.came(on: "2026-12-08"); tired.settle(usual: usual)
-check(rings(tired) == [480, 1200], "three days, but not within seven")
+check(tired.resting == [750], "three days, but not within seven")
 tired.came(on: "2026-12-08"); tired.settle(usual: usual)
-check(rings(tired) == [480, 1200], "the same day counts once")
+check(tired.resting == [750], "the same day counts once")
 tired.came(on: "2026-12-09"); tired.came(on: "2026-12-10"); tired.settle(usual: usual)
-check(rings(tired) == usual, "one bell comes back at its usual time")
+check(tired.resting == [] && rings(tired) == usual, "one bell comes back at its usual time")
 var silentAll = ElderMemory()
 for bell in [480, 525, 750, 795, 1200, 1245] { silentAll.bells[bell] = quiet }
 silentAll.settle(usual: usual)
-check(rings(silentAll) == [1245], "without practice the last bell stays")
+check(silentAll.resting == [480, 750], "without practice the last bell stays")
 silentAll.came(on: "2026-12-01"); silentAll.came(on: "2026-12-02"); silentAll.came(on: "2026-12-03")
-check(rings(silentAll) == [480, 1245], "one at a time")
+check(silentAll.resting == [750], "one at a time")
+
+// A bell may rest only where the day keeps one every five hours, whatever rests and whichever bell the draw holds back.
+check(!ElderPath.opensGap(750, in: [480, 600, 750, 900, 1200]) && ElderPath.opensGap(750, in: fourBells) && ElderPath.opensGap(1020, in: fourBells), "the middle bells stay")
+check(!ElderPath.opensGap(480, in: fourBells) && !ElderPath.opensGap(1200, in: fourBells), "the first and the last may rest")
+check(ElderPath.opensGap(420, in: [420, 1200]), "two far apart both ring")
+for silent in 0..<16 {
+    var any = ElderMemory()
+    any.resting = fourBells.enumerated().filter { silent & (1 << $0.offset) != 0 }.map(\.element)
+    let bells = ElderPath.minutes(chosen: nil, usual: fourBells, memory: any)
+    for held in [-1] + bells where held < 0 || !ElderPath.opensGap(held, in: bells) {
+        let day = [480] + bells.filter { $0 != held } + [1200]
+        check(zip(day, day.dropFirst()).allSatisfy { $1 - $0 <= 300 }, "five hours at most \(silent) \(held) \(bells)")
+    }
+}
 
 // Two hours after a bell we know whether practice followed. A cancelled bell is never reported.
 var heard = ElderMemory()
@@ -1057,6 +1072,7 @@ check(first.new && first.draw.lot(0, hard: false) == .init(id: "a.0", sent: fals
 let second = lots.draw(on: "2026-12-29", id: "b", roll: 9)!
 check(!second.new && second.draw == first.draw, "planning again does not draw again")
 check(first.draw.lot(0, hard: true) == .init(id: "a.0", sent: true, chance: 1), "a hard day holds nothing back")
+check(first.draw.lot(0, hard: false, kept: true) == .init(id: "a.0", sent: true, chance: 1), "a bell the day cannot miss is not drawn")
 for slot in 0..<3 {
     let sent = (0..<10).filter { ElderMemory.Draw(id: "x", roll: $0).lot(slot, hard: false).sent }.count
     check(Double(sent) / 10 == ElderMemory.Draw.chance, "the written chance is the real one \(slot)")

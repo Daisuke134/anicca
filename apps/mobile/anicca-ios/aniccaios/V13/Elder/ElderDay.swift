@@ -79,6 +79,7 @@ struct ElderDayView: View {
 /// 夜10時の知らせを開いた人へ。息をひとつして、今日を終える。
 struct ElderLastBreathView: View {
     private enum Step { case come, breathing, done }
+    let onMenu: () -> Void
     /// 水がめの水と、つづく日。
     let fill: Double
     let row: Int
@@ -90,11 +91,10 @@ struct ElderLastBreathView: View {
     var body: some View {
         switch step {
         case .come:
-            ElderStage(face: "blink", text: ui("last.come")) {
-                VStack(spacing: AstryxTokens.space.s3) {
-                    Button(ui("last.breath")) { step = .breathing }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-last-breath")
-                    Button(ui("notnow"), action: onStop).buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-last-later")
-                }
+            ElderStage(face: "blink", text: ui("last.come"), speaker: false) {
+                ElderStartBar(onMenu: onMenu)
+            } footer: {
+                Button(ui("last.breath")) { step = .breathing }.buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-last-breath")
             }
             .task { ElderVoice.shared.say("ui.last.come") }
         case .breathing:

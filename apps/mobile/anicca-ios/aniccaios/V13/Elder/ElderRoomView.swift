@@ -561,7 +561,7 @@ struct ElderRoomView: View {
         case .dark:
             ElderDarkView(onDone: finish)
         case .lastBreath:
-            ElderLastBreathView(fill: ElderPath.jar(days: record.progress.practice.current).fill, row: record.progress.practice.current, onBreath: { record.notice(own: false); V13Analytics.practiced(.aware, by: "bell") }, onStop: finish, onDone: afterPractice)
+            ElderLastBreathView(onMenu: openMenu, fill: ElderPath.jar(days: record.progress.practice.current).fill, row: record.progress.practice.current, onBreath: { record.notice(own: false); V13Analytics.practiced(.aware, by: "bell") }, onStop: finish, onDone: afterPractice)
         case .day:
             ElderDayView(memory: record.memory, sitTitle: sitTitle(plan()), onSit: { start(plan()) }, onDone: afterPractice)
                 .onAppear { UserDefaults.standard.set(ElderRecord.dayKey(), forKey: Self.closedKey) }

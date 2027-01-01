@@ -606,7 +606,8 @@ enum ReminderPlanner {
                                            work: work)
                 let date = ElderRecord.dayKey(fire)
                 let drawn = placed == nil || !near ? nil : memory.draw(on: date)
-                let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date) }
+                let kept = ElderPath.opensGap(minute, in: made?.bells.map(\.minute) ?? words.minutes)
+                let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date, kept: kept) }
                 // 自分で選んだ時刻とテーマは、サーバーへ送らない約束。時刻を選んだ人の鐘は測らず、選んだテーマの文は番号を伏せる。
                 if let placed, memory.hardDay != date || lot != nil {
                     rung[notification.identifier] = .init(at: fire, kind: placed.why == .practice ? "practice" : "usual",

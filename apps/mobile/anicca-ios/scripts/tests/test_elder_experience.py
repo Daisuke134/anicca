@@ -85,6 +85,13 @@ class ElderExperience(unittest.TestCase):
         self.assertIn("6.5", breath)
         self.assertIn('say("ui.last.inout")', breath)
 
+    def test_the_ten_o_clock_breath_has_the_menu_and_no_refusal(self):
+        """Founder, 2027-01-01: before a practice starts there is the menu at the top left, and no "not now"."""
+        come = between(read("ElderDay"), "struct ElderLastBreathView", "case .breathing:")
+        self.assertNotIn("notnow", come)
+        self.assertIn("ElderStartBar(onMenu: onMenu)", come)
+        self.assertIn("ElderLastBreathView(onMenu: openMenu,", read("ElderRoomView"))
+
     def test_a_hard_time_is_two_arrows_a_breath_and_a_talk(self):
         hard = between(read("ElderPractices"), "struct ElderHardView", "struct ElderLearnedView")
         order = [hard.index(x) for x in ('ui("hard.come")', 'ui("hard.arrows")', 'ui("hard.breath")')]
