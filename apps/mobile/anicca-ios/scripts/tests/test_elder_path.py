@@ -802,6 +802,10 @@ let gaps = zip(ElderPath.away, ElderPath.away.dropFirst()).map { $1.day - $0.day
 check(gaps == gaps.sorted(), "calls get rarer")
 check(ElderPath.away.filter { $0.day == 4 }.map { $0.id } == ["sermon.chou.4"], "day four offers a breath without blame")
 check(!ElderPath.away.contains { $0.id == "away.3" }, "do not label someone's absence")
+// 2027-01-01: the founder could not come back, because the bells stopped after two days.
+check(ElderPath.away.prefix(7).map { $0.day } == Array(2...8), "one call on each of the first seven days away")
+check(Set(ElderPath.away.prefix(7).map { $0.id }).count == 7, "a different line each of those days")
+check(ElderPath.away.count <= 59, "calls fit what an iPhone keeps")
 check(ElderPath.away.allSatisfy { lines[$0.id] != nil && $0.day >= ElderPath.bellDays }, "away words exist")
 check(ElderPath.missed(from: "2026-12-31", to: "2027-01-01") == 0, "yesterday was not missed")
 check(ElderPath.missed(from: "2026-12-28", to: "2027-01-01") == 3, "three days")

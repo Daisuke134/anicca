@@ -636,7 +636,7 @@ enum ReminderPlanner {
                 return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0)) }
             }
             // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
-            let planned = bells.prefix(52) + calls + (last.map { [$0] } ?? [])
+            let planned = bells.prefix(max(0, 59 - calls.count)) + calls + (last.map { [$0] } ?? [])
             let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)

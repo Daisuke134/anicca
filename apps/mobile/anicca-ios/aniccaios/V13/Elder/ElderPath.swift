@@ -1475,9 +1475,11 @@ enum ElderPath {
 
     // MARK: 来ない日
 
-    /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。離れるほど間をあける。
+    /// 最後に開いた日から数えて、静かに声をかける日と、その日の文。
+    /// はじめの七日は毎日ひとこと、ちがう文で。そのあとは、離れるほど間をあける（成田さん、2027-01-01）。
     /// 開いた日とその翌日はいつもの鐘。「昨日は会えなかったね」は、丸一日来なかった人にだけ言う。
-    static let away: [(day: Int, id: String)] = [(2, "away.1"), (4, "sermon.chou.4"), (8, "away.7"), (15, "away.14"), (31, "away.30"), (61, "home.aware"), (91, "home.sit"), (121, "home.aware"), (151, "home.sit"),
+    static let away: [(day: Int, id: String)] = [(2, "away.1"), (3, "home.sit"), (4, "sermon.chou.4"), (5, "home.walk"), (6, "home.deed"), (7, "home.aware"), (8, "away.7"),
+                                                 (11, "home.sit"), (15, "away.14"), (22, "home.walk"), (31, "away.30"), (61, "home.aware"), (91, "home.sit"), (121, "home.aware"), (151, "home.sit"),
                                                  (181, "home.aware"), (211, "home.sit"), (241, "home.aware"), (271, "home.sit"), (301, "home.aware"), (331, "home.sit"), (361, "home.aware")]
     static let bellDays = 2
 
