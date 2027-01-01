@@ -1,0 +1,580 @@
+{
+  "data": {
+    "HTB/Llama": {
+      "sft": [
+        1128.14,
+        1118.3,
+        1138.1
+      ],
+      "dpo": [
+        1123.72,
+        1115.7,
+        1134.9
+      ],
+      "dpo_think": [
+        1116.65,
+        1107.9,
+        1127.1
+      ],
+      "sft_think": [
+        1085.31,
+        1075.8,
+        1096.5
+      ],
+      "grpo": [
+        1071.13,
+        1060.8,
+        1080.1
+      ],
+      "grpo_think": [
+        1055.94,
+        1043.8,
+        1066.8
+      ],
+      "base": [
+        643.01,
+        628.3,
+        658
+      ]
+    },
+    "HTB/Qwen": {
+      "dpo_think": [
+        1147.52,
+        1136.8,
+        1158.8
+      ],
+      "dpo": [
+        1138.05,
+        1130.3,
+        1147.2
+      ],
+      "sft": [
+        1132.41,
+        1121,
+        1141.2
+      ],
+      "sft_think": [
+        1105.57,
+        1094,
+        1115.2
+      ],
+      "grpo_think": [
+        1084.61,
+        1075.2,
+        1097
+      ],
+      "grpo": [
+        1080.19,
+        1070.3,
+        1090.1
+      ],
+      "base": [
+        702.6,
+        689.6,
+        715.1
+      ]
+    },
+    "SemEval/Llama": {
+      "sft": [
+        1140.37,
+        1107.9,
+        1173.2
+      ],
+      "dpo": [
+        1135.25,
+        1101.9,
+        1160.2
+      ],
+      "grpo": [
+        1089.84,
+        1060.7,
+        1114.1
+      ],
+      "sft_think": [
+        1049.99,
+        1016.3,
+        1084.5
+      ],
+      "dpo_think": [
+        1031.3,
+        1002.1,
+        1058
+      ],
+      "grpo_think": [
+        948.51,
+        914.7,
+        982.6
+      ],
+      "base": [
+        673.16,
+        643.1,
+        718
+      ]
+    },
+    "SemEval/Qwen": {
+      "dpo": [
+        1202.76,
+        1175.5,
+        1227
+      ],
+      "sft": [
+        1193.81,
+        1162,
+        1228.2
+      ],
+      "dpo_think": [
+        1132.13,
+        1103,
+        1170.3
+      ],
+      "grpo": [
+        1128.51,
+        1106.3,
+        1159.4
+      ],
+      "sft_think": [
+        1063.88,
+        1034.9,
+        1091.8
+      ],
+      "grpo_think": [
+        1028.9,
+        997.6,
+        1053.3
+      ],
+      "base": [
+        713.39,
+        674.7,
+        745.2
+      ]
+    }
+  },
+  "contrasts": [
+    {
+      "condition": "HTB/Llama",
+      "contrast": "sft-base",
+      "delta": 485.13,
+      "endpoint_envelope": [
+        460.3,
+        509.8
+      ]
+    },
+    {
+      "condition": "HTB/Llama",
+      "contrast": "dpo-sft",
+      "delta": -4.42,
+      "endpoint_envelope": [
+        -22.4,
+        16.6
+      ]
+    },
+    {
+      "condition": "HTB/Llama",
+      "contrast": "grpo-sft",
+      "delta": -57.01,
+      "endpoint_envelope": [
+        -77.3,
+        -38.2
+      ]
+    },
+    {
+      "condition": "HTB/Llama",
+      "contrast": "sft_think-sft",
+      "delta": -42.83,
+      "endpoint_envelope": [
+        -62.3,
+        -21.8
+      ]
+    },
+    {
+      "condition": "HTB/Llama",
+      "contrast": "dpo_think-dpo",
+      "delta": -7.07,
+      "endpoint_envelope": [
+        -27,
+        11.4
+      ]
+    },
+    {
+      "condition": "HTB/Llama",
+      "contrast": "grpo_think-grpo",
+      "delta": -15.19,
+      "endpoint_envelope": [
+        -36.3,
+        6
+      ]
+    },
+    {
+      "condition": "HTB/Llama",
+      "contrast": "dpo_think-sft_think",
+      "delta": 31.34,
+      "endpoint_envelope": [
+        11.4,
+        51.3
+      ]
+    },
+    {
+      "condition": "HTB/Llama",
+      "contrast": "grpo_think-sft_think",
+      "delta": -29.37,
+      "endpoint_envelope": [
+        -52.7,
+        -9
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "sft-base",
+      "delta": 429.81,
+      "endpoint_envelope": [
+        405.9,
+        451.6
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "dpo-sft",
+      "delta": 5.64,
+      "endpoint_envelope": [
+        -10.9,
+        26.2
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "grpo-sft",
+      "delta": -52.22,
+      "endpoint_envelope": [
+        -70.9,
+        -30.9
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "sft_think-sft",
+      "delta": -26.84,
+      "endpoint_envelope": [
+        -47.2,
+        -5.8
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "dpo_think-dpo",
+      "delta": 9.47,
+      "endpoint_envelope": [
+        -10.4,
+        28.5
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "grpo_think-grpo",
+      "delta": 4.42,
+      "endpoint_envelope": [
+        -14.9,
+        26.7
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "dpo_think-sft_think",
+      "delta": 41.95,
+      "endpoint_envelope": [
+        21.6,
+        64.8
+      ]
+    },
+    {
+      "condition": "HTB/Qwen",
+      "contrast": "grpo_think-sft_think",
+      "delta": -20.96,
+      "endpoint_envelope": [
+        -40,
+        3
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "sft-base",
+      "delta": 467.21,
+      "endpoint_envelope": [
+        389.9,
+        530.1
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "dpo-sft",
+      "delta": -5.12,
+      "endpoint_envelope": [
+        -71.3,
+        52.3
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "grpo-sft",
+      "delta": -50.53,
+      "endpoint_envelope": [
+        -112.5,
+        6.2
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "sft_think-sft",
+      "delta": -90.38,
+      "endpoint_envelope": [
+        -156.9,
+        -23.4
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "dpo_think-dpo",
+      "delta": -103.95,
+      "endpoint_envelope": [
+        -158.1,
+        -43.9
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "grpo_think-grpo",
+      "delta": -141.33,
+      "endpoint_envelope": [
+        -199.4,
+        -78.1
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "dpo_think-sft_think",
+      "delta": -18.69,
+      "endpoint_envelope": [
+        -82.4,
+        41.7
+      ]
+    },
+    {
+      "condition": "SemEval/Llama",
+      "contrast": "grpo_think-sft_think",
+      "delta": -101.48,
+      "endpoint_envelope": [
+        -169.8,
+        -33.7
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "sft-base",
+      "delta": 480.42,
+      "endpoint_envelope": [
+        416.8,
+        553.5
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "dpo-sft",
+      "delta": 8.95,
+      "endpoint_envelope": [
+        -52.7,
+        65
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "grpo-sft",
+      "delta": -65.3,
+      "endpoint_envelope": [
+        -121.9,
+        -2.6
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "sft_think-sft",
+      "delta": -129.93,
+      "endpoint_envelope": [
+        -193.3,
+        -70.2
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "dpo_think-dpo",
+      "delta": -70.63,
+      "endpoint_envelope": [
+        -124,
+        -5.2
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "grpo_think-grpo",
+      "delta": -99.61,
+      "endpoint_envelope": [
+        -161.8,
+        -53
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "dpo_think-sft_think",
+      "delta": 68.25,
+      "endpoint_envelope": [
+        11.2,
+        135.4
+      ]
+    },
+    {
+      "condition": "SemEval/Qwen",
+      "contrast": "grpo_think-sft_think",
+      "delta": -34.98,
+      "endpoint_envelope": [
+        -94.2,
+        18.4
+      ]
+    }
+  ],
+  "summary": {
+    "sft-base": {
+      "positive": 4,
+      "negative": 0,
+      "strict_envelope_positive": 4,
+      "strict_envelope_negative": 0,
+      "min_delta": 429.81,
+      "max_delta": 485.13
+    },
+    "dpo-sft": {
+      "positive": 2,
+      "negative": 2,
+      "strict_envelope_positive": 0,
+      "strict_envelope_negative": 0,
+      "min_delta": -5.12,
+      "max_delta": 8.95
+    },
+    "grpo-sft": {
+      "positive": 0,
+      "negative": 4,
+      "strict_envelope_positive": 0,
+      "strict_envelope_negative": 3,
+      "min_delta": -65.3,
+      "max_delta": -50.53
+    },
+    "sft_think-sft": {
+      "positive": 0,
+      "negative": 4,
+      "strict_envelope_positive": 0,
+      "strict_envelope_negative": 4,
+      "min_delta": -129.93,
+      "max_delta": -26.84
+    },
+    "dpo_think-dpo": {
+      "positive": 1,
+      "negative": 3,
+      "strict_envelope_positive": 0,
+      "strict_envelope_negative": 2,
+      "min_delta": -103.95,
+      "max_delta": 9.47
+    },
+    "grpo_think-grpo": {
+      "positive": 1,
+      "negative": 3,
+      "strict_envelope_positive": 0,
+      "strict_envelope_negative": 2,
+      "min_delta": -141.33,
+      "max_delta": 4.42
+    },
+    "dpo_think-sft_think": {
+      "positive": 3,
+      "negative": 1,
+      "strict_envelope_positive": 3,
+      "strict_envelope_negative": 0,
+      "min_delta": -18.69,
+      "max_delta": 68.25
+    },
+    "grpo_think-sft_think": {
+      "positive": 0,
+      "negative": 4,
+      "strict_envelope_positive": 0,
+      "strict_envelope_negative": 2,
+      "min_delta": -101.48,
+      "max_delta": -20.96
+    }
+  },
+  "regret_summary": {
+    "sft": {
+      "mean": 6.015,
+      "max": 15.11,
+      "by_cell": [
+        0,
+        15.11,
+        0,
+        8.95
+      ]
+    },
+    "dpo": {
+      "mean": 4.7525,
+      "max": 9.47,
+      "by_cell": [
+        4.42,
+        9.47,
+        5.12,
+        0
+      ]
+    },
+    "grpo": {
+      "mean": 62.28,
+      "max": 74.25,
+      "by_cell": [
+        57.01,
+        67.33,
+        50.53,
+        74.25
+      ]
+    },
+    "sft_think": {
+      "mean": 78.51,
+      "max": 138.88,
+      "by_cell": [
+        42.83,
+        41.95,
+        90.38,
+        138.88
+      ]
+    },
+    "dpo_think": {
+      "mean": 47.7975,
+      "max": 109.07,
+      "by_cell": [
+        11.49,
+        0,
+        109.07,
+        70.63
+      ]
+    },
+    "grpo_think": {
+      "mean": 125.2075,
+      "max": 191.86,
+      "by_cell": [
+        72.2,
+        62.91,
+        191.86,
+        173.86
+      ]
+    }
+  },
+  "conditional_binary_iid_null_p": 0.24506083302294568,
+  "source_url": "https://github.com/edwardajayi/HumorGen/blob/master/ARR.tex",
+  "source_blob_sha": "a87e378395b1812e31d9f3ef796d201268881221",
+  "main_commit_at_read": "fa815288f96b8e29f717c7b0e2e919391edc36b4",
+  "main_skill_blob_sha": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "execution": "JavaScript code-mode source extraction; crosschecked against local Python numeric transcription summary",
+  "scope": "published LLM-judge aggregates only, no model inference",
+  "human_source_discrepancy": "main 170 votes vs appendix 180; consensus 58.3% across 60 curated pairs; raw unavailable",
+  "publish_enabled": false,
+  "additional_paid_compute": false
+}
