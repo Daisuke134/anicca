@@ -321,9 +321,11 @@ final class OfflineScreensTests: XCTestCase {
         ElderFirstMinute.pass(app, worryID: "elder-pick-work") { name in shot(name == "worry" ? "03-worry" : name == "heard" ? "72-heard" : "04-path") }
         // The elder's room, then each practice that opens from it
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "The elder's room did not open.")
-        shot("05-home")
+        shot("05-home", settledOn: element("elder-main"))
         tap("elder-tile-aware")
-        shot("06-noticed")
+        let noticed = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == 'elder-tile-aware' AND label ENDSWITH ' 2'")).firstMatch
+        shot("06-noticed", settledOn: noticed)
         let deedsBefore = element("elder-tile-deed").label
         tap("elder-tile-deed")
         XCTAssertTrue(element("elder-deed-ok").waitForExistence(timeout: 10), "The good deed did not open.")
@@ -433,21 +435,33 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertFalse(element("elder-deed-confirm").exists)
         tap("elder-deed-close")
 
-        // A hard moment, from the menu: safety first, then home
+        // A hard moment, from the menu: two arrows, a breath, a talk, then home
         XCTAssertFalse(element("elder-hard").exists, "Home shows one thing to do and the jar.")
         tap("elder-menu")
         reveal(element("v13-menu-hard"))
         tap("v13-menu-hard")
-        XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10), "Help is missing.")
+        XCTAssertTrue(element("elder-hard-next").waitForExistence(timeout: 10), "The hard moment did not open.")
+        XCTAssertFalse(element("elder-hard-crisis").exists, "Help lives in the menu, not on this path.")
         shot("13-hard")
         for _ in 0..<3 { tap("elder-hard-next") }   // two arrows, then one breath
         tap("elder-hard-teaching")
         // The long night talk, or the short one where it has no voice.
         let teaching = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN {'elder-long-end', 'elder-skip'}")).firstMatch
         XCTAssertTrue(teaching.waitForExistence(timeout: 10), "The teaching did not open.")
-        tap("elder-hard-crisis")
-        XCTAssertTrue(element("v13-crisis-card").waitForExistence(timeout: 10), "Help did not open.")
-        tap("elder-close")
+        if element("elder-long-end").exists {
+            tap("elder-long-end")
+        } else {
+            for _ in 0..<24 where !element("elder-menu").exists {
+                // Same reason as for the morning sermon: tap the place, not the button.
+                if let frame = position(element("elder-next")) ?? position(element("elder-skip")) {
+                    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+                }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+            }
+        }
+
+        // Help for a person in danger is always one row in the menu, right under the hard moment.
+        checkHelp(capture: "13-help")
 
         // What the elder learned, from the menu. Forgetting removes it.
         tap("elder-menu")
@@ -575,7 +589,7 @@ final class OfflineScreensTests: XCTestCase {
                 tap("elder-share")
                 let sheet = app.otherElements["ActivityListView"].firstMatch
                 XCTAssertTrue(sheet.waitForExistence(timeout: 20), "The share sheet did not open.")
-                shot("74-share-sheet")
+                shot("74-share-sheet", settledOn: sheet.descendants(matching: .button).firstMatch)
             }
             if scene == "relief" {
                 for answer in ["lighter", "little", "same", "heavier"] {
@@ -587,7 +601,8 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertFalse(element("elder-relief-send").exists, "Simulator answers must stay on the device.")
                 shot("67-relief-reply")
                 tap("elder-relief-next")
-                XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10))
+                XCTAssertTrue(element("elder-hard-next").waitForExistence(timeout: 10))
+                checkHelp(capture: nil)
             }
             if scene == "times" {
                 XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
@@ -743,6 +758,20 @@ final class OfflineScreensTests: XCTestCase {
 
     @MainActor private func tap(_ id: String) { tapElement(element(id)) }
 
+    /// Check both entrances without following the phone or directory link.
+    @MainActor private func checkHelp(capture name: String?) {
+        tap("elder-menu")
+        reveal(element("v13-menu-help"))
+        tap("v13-menu-help")
+        XCTAssertTrue(element("v13-crisis-card").waitForExistence(timeout: 10), "Help did not open.")
+        let link = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier IN {'v13-crisis-line', 'v13-crisis-directory'}")).firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 10), "No phone or support directory was offered.")
+        if let name { shot(name, settledOn: element("v13-crisis-card")) }
+        tap("v13-menu-back")
+        tap("v13-menu-close")
+    }
+
     // Never ask for isHittable here: while a view moves, XCTest can fail to compute it and
     // records that as a test failure. Compare positions from snapshots, which only throw.
     @MainActor private func position(_ target: XCUIElement) -> CGRect? {
@@ -837,7 +866,24 @@ final class OfflineScreensTests: XCTestCase {
         #endif
     }
 
-    @MainActor private func shot(_ name: String) {
+    @MainActor private func shot(_ name: String, settledOn target: XCUIElement? = nil) {
+        if let target {
+            // Existence can precede the last slide or crossfade. Don't delay transient shots such as the first drop.
+            var last: CGRect?
+            var stable = 0
+            for _ in 0..<20 {
+                let frame = position(target)
+                if let frame, isOnScreen(frame), frame == last {
+                    stable += 1
+                    if stable == 3 { break }
+                } else {
+                    stable = 0
+                }
+                last = frame
+                RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+            }
+            guard stable == 3 else { return XCTFail("Capture did not settle: \(name)") }
+        }
         guard alertsClear() else { return XCTFail("Unexpected alert before capture.") }
         let png = XCUIScreen.main.screenshot().pngRepresentation
         guard alertsClear() else { return XCTFail("Unexpected alert during capture.") }

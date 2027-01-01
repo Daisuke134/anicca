@@ -18,6 +18,22 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    def test_help_reachable_from_the_menu_and_relief_without_calling(self):
+        self.assertIn('checkHelp(capture: "13-help")', SWIFT)
+        self.assertIn('checkHelp(capture: nil)', SWIFT.split('tap("elder-relief-next")', 1)[1])
+        self.assertIn('tap("v13-menu-help")', SWIFT)
+        self.assertIn('v13-crisis-line', SWIFT)
+        self.assertIn('v13-crisis-directory', SWIFT)
+        self.assertNotIn('tap("v13-crisis-', SWIFT)
+
+    def test_capture_waits_for_the_new_state_only_on_static_screens(self):
+        self.assertIn('shot("05-home", settledOn: element("elder-main"))', SWIFT)
+        noticed = SWIFT.split('tap("elder-tile-aware")', 1)[1].split('shot("06-noticed"', 1)[0]
+        self.assertIn("label ENDSWITH ' 2'", noticed)
+        self.assertIn('shot("06-noticed", settledOn: noticed)', SWIFT)
+        self.assertIn('shot("74-share-sheet", settledOn: sheet.descendants(matching: .button).firstMatch)', SWIFT)
+        self.assertIn('shot("10-drop")', SWIFT)
+
     def test_counted_practice_walk_uses_a_breath_at_night(self):
         self.assertIn('ElderFirstMinute.pass(app, worryID: "elder-pick-work")', SWIFT)
         self.assertIn('tap("elder-sit-tap")', SWIFT)

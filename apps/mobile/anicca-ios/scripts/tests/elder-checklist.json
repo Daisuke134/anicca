@@ -400,10 +400,17 @@
   },
   {
     "scene": "いま、つらい",
-    "what": "最初の画面と短い説法の途中から、相談先を開ける",
+    "what": "二本の矢、ひと息、説法の順。相談先はメニューから開く",
     "file": "V13/Elder/ElderPractices.swift",
-    "proof": "struct ElderHardView",
+    "proof": "accessibilityIdentifier(\"elder-hard-next\")",
     "picture": "13-hard"
+  },
+  {
+    "scene": "相談先",
+    "what": "メニューの「いま、つらい」の直下から相談カードを開ける",
+    "file": "V13/MenuSheet.swift",
+    "proof": "CrisisSupportCard()",
+    "picture": "13-help"
   },
   {
     "scene": "覚えたこと",

@@ -1199,8 +1199,8 @@ private struct VesselsView: View {
     let onDone: () -> Void
 
     private var title: String {
-        L10n.t6(ko: "수행한 날, 모두 \(days)일", ja: "修行した日、合計\(days)日", en: "\(days) days of practice in all", es: "\(days) días de práctica en total",
-                fr: "\(days) jours de pratique en tout", de: "Insgesamt \(days) Tage geübt", ptBR: "\(days) dias de prática no total")
+        L10n.t6(ko: "수행한 날, 모두 \(days)일", ja: "修行した日、合計\(days)日", en: "\(dayCount(days)) of practice in all", es: "\(dayCount(days)) de práctica en total",
+                fr: "\(dayCount(days)) de pratique en tout", de: "Insgesamt \(dayCount(days)) geübt", ptBR: "\(dayCount(days)) de prática no total")
     }
     private var walkOn: String {
         L10n.t6(ko: "내일도 걷기", ja: "明日も歩く", en: "Walk on tomorrow", es: "Mañana, seguir andando",
