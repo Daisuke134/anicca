@@ -1,0 +1,41 @@
+{
+  "old": {
+    "calls": 18,
+    "errors": 0,
+    "exact_n": 6,
+    "exact_raw": 0,
+    "exact_quote_normalized": 0,
+    "dev_n": 6,
+    "dev_emergency_greeting_literal": 2,
+    "dev_exact_partner_echo": 0,
+    "prompt_tokens_sum": 84935,
+    "completion_tokens_sum": 972,
+    "seconds_sum": 40.152
+  },
+  "modular": {
+    "calls": 18,
+    "errors": 0,
+    "exact_n": 6,
+    "exact_raw": 0,
+    "exact_quote_normalized": 1,
+    "dev_n": 6,
+    "dev_emergency_greeting_literal": 0,
+    "dev_exact_partner_echo": 5,
+    "prompt_tokens_sum": 11927,
+    "completion_tokens_sum": 311,
+    "seconds_sum": 6.004
+  },
+  "no_skill": {
+    "calls": 18,
+    "errors": 0,
+    "exact_n": 6,
+    "exact_raw": 2,
+    "exact_quote_normalized": 2,
+    "dev_n": 6,
+    "dev_emergency_greeting_literal": 0,
+    "dev_exact_partner_echo": 3,
+    "prompt_tokens_sum": 1973,
+    "completion_tokens_sum": 245,
+    "seconds_sum": 2.475
+  }
+}
