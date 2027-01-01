@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-23 JST",
+  "status": "PARTIAL_NO_PROMOTION",
+  "base_commit": "83d4762f51f1a6cbaf648ff8855cf59079be3cd2",
+  "canonical_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "candidate": "S3 consequence-focused tsukkomi; draft only",
+  "model": "GPT-6.2 current chat authored both arms; exact build/sampling/seed unavailable; no separate calls",
+  "generation": "one authored response per arm per case; not independent model samples",
+  "data": "new synthetic fictional Japanese text written in this chat, no third-party text or private transcript; development only; final release/training license not established",
+  "runtime": "JavaScript Code Mode; standalone Node CLI not executed",
+  "additional_paid_compute": 0,
+  "provider_cost": "not metered",
+  "publish": false,
+  "fixed_regression": "fetched two regression datasets; not executed",
+  "sealed_holdout": "not used",
+  "checkpoint": "none",
+  "deterministic_panel_replay": true,
+  "cases": 10,
+  "dev_comedy_cases": 8,
+  "controls": 2,
+  "authored_outputs": 16,
+  "stored_slots": 20,
+  "distinct_pairs": 8,
+  "identical_controls": 2,
+  "panels": 2,
+  "panel_sizes": [
+    10,
+    10
+  ],
+  "direct_first_per_panel": [
+    4,
+    4
+  ],
+  "mean_direct_chars": 15.125,
+  "mean_consequence_chars": 24,
+  "independent_model_calls": 0,
+  "human_ratings": 0,
+  "independent_judge_ratings": 0,
+  "audience_measurements": 0
+}
