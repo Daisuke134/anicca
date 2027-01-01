@@ -7,7 +7,7 @@ import XCTest
 /// Ends on the consent screen. Ids come from V13/Elder/ and Onboarding/PaywallIntroSteps.swift.
 @MainActor
 enum ElderFirstMinute {
-    static func pass(_ app: XCUIApplication, seen: (String) -> Void = { _ in },
+    static func pass(_ app: XCUIApplication, worryID: String = "elder-pick-none", seen: (String) -> Void = { _ in },
                      file: StaticString = #filePath, line: UInt = #line) {
         func wait(_ id: String, _ seconds: TimeInterval = 30) -> XCUIElement {
             let button = app.buttons.matching(identifier: id).firstMatch
@@ -26,7 +26,7 @@ enum ElderFirstMinute {
         let start = app.buttons.matching(identifier: "elder-start-voice").firstMatch
         if start.waitForExistence(timeout: 5) { press(start) }
         // The greeting, the breath and the first drop play by themselves, up to the first question.
-        let worry = wait("elder-pick-none", 120)
+        let worry = wait(worryID, 120)
         seen("worry")
         press(worry)
         press(wait("elder-pick-never", 120))
@@ -317,7 +317,8 @@ final class OfflineScreensTests: XCTestCase {
             format: "identifier == 'elder-tile-aware' AND label ENDSWITH ' 1'")).firstMatch
         XCTAssertTrue(counted.waitForExistence(timeout: 60), "The first breath was not counted.")
         shot("10-drop")
-        ElderFirstMinute.pass(app) { name in shot(name == "worry" ? "03-worry" : name == "heard" ? "72-heard" : "04-path") }
+        // "None" gives a lying practice at night, without the notice button exercised below.
+        ElderFirstMinute.pass(app, worryID: "elder-pick-work") { name in shot(name == "worry" ? "03-worry" : name == "heard" ? "72-heard" : "04-path") }
         // The elder's room, then each practice that opens from it
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 30), "The elder's room did not open.")
         shot("05-home")

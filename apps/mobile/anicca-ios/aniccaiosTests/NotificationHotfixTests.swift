@@ -335,7 +335,11 @@ final class ReminderPlannerTests: XCTestCase {
             XCTAssertNil(trusted?.own)
             var memory = ElderMemory()
             memory.practise(at: when(6, 8), day: "2026-03-06", minute: 455, sat: true)
-            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [425, 750, 1020, 1200]))
+            // Moving to 07:05 would leave 325 minutes before the 12:30 bell.
+            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [480, 750, 1020, 1200]))
+            // A practice on a later day can still move it to 08:20 and keep the saved theme.
+            memory.practise(at: when(7, 9), day: "2026-03-07", minute: 530, sat: true)
+            XCTAssertEqual(DailyWordPlan.effective(saved: trusted, memory: memory), DailyWordPlan(theme: .anger, minutes: [500, 750, 1020, 1200]))
             XCTAssertEqual(DailyWordPlan(minutes: []).minutes, [480])
             XCTAssertEqual(DailyWordPlan(minutes: [1, 2, 3, 4, 5]).minutes, [1, 2, 3, 4])
         }

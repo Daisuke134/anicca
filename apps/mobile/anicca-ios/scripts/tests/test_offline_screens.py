@@ -18,6 +18,10 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    def test_counted_practice_walk_uses_a_breath_at_night(self):
+        self.assertIn('ElderFirstMinute.pass(app, worryID: "elder-pick-work")', SWIFT)
+        self.assertIn('tap("elder-sit-tap")', SWIFT)
+
     def test_reveal_keeps_the_tap_below_the_menu_header(self):
         # 430x932 English capture: Daily word was behind the sheet header.
         top = int(re.search(r"sheetHeader: CGFloat = (\d+)", SWIFT).group(1))
