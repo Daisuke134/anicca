@@ -41,6 +41,14 @@ enum ElderScript {
 enum Kind { case welcome, paywall(index: Int) }
 struct Step { let kind: Kind }
 enum OnboardingConfig { static var steps = [Step(kind: .welcome)] }
+""" + (ELDER / "SanghaGift.swift").read_text().replace("UserDefaults = .standard", "UserDefaults = isolated") + """
+let suite = "SevenDrops." + UUID().uuidString
+let isolated = UserDefaults(suiteName: suite)!
+defer { isolated.removePersistentDomain(forName: suite) }
+enum V13Analytics {
+    static func sanghaGiftOpened(_ code: String, source: String) { assert(source == "scheme") }
+    static func sanghaGiftJoined(_ code: String) { assertionFailure() }
+}
 class State {
     var sevenDropsRequested = false
     var step = 0
@@ -50,9 +58,18 @@ class State {
     }
 }
 let state = State()
-func open(_ url: URL) {
+@MainActor func open(_ url: URL) {
 """ + handler + """
 }
+MainActor.assumeIsolated {
+open(URL(string: "anicca://gift?ref=ABCDEFGHJK")!)
+assert(state.sevenDropsRequested)
+assert(isolated.string(forKey: SanghaGift.pendingJoinCode) == "ABCDEFGHJK")
+state.sevenDropsRequested = false
+state.offering = true
+open(URL(string: "anicca://gift?ref=ABCDEFGHJK")!)
+assert(!state.sevenDropsRequested)
+state.offering = false
 for link in ["https://elder/seven-drops", "anicca://other/seven-drops",
              "anicca://elder/seven-drops/x", "anicca://elder/seven-drops?add=1",
              "anicca://quote/abc", "anicca://elder/seven-drops"] {
@@ -70,6 +87,7 @@ assert(!state.showingOnboardingPaywall)
 state.offering = false
 OnboardingConfig.steps.append(Step(kind: .paywall(index: 0)))
 assert(state.showingOnboardingPaywall)
+}
 """)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.splitlines(), ["false"] * 4 + ["abc", "false", "true", "false", "true"])

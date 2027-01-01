@@ -20,6 +20,11 @@ struct V13Root: View {
         }
         .environmentObject(state)
         .onOpenURL { url in
+            if !state.showingOnboardingPaywall,
+               SanghaGift.handle(url, onboarding: state.step < OnboardingConfig.steps.count) {
+                state.sevenDropsRequested = true
+                return
+            }
             guard url.scheme == "anicca" else { return }
             if url.absoluteString == "anicca://elder/seven-drops", !state.showingOnboardingPaywall {
                 state.sevenDropsRequested = true

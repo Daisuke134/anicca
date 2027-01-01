@@ -257,6 +257,7 @@ final class AnalyticsManager {
              .onboardingPaywallPurchased, .trialStarted, .restoreStarted, .restoreResult,
              .paywallStageViewed, .onboardingPaywallDismissedFree,
              .elderShareTapped, .elderSharePresented, .elderShareCompleted,
+             .weeklyCardShared, .sanghaGiftShared, .sanghaGiftOpened, .sanghaGiftJoined,
              .elderScene, .elderWork, .elderPractice, .elderLastCall, .elderLastCallDrawn,
              .talkTabOpened, .sessionStarted, .sessionCompleted, .chatAttemptStarted, .chatAttemptFinished,
              .chatReplyLatency, .chatReplyFailed, .chatLimitShown, .chatLimitPlansTapped:
@@ -633,6 +634,10 @@ enum AnalyticsEvent: String {
     case elderShareTapped = "elder_share_tapped"
     case elderSharePresented = "elder_share_presented"
     case elderShareCompleted = "elder_share_completed"
+    case weeklyCardShared = "weekly_card_shared"
+    case sanghaGiftShared = "sangha_gift_shared"
+    case sanghaGiftOpened = "sangha_gift_opened"
+    case sanghaGiftJoined = "sangha_gift_joined"
     case elderPractice = "elder_practice"
     case elderWork = "elder_work"
     case elderAnswer = "elder_answer"

@@ -207,6 +207,8 @@ struct V13MenuSheet: View {
             } else {
                 ElderFriendInviteRow()
             }
+            WeeklyCardShareRow(surface: .week)
+            WeeklyCardShareRow(surface: .gift)
             if let onLearned {
                 destination(ElderScript.ui("learned"), "learned", action: onLearned)
                 NavigationLink {
