@@ -744,7 +744,10 @@ struct ElderRoomView: View {
             case "told": act = .told(.shown)
             case "broken", "mend", "rest": act = .jar(dropping: false)
             case "seven": act = .jar(dropping: true)
-            case "guest", "chou", "yoru", "arrows": act = .sermon(scene)
+            case "guest", "chou", "yoru", "arrows":
+                // 同じ日に2つ目の話を聞くと、戒を出さずホームへもどる。写真は、どの話も初めて聞く日として撮る。
+                record.remember { $0.sermonDay = nil }
+                act = .sermon(scene)
             case "renew": act = .renew(trial: false)
             case "plans", "begun": showPlans = true
             #if targetEnvironment(simulator)
