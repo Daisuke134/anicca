@@ -432,21 +432,39 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertFalse(element("elder-deed-confirm").exists)
         tap("elder-deed-close")
 
-        // A hard moment, from the menu: safety first, then home
+        // A hard moment, from the menu: two arrows, a breath, a talk, then home
         XCTAssertFalse(element("elder-hard").exists, "Home shows one thing to do and the jar.")
         tap("elder-menu")
         reveal(element("v13-menu-hard"))
         tap("v13-menu-hard")
-        XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10), "Help is missing.")
+        XCTAssertTrue(element("elder-hard-next").waitForExistence(timeout: 10), "The hard moment did not open.")
+        XCTAssertFalse(element("elder-hard-crisis").exists, "Help lives in the menu, not on this path.")
         shot("13-hard")
         for _ in 0..<3 { tap("elder-hard-next") }   // two arrows, then one breath
         tap("elder-hard-teaching")
         // The long night talk, or the short one where it has no voice.
         let teaching = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN {'elder-long-end', 'elder-skip'}")).firstMatch
         XCTAssertTrue(teaching.waitForExistence(timeout: 10), "The teaching did not open.")
-        tap("elder-hard-crisis")
+        if element("elder-long-end").exists {
+            tap("elder-long-end")
+        } else {
+            for _ in 0..<24 where !element("elder-menu").exists {
+                // Same reason as for the morning sermon: tap the place, not the button.
+                if let frame = position(element("elder-next")) ?? position(element("elder-skip")) {
+                    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+                }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+            }
+        }
+
+        // Help for a person in danger is always one row in the menu, right under the hard moment.
+        tap("elder-menu")
+        reveal(element("v13-menu-help"))
+        tap("v13-menu-help")
         XCTAssertTrue(element("v13-crisis-card").waitForExistence(timeout: 10), "Help did not open.")
-        tap("elder-close")
+        shot("13-help")
+        tap("v13-menu-back")
+        tap("v13-menu-close")
 
         // What the elder learned, from the menu. Forgetting removes it.
         tap("elder-menu")
@@ -586,7 +604,7 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertFalse(element("elder-relief-send").exists, "Simulator answers must stay on the device.")
                 shot("67-relief-reply")
                 tap("elder-relief-next")
-                XCTAssertTrue(element("elder-hard-crisis").waitForExistence(timeout: 10))
+                XCTAssertTrue(element("elder-hard-next").waitForExistence(timeout: 10))
             }
             if scene == "times" {
                 XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")

@@ -587,9 +587,9 @@ struct ElderJarView: View {
 }
 
 /// いま、つらい。二本の矢 → 息をひとつ → 話、の順に、長老がいっしょに歩く。売り物は出さない。
-/// 命の危険・自傷の衝動があるときの緊急相談窓口（CrisisSupportCard）は、安全網としてどの画面にも残す。外すかは成田さんが決める。
+/// この道には相談先のボタンを置かない（成田さん 1/1 12:24）。相談先は、メニューの「いま、つらい」のすぐ下と、会話で危ない言葉を書いた時に出る。
 struct ElderHardView: View {
-    private enum Step { case grounding, teaching, crisis }
+    private enum Step { case grounding, teaching }
 
     @ObservedObject var record: ElderRecord
     let onMenu: () -> Void
@@ -597,17 +597,6 @@ struct ElderHardView: View {
     @State private var step = Step.grounding
     /// 0〜2は言葉、3は息、4は話へのさそい。
     @State private var turn = 0
-
-    private var crisisTitle: String {
-        L10n.t6(ko: "지금 위험하거나 스스로를 해치고 싶을 때", ja: "命の危険や自傷の衝動があるとき", en: "In immediate danger or self-harm?",
-                es: "¿Peligro inmediato o autolesión?", fr: "Danger immédiat ou envie de vous faire du mal ?",
-                de: "Akute Gefahr oder Selbstverletzung?", ptBR: "Perigo imediato ou autoagressão?")
-    }
-
-    private var crisisButton: some View {
-        Button(crisisTitle) { step = .crisis }
-            .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-hard-crisis")
-    }
 
     private var words: String { [ui("hard.come"), ui("hard.arrows"), ui("hard.breath"), "", ui("hard.listen")][turn] }
     /// 同じ言葉を、声でも言う。息の番は、息の画面が言う。
@@ -621,41 +610,27 @@ struct ElderHardView: View {
             switch step {
             case .grounding:
                 if turn == 3 {
-                    ElderOneBreathView(onDone: { turn = 4 }) { crisisButton }
+                    ElderOneBreathView(onDone: { turn = 4 }) { EmptyView() }
                 } else {
                     ElderStage(face: turn == 1 ? "blink" : "happy", text: words, speaker: false) {
                         ElderStartBar(onMenu: onMenu)
                     } footer: {
-                        VStack(spacing: AstryxTokens.space.s3) {
-                            if turn == 4 {
-                                Button(ui("listen")) { step = .teaching }
-                                    .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-teaching")
-                            } else {
-                                Button(ui("next")) { turn += 1 }
-                                    .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-next")
-                            }
-                            crisisButton
+                        if turn == 4 {
+                            Button(ui("listen")) { step = .teaching }
+                                .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-teaching")
+                        } else {
+                            Button(ui("next")) { turn += 1 }
+                                .buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-hard-next")
                         }
                     }
                     .task(id: turn) { ElderVoice.shared.say(spoken) }
                 }
             case .teaching:
-                VStack(spacing: AstryxTokens.space.s0) {
-                    if let night {
-                        ElderLongTalkView(talk: night, onEnd: onDone, onFinish: onDone)
-                    } else {
-                        ElderTalk(ids: ElderScript.ids("sermon.arrows"), button: ui("next"), onDone: onDone, carries: true)
-                    }
-                    crisisButton.padding(.horizontal, AstryxTokens.space.s5)
+                if let night {
+                    ElderLongTalkView(talk: night, onEnd: onDone, onFinish: onDone)
+                } else {
+                    ElderTalk(ids: ElderScript.ids("sermon.arrows"), button: ui("next"), onDone: onDone, carries: true)
                 }
-                .background(ElderInk.leaf)
-            case .crisis:
-                ElderPanel(title: ui("thanks"), text: ElderScript.text("hard.help"), face: "sad") {
-                    CrisisSupportCard()
-                } footer: {
-                    Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-close")
-                }
-                .task { ElderVoice.shared.say("hard.help") }
             }
         }
         .onAppear {

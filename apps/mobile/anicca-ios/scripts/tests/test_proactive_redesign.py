@@ -172,16 +172,18 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         pending = (ELDER / "ElderRoomView.swift").read_text().split('if key?.hasPrefix("nudge.")', 1)[1].split("act = .deed", 1)[0]
         self.assertIn("guard !record.today.deedAcknowledged else { return }", pending)
 
-    def test_hard_now_is_buddhist_first_with_crisis_safety_net(self):
-        """ElderHardView responds Buddhist-first (grounding + teaching) while keeping CrisisSupportCard as explicit safety net."""
+    def test_hard_now_is_buddhist_first_and_help_is_in_the_menu(self):
+        """Two arrows, a breath, a talk, with no phone line on the path (成田さん, 2027-01-01 12:24). Help stays one row in the menu and in the chat."""
         practices = (ELDER / "ElderPractices.swift").read_text(encoding="utf-8")
         hard_section = practices.split("struct ElderHardView")[1].split("struct ElderLearnedView")[0]
-        self.assertIn("case grounding, teaching, crisis", hard_section)
+        self.assertIn("case grounding, teaching }", hard_section)
         self.assertIn('ElderScript.ids("sermon.arrows")', hard_section)
-        self.assertIn("elder-hard-crisis", hard_section)
-        self.assertIn("CrisisSupportCard()", hard_section)
-        for step in ("grounding", "teaching"):
-            self.assertIn("crisisButton", hard_section.split(f"case .{step}:")[1].split("case .")[0])
+        self.assertNotIn("crisis", hard_section.lower())
+        menu = (ELDER.parent / "MenuSheet.swift").read_text(encoding="utf-8")
+        rows = menu.split('"hard") { onWork("hard") }')[1]
+        self.assertLess(rows.index("page = .help"), rows.index("MARK"), "help sits right under the hard moment")
+        self.assertIn("CrisisSupportCard()", menu.split("private var help: some View")[1].split("private var contract")[0])
+        self.assertIn("CrisisSupportCard()", (ELDER.parent / "ChatView.swift").read_text(encoding="utf-8"))
         # Visiting support (including from a negative check-in) is not practice.
         self.assertIn("record.remember { $0.hardDay = ElderRecord.dayKey() }", hard_section)
         self.assertNotIn("record.notice(", hard_section)
