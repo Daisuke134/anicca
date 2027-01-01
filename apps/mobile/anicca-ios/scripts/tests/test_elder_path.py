@@ -469,6 +469,9 @@ for n in 0..<16 { alone.moment(on: "2026-12-2\(2 + n % 7)", minute: 600 + n, own
 check(ElderPath.noticesAlone(alone), "fourteen on their own, two with a bell")
 check(ElderPath.bells(alone, usual: [480, 600, 750, 1200]).map(\.why.silent) == [false, true, false, false], "only the second bell rests")
 check(ElderPath.bells(alone, usual: [480, 750, 1020, 1200]).map(\.why) == [.new, .new, .new, .new], "it rings on when five hours would pass without one")
+var threeOnTheirOwn = alone
+threeOnTheirOwn.bells[750] = Array(repeating: false, count: 5)
+check(ElderPath.minutes(chosen: nil, usual: [480, 750, 1200], memory: threeOnTheirOwn) == [480, 795, 1200], "keep the old three-bell shift when a rest is cancelled")
 for n in 0..<4 { alone.moment(on: "2026-12-28", minute: 700 + n, own: false) }
 check(!ElderPath.noticesAlone(alone) && !ElderPath.noticesAlone(ElderMemory()), "leaning on the bell keeps it")
 
@@ -924,6 +927,22 @@ for silent in 0..<64 {
 }
 
 // Four a day: morning, noon, late afternoon, evening. Never five hours without one, and still an hour apart after they move.
+for minute in [750, 1020] {
+    var quietAtOne = ElderMemory()
+    quietAtOne.bells[minute] = quiet
+    let times = ElderPath.minutes(chosen: nil, usual: fourBells, memory: quietAtOne)
+    check(times == fourBells, "an unanswered bell cannot leave 315 minutes between bells: \(times)")
+    check(ElderPath.minutes(chosen: [360, 1140], usual: fourBells, memory: quietAtOne) == [360, 1140], "keep chosen times")
+}
+var morningPractice = ElderMemory()
+for (day, minute, first) in [("2026-12-26", 455, 480), ("2026-12-27", 530, 500)] {
+    morningPractice.practise(at: at0, day: day, minute: minute, sat: true)
+    check(ElderPath.minutes(chosen: nil, usual: fourBells, memory: morningPractice) == [first, 750, 1020, 1200], "move a practice bell only within the gap limit")
+}
+var safelyMoved = ElderMemory()
+safelyMoved.bells[480] = quiet
+safelyMoved.bells[750] = quiet
+check(ElderPath.minutes(chosen: nil, usual: fourBells, memory: safelyMoved) == [525, 795, 1020, 1200], "compatible shifts stay")
 check(zip(fourBells, fourBells.dropFirst()).allSatisfy { $1 - $0 <= 300 }, "no gap over five hours")
 for silent in 0..<16 {
     for minute in stride(from: -1, to: 1440, by: 7) {
@@ -932,11 +951,23 @@ for silent in 0..<16 {
         if minute >= 0 { any.practise(at: at0, day: "2026-12-27", minute: minute, sat: true) }
         let bells = ElderPath.minutes(chosen: nil, usual: fourBells, memory: any)
         check(bells.count == 4 && bells == bells.sorted(), "four bells \(silent) \(minute)")
+        let day = [480] + bells + [1200]
+        check(zip(day, day.dropFirst()).allSatisfy { $1 - $0 <= 300 }, "four, five hours at most \(silent) \(minute) \(bells)")
         check(zip(bells, bells.dropFirst()).allSatisfy { $1 - $0 >= 60 }, "four, an hour apart \(silent) \(minute) \(bells)")
     }
 }
 
 // The hour that is heavy comes from the person's own record: two different days near the same time. Never a guess.
+// Older builds marked even automatic support visits as own. Keep the data, but do not infer intent from it.
+var legacyHard = ElderMemory()
+let oldVisits = Data(#"[{"day":"2026-12-07","minute":790,"own":true},{"day":"2026-12-30","minute":800,"own":true}]"#.utf8)
+legacyHard.hardTimes = try! JSONDecoder().decode([ElderMemory.Moment].self, from: oldVisits)
+check(ElderPath.hardHour(legacyHard, on: "2027-01-02") == nil, "old visits alone must not schedule a hard-hour call")
+legacyHard.saidHard(on: "2027-01-01", minute: 810)
+check(ElderPath.hardHour(legacyHard, on: "2027-01-02") == nil, "one menu tap cannot combine with an old visit")
+legacyHard.saidHard(on: "2027-01-02", minute: 830)
+legacyHard = try! JSONDecoder().decode(ElderMemory.self, from: JSONEncoder().encode(legacyHard))
+check(legacyHard.hardTimes?.count == 4 && ElderPath.hardHour(legacyHard, on: "2027-01-02") == 830, "two explicit days survive reload")
 var heavy = ElderMemory()
 check(ElderPath.hardHour(heavy, on: "2026-12-28") == nil, "nobody said anything")
 heavy.saidHard(on: "2026-12-20", minute: 1390)
@@ -1915,6 +1946,21 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         self.assertIn('case .done: return "home.walk"', room)
         self.assertIn('case .done: main(ui("walkbtn")', room)
 
+    def test_only_the_hard_menu_tap_teaches_the_hour(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        menu = room.split("onWork: { kind in", 1)[1].split('guard kind != "stones"', 1)[0]
+        tap = menu.split('guard kind != "hard" else {', 1)[1].split("return", 1)[0]
+        self.assertIn("act = .hard", tap)
+        self.assertIn(".saidHard(", tap)
+        self.assertEqual(room.count(".saidHard("), 1)
+        self.assertIn("ReminderPlanner.scheduleNextDays()", tap)
+        support = room.split("ElderReliefView(record: record, visit: visit)", 1)[1].split("case .renew", 1)[0]
+        self.assertLess(support.index("guard self.act == .relief(visit)"), support.index("self.act = .hard"))
+        self.assertIn("if needsSupport, visit.belongs(", support)
+        opened = room.split("private func readOpenedWord()", 1)[1].split("private func markMoneyDay", 1)[0]
+        self.assertLess(opened.index("let work = ReminderPlanner.openedWork"), opened.index("ReminderPlanner.openedWork = nil"))
+        self.assertIn("act = .hard", opened.split("if work == .hard", 1)[1].split("return", 1)[0])
+
     def test_open_practice_home_and_work(self):
         room = (V13 / "Elder/ElderRoomView.swift").read_text()
         works = (V13 / "Elder/ElderWorks.swift").read_text()
@@ -1926,7 +1972,6 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         # Founder, 2027-01-01: home is the one thing to do and the jar. Everything else is in the menu.
         self.assertEqual(home.count("accessibilityIdentifier("), 1)
         self.assertIn("mainButton", home)
-        self.assertIn('guard kind != "hard" else { act = .hard; return }', room)
         self.assertIn("recent: record.memory.recent ?? []", room)
         intro = works.split("case .intro:", 1)[1].split("case .running:", 1)[0]
         self.assertNotIn('begin(spacing', intro)  # the person is never asked how the sounds are spaced

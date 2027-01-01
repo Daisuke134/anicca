@@ -239,6 +239,8 @@ struct ElderMemory: Codable, Equatable {
         let day: String
         let minute: Int
         let own: Bool
+        // 旧版は自動で開いた支援画面にも own が付いた。入口が分かる記録だけで時刻を決める。
+        var fromHardMenu: Bool?
     }
 
     mutating func moment(on day: String, minute: Int, own: Bool) {
@@ -246,7 +248,7 @@ struct ElderMemory: Codable, Equatable {
     }
 
     mutating func saidHard(on day: String, minute: Int) {
-        hardTimes = Array(((hardTimes ?? []) + [Moment(day: day, minute: minute, own: true)]).suffix(20))
+        hardTimes = Array(((hardTimes ?? []) + [Moment(day: day, minute: minute, own: true, fromHardMenu: true)]).suffix(20))
     }
 
     /// 今夜の寝る前の話は、もう聞いたか。朝4時までは、前の夜の続き。
@@ -1570,7 +1572,7 @@ enum ElderPath {
     static func hardHour(_ memory: ElderMemory, on today: String) -> Int? {
         guard let end = date(today) else { return nil }
         let recent = (memory.hardTimes ?? []).filter { time in
-            guard let day = date(time.day) else { return false }
+            guard time.fromHardMenu == true, let day = date(time.day) else { return false }
             return (0...(60 * 86_400)).contains(end.timeIntervalSince(day)) && time.minute >= earliestBell
         }
         return recent.last { last in recent.contains { $0.day != last.day && abs($0.minute - last.minute) <= 60 } }?.minute
@@ -1657,19 +1659,31 @@ enum ElderPath {
         let practice = memory.practised.map { practiceBell($0.minute) }
         let nearest = practice.flatMap { bell in usual.indices.min { abs(usual[$0] - bell) < abs(usual[$1] - bell) } }
         func bell(_ slot: Int, rests: Bool) -> Bell {
-            if slot == nearest, let practice { return Bell(slot: slot, minute: practice, why: .practice) }
+            let restoreTime = !rests && usual.count == 4
+            if !restoreTime, slot == nearest, let practice { return Bell(slot: slot, minute: practice, why: .practice) }
             // 朝と夜の鐘は残し、昼の一つだけを減らす。
             if rests, slot == 1, usual.count >= 3, noticesAlone(memory) { return Bell(slot: slot, minute: usual[slot], why: .own) }
             if memory.resting?.contains(usual[slot]) == true {
                 if rests { return Bell(slot: slot, minute: usual[slot], why: .rest) }
                 return Bell(slot: slot, minute: usual[slot], why: .watching)
             }
-            let minute = practice.map { abs($0 - moved[slot]) < 60 } == true ? usual[slot] : moved[slot]
+            let minute = restoreTime || practice.map { abs($0 - moved[slot]) < 60 } == true ? usual[slot] : moved[slot]
             let answers = memory.bells[minute] ?? []
             let why: Why = answers.filter { $0 }.count >= 3 ? .often : minute != usual[slot] ? .moved : answers.isEmpty ? .new : .watching
             return Bell(slot: slot, minute: minute, why: why)
         }
-        var all = usual.indices.map { bell($0, rests: true) }, rung = all.map(\.minute)
+        var all = usual.indices.map { bell($0, rests: true) }
+        // 4枠の自動時刻は、手前の確定時刻と次の元の時刻の両方を守りながら動かす。
+        if usual.count == 4 {
+            for slot in all.indices where all[slot].minute != usual[slot] {
+                let before = slot == 0 ? bellDay.lowerBound : all[slot - 1].minute
+                let after = slot + 1 == usual.count ? bellDay.upperBound : usual[slot + 1]
+                if all[slot].minute - before > longestGap || after - all[slot].minute > longestGap {
+                    all[slot] = bell(slot, rests: false)
+                }
+            }
+        }
+        var rung = all.map(\.minute)
         for slot in all.indices where all[slot].why.silent {
             if opensGap(all[slot].minute, in: rung) { all[slot] = bell(slot, rests: false) }
             else { rung.removeAll { $0 == all[slot].minute } }
