@@ -987,6 +987,14 @@ enum ElderPath {
         return left.reduce(left[0]) { score($1) > score($0) ? $1 : $0 }
     }
 
+    /// 今日の話を選んだわけ。本当に点になった理由だけを、強い順に一つ。どれでもない時は nil で、まだ聞いていない話を順に話している。
+    static func why(_ name: String, _ memory: ElderMemory) -> String? {
+        if let hard = memory.hardPrecept, menus[name]?.precept == hard { return "hard" }
+        if let worry = memory.worry, fits[worry]?.contains(name) == true { return "worry" }
+        if let place = memory.place, placeFits[place]?.contains(name) == true { return "place" }
+        return nil
+    }
+
     /// その日の説法。聞いた日は、聞いた話。AIの長老の話を聞いた日は nil。
     static func menuSermon(_ memory: ElderMemory, on day: String) -> String? {
         memory.sermonDay == day ? memory.lastSermon : sermon(memory)

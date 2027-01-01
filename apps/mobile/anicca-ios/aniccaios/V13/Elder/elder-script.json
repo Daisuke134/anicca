@@ -6874,5 +6874,65 @@
     "de": "In 1 Minute bist du zurück",
     "pt-BR": "Dá para voltar em 1 minuto",
     "ko": "1분이면 돌아올 수 있어"
+  },
+  {
+    "id": "ui.why.today",
+    "face": "",
+    "ref": "",
+    "ja": "今日の話を、選んだわけ",
+    "en": "Why I chose today’s talk",
+    "es": "Por qué elegí la charla de hoy",
+    "fr": "Pourquoi j’ai choisi l’enseignement du jour",
+    "de": "Warum ich die heutige Rede gewählt habe",
+    "pt-BR": "Por que escolhi a fala de hoje",
+    "ko": "오늘 이야기를 고른 까닭"
+  },
+  {
+    "id": "ui.why.hard",
+    "face": "",
+    "ref": "",
+    "ja": "「{x}」が難しかった、と答えたからだよ。",
+    "en": "Because you said “{x}” was hard.",
+    "es": "Porque dijiste que «{x}» fue difícil.",
+    "fr": "Parce que tu as dit que « {x} » était difficile.",
+    "de": "Weil du sagtest, „{x}“ sei schwer gewesen.",
+    "pt-BR": "Porque você disse que “{x}” foi difícil.",
+    "ko": "‘{x}’이(가) 어려웠다고 답했기 때문이란다."
+  },
+  {
+    "id": "ui.why.worry",
+    "face": "",
+    "ref": "",
+    "ja": "最初の日に「{x}」を押したからだよ。",
+    "en": "Because on day one you tapped “{x}”.",
+    "es": "Porque el primer día tocaste «{x}».",
+    "fr": "Parce que le premier jour tu as touché « {x} ».",
+    "de": "Weil du am ersten Tag „{x}“ angetippt hast.",
+    "pt-BR": "Porque no primeiro dia você tocou em “{x}”.",
+    "ko": "첫날에 ‘{x}’을(를) 눌렀기 때문이란다."
+  },
+  {
+    "id": "ui.why.place",
+    "face": "",
+    "ref": "",
+    "ja": "いちばん長くいるのが「{x}」だからだよ。",
+    "en": "Because “{x}” is where you spend most of your day.",
+    "es": "Porque «{x}» es donde pasas más tiempo.",
+    "fr": "Parce que tu passes le plus de temps ici : « {x} ».",
+    "de": "Weil du am längsten hier bist: „{x}“.",
+    "pt-BR": "Porque “{x}” é onde você passa mais tempo.",
+    "ko": "가장 오래 있는 곳이 ‘{x}’이기 때문이란다."
+  },
+  {
+    "id": "ui.why.next",
+    "face": "",
+    "ref": "",
+    "ja": "まだ聞いていない話を、順に話しているよ。",
+    "en": "I am telling you, in turn, the ones you have not heard.",
+    "es": "Te cuento, por orden, las que aún no has oído.",
+    "fr": "Je te dis, à la suite, ceux que tu n’as pas encore entendus.",
+    "de": "Ich erzähle dir der Reihe nach die, die du noch nicht gehört hast.",
+    "pt-BR": "Estou contando, em ordem, as que você ainda não ouviu.",
+    "ko": "아직 듣지 않은 이야기를 차례로 들려주고 있단다."
   }
 ]

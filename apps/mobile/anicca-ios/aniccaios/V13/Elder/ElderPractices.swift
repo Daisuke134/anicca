@@ -617,6 +617,13 @@ struct ElderLearnedView: View {
     private var rows: [Row] {
         let memory = record.memory
         var rows: [Row] = []
+        // 今日の話を、なぜ選んだか。まだ聞いていない日だけ（聞いたあとは、次の話の理由に変わってしまうため）。
+        if memory.sermonDay != ElderRecord.dayKey(), ElderPath.planned(memory, on: ElderRecord.dayKey(), lang: L10n.lang) == nil {
+            let name = ElderPath.sermon(memory), why = ElderPath.why(name, memory)
+            let named = why == "hard" ? memory.hardPrecept.map { ui("h." + $0) } : why == "worry" ? memory.worry.map { ui("w." + $0) } : memory.place.map { ui("p." + $0) }
+            rows.append(Row(id: "why", fact: ui("why.today"),
+                            change: ui("why." + (why ?? "next")).replacingOccurrences(of: "{x}", with: named ?? "")))
+        }
         if let worry = memory.worry {
             let w = ui("w." + worry)
             rows.append(Row(id: "worry", fact: L10n.t6(ko: "첫날에 누른 것: ‘\(w)’", ja: "最初の日に「\(w)」を押した", en: "On day one you tapped “\(w)”", es: "El primer día tocaste «\(w)»",
