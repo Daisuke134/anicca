@@ -12,13 +12,25 @@ LANGS = ("ja", "en", "es", "fr", "de", "pt-BR", "ko")
 
 class ElderBefore(unittest.TestCase):
     def test_it_reads_the_calendar_only_after_the_person_turned_it_on(self):
-        plan = CODE.split("static func plan()")[1].split("@MainActor")[0]
+        plan = CODE.split("static func replan()")[1].split("@MainActor")[0]
         self.assertLess(plan.index("guard isOn"), plan.index("EKEventStore()"))
         self.assertIn("ElderBefore.set(on)", (APP / "V13/MenuSheet.swift").read_text(encoding="utf-8"))
 
     def test_it_never_reads_who_or_what_and_sends_nothing(self):
-        for word in ("URLSession", ".attendees", "event.title", ".notes", ".location", "PostHog"):
+        for word in ("URLSession", "event.title", ".notes", ".location", "PostHog", ".name", ".url", "emailAddress"):
             self.assertNotIn(word, CODE)
+        # The guest list is opened for one thing: did this person say no.
+        self.assertEqual(CODE.count(".attendees"), 1)
+        self.assertIn("$0.isCurrentUser && $0.participantStatus == .declined", CODE)
+
+    def test_one_meeting_rings_once_at_its_own_hour(self):
+        """Three callers can ask for a new plan at the same moment; a phone can change time zone after it."""
+        self.assertIn("guard !planning else { again = true; return }", CODE)
+        self.assertNotIn("UUID()", CODE)
+        self.assertIn("String(Int(meeting.start.timeIntervalSince1970))", CODE)
+        self.assertIn("parts.timeZone = calendar.timeZone", CODE)
+        adding = CODE.split("for meeting in calls(", 1)[1]
+        self.assertLess(adding.index("guard !again, isOn, owner =="), adding.index("center.add("))
 
     def test_the_words_are_in_every_language(self):
         lines = {x["id"]: x for x in json.loads((APP / "V13/Elder/elder-script.json").read_text(encoding="utf-8"))}

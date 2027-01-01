@@ -105,6 +105,9 @@ enum FeedbackInvite {
         return c.url
     }
 
+    /// サーバーが受け取るのは2000字まで。評価と項目の分を残す。入力の所で止め、だまって切らない。
+    static let noteLimit = 1800
+
     /// サーバーへ送る文。評価と項目を先頭に付けるので、短いメモでもそのまま通る。だれが書いたかは付けない。
     static func message(sentiment: Sentiment, topics: [String], note: String) -> String {
         let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -121,7 +124,8 @@ enum FeedbackInvite {
             "appVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
         ])
         guard let (_, response) = try? await URLSession.shared.data(for: request) else { return false }
-        return (200..<300).contains((response as? HTTPURLResponse)?.statusCode ?? 0)
+        // 202は「あとで送る」。作っている人に届いたと言えるのは、200だけ。
+        return (response as? HTTPURLResponse)?.statusCode == 200
     }
 
     private static func dayString(_ date: Date) -> String {
@@ -192,6 +196,9 @@ struct V13FeedbackSheet: View {
                               fr: "Un petit mot (facultatif)", de: "Eine kurze Notiz (freiwillig)", ptBR: "Uma nota curta (opcional)"), text: $note, axis: .vertical)
                 .font(ElderFont.label)
                 .lineLimit(3...6)
+                .onChange(of: note) { text in
+                    if text.count > FeedbackInvite.noteLimit { note = String(text.prefix(FeedbackInvite.noteLimit)) }
+                }
                 .padding(AstryxTokens.space.s3)
                 .background(RoundedRectangle(cornerRadius: AstryxTokens.radius.element).fill(ElderInk.veil))
                 .accessibilityLabel(L10n.t6(ko: "짧은 메모", ja: "ひとことメモ", en: "Note", es: "Nota", fr: "Note", de: "Notiz", ptBR: "Nota"))
@@ -215,9 +222,12 @@ struct V13FeedbackSheet: View {
                 dismiss()
             }
             .buttonStyle(ElderButtonStyle(quiet: true))
+            .disabled(sending)
             .accessibilityIdentifier("v13-feedback-sheet-close")
         }
         .scrollDismissesKeyboard(.interactively)
+        // 送っている間に閉じると、とどかなかった時に伝えられない。
+        .interactiveDismissDisabled(sending)
     }
 
     private var thanks: some View {

@@ -10,5 +10,5 @@
 "NSMicrophoneUsageDescription" = "Avec ton accord, Anicca transmet le son du micro à OpenAI en temps réel pendant les appels pour pouvoir te répondre.";
 "NSSpeechRecognitionUsageDescription" = "Anicca transcrit ta voix sur cet appareil. Tu peux vérifier et modifier le texte avant de l’envoyer à l’IA.";
 "NSPhotoLibraryAddUsageDescription" = "Sert à enregistrer l’image de ta jarre dans Photos.";
-"NSCalendarsUsageDescription" = "Pour te prévenir avant de voir quelqu’un, Anicca regarde seulement l’heure de tes événements. Rien ne quitte cet appareil.";
-"NSCalendarsFullAccessUsageDescription" = "Pour te prévenir avant de voir quelqu’un, Anicca regarde seulement l’heure de tes événements. Rien ne quitte cet appareil.";
+"NSCalendarsUsageDescription" = "Pour te prévenir avant de voir quelqu’un, Anicca regarde seulement l’heure de tes événements et si tu vois quelqu’un. Rien ne quitte cet appareil.";
+"NSCalendarsFullAccessUsageDescription" = "Pour te prévenir avant de voir quelqu’un, Anicca regarde seulement l’heure de tes événements et si tu vois quelqu’un. Rien ne quitte cet appareil.";

@@ -3,7 +3,7 @@ import UIKit
 import UserNotifications
 
 /// 人と会う予定の前に、息をひとつ。メニューで本人が入れた時だけ、予定表を読む。
-/// 読むのは、始まる時刻と、ほかに人がいるかだけ。題名も相手も見ない。この端末の外へは送らない。
+/// 読むのは、始まる時刻と、ほかに人がいるかと、本人が断ったかだけ。題名も相手も見ない。この端末の外へは送らない。
 enum ElderBefore {
     static let prefix = "anicca-before-"
     static let category = "ELDER_BEFORE"
@@ -60,14 +60,32 @@ enum ElderBefore {
         return true
     }
 
+    /// 本人が「行かない」と答えた予定。ほかの人の返事は見ない。
+    private static func declined(_ event: EKEvent) -> Bool {
+        event.attendees?.contains { $0.isCurrentUser && $0.participantStatus == .declined } ?? false
+    }
+
     private static var mayRead: Bool {
         let status = EKEventStore.authorizationStatus(for: .event)
         if #available(iOS 17.0, *) { return status == .fullAccess }
         return status == .authorized
     }
 
-    /// 開くたびに、次の七日を予約し直す。
+    @MainActor private static var planning = false
+    @MainActor private static var again = false
+
+    /// 開くたびに、次の七日を予約し直す。重なって呼ばれたら、終わってからもう一度だけ。同じ予定で二度鳴らさない。
     @MainActor static func plan() async {
+        guard !planning else { again = true; return }
+        planning = true
+        defer { planning = false }
+        repeat {
+            again = false
+            await replan()
+        } while again
+    }
+
+    @MainActor private static func replan() async {
         let center = UNUserNotificationCenter.current()
         let old = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
         if !old.isEmpty { center.removePendingNotificationRequests(withIdentifiers: old) }
@@ -76,10 +94,12 @@ enum ElderBefore {
         let now = Date(), calendar = Calendar.current, store = EKEventStore()
         guard let end = calendar.date(byAdding: .day, value: 7, to: now) else { return }
         let found = store.events(matching: store.predicateForEvents(withStart: now, end: end, calendars: nil))
-            .filter { !$0.isAllDay && $0.status != .canceled && $0.hasAttendees }
+            .filter { !$0.isAllDay && $0.status != .canceled && $0.hasAttendees && !declined($0) }
             .compactMap { event in event.startDate.map { Meeting(start: $0) } }
         let muted = Set(UserDefaults.standard.stringArray(forKey: key("muted", owner)) ?? [])
         for meeting in calls(found, muted: muted, now: now, calendar: calendar) {
+            // 待つ間に切られたり、人が替わったりしたら、足さない。
+            guard !again, isOn, owner == DecisionRecorder.shared.account() else { return }
             let content = UNMutableNotificationContent()
             content.title = L10n.t("アニッチャ", "Anicca", ko: "아니짜")
             content.subtitle = ElderScript.ui("before.why").replacingOccurrences(of: "{time}", with: ElderPath.clock(
@@ -88,8 +108,9 @@ enum ElderBefore {
             content.sound = ReminderPlanner.bellSound
             content.categoryIdentifier = category
             content.userInfo = ["slot": slot(meeting.start, calendar)]
-            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: meeting.start.addingTimeInterval(-lead))
-            try? await center.add(UNNotificationRequest(identifier: prefix + UUID().uuidString, content: content,
+            var parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: meeting.start.addingTimeInterval(-lead))
+            parts.timeZone = calendar.timeZone
+            try? await center.add(UNNotificationRequest(identifier: prefix + String(Int(meeting.start.timeIntervalSince1970)), content: content,
                                                         trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
         }
     }

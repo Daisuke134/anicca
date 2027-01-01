@@ -621,8 +621,11 @@ struct ElderLearnedView: View {
         if memory.sermonDay != ElderRecord.dayKey(), ElderPath.planned(memory, on: ElderRecord.dayKey(), lang: L10n.lang) == nil {
             let name = ElderPath.sermon(memory), why = ElderPath.why(name, memory)
             let named = why == "hard" ? memory.hardPrecept.map { ui("h." + $0) } : why == "worry" ? memory.worry.map { ui("w." + $0) } : memory.place.map { ui("p." + $0) }
-            rows.append(Row(id: "why", fact: ui("why.today"),
-                            change: ui("why." + (why ?? "next")).replacingOccurrences(of: "{x}", with: named ?? "")))
+            // 全部聞き終えた次の日は「まだ聞いていない話」とは言えないので、出さない。
+            if why != nil || !Set(memory.roundSoFar).isSuperset(of: ElderPath.sermons) {
+                rows.append(Row(id: "why", fact: ui("why.today"),
+                                change: ui("why." + (why ?? "next")).replacingOccurrences(of: "{x}", with: named ?? "")))
+            }
         }
         if let worry = memory.worry {
             let w = ui("w." + worry)

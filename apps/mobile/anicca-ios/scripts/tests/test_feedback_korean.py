@@ -18,6 +18,11 @@ class FeedbackKoreanTests(unittest.TestCase):
         self.assertIn('appendingPathComponent("mobile/feedback")', SOURCE)
         self.assertIn("finish(arrived: await FeedbackInvite.send(text))", SOURCE)
         self.assertIn("메모는 아직 도착하지 않았어", SOURCE)
+        # The server answers 202 when the mail to the team failed. Only 200 means a person can read it.
+        self.assertIn("statusCode == 200", SOURCE)
+        # Nothing is cut in silence, and the page stays until it can tell the truth.
+        self.assertIn("prefix(FeedbackInvite.noteLimit)", SOURCE)
+        self.assertIn(".interactiveDismissDisabled(sending)", SOURCE)
         # Nobody's id travels with the note.
         for word in ("appUserId", "deviceId", "distinctId"):
             self.assertNotIn(word, SOURCE)

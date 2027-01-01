@@ -6735,13 +6735,13 @@
     "id": "ui.before.note",
     "face": "",
     "ref": "",
-    "ja": "予定表の時刻だけを見る。この端末の外へは送らない。",
-    "en": "Looks only at event times. Nothing leaves this device.",
-    "es": "Solo mira la hora de los eventos. Nada sale de este dispositivo.",
-    "fr": "Regarde seulement l’heure des événements. Rien ne quitte cet appareil.",
-    "de": "Schaut nur auf die Uhrzeit der Termine. Nichts verlässt dieses Gerät.",
-    "pt-BR": "Olha só o horário dos eventos. Nada sai deste aparelho.",
-    "ko": "일정의 시각만 봐요. 이 기기 밖으로 보내지 않아요."
+    "ja": "見るのは、予定の時刻と、人に会う予定かどうかだけ。この端末の外へは送らない。",
+    "en": "Looks only at the time, and whether you are meeting someone. Nothing leaves this device.",
+    "es": "Solo mira la hora y si vas a ver a alguien. Nada sale de este dispositivo.",
+    "fr": "Regarde seulement l’heure, et si tu vois quelqu’un. Rien ne quitte cet appareil.",
+    "de": "Schaut nur auf die Uhrzeit und ob du jemanden triffst. Nichts verlässt dieses Gerät.",
+    "pt-BR": "Olha só o horário e se você vai ver alguém. Nada sai deste aparelho.",
+    "ko": "일정의 시각과, 사람을 만나는 일정인지만 봐요. 이 기기 밖으로 보내지 않아요."
   },
   {
     "id": "ui.before.why",
