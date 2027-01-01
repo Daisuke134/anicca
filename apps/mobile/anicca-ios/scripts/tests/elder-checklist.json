@@ -775,5 +775,19 @@
     "file": "V13/MenuSheet.swift",
     "proof": "section(ElderScript.ui(\"menu.life\"))",
     "picture": "40-menu"
+  },
+  {
+    "scene": "メニュー",
+    "what": "長い説法が7話。とめる、つづける、やめるができる",
+    "file": "V13/Elder/ElderLongTalks.swift",
+    "proof": "elder-long-pause",
+    "picture": "99-long-talk"
+  },
+  {
+    "scene": "通知",
+    "what": "「昨日の席が、あいているよ」を押すと、そのまま座る画面",
+    "file": "V13/Elder/ElderRoomView.swift",
+    "proof": "hasPrefix(\"seat\") == true, record.today.minutes == 0",
+    "picture": ""
   }
 ]

@@ -513,7 +513,7 @@ final class OfflineScreensTests: XCTestCase {
             app.launch()
         }
         let later = [("50-path", "elder-next"), ("51-ten", "elder-next"), ("52-month", "elder-next"),
-                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("94-day", "elder-day-next"), ("95-lastbreath", "elder-last-breath"), ("96-heard", "elder-heard-done"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
+                     ("53-vessels", "elder-next"), ("86-stones", "elder-stones-done"), ("87-stone", "elder-stone-place"), ("88-passes", "elder-passes-done"), ("89-week", "elder-week-done"), ("90-stroll", "elder-work-two"), ("91-bedtime", "elder-skip"), ("94-day", "elder-day-next"), ("95-lastbreath", "elder-last-breath"), ("96-heard", "elder-heard-done"), ("98-long", "elder-long-walk"), ("54-renew", "elder-renew-stop"), ("55-plans", "paywall-entry-continue"), ("65-begun", "paywall-begun-continue"),
                      ("58-broken", "elder-jar-days"), ("59-mend", "elder-jar-mend"),
                      ("69-rest", "elder-jar-rest"), ("70-seven", "elder-jar-steps"), ("71-times", "elder-times-keep"), ("75-told", "elder-skip"),
                      ("77-stand", "elder-sit-stop"), ("92-length", "elder-length-until"), ("93-open", "elder-sit-stop"), ("78-notice", "elder-work-two"), ("80-beat", "elder-work-begin"), ("82-fit", "elder-work-two"), ("84-gong", "elder-work-begin"),
@@ -582,6 +582,17 @@ final class OfflineScreensTests: XCTestCase {
                 XCTAssertFalse(element("elder-times-self").exists, "The person is asked to choose the times.")
                 tap("elder-times-later")
                 XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10), "Finishing the menu exercise did not lead home.")
+            }
+            if scene == "long" {
+                tap("elder-long-walk")
+                XCTAssertTrue(element("elder-long-pause").waitForExistence(timeout: 10), "The long talk did not start.")
+                let words = element("elder-long-pause").label
+                tap("elder-long-pause")
+                let paused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", words), object: element("elder-long-pause"))
+                XCTAssertEqual(XCTWaiter.wait(for: [paused], timeout: 10), .completed, "The long talk cannot be paused.")
+                shot("99-long-talk")
+                tap("elder-long-end")
+                XCTAssertTrue(element("elder-long-home").waitForExistence(timeout: 10), "Ending the long talk did not lead back to the list.")
             }
             if scene == "reliefskip" {
                 tap("elder-relief-skip")

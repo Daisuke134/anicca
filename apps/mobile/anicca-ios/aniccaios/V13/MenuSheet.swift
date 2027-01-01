@@ -280,6 +280,7 @@ struct V13MenuSheet: View {
         section(ElderScript.ui("menu.listen")) {
             destination(ElderScript.ui("menu.today"), "today") { onWork("today") }
             destination(ElderSermonCatalogView.title, "sermons") { onWork("sermons") }
+            if !ElderLongTalk.all.isEmpty { destination(ElderLongTalk.title, "long") { onWork("long") } }
             destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
             destination(ElderScript.ui("heardtales"), "heard") { onWork("heard") }
         }

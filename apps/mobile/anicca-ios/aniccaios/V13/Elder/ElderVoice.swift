@@ -31,8 +31,6 @@ final class ElderVoice: ObservableObject {
 
     nonisolated static func url(_ id: String) -> URL? {
         guard speaks else { return nil }
-        // 新しい慈悲の定型句を同じ長老の声で収録するまで、旧台本の録音を使わない。
-        if ["ja", "en"].contains(L10n.lang), ["sit.kind.1", "sit.kind.2", "sit.kind.3"].contains(id) { return nil }
         return Bundle.main.url(forResource: "elder_\(L10n.lang)_" + id.replacingOccurrences(of: ".", with: "_"), withExtension: "m4a")
     }
 

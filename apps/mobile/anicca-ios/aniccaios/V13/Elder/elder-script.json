@@ -6384,6 +6384,18 @@
     "ko": "오늘은 얼마나 앉을까? 짧아도 괜찮단다."
   },
   {
+    "id": "ui.howlong",
+    "face": "",
+    "ref": "",
+    "ja": "どれくらい、いっしょにいようか。",
+    "en": "How long shall we stay together?",
+    "es": "¿Cuánto tiempo nos quedamos juntos?",
+    "fr": "Combien de temps restons-nous ensemble ?",
+    "de": "Wie lange bleiben wir zusammen?",
+    "pt-BR": "Quanto tempo ficamos juntos?",
+    "ko": "얼마나 함께 있을까?"
+  },
+  {
     "id": "ui.reply.night",
     "face": "",
     "ref": "",

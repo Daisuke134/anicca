@@ -96,11 +96,13 @@ struct ElderLastBreathView: View {
                     Button(ui("notnow"), action: onStop).buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-last-later")
                 }
             }
+            .task { ElderVoice.shared.say("ui.last.come") }
         case .breathing:
             ElderStage(face: "blink", text: ui("last.inout"), deep: true, speaker: false) {
                 Button(ui("stop"), action: onStop).buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-last-stop")
             }
             .task {
+                ElderVoice.shared.say("ui.last.inout")
                 try? await Task.sleep(nanoseconds: UInt64(ElderFace.halfBreath * 2 * 1_000_000_000))
                 guard !Task.isCancelled else { return }
                 onBreath()
@@ -117,6 +119,7 @@ struct ElderLastBreathView: View {
             } footer: {
                 Button(ui("next"), action: onDone).buttonStyle(ElderButtonStyle()).accessibilityIdentifier("elder-last-done")
             }
+            .task { ElderVoice.shared.say("ui.last.done") }
         }
     }
 }
