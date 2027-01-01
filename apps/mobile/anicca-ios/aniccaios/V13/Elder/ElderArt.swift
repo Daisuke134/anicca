@@ -43,6 +43,7 @@ enum ElderInk {
     static let water = Color(red: 0.486, green: 0.769, blue: 0.863)
     static let clay = Color(red: 0.788, green: 0.541, blue: 0.357)
     static let clayEdge = Color(red: 0.663, green: 0.427, blue: 0.267)
+    static let clayRim = Color(red: 0.878, green: 0.651, blue: 0.471)
     static let hollow = Color(red: 0.235, green: 0.165, blue: 0.125)
     static let shade = Color.black.opacity(0.42)
     static let dusk = Color.black.opacity(0.72)
@@ -297,32 +298,141 @@ struct ElderGlass: View {
     }
 }
 
-/// 水がめ。`fill` は 0 から 1。
+/// 道の器。続いた日が七日をこえると、椀が水がめに、そのあと井戸、川、海になる。番号は `ElderPath.vessel` と同じ。
+enum ElderVessel: Int, CaseIterable {
+    case bowl, jar, well, river, sea
+
+    init(days: Int) { self = ElderVessel(rawValue: ElderPath.vessel(days: days)) ?? .jar }
+
+    /// 空の時と、いっぱいの時の水面。絵の上から、0から1。
+    var water: (empty: Double, full: Double) {
+        switch self {
+        case .bowl: return (0.89, 0.43)
+        case .jar: return (0.95, 0.29)
+        case .well: return (0.96, 0.56)
+        case .river: return (0.96, 0.38)
+        case .sea: return (0.94, 0.50)
+        }
+    }
+
+    /// しずくが落ちはじめる所。井戸は、屋根の下から。
+    var drop: Double { self == .well ? 0.28 : 0.02 }
+}
+
+/// つづいた日の水をためる器。`fill` は 0 から 1。
 struct ElderJarArt: View {
     let fill: Double
+    var vessel = ElderVessel.jar
     var falling = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var wave = false
 
-    struct Silhouette: Shape {
+    /// 200×190 の中に描く、器のそれぞれの形。
+    struct Drawing: Shape {
+        enum Part { case back, silhouette, rim, mouth }
+        let vessel: ElderVessel
+        let part: Part
+
         func path(in r: CGRect) -> Path {
             func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x / 200 * r.width, y: r.minY + y / 190 * r.height) }
+            func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+                CGRect(origin: p(x, y), size: CGSize(width: width / 200 * r.width, height: height / 190 * r.height))
+            }
             var path = Path()
-            path.move(to: p(62, 42))
-            path.addLine(to: p(138, 42))
-            path.addQuadCurve(to: p(152, 68), control: p(136, 56))
-            path.addQuadCurve(to: p(178, 122), control: p(178, 88))
-            path.addQuadCurve(to: p(134, 182), control: p(178, 174))
-            path.addLine(to: p(66, 182))
-            path.addQuadCurve(to: p(22, 122), control: p(22, 174))
-            path.addQuadCurve(to: p(48, 68), control: p(22, 88))
-            path.addQuadCurve(to: p(62, 42), control: p(64, 56))
-            path.closeSubpath()
+            switch (vessel, part) {
+            case (.bowl, .back):
+                // 高台
+                path.move(to: p(68, 164))
+                path.addLine(to: p(132, 164))
+                path.addLine(to: p(138, 185))
+                path.addLine(to: p(62, 185))
+                path.closeSubpath()
+            case (.bowl, .silhouette):
+                path.move(to: p(18, 76))
+                path.addLine(to: p(182, 76))
+                path.addQuadCurve(to: p(128, 170), control: p(178, 150))
+                path.addLine(to: p(72, 170))
+                path.addQuadCurve(to: p(18, 76), control: p(22, 150))
+                path.closeSubpath()
+            case (.bowl, .rim):
+                path.addEllipse(in: box(13, 63, 174, 26))
+            case (.bowl, .mouth):
+                path.addEllipse(in: box(26, 68, 148, 16))
+            case (.jar, .back):
+                break
+            case (.jar, .silhouette):
+                path.move(to: p(62, 42))
+                path.addLine(to: p(138, 42))
+                path.addQuadCurve(to: p(152, 68), control: p(136, 56))
+                path.addQuadCurve(to: p(178, 122), control: p(178, 88))
+                path.addQuadCurve(to: p(134, 182), control: p(178, 174))
+                path.addLine(to: p(66, 182))
+                path.addQuadCurve(to: p(22, 122), control: p(22, 174))
+                path.addQuadCurve(to: p(48, 68), control: p(22, 88))
+                path.addQuadCurve(to: p(62, 42), control: p(64, 56))
+                path.closeSubpath()
+            case (.jar, .rim):
+                path.addEllipse(in: box(56, 30.9, 88, 18))
+            case (.jar, .mouth):
+                path.addEllipse(in: box(66, 33.9, 68, 12))
+            case (.well, .back):
+                // 二本の柱と、屋根
+                path.addRect(box(38, 34, 12, 66))
+                path.addRect(box(150, 34, 12, 66))
+                path.move(to: p(100, 4))
+                path.addLine(to: p(190, 42))
+                path.addLine(to: p(10, 42))
+                path.closeSubpath()
+            case (.well, .silhouette):
+                path.move(to: p(34, 100))
+                path.addLine(to: p(166, 100))
+                path.addLine(to: p(166, 168))
+                path.addQuadCurve(to: p(152, 182), control: p(166, 182))
+                path.addLine(to: p(48, 182))
+                path.addQuadCurve(to: p(34, 168), control: p(34, 182))
+                path.closeSubpath()
+            case (.well, .rim):
+                path.addEllipse(in: box(24, 86, 152, 26))
+            case (.well, .mouth):
+                path.addEllipse(in: box(38, 91, 124, 16))
+            case (.river, .back):
+                // 遠くの山と、川をはさむ岸
+                path.move(to: p(8, 84))
+                path.addQuadCurve(to: p(58, 32), control: p(28, 32))
+                path.addQuadCurve(to: p(106, 62), control: p(84, 32))
+                path.addQuadCurve(to: p(146, 44), control: p(124, 44))
+                path.addQuadCurve(to: p(192, 84), control: p(176, 44))
+                path.addLine(to: p(192, 160))
+                path.addQuadCurve(to: p(166, 186), control: p(192, 186))
+                path.addLine(to: p(34, 186))
+                path.addQuadCurve(to: p(8, 160), control: p(8, 186))
+                path.closeSubpath()
+            case (.river, .silhouette):
+                // 山のあいだから、曲がりながら、手前へ広がる
+                path.move(to: p(98, 72))
+                path.addLine(to: p(114, 72))
+                path.addQuadCurve(to: p(140, 112), control: p(164, 92))
+                path.addQuadCurve(to: p(154, 182), control: p(112, 136))
+                path.addLine(to: p(46, 182))
+                path.addQuadCurve(to: p(84, 116), control: p(30, 142))
+                path.addQuadCurve(to: p(98, 72), control: p(128, 96))
+                path.closeSubpath()
+            case (.river, .rim), (.river, .mouth):
+                break
+            case (.sea, .back):
+                // 水平線の月
+                path.addEllipse(in: box(68, 44, 64, 64))
+            case (.sea, .silhouette):
+                path.addEllipse(in: box(14, 10, 172, 172))
+            case (.sea, .rim), (.sea, .mouth):
+                break
+            }
             return path
         }
     }
 
     private struct Water: Shape {
+        let vessel: ElderVessel
         var level: Double
         var shift: Double
         var animatableData: AnimatablePair<Double, Double> {
@@ -330,7 +440,7 @@ struct ElderJarArt: View {
             set { level = newValue.first; shift = newValue.second }
         }
         func path(in r: CGRect) -> Path {
-            let top = r.minY + r.height * (0.95 - 0.66 * level)
+            let top = r.minY + r.height * (vessel.water.empty - (vessel.water.empty - vessel.water.full) * level)
             var path = Path()
             path.move(to: CGPoint(x: r.minX, y: r.maxY))
             for step in 0...40 {
@@ -343,19 +453,21 @@ struct ElderJarArt: View {
         }
     }
 
+    private func part(_ part: Drawing.Part) -> Drawing { Drawing(vessel: vessel, part: part) }
+
     var body: some View {
         GeometryReader { g in
             ZStack {
-                Silhouette().fill(ElderInk.hollow)
-                Water(level: fill, shift: wave ? 1 : 0).fill(ElderInk.water).clipShape(Silhouette())
-                Silhouette().stroke(ElderInk.clayEdge, lineWidth: g.size.width * 0.045)
-                Ellipse().fill(Color(red: 0.878, green: 0.651, blue: 0.471))
-                    .frame(width: g.size.width * 0.44, height: g.size.height * 0.095).position(x: g.size.width / 2, y: g.size.height * 0.21)
-                Ellipse().fill(ElderInk.hollow)
-                    .frame(width: g.size.width * 0.34, height: g.size.height * 0.063).position(x: g.size.width / 2, y: g.size.height * 0.21)
+                if vessel != .sea { part(.back).fill(ElderInk.clay) }
+                part(.silhouette).fill(ElderInk.hollow)
+                if vessel == .sea { part(.back).fill(ElderInk.glow) }
+                Water(vessel: vessel, level: fill, shift: wave ? 1 : 0).fill(ElderInk.water).clipShape(part(.silhouette))
+                part(.silhouette).stroke(ElderInk.clayEdge, style: StrokeStyle(lineWidth: g.size.width * 0.045, lineJoin: .round))
+                part(.rim).fill(ElderInk.clayRim)
+                part(.mouth).fill(ElderInk.hollow)
                 if falling {
                     Image(systemName: "drop.fill").font(.title).foregroundStyle(ElderInk.water)
-                        .position(x: g.size.width / 2, y: g.size.height * 0.02)
+                        .position(x: g.size.width / 2, y: g.size.height * vessel.drop)
                         .transition(.asymmetric(insertion: .opacity, removal: .offset(y: g.size.height * 0.3).combined(with: .opacity)))
                 }
             }

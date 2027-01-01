@@ -111,7 +111,7 @@ struct ElderLastBreathView: View {
         case .done:
             ElderStage(face: "sleepy", text: ui("last.done"), joy: ElderJoy(tile: 0)) {
                 VStack(spacing: AstryxTokens.space.s1) {
-                    ElderJarArt(fill: fill, falling: true).frame(width: 110, height: 105)
+                    ElderJarArt(fill: fill, vessel: ElderVessel(days: row), falling: true).frame(width: 110, height: 105)
                     Text("\(row)").font(ElderFont.title.monospacedDigit()).foregroundStyle(ElderInk.glow)
                 }
                 .padding(.top, AstryxTokens.space.s12)
