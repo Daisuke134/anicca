@@ -351,7 +351,7 @@ final class ReminderPlannerTests: XCTestCase {
                     for (slot, minute) in plan.minutes.enumerated() {
                         let word = plan.word(at: at(day, minute), calendar: calendar, seed: 12_345)
                         XCTAssertEqual(word, plan.word(at: at(day, minute), calendar: calendar, seed: 12_345))
-                        if slot > 0, minute >= DailyWordPlan.eveningStart { XCTAssertEqual(word?.theme, "review") }
+                        if slot > 0, slot == plan.minutes.count - 1, minute >= DailyWordPlan.eveningStart { XCTAssertEqual(word?.theme, "review") }
                         else if slot > 0 { XCTAssertTrue(["aware", "common"].contains(word?.theme)) }
                         else if theme != .any { XCTAssertEqual(word?.theme, theme.rawValue) }
                         else { XCTAssertNotEqual(word?.theme, "common") }
@@ -407,8 +407,11 @@ final class ReminderRequestTests: XCTestCase {
         func at(_ day: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour))! }
         func row(_ current: Int, _ done: Bool) -> PracticeProgress.Streak { .init(current: current, longest: current, doneToday: done, week: []) }
         func key(_ work: ElderCall.Work, _ fire: Date, _ practice: PracticeProgress.Streak) -> String { ElderCall.key(work, on: fire, now: at(1, 7), practice: practice, calendar: cal) }
-        XCTAssertEqual(key(.talk, at(1, 8), row(6, false)), "call.talk.day")
-        XCTAssertEqual(key(.sit, at(1, 8), row(6, false)), "call.sit.day")
+        // 朝は、話でも、すわるでも、同じ題。昼すぎは、するワークの題。
+        XCTAssertEqual(key(.talk, at(1, 8), row(6, false)), "call.morning.day")
+        XCTAssertEqual(key(.sit, at(1, 8), row(6, false)), "call.morning.day")
+        XCTAssertEqual(key(.talk, at(1, 12), row(6, false)), "call.talk.day")
+        XCTAssertEqual(key(.sit, at(1, 12), row(6, false)), "call.sit.day")
         XCTAssertEqual(key(.aware, at(1, 12), row(6, false)), "call.aware")
         XCTAssertEqual(key(.walk, at(1, 12), row(6, false)), "call.walk")
         XCTAssertEqual(key(.minute, at(1, 20), row(6, false)), "call.minute.day")
@@ -417,7 +420,7 @@ final class ReminderRequestTests: XCTestCase {
         XCTAssertEqual(key(.minute, at(2, 20), row(7, true)), "call.minute.day")
         // 先の日は、何日目か分からないので言わない。
         XCTAssertEqual(key(.minute, at(2, 20), row(6, false)), "call.minute")
-        XCTAssertEqual(key(.talk, at(3, 8), row(7, true)), "call.talk")
+        XCTAssertEqual(key(.talk, at(3, 8), row(7, true)), "call.morning")
         XCTAssertEqual(ElderCall.day(on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal), 7)
         XCTAssertEqual(ElderCall.day(on: at(2, 8), now: at(1, 7), practice: row(7, true), calendar: cal), 8)
         XCTAssertTrue(ElderCall.title(.minute, on: at(1, 20), now: at(1, 7), practice: row(6, false), calendar: cal).contains("7"))
