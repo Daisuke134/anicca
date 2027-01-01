@@ -475,7 +475,8 @@ test('renders the timestamped business and loop snapshot without converting miss
   fixture.businesses = [structuredClone(portfolioSnapshot.businesses.find(row => row.name.startsWith('Capafy agents')))];
   fixture.businesses[0].revenue_mtd = null;
   fixture.businesses[0].mrr = null;
-  fixture.loops = [structuredClone(portfolioSnapshot.loops[0])];
+  const sampleLoop = portfolioSnapshot.loops?.[0] ?? { loop: 'Distribution loop', owner: 'ops', host: 'runner', schedule: 'hourly', runs_per_day: 24, status: 'running' };
+  fixture.loops = [structuredClone(sampleLoop)];
   // Privacy scrub removes personal/private gap rows from the public count.
   // Use a sanitized private-looking fixture so CI/local both expect 0, not a misreported production 1.
   fixture.metric_gaps = [{ item: 'LINE contacts', why: 'personal private track' }];
@@ -536,8 +537,9 @@ test('renders the timestamped business and loop snapshot without converting miss
 test('refreshes all four Open feeds in place every fifteen minutes', async () => {
   const fixture = structuredClone(portfolioSnapshot);
   fixture.businesses = [structuredClone(portfolioSnapshot.businesses.find(row => row.name.startsWith('Capafy agents')))];
-  fixture.loops = [structuredClone(portfolioSnapshot.loops[0])];
-  fixture.metric_gaps = [structuredClone(portfolioSnapshot.metric_gaps[0])];
+  const sampleLoop = portfolioSnapshot.loops?.[0] ?? { loop: 'Distribution loop', owner: 'ops', host: 'runner', schedule: 'hourly', runs_per_day: 24, status: 'running' };
+  fixture.loops = [structuredClone(sampleLoop)];
+  fixture.metric_gaps = portfolioSnapshot.metric_gaps?.length ? [structuredClone(portfolioSnapshot.metric_gaps[0])] : [];
   const elements = new Map();
   const document = { getElementById(id) {
     if (!elements.has(id)) elements.set(id, { innerHTML: '', textContent: '', style: {} });
