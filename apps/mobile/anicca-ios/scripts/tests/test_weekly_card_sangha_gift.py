@@ -164,17 +164,39 @@ class Delivery(unittest.TestCase):
         code = CARD[CARD.index("struct WeeklyInsight:"):CARD.index("struct WeeklyInsightCardView:")]
         day = (APP / "V13/MainTabsView.swift").read_text().split("struct Day: Codable, Equatable {", 1)[1].split("\n    }", 1)[0]
         resolver = (APP / "V13/OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
+        on_sent = CARD.split("onSent: {", 1)[1].split("\n            })", 1)[0]
         program = GIFT + resolver + """
 enum PracticeLog { struct Day {
 """ + day + """
 } }
 enum V13Analytics {
     static var events: [String] = []
+    static func weeklyCardShared(_ code: String, surface: String) { events.append("weekly_card_shared" + code) }
+    static func sanghaGiftShared(_ code: String, surface: String) { events.append("sangha_gift_shared" + code) }
     static func sanghaGiftOpened(_ code: String, source: String) { events.append(source + code) }
     static func sanghaGiftJoined(_ code: String) { events.append("join" + code) }
 }
 """ + code + """
 let insight = WeeklyInsight(days: ["2026-12-30": .init(minutes: 22, aware: 37)], today: "2026-12-30")
+@MainActor func verify(_ url: URL, _ surface: WeeklyCardSurface) {
+    let suite = "Gift." + UUID().uuidString
+    let receiver = UserDefaults(suiteName: suite)!
+    defer { receiver.removePersistentDomain(forName: suite) }
+    V13Analytics.events = []
+    let code = "ABCDEFGHJK"
+    var sent = false
+    func onSent() {
+""" + on_sent + """
+    }
+    onSent()
+    precondition(sent)
+    for _ in 0..<2 { _ = SanghaGift.handle(url, onboarding: true, defaults: receiver) }
+    for _ in 0..<2 { _ = SanghaGift.consumePendingJoin(defaults: receiver) }
+    let shared = surface == .week ? "weekly_card_shared" : "sangha_gift_shared"
+    if V13Analytics.events != [shared + code, "scheme" + code, "join" + code] {
+        print("unexpected event sequence")
+    }
+}
 for locale in ["ja", "en", "de", "fr", "es", "pt-BR", "ko"] {
 L10n.lang = locale
 for surface in [WeeklyCardSurface.week, .gift] {
@@ -182,7 +204,10 @@ for surface in [WeeklyCardSurface.week, .gift] {
     print(text.contains("https://aniccaai.com/go/anicca?ct=gift_ABCDEFGHJK"), text.contains("37"))
     let links = text.components(separatedBy: .newlines).filter { $0.hasPrefix("anicca://") }
     print(links)
-    if let link = links.first, let url = URL(string: link) { print(SanghaGift.parse(url)?.code ?? "missing") }
+    if let link = links.first, let url = URL(string: link) {
+        print(SanghaGift.parse(url)?.code ?? "missing")
+        MainActor.assumeIsolated { verify(url, surface) }
+    }
 }
 }
 """
