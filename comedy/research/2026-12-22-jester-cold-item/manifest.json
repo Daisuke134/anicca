@@ -1,0 +1,169 @@
+{
+  "repo": "shyamsundarko/Joke-Recommender-System",
+  "ratings": {
+    "path": "jester-data-1.csv",
+    "blob_sha": "44abac46d66ce6eb127e27b1c4761d7677f436ca",
+    "train_lines": [
+      1,
+      1200
+    ],
+    "test_lines": [
+      2401,
+      2800
+    ]
+  },
+  "texts": [
+    {
+      "id": 21,
+      "path": "jester_datasetjoke_texts/jokes/init21.html",
+      "blob_sha": "a44c9813308a13d8ece65bcf0d681240cb7a4f64"
+    },
+    {
+      "id": 22,
+      "path": "jester_datasetjoke_texts/jokes/init22.html",
+      "blob_sha": "98ea9708b3fe317dc8e0bf75bf75a754a9026cb3"
+    },
+    {
+      "id": 23,
+      "path": "jester_datasetjoke_texts/jokes/init23.html",
+      "blob_sha": "f82b305e64dd57b7e7d5088786d843bf731a3ba0"
+    },
+    {
+      "id": 24,
+      "path": "jester_datasetjoke_texts/jokes/init24.html",
+      "blob_sha": "a85ca181ec1e1ccff7e9b9d1659c2b3a754fe77c"
+    },
+    {
+      "id": 25,
+      "path": "jester_datasetjoke_texts/jokes/init25.html",
+      "blob_sha": "d87e430298160ca8c5678930971ae1a91ecb4fb9"
+    },
+    {
+      "id": 26,
+      "path": "jester_datasetjoke_texts/jokes/init26.html",
+      "blob_sha": "c2b712711dd01e0b45db638bc76d96691508a46f"
+    },
+    {
+      "id": 27,
+      "path": "jester_datasetjoke_texts/jokes/init27.html",
+      "blob_sha": "5b34ed85132bcfa08b47593640e068f2a16ff8e2"
+    },
+    {
+      "id": 28,
+      "path": "jester_datasetjoke_texts/jokes/init28.html",
+      "blob_sha": "fefcf35cd120d8a80ac617cd7fc1a4d14eaaeb7b"
+    },
+    {
+      "id": 29,
+      "path": "jester_datasetjoke_texts/jokes/init29.html",
+      "blob_sha": "a3ba868b37b4d96d2bdd4ff81c890565079aa6c3"
+    },
+    {
+      "id": 30,
+      "path": "jester_datasetjoke_texts/jokes/init30.html",
+      "blob_sha": "08e75f1fdb070017556e3ea3644fee2c97108912"
+    },
+    {
+      "id": 31,
+      "path": "jester_datasetjoke_texts/jokes/init31.html",
+      "blob_sha": "c96b70d05cdac2dd82546d9c139fc3fe4a15b9f1"
+    },
+    {
+      "id": 32,
+      "path": "jester_datasetjoke_texts/jokes/init32.html",
+      "blob_sha": "1b69fdc1ee058adcd891118c0e72e3d3a3c13ae2"
+    },
+    {
+      "id": 33,
+      "path": "jester_datasetjoke_texts/jokes/init33.html",
+      "blob_sha": "048e424ed48b2a84ad6978f8d858424262c1057e"
+    },
+    {
+      "id": 34,
+      "path": "jester_datasetjoke_texts/jokes/init34.html",
+      "blob_sha": "1096e9af903d4c6d13901f94d0012fa40cc7d9a3"
+    },
+    {
+      "id": 35,
+      "path": "jester_datasetjoke_texts/jokes/init35.html",
+      "blob_sha": "d7051a411551d1fdbd05c7934b2a9ef2a3d10832"
+    },
+    {
+      "id": 36,
+      "path": "jester_datasetjoke_texts/jokes/init36.html",
+      "blob_sha": "5d5aeab1b6cd41172565715227957d2fef1afc94"
+    },
+    {
+      "id": 37,
+      "path": "jester_datasetjoke_texts/jokes/init37.html",
+      "blob_sha": "68ef702c5edbf93da5773a60cb5ff0240912859d"
+    },
+    {
+      "id": 38,
+      "path": "jester_datasetjoke_texts/jokes/init38.html",
+      "blob_sha": "c99cead4665e260f480a42242d948de114a26c29"
+    },
+    {
+      "id": 39,
+      "path": "jester_datasetjoke_texts/jokes/init39.html",
+      "blob_sha": "86e2c2ed27da8de29d77e73b15669c3a75dfc655"
+    },
+    {
+      "id": 40,
+      "path": "jester_datasetjoke_texts/jokes/init40.html",
+      "blob_sha": "63eaa5df5b8f76bcdeb9c751ad6e2dd4b3debdaa"
+    },
+    {
+      "id": 41,
+      "path": "jester_datasetjoke_texts/jokes/init41.html",
+      "blob_sha": "0ec007ecf0decf005f103eb1c25aa6b731a815d5"
+    },
+    {
+      "id": 42,
+      "path": "jester_datasetjoke_texts/jokes/init42.html",
+      "blob_sha": "39c2f803696ae5325d40513953510175267ff5d8"
+    },
+    {
+      "id": 43,
+      "path": "jester_datasetjoke_texts/jokes/init43.html",
+      "blob_sha": "94c44b243166e84162797fd81c78bbeb7bf8f3c6"
+    },
+    {
+      "id": 44,
+      "path": "jester_datasetjoke_texts/jokes/init44.html",
+      "blob_sha": "33b8a0f83fd69e1824383f1b87985b663e2130c5"
+    },
+    {
+      "id": 45,
+      "path": "jester_datasetjoke_texts/jokes/init45.html",
+      "blob_sha": "dc19a1d645275c9ee9ce71e2fbab3fde3c2defc4"
+    },
+    {
+      "id": 46,
+      "path": "jester_datasetjoke_texts/jokes/init46.html",
+      "blob_sha": "947b59a54f18dba7b3a3069c27ae91082d75cb39"
+    },
+    {
+      "id": 47,
+      "path": "jester_datasetjoke_texts/jokes/init47.html",
+      "blob_sha": "f25c597c4d56051b3d1dddad05e567af781b23cf"
+    },
+    {
+      "id": 48,
+      "path": "jester_datasetjoke_texts/jokes/init48.html",
+      "blob_sha": "35950cf6b98f7058b9f1bdb00ddf80f611e7e68e"
+    },
+    {
+      "id": 49,
+      "path": "jester_datasetjoke_texts/jokes/init49.html",
+      "blob_sha": "ed634c1f66d4e7dc3b45c5341bf88708a762100f"
+    },
+    {
+      "id": 50,
+      "path": "jester_datasetjoke_texts/jokes/init50.html",
+      "blob_sha": "336e6fc6e16fd79d3acd1a2b22e5ac89a940ef15"
+    }
+  ],
+  "rights_source": "https://github.com/BerkeleyAutomation/Jester-Frontend/blob/master/dataset/index.html",
+  "rights": "Research with attribution only; verify mirror against original; no redistribution of raw text, rating rows or checkpoint. Goldberg, Roeder, Gupta & Perkins (2001), Eigentaste: A Constant Time Collaborative Filtering Algorithm, Information Retrieval 4(2), 133–151."
+}
