@@ -469,6 +469,9 @@ for n in 0..<16 { alone.moment(on: "2026-12-2\(2 + n % 7)", minute: 600 + n, own
 check(ElderPath.noticesAlone(alone), "fourteen on their own, two with a bell")
 check(ElderPath.bells(alone, usual: [480, 600, 750, 1200]).map(\.why.silent) == [false, true, false, false], "only the second bell rests")
 check(ElderPath.bells(alone, usual: [480, 750, 1020, 1200]).map(\.why) == [.new, .new, .new, .new], "it rings on when five hours would pass without one")
+var threeOnTheirOwn = alone
+threeOnTheirOwn.bells[750] = Array(repeating: false, count: 5)
+check(ElderPath.minutes(chosen: nil, usual: [480, 750, 1200], memory: threeOnTheirOwn) == [480, 795, 1200], "keep the old three-bell shift when a rest is cancelled")
 for n in 0..<4 { alone.moment(on: "2026-12-28", minute: 700 + n, own: false) }
 check(!ElderPath.noticesAlone(alone) && !ElderPath.noticesAlone(ElderMemory()), "leaning on the bell keeps it")
 
@@ -924,6 +927,22 @@ for silent in 0..<64 {
 }
 
 // Four a day: morning, noon, late afternoon, evening. Never five hours without one, and still an hour apart after they move.
+for minute in [750, 1020] {
+    var quietAtOne = ElderMemory()
+    quietAtOne.bells[minute] = quiet
+    let times = ElderPath.minutes(chosen: nil, usual: fourBells, memory: quietAtOne)
+    check(times == fourBells, "an unanswered bell cannot leave 315 minutes between bells: \(times)")
+    check(ElderPath.minutes(chosen: [360, 1140], usual: fourBells, memory: quietAtOne) == [360, 1140], "keep chosen times")
+}
+var morningPractice = ElderMemory()
+for (day, minute, first) in [("2026-12-26", 455, 480), ("2026-12-27", 530, 500)] {
+    morningPractice.practise(at: at0, day: day, minute: minute, sat: true)
+    check(ElderPath.minutes(chosen: nil, usual: fourBells, memory: morningPractice) == [first, 750, 1020, 1200], "move a practice bell only within the gap limit")
+}
+var safelyMoved = ElderMemory()
+safelyMoved.bells[480] = quiet
+safelyMoved.bells[750] = quiet
+check(ElderPath.minutes(chosen: nil, usual: fourBells, memory: safelyMoved) == [525, 795, 1020, 1200], "compatible shifts stay")
 check(zip(fourBells, fourBells.dropFirst()).allSatisfy { $1 - $0 <= 300 }, "no gap over five hours")
 for silent in 0..<16 {
     for minute in stride(from: -1, to: 1440, by: 7) {
@@ -932,6 +951,8 @@ for silent in 0..<16 {
         if minute >= 0 { any.practise(at: at0, day: "2026-12-27", minute: minute, sat: true) }
         let bells = ElderPath.minutes(chosen: nil, usual: fourBells, memory: any)
         check(bells.count == 4 && bells == bells.sorted(), "four bells \(silent) \(minute)")
+        let day = [480] + bells + [1200]
+        check(zip(day, day.dropFirst()).allSatisfy { $1 - $0 <= 300 }, "four, five hours at most \(silent) \(minute) \(bells)")
         check(zip(bells, bells.dropFirst()).allSatisfy { $1 - $0 >= 60 }, "four, an hour apart \(silent) \(minute) \(bells)")
     }
 }
