@@ -1,0 +1,93 @@
+{
+  "status": "PARTIAL",
+  "source_commit": "3016391de426116bdef41880d72bc8cd4b9b2477",
+  "source_url": "https://github.com/klasnja/HeartStepsV1",
+  "license": "CC BY 4.0",
+  "execution": "Mac mini CPU Python standard library; python3 replay.py and python3 -O replay.py, cmp exit 0",
+  "code_sha256": "7a3229a37553cc64e9d3e5fbdc1a3ccf93f9fe321b49f1a570f7ae5fbd3bbfc4",
+  "stdout_sha256": "03e7308ec3732fcb8f92e9edb93731e992279eaa74b27a31efe8ee545fde1634",
+  "metrics": {
+    "assignment_delivery_mismatch": 7,
+    "bootstrap": 2000,
+    "brier": {
+      "context": 0.20095154068548665,
+      "global": 0.22031223134683006,
+      "personal": 0.20333242497434337
+    },
+    "early_complete": {
+      "difference": 30.236511477024635,
+      "mean": [
+        237.67309304274937,
+        267.909604519774
+      ],
+      "n": [
+        1193,
+        1770
+      ]
+    },
+    "eligible": 6590,
+    "guard_checks": [
+      8,
+      8
+    ],
+    "itt_complete": {
+      "difference": 13.113443540939898,
+      "mean": [
+        234.95740194010966,
+        248.07084548104956
+      ],
+      "n": [
+        2371,
+        3430
+      ]
+    },
+    "itt_missing_zero": {
+      "difference": 10.01635052134975,
+      "mean": [
+        207.71215510812826,
+        217.728505629478
+      ],
+      "n": [
+        2682,
+        3908
+      ]
+    },
+    "late_complete": {
+      "difference": -5.28966085053284,
+      "mean": [
+        232.20713073005092,
+        226.91746987951808
+      ],
+      "n": [
+        1178,
+        1660
+      ]
+    },
+    "missing_outcomes": 789,
+    "net_increment_vs_never": [
+      0,
+      -29.748062015503866,
+      -16.98320413436692
+    ],
+    "people": 37,
+    "policy_people_send": 22,
+    "policy_test_send_rate": 0.5704721634954193,
+    "personal_minus_always_ci95": [
+      -2.770606884057969,
+      30.448883161512015
+    ],
+    "raw": 8274,
+    "seed": 94,
+    "source_sha256": "60ee7896183d7084a084f9a6e8ef2d0afea2e7fecdb41d6b15382ce1745c5ddb",
+    "test_complete": 2838,
+    "test_people": 36,
+    "train_complete": 2963
+  },
+  "limitations": [
+    "complete case selection; nominal propensity; fictional 10-step cost",
+    "not adjusted published causal estimate",
+    "same-person temporal split only",
+    "no LLM, independent review, actual burden or graduation",
+    "no external revenue verified"
+  ]
+}
