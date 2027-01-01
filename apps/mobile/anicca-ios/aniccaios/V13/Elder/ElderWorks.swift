@@ -14,6 +14,7 @@ struct ElderWorkView: View {
 
     let plan: ElderPath.Sit
     @ObservedObject var record: ElderRecord
+    let onMenu: () -> Void
     let onDone: (_ practised: Bool) -> Void
     @Environment(\.scenePhase) private var scenePhase
     @State private var phase = Phase.intro
@@ -85,7 +86,9 @@ struct ElderWorkView: View {
         switch phase {
         case .intro:
             ElderStage(scene: walks ? .outdoors : .now, face: "happy", text: introText,
-                       note: listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil) {
+                       note: listens ? (plan.kind == "beat" && !plan.chosen ? ui("sometimes") : nil) : ElderVoice.isEnabled ? ui("pocket") : nil, speaker: false) {
+                ElderStartBar(onMenu: onMenu)
+            } footer: {
                 VStack(spacing: AstryxTokens.space.s3) {
                     // 音の間がばらばらか、五秒ごとかは、人に選ばせない。裏のくじで決めて、くらべる。
                     if listens {
@@ -97,7 +100,6 @@ struct ElderWorkView: View {
                     }
                     Button(ui("until")) { begin(pick: 0) }
                         .buttonStyle(ElderButtonStyle(quiet: true)).accessibilityIdentifier("elder-work-until")
-                    Button(ui("notnow")) { onDone(practised) }.buttonStyle(ElderButtonStyle(faint: true)).accessibilityIdentifier("elder-work-later")
                 }
             }
             // ゴーンは音の間が変わるので、「五秒ごと」と話す声は流さない。

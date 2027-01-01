@@ -37,6 +37,11 @@ enum ElderScript {
             let ref = lines[ids[index]]?.ref
             return ref?.isEmpty == false ? ref : nil
         }
+        // 戒は、話のあとの別の画面で渡す。話の最後の文には、その出典を出す。
+        if index == ids.count - 1, ids[index].hasPrefix("sermon.") {
+            let ref = lines[ids[index]]?.ref
+            return ref?.isEmpty == false ? ref : nil
+        }
         return ids.count > 2 && index < ids.count - 1 ? "\(index + 1) / \(ids.count)" : nil
     }
 

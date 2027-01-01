@@ -268,8 +268,28 @@ struct V13MenuSheet: View {
         }
     }
 
-    private func works(_ onWork: @escaping (String) -> Void) -> some View {
-        ElderMenuGroup {
+    private func section<Rows: View>(_ title: String, @ViewBuilder _ rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s2) {
+            Text(title).font(ElderFont.small).foregroundStyle(ElderInk.soft).accessibilityAddTraits(.isHeader)
+            ElderMenuGroup(content: rows)
+        }
+    }
+
+    /// ワークはぜんぶここから始まる。終わると、ホームにもどる。
+    @ViewBuilder private func works(_ onWork: @escaping (String) -> Void) -> some View {
+        section(ElderScript.ui("menu.listen")) {
+            destination(ElderScript.ui("menu.today"), "today") { onWork("today") }
+            destination(ElderSermonCatalogView.title, "sermons") { onWork("sermons") }
+            destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
+            destination(ElderScript.ui("heardtales"), "heard") { onWork("heard") }
+        }
+        section(ElderScript.ui("menu.move")) {
+            destination(ElderScript.ui("sit"), "sit") { onWork("sit") }
+            destination(ElderScript.ui("t.walk"), "walk") { onWork("walk") }
+            destination(ElderScript.ui("t.stand"), "stand") { onWork("stand") }
+            destination(ElderScript.ui("eveningkind"), "kind") { onWork("kind") }
+        }
+        section(ElderScript.ui("menu.notice")) {
             destination(ElderScript.ui("t.notice"), "notice") { onWork("notice") }
             destination(ElderScript.ui("t.fit"), "fit") { onWork("fit") }
             // 音に合わせて押すので、音を切っている人には出さない。
@@ -278,14 +298,13 @@ struct V13MenuSheet: View {
                 destination(ElderScript.ui("t.gong"), "gong") { onWork("gong") }
             }
             destination(OneTapBellView.title, "bell") { onWork("bell") }
-            destination(ElderScript.ui("t.walk"), "walk") { onWork("walk") }
             destination(ElderScript.ui("t.stroll"), "stroll") { onWork("stroll") }
-            destination(ElderScript.ui("t.stand"), "stand") { onWork("stand") }
-            destination(ElderSermonCatalogView.title, "sermons") { onWork("sermons") }
-            destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
-            destination(ElderScript.ui("eveningkind"), "kind") { onWork("kind") }
+        }
+        section(ElderScript.ui("menu.life")) {
+            destination(ElderScript.ui("menu.deed"), "deed") { onWork("deed") }
+            destination(ElderScript.ui("menu.mirror"), "mirror") { onWork("mirror") }
+            destination(ElderScript.ui("hardnow"), "hard") { onWork("hard") }
             destination(ElderScript.ui("sevendays"), "week") { onWork("week") }
-            destination(ElderScript.ui("heardtales"), "heard") { onWork("heard") }
         }
     }
 
@@ -293,11 +312,11 @@ struct V13MenuSheet: View {
 
     private var menu: some View {
         ElderPanel(title: L10n.t6(ko: "메뉴", ja: "メニュー", en: "Menu", es: "Menú", fr: "Menu", de: "Menü", ptBR: "Menu"), face: "happy") {
+            if let onWork { works(onWork) }
             calls
             walked
             pro
             others
-            if let onWork { works(onWork) }
             // 研究用の送信は 1.13.0 で終わり。使い方の計測は、設定なしで全員に入る（プライバシーポリシー 3 と 5）。
             #if !DEBUG
             if case .signedIn = account.authStatus, case let .member(id)? = ChatClient.currentOwner() {

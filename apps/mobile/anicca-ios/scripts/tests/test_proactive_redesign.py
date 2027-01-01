@@ -120,9 +120,31 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
     def test_standing_from_the_menu_offers_both_lengths(self):
         room = (ELDER / "ElderRoomView.swift").read_text()
         self.assertIn('guard kind != "stand" else { act = .length(', room)
-        length = room.split("case .length(let plan):", 1)[1].split("case .deed:", 1)[0]
-        self.assertIn('plan.kind == "stand" ? "t.stand"', length)
+        self.assertIn('case "stand": return ui("t.stand")', room)
+        length = room.split("case .length(let plan):\n", 1)[1].split("case .deed:", 1)[0]
+        self.assertEqual(length.count("Button("), 2)   # this long, or until I stop. The way out is the menu.
+        self.assertIn("ElderStartBar(onMenu: openMenu)", length)
         self.assertLess(length.index("elder-length-usual"), length.index("elder-length-until"))
+
+    def test_every_practice_in_the_menu_has_somewhere_to_go(self):
+        """Founder, 2027-01-01: every practice is in the menu, and starts with one tap."""
+        import re
+        menu = (V13 / "MenuSheet.swift").read_text(encoding="utf-8")
+        works = menu.split("private func works(", 1)[1].split("// MARK:", 1)[0]
+        kinds = re.findall(r'onWork\("(\w+)"\)', works)
+        self.assertEqual(len(kinds), len(set(kinds)))
+        self.assertEqual(works.count("section("), 4)
+        handled = set(re.findall(r'guard kind != "(\w+)"', (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")))
+        self.assertEqual(set(kinds) - handled, {"notice", "fit", "beat", "gong", "stroll"})   # the works with their own first screen
+        self.assertTrue({"today", "sermons", "bedtime", "sit", "walk", "stand", "kind", "deed", "mirror", "hard"} <= set(kinds))
+
+    def test_a_sermon_ends_with_one_thing_to_keep_in_mind_then_todays_practice(self):
+        room = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
+        sermon = room.split("private struct SermonView", 1)[1].split("private struct PlaceView", 1)[0]
+        self.assertIn('tag: ui("mindtoday")', sermon)
+        self.assertIn('Button(ui("gotit"), action: onSit)', sermon)
+        self.assertLess(sermon.index("let precept ="), sermon.index("heard()\n                minding"))
+        self.assertIn("onSit: { start(plan()) }", room)
 
     def test_home_removes_choose_the_length(self):
         """Home screen must not show the redundant 'Choose the length' button."""
@@ -179,14 +201,15 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertIn('en: "Reminders from Anicca"', toggle)
 
     def test_long_sermons_restored_in_menu_and_daily_proactive_slot(self):
-        """Menu exposes all 14 elder sermons + standing meditation; Home has a daily proactive sermon slot."""
+        """Menu exposes all 14 elder sermons, today's talk and standing. Home hands over today's talk in the morning."""
         menu = (V13 / "MenuSheet.swift").read_text(encoding="utf-8")
         room = (ELDER / "ElderRoomView.swift").read_text(encoding="utf-8")
         day = (ELDER / "ElderDay.swift").read_text(encoding="utf-8")
         self.assertIn('onWork("sermons")', menu)
         self.assertIn('onWork("stand")', menu)
         self.assertIn("ElderSermonCatalogView", room)
-        self.assertIn("elder-daily-sermon", room)
+        self.assertIn('onWork("today")', menu)
+        self.assertIn('case .sermon: main(ui("listen")) { act = sermon }', room)
         self.assertIn("struct ElderSermonCatalogView", day)
 
     def test_night_metta_uses_traditional_fixed_phrases(self):
