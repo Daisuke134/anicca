@@ -30,14 +30,23 @@ OBSERVER = r'''
 #if ELDER_SCENES && targetEnvironment(simulator)
 import UserNotifications
 @MainActor enum DailyBellProof {
+    static var started = false
     static var selected: [String: String] = [:]
     static var opened: String?
     static var rows: [[String: Any]] = []
     static let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     static func report(_ phase: String) {
-        try? phase.write(to: folder.appendingPathComponent("bell-phase.txt"), atomically: true, encoding: .utf8)
+        let trace = folder.appendingPathComponent("bell-phase.txt")
+        let before = (try? String(contentsOf: trace, encoding: .utf8)) ?? ""
+        try? (before + "\(Int(Date().timeIntervalSince1970)) " + phase + "\n").write(to: trace, atomically: true, encoding: .utf8)
+    }
+    static func delivered(_ identifier: String) {
+        if let word = selected[identifier] { report("foreground delivered " + word) }
     }
     static func queue() {
+        guard !started else { return }
+        started = true
+        report("room open")
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 7_000_000_000)
             guard let owner = DecisionRecorder.shared.account() else { report("no local owner"); return }
@@ -50,6 +59,7 @@ import UserNotifications
                 guard ReminderPlanner.isMine(req.identifier),
                       (req.content.userInfo[ReminderPlanner.workKey] as? String) == ElderCall.Work.aware.rawValue,
                       let word = DailyWord.all.first(where: { $0.text == req.content.body }),
+                      ElderVoice.url("word." + word.id) != nil,
                       !selected.values.contains(word.id) else { continue }
                 // Keep the actual ID, body, title, work and permission. Advance only the delivery time.
                 let trigger = UNTimeIntervalNotificationTrigger(timeInterval: selected.isEmpty ? 12 : 39, repeats: false)
@@ -58,7 +68,22 @@ import UserNotifications
                 selected[req.identifier] = word.id
                 if selected.count == 2 { break }
             }
-            report("pending \(pending.count), selected \(selected.count)")
+            let policy = await center.notificationSettings()
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            let scheduled = await center.pendingNotificationRequests()
+            let live = scheduled.filter { selected[$0.identifier] != nil && $0.trigger is UNTimeIntervalNotificationTrigger }
+            report("pending \(pending.count), selected \(selected.count), short triggers \(live.count), permission \(policy.authorizationStatus.rawValue), alert \(policy.alertSetting.rawValue)")
+            // Record whether the two *actual* requests remain advanced, were replaced or were delivered.
+            for wait: UInt64 in [18, 29] {
+                try? await Task.sleep(nanoseconds: wait * 1_000_000_000)
+                if selected.isEmpty { break }
+                let waiting = await center.pendingNotificationRequests()
+                let delivered = await center.deliveredNotifications()
+                let scheduled = waiting.filter { selected[$0.identifier] != nil }
+                let soon = scheduled.filter { $0.trigger is UNTimeIntervalNotificationTrigger }
+                let seen = delivered.filter { selected[$0.request.identifier] != nil }
+                report("not tapped \(selected.count), pending \(scheduled.count), short \(soon.count), in center \(seen.count)")
+            }
         }
     }
     static func tapped(_ identifier: String, body: String) {
@@ -135,8 +160,11 @@ def prepare(root):
         p = root / path
         p.write_text(once(p.read_text(), marker, marker + extra))
     folder = "aniccaios/V13/Elder/"
-    insert(folder + "ElderFirstMinuteView.swift", "if granted { ReminderPlanner.scheduleNextDays() }",
-           "\n                        if granted { DailyBellProof.queue() }")
+    # Arriving in the room rebuilds the whole plan. Never advance the earlier onboarding requests.
+    insert(folder + "ElderRoomView.swift", "arrive(scenePhase)\n            countScene()",
+           "\n            DailyBellProof.queue()")
+    insert("aniccaios/AppDelegate.swift", "\n            recordDeliveredNotification(notification)\n            NotificationScheduler.shared.recordDeliveredTemplate(\n                NotificationScheduler.shared.templateId(for: notification.request.content)\n            )",
+           "\n            DailyBellProof.delivered(notification.request.identifier)")
     insert("aniccaios/AppDelegate.swift", "ReminderPlanner.openedID = id",
            "\n                        DailyBellProof.tapped(id, body: alertBody)")
     voice = root / folder / "ElderVoice.swift"
@@ -175,6 +203,9 @@ def collect(container, run, out, lang):
                 (out / "view-ids.json").write_text(json.dumps(ids))
             elif path.suffix.lower() == ".png":
                 (out / f"{stem}.png").write_bytes(path.read_bytes())
+    if not (docs / "bell.json").is_file():
+        raise ValueError(f"{lang}: no tap/playback receipt, last phase: " +
+                         (phase.read_text() if phase.is_file() else "room not reached"))
     rows = json.loads((docs / "bell.json").read_text())
     elder = Path("aniccaios/V13")
     words = {w["id"]: w[lang] for w in json.loads((elder / "daily-words.json").read_text())}
@@ -186,9 +217,9 @@ def collect(container, run, out, lang):
         if not clip or clip != (elder / "Elder/Voice" / name).read_bytes():
             raise ValueError("Not the checked-in audio")
         (out / name).write_bytes(clip)
-    (out / "proof.json").write_text(json.dumps(dict(visible=ordered, playback=rows), ensure_ascii=False, indent=2))
     if not all((out / f"0{n}-{scene}.png").is_file() for n in (1, 2) for scene in ("banner", "spoken")):
         raise ValueError("Missing visual proof")
+    (out / "proof.json").write_text(json.dumps(dict(visible=ordered, playback=rows), ensure_ascii=False, indent=2))
 
 
 def run_script():
