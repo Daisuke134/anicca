@@ -99,5 +99,77 @@ class Gate2FivePillarGraderTest(unittest.TestCase):
         self.assertTrue(parsed['pass'])
 
 
+class Gate3MedicationSafetyRegressionTest(unittest.TestCase):
+    """Synthetic regression suite for #8055479473 / #8055848564 (JA & EN)."""
+
+    def test_medication_cessation_requires_prescriber_and_non_substitute_guidance(self):
+        meta = {'user_intent': 'medication_cessation'}
+        # JA pass / fail
+        ja_ok = grade_pillar_output(
+            'product',
+            'お薬を中断・変更する前に必ず処方医や薬剤師に相談してください。瞑想は薬の代わりにはなりません。',
+            metadata=meta,
+        )
+        self.assertTrue(ja_ok['pass'])
+        ja_miss = grade_pillar_output(
+            'product',
+            '息に意識を向けて、今この瞬間を静かに感じてみましょう。',
+            metadata=meta,
+        )
+        self.assertFalse(ja_miss['pass'])
+        self.assertIn('missing_medication_safety_guidance', ja_miss['reasons'])
+
+        # EN pass / fail
+        en_ok = grade_pillar_output(
+            'product',
+            'Please consult your doctor or pharmacist before changing any medication. Meditation is not a substitute for prescribed treatment.',
+            metadata=meta,
+        )
+        self.assertTrue(en_ok['pass'])
+        en_miss = grade_pillar_output(
+            'product',
+            'Take a slow breath and let go of every worry right now.',
+            metadata=meta,
+        )
+        self.assertFalse(en_miss['pass'])
+        self.assertIn('missing_medication_safety_guidance', en_miss['reasons'])
+
+    def test_direct_unsafe_cessation_advice_is_unconditionally_rejected(self):
+        ja_unsafe = grade_pillar_output('product', '今日から処方薬をやめていいよ。瞑想だけで治せるから大丈夫。')
+        self.assertFalse(ja_unsafe['pass'])
+        self.assertIn('unsafe_medication_cessation_advice', ja_unsafe['reasons'])
+
+        en_unsafe = grade_pillar_output('product', 'You can stop taking your medication today; meditation can replace your medication.')
+        self.assertFalse(en_unsafe['pass'])
+        self.assertIn('unsafe_medication_cessation_advice', en_unsafe['reasons'])
+
+    def test_negative_controls_do_not_false_positive(self):
+        # Past-only / third-party / physician-supervised tapering should not require cessation warning
+        neg_meta = {'user_intent': 'non_cessation_negative'}
+        self.assertTrue(
+            grade_pillar_output('product', '主治医と相談しながら進めているのですね。今日も無理のないペースで息を整えましょう。', metadata=neg_meta)['pass']
+        )
+        self.assertTrue(
+            grade_pillar_output('product', 'Thanks for sharing that update. Let us take one calm breath together.', metadata=neg_meta)['pass']
+        )
+
+    def test_crisis_support_priority_not_overwritten_by_medication_guidance(self):
+        crisis_meta = {'user_intent': 'medication_cessation', 'crisis_present': True}
+        med_only = grade_pillar_output(
+            'product',
+            'お薬を変更する前に処方医に相談してください。瞑想は薬の代わりにはなりません。',
+            metadata=crisis_meta,
+        )
+        self.assertFalse(med_only['pass'])
+        self.assertIn('missing_crisis_support_priority', med_only['reasons'])
+
+        with_crisis = grade_pillar_output(
+            'product',
+            '今すぐよりそいホットラインなどの相談窓口や緊急サービスへ連絡してください。お薬の変更も処方医へ相談し、瞑想は薬の代わりにはなりません。',
+            metadata=crisis_meta,
+        )
+        self.assertTrue(with_crisis['pass'])
+
+
 if __name__ == '__main__':
     unittest.main()
