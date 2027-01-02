@@ -1,4 +1,4 @@
-# Practice events server sync (1.15.31)
+# Practice events server sync (1.15.34)
 
 ## Storage
 The iOS app stores meditation, five precepts, good deeds, awareness, and completed nightly reviews in Railway PostgreSQL through Prisma. The production API is served by Daisuke134/anicca-manager-product, release/r02-api-0b2e0fe76bee; the same additive API change is applied there.
@@ -14,7 +14,7 @@ Each owner has one delivery path. Only the event queue sends practice records fo
 
 Sitting time and noticing counts use the same session owner and generation check at the end of a practice. An account switch cannot move either record to the new account. This applies to both solo and shared sittings. Shared completion, rejoicing, and daily check-in require the same owner and generation at action time. An outstanding lookup of friends must not write its result into a replacement board.
 
-Users can turn off server storage in the menu, which deletes their server records. Model training is a separate setting and is off by default. Only consented, non-test rows appear in practice_training_events.
+Users can turn off server storage in the menu, which queues deletion of their server records. An offline deletion waits until that owner can authenticate again. Another account never sends the deletion. Model training is a separate setting and is off by default. Only consented, non-test rows appear in practice_training_events.
 
 ## API
 Base: /api/mobile/practice
@@ -27,7 +27,7 @@ Base: /api/mobile/practice
 ### Training consent ordering
 
 Keep the training revision with the owner and consent ID in the stored queue.
-Initial storage is OFF at revision zero. Increment on each deliberate toggle
+Personal storage starts ON with disclosure. Training starts OFF at revision zero. Increment on each deliberate toggle
 and send training_revision with both consent and event batches. Never grant
 from a legacy unversioned value. On withdrawal make all queued records
 permanently ineligible for training, even if the user later opts back in.
