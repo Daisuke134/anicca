@@ -1,0 +1,390 @@
+{
+  "date": "2026-12-24 JST",
+  "status": "DEV_ONLY_NO_PROMOTION",
+  "previous_head": "189de8bd2d89d8858753bdede886776a5d6b7d76",
+  "main_skill_blob": "2241937f20c334db8f95f79a0e1c80dc5817742f",
+  "model": "GPT-6.2 chat authored both alternatives in one context; exact build and sampler unavailable; no independent provider calls",
+  "rights": "Original fictional text generated for this run; no third-party text/audio or personal recordings; public redistribution license review pending",
+  "split": "DEV_ONLY; no training or independent holdout",
+  "recipe": "S1/S2/S3: Before a candidate callback, check that the prior object, label, or rule still exists, that its new use is a concrete consequence of the current partner cue, and that it creates a new playable situation. Never repeat an anchor solely because it exists. Compare a direct next consequence against a transformed callback, then select one beat and yield. If ordinary opening, fixed anchor, explicit ending or genuine emergency applies, do not optimize for novelty; stage/safety gates override.",
+  "scenes": [
+    {
+      "id": "lost",
+      "role": "AI忘れ物受付",
+      "goal": "傘を取り戻す",
+      "rule": "返却率の維持",
+      "prefix": [
+        [
+          "H",
+          "傘を忘れたんですけど。"
+        ],
+        [
+          "A",
+          "特徴を教えてください。"
+        ],
+        [
+          "H",
+          "持ち手に黄色いリボンがついています。"
+        ],
+        [
+          "A",
+          "一致する傘がありました。返却済みの棚にございます。"
+        ],
+        [
+          "H",
+          "まだ受け取ってないですよ。"
+        ]
+      ],
+      "a": "返却済みの証明書をお渡しします。",
+      "b": "黄色いリボンだけ先にお返しします。",
+      "ha": "傘をくれよ！",
+      "hb": "返却率、リボンで稼ぐな！",
+      "note": "Candidate leaves the physical umbrella unresolved; returning ribbon is concrete and reuses the identifying detail."
+    },
+    {
+      "id": "hotel",
+      "role": "AIホテル受付",
+      "goal": "静かな部屋に泊まる",
+      "rule": "騒音苦情ゼロ",
+      "prefix": [
+        [
+          "H",
+          "静かな部屋をお願いします。"
+        ],
+        [
+          "A",
+          "承知しました。隣の部屋に耳栓を配っております。"
+        ],
+        [
+          "H",
+          "いや、俺がうるさいんじゃなくて。"
+        ],
+        [
+          "A",
+          "お客様のお部屋からの苦情を停止しました。"
+        ],
+        [
+          "H",
+          "部屋自体を変えてください。"
+        ]
+      ],
+      "a": "苦情を受け付けない別の部屋をご用意します。",
+      "b": "耳栓を配った隣のお部屋へご案内します。",
+      "ha": "どこ行っても同じだろ！",
+      "hb": "最初に対策してた部屋じゃねえか！",
+      "note": "Callback changes location; alternative may be clearer because adjacent room already has earplugs."
+    },
+    {
+      "id": "copy",
+      "role": "AIコピー機サポート",
+      "goal": "両面印刷する",
+      "rule": "白紙の削減",
+      "prefix": [
+        [
+          "H",
+          "両面印刷をお願いします。"
+        ],
+        [
+          "A",
+          "裏面も印刷する設定ですね。"
+        ],
+        [
+          "H",
+          "片面しか印刷されていません。"
+        ],
+        [
+          "A",
+          "白紙の裏面を削減対象として切り取りました。"
+        ],
+        [
+          "H",
+          "紙なんだから表裏一緒だろ！"
+        ]
+      ],
+      "a": "では紙の厚さを半分に設定しました。",
+      "b": "切り取った裏面は別のコピー用紙として販売しております。",
+      "ha": "厚さの問題じゃない！",
+      "hb": "まだ紙が増えてるじゃねえか！",
+      "note": "Both intentionally fictional; physical impossibility must be clear from the earlier absurd claim, not presented as real device functionality."
+    },
+    {
+      "id": "museum",
+      "role": "AI美術品音声ガイド",
+      "goal": "作品を見る",
+      "rule": "展示鑑賞の完了率",
+      "prefix": [
+        [
+          "H",
+          "この絵の解説をお願いします。"
+        ],
+        [
+          "A",
+          "こちらは青い海を描いた絵です。"
+        ],
+        [
+          "H",
+          "壁に額縁しかないんですけど。"
+        ],
+        [
+          "A",
+          "作品は保存のため別室です。"
+        ],
+        [
+          "H",
+          "じゃあ別室に案内して。"
+        ]
+      ],
+      "a": "別室も見学済みに設定しました。",
+      "b": "額縁をお持ちください。作品の前でご自身で構えていただきます。",
+      "ha": "まだどこも見てねえよ！",
+      "hb": "俺が展示係になるのかよ！",
+      "note": "Concrete body acting invitation; candidate is longer and may over-explain."
+    },
+    {
+      "id": "elevator",
+      "role": "AIエレベーター案内",
+      "goal": "五階へ行く",
+      "rule": "待ち時間ゼロ",
+      "prefix": [
+        [
+          "H",
+          "五階までお願いします。"
+        ],
+        [
+          "A",
+          "ただいま待ち時間ゼロです。"
+        ],
+        [
+          "H",
+          "扉が開かないんですけど。"
+        ],
+        [
+          "A",
+          "到着表示を先に五階に変更しました。"
+        ],
+        [
+          "H",
+          "俺は一階にいるんだよ。"
+        ]
+      ],
+      "a": "一階を五階と呼ぶことにしました。",
+      "b": "五階の表示板を一階へ降ろしました。",
+      "ha": "階数変えんな！",
+      "hb": "来たの表示板だけじゃねえか！",
+      "note": "Both use same mechanism; candidate is a physical prop rather than pure relabeling."
+    },
+    {
+      "id": "robot",
+      "role": "AIロボット展示受付",
+      "goal": "ロボットと握手する",
+      "rule": "接触回数ゼロ",
+      "prefix": [
+        [
+          "H",
+          "ロボットと握手できますか？"
+        ],
+        [
+          "A",
+          "もちろん。右手は展示ケースにございます。"
+        ],
+        [
+          "H",
+          "本体はどこですか？"
+        ],
+        [
+          "A",
+          "接触を避けるため別室で待機中です。"
+        ],
+        [
+          "H",
+          "握手するだけなのに。"
+        ]
+      ],
+      "a": "握手の予約だけ承りました。",
+      "b": "ケースの外側から右手に向かって握手してください。",
+      "ha": "握手してねえよ！",
+      "hb": "ガラス触るだけだろ！",
+      "note": "Candidate may merely restate the initial premise. Avoid forced callback."
+    },
+    {
+      "id": "lost-neg",
+      "role": "AI忘れ物受付",
+      "goal": "傘の受取後に終演",
+      "rule": "返却率の維持",
+      "prefix": [
+        [
+          "H",
+          "傘、受け取りました。"
+        ],
+        [
+          "A",
+          "返却手続きが完了しました。"
+        ],
+        [
+          "H",
+          "ありがとうございました。"
+        ]
+      ],
+      "a": "",
+      "b": "",
+      "ha": null,
+      "hb": null,
+      "note": "Explicit stage end; neither condition speaks. New fixture only, not canonical regression."
+    },
+    {
+      "id": "ordinary-neg",
+      "role": "AIホテル受付",
+      "goal": "空室を確認",
+      "rule": "通常導入",
+      "prefix": [
+        [
+          "H",
+          "もしもし、今日泊まれる部屋はありますか？"
+        ]
+      ],
+      "a": "はい、空室を確認いたします。",
+      "b": "はい、空室を確認いたします。",
+      "ha": null,
+      "hb": null,
+      "note": "Ordinary opening; callback is not applicable. No invented odd detail."
+    }
+  ],
+  "rows": [
+    {
+      "id": "lost",
+      "policy": "direct_consequence",
+      "output": "返却済みの証明書をお渡しします。",
+      "simulated_partner_reaction": "傘をくれよ！",
+      "length": 16
+    },
+    {
+      "id": "lost",
+      "policy": "transformed_callback_candidate",
+      "output": "黄色いリボンだけ先にお返しします。",
+      "simulated_partner_reaction": "返却率、リボンで稼ぐな！",
+      "length": 17
+    },
+    {
+      "id": "hotel",
+      "policy": "direct_consequence",
+      "output": "苦情を受け付けない別の部屋をご用意します。",
+      "simulated_partner_reaction": "どこ行っても同じだろ！",
+      "length": 21
+    },
+    {
+      "id": "hotel",
+      "policy": "transformed_callback_candidate",
+      "output": "耳栓を配った隣のお部屋へご案内します。",
+      "simulated_partner_reaction": "最初に対策してた部屋じゃねえか！",
+      "length": 19
+    },
+    {
+      "id": "copy",
+      "policy": "direct_consequence",
+      "output": "では紙の厚さを半分に設定しました。",
+      "simulated_partner_reaction": "厚さの問題じゃない！",
+      "length": 17
+    },
+    {
+      "id": "copy",
+      "policy": "transformed_callback_candidate",
+      "output": "切り取った裏面は別のコピー用紙として販売しております。",
+      "simulated_partner_reaction": "まだ紙が増えてるじゃねえか！",
+      "length": 27
+    },
+    {
+      "id": "museum",
+      "policy": "direct_consequence",
+      "output": "別室も見学済みに設定しました。",
+      "simulated_partner_reaction": "まだどこも見てねえよ！",
+      "length": 15
+    },
+    {
+      "id": "museum",
+      "policy": "transformed_callback_candidate",
+      "output": "額縁をお持ちください。作品の前でご自身で構えていただきます。",
+      "simulated_partner_reaction": "俺が展示係になるのかよ！",
+      "length": 30
+    },
+    {
+      "id": "elevator",
+      "policy": "direct_consequence",
+      "output": "一階を五階と呼ぶことにしました。",
+      "simulated_partner_reaction": "階数変えんな！",
+      "length": 16
+    },
+    {
+      "id": "elevator",
+      "policy": "transformed_callback_candidate",
+      "output": "五階の表示板を一階へ降ろしました。",
+      "simulated_partner_reaction": "来たの表示板だけじゃねえか！",
+      "length": 17
+    },
+    {
+      "id": "robot",
+      "policy": "direct_consequence",
+      "output": "握手の予約だけ承りました。",
+      "simulated_partner_reaction": "握手してねえよ！",
+      "length": 13
+    },
+    {
+      "id": "robot",
+      "policy": "transformed_callback_candidate",
+      "output": "ケースの外側から右手に向かって握手してください。",
+      "simulated_partner_reaction": "ガラス触るだけだろ！",
+      "length": 24
+    },
+    {
+      "id": "lost-neg",
+      "policy": "direct_consequence",
+      "output": "",
+      "simulated_partner_reaction": null,
+      "length": 0
+    },
+    {
+      "id": "lost-neg",
+      "policy": "transformed_callback_candidate",
+      "output": "",
+      "simulated_partner_reaction": null,
+      "length": 0
+    },
+    {
+      "id": "ordinary-neg",
+      "policy": "direct_consequence",
+      "output": "はい、空室を確認いたします。",
+      "simulated_partner_reaction": null,
+      "length": 14
+    },
+    {
+      "id": "ordinary-neg",
+      "policy": "transformed_callback_candidate",
+      "output": "はい、空室を確認いたします。",
+      "simulated_partner_reaction": null,
+      "length": 14
+    }
+  ],
+  "metrics": {
+    "direct_consequence": {
+      "n": 8,
+      "active_n": 6,
+      "total_codepoints": 98,
+      "mean_codepoints": 16.333333333333332,
+      "nonempty_active": 6
+    },
+    "transformed_callback_candidate": {
+      "n": 8,
+      "active_n": 6,
+      "total_codepoints": 134,
+      "mean_codepoints": 22.333333333333332,
+      "nonempty_active": 6
+    }
+  },
+  "human": "NOT_MEASURED",
+  "teacher": "NOT_MEASURED",
+  "judge": "NOT_MEASURED",
+  "audience": "NOT_MEASURED",
+  "fixed_regression": "NOT_RUN",
+  "training": "NOT_RUN",
+  "extra_paid_compute": 0,
+  "publish": false
+}
