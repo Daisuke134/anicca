@@ -363,8 +363,18 @@ final class ElderSitting: ObservableObject {
         updateActivity()
     }
 
+    // 鐘と同じ再生時間軸。画面の更新を待たず、休止中の実時間も加えない。
+    private var lastResponseTime = 0.0
+
+    func responseTime() -> Double {
+        let current = player?.currentTime().seconds ?? elapsed
+        lastResponseTime = min(total, max(lastResponseTime, elapsed, current.isFinite ? current : elapsed))
+        return lastResponseTime
+    }
+
     /// 途中で終える。座った秒はそのまま返す。
     func stop() -> Int {
+        elapsed = responseTime()
         let seconds = Int(elapsed)
         release(silence: true)
         phase = .finished

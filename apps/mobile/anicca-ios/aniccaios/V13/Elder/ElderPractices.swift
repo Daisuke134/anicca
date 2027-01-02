@@ -123,7 +123,7 @@ struct ElderSitView: View {
 
     private func notice() {
         guard sitting.phase == .running, !sitting.paused else { return }
-        notices.tap(at: sitting.elapsed, bells: sitting.bells)
+        notices.tap(at: sitting.responseTime(), bells: sitting.bells)
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         ElderVoice.shared.drop(inSitting: true)
     }
