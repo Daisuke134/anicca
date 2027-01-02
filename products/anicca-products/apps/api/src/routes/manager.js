@@ -79,6 +79,7 @@ const ROUTES = {
   '/twin': ['GET|POST', '/twin'],
   '/ui-copy': ['POST', '/ui-copy'],
   '/elder-plan': ['POST', '/elder-plan'],
+  '/practice': ['POST|GET', '/practice'],
 };
 
 // Mounted only by the minimal relay. Do not enable member access on unrelated routes.
