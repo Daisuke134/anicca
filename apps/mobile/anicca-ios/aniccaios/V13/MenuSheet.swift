@@ -7,7 +7,7 @@ import UserNotifications
 
 /// ホームの「≡」から開くメニュー。並び、言葉、行き先は、Artifact の「メニュー」と同じ。
 struct V13MenuSheet: View {
-    private enum Page { case menu, channels, about, plan, widget, offline }
+    private enum Page { case menu, channels, about, plan, widget, offline, help }
 
     private enum Paper: String, Identifiable {
         case privacy, terms
@@ -335,7 +335,15 @@ struct V13MenuSheet: View {
             destination(ElderScript.ui("menu.deed"), "deed") { onWork("deed") }
             destination(ElderScript.ui("menu.mirror"), "mirror") { onWork("mirror") }
             destination(ElderScript.ui("hardnow"), "hard") { onWork("hard") }
+            helpRow
         }
+    }
+
+    private var helpRow: some View {
+        Button { page = .help } label: {
+            ElderMenuRow(title: Self.helpTitle).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityIdentifier("v13-menu-help")
     }
 
     // MARK: 画面
@@ -343,6 +351,7 @@ struct V13MenuSheet: View {
     private var menu: some View {
         ElderPanel(title: L10n.t6(ko: "메뉴", ja: "メニュー", en: "Menu", es: "Menú", fr: "Menu", de: "Menü", ptBR: "Menu"), face: "happy") {
             if let onWork { works(onWork) }
+            else { ElderMenuGroup { helpRow } }
             calls
             walked
             pro
@@ -391,6 +400,21 @@ struct V13MenuSheet: View {
                 .accessibilityIdentifier("v13-menu-voice")
             ElderCard(title: L10n.t6(ko: "버전", ja: "版", en: "Version", es: "Versión", fr: "Version", de: "Version", ptBR: "Versão"), detail: version)
         } footer: { backButton }
+    }
+
+    private static var helpTitle: String {
+        L10n.t6(ko: "지금 위험하거나 스스로를 해치고 싶을 때", ja: "命の危険や自傷の衝動があるとき", en: "In immediate danger or self-harm?",
+                es: "¿Peligro inmediato o autolesión?", fr: "Danger immédiat ou envie de vous faire du mal ?",
+                de: "Akute Gefahr oder Selbstverletzung?", ptBR: "Perigo imediato ou autoagressão?")
+    }
+
+    /// 命の危険がある時の相談先。つらい時の道には置かないので、ここから、いつでも開ける。
+    private var help: some View {
+        ElderPanel(title: Self.helpTitle, text: ElderScript.text("hard.help"), face: "sad") {
+            CrisisSupportCard()
+        } footer: { backButton }
+            .task { ElderVoice.shared.say("hard.help") }
+            .onDisappear { ElderVoice.shared.hush() }
     }
 
     private var contract: String {
@@ -490,6 +514,7 @@ struct V13MenuSheet: View {
                 NavigationStack { menu.toolbar(.hidden, for: .navigationBar) }
             case .channels: channels
             case .about: about
+            case .help: help
             case .plan: plan
             case .widget: widget
             case .offline: offline
