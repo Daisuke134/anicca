@@ -1413,13 +1413,29 @@ enum ElderPath {
         var result: [Cue] = []
         var at = 4.0
         let gap = minutes <= 1 ? 3.0 : minutes <= 5 ? 9.0 : 18.0
+        let limit = minutes <= 1 ? total - 4 : closing
         var ids = ElderScript.ids(kind == "walk" ? "walk" : "sit." + kind, in: lines)
         // 息を見ていても、考えは来る。来た時の知り方を、三つ目のあとに言う。
         if kind == "breath", lines["sit.mind.2"] != nil { ids.insert("sit.mind.2", at: min(3, ids.count)) }
         if let hint { ids.insert(hint, at: 0) }
+        // 短い修行でも、最後の文（すべての命）は言う。入りきらない時は中の文から省く。
+        func fits(_ list: [String]) -> Bool {
+            var t = 4.0
+            for id in list {
+                let end = t + length(id)
+                if !(end < limit) { return false }
+                t = end + gap
+            }
+            return true
+        }
+        if !fits(ids), ids.count > 2 {
+            var kept = Array(ids.dropLast())
+            while kept.count > 1, !fits(kept + [ids.last!]) { kept.removeLast() }
+            if fits(kept + [ids.last!]) { ids = kept + [ids.last!] }
+        }
         for id in ids {
             let end = at + length(id)
-            guard end < (minutes <= 1 ? total - 4 : closing) else { break }
+            guard end < limit else { break }
             result.append(Cue(second: at, id: id))
             at = end + gap
         }

@@ -747,6 +747,10 @@ model PracticeEvent {
   dayDurationS     Int?     @map("day_duration_s")
   dayDeeds         Int?     @map("day_deeds")
   dayAware         Int?     @map("day_aware")
+  workKind         String?  @map("work_kind")
+  completed        Boolean?
+  reactionMs       Json?    @map("reaction_ms")
+  responseOpportunities Int? @map("response_opportunities")
   preceptHarm      Boolean? @map("precept_harm")
   preceptTake      Boolean? @map("precept_take")
   preceptBody      Boolean? @map("precept_body")
@@ -771,6 +775,7 @@ model PracticeSyncConsent {
   consentId       String   @map("consent_id") @db.Uuid
   syncEnabled     Boolean  @map("sync_enabled")
   trainingEnabled Boolean  @default(false) @map("training_enabled")
+  trainingRevision Int     @default(0) @map("training_revision")
   policyVersion   String   @map("policy_version")
   updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 

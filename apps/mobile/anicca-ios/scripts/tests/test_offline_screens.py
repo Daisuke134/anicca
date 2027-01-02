@@ -19,6 +19,25 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    def test_voice_start_is_pressed_once_and_leaves_the_start_screen(self):
+        start = SWIFT.split('cancelStoreSignIn()', 1)[1].split('shot("01-welcome")', 1)[0]
+        self.assertIn('let voiceStart = app.buttons["elder-start-voice"]', start)
+        self.assertIn('shot("00-start", settledOn: voiceStart)', start)
+        self.assertIn(r'voiceStart.wait(for: \.isHittable', start)
+        self.assertNotIn('tap("elder-start-voice")', start)
+        self.assertEqual(start.count("voiceStart.tap()"), 1)
+        self.assertLess(start.index("voiceStart.tap()"), start.index("voiceStart.waitForNonExistence"))
+        self.assertIn('element("elder-tile-aware").waitForExistence', start)
+
+    def test_daily_words_shows_first_bell_and_closes_without_saving(self):
+        daily = SWIFT.split('tap("v13-menu-daily")', 1)[1].split('reveal(element("v13-menu-write-review"))', 1)[0]
+        for name in ("v13-daily", "v13-daily-bell-0", "v13-daily-save", "v13-daily-close"):
+            self.assertIn(f'element("{name}").waitForExistence', daily)
+        self.assertNotIn("v13-daily-ai", daily)
+        self.assertNotIn('tap("v13-daily-save")', daily)
+        self.assertEqual(daily.count('tap("v13-daily-close")'), 1)
+        self.assertIn('element("v13-daily").waitForNonExistence', daily)
+
     @unittest.skipUnless(shutil.which("swift"), "requires Swift")
     def test_first_drop_has_its_own_picture_without_waiting_for_rive(self):
         v13 = APP / "aniccaios/V13"
@@ -43,6 +62,18 @@ class OfflineScreens(unittest.TestCase):
         result = subprocess.run(["swift", "-"], input=swift, text=True, check=True, capture_output=True)
         self.assertEqual(result.stdout.splitlines(), ["-1", "4", "4"])
 
+    def test_acknowledgement_opens_the_jar_once_when_tappable(self):
+        step = SWIFT.split('tap("elder-deed-ok")', 1)[1].split('tap("elder-close")', 1)[0]
+        self.assertNotIn('tap("elder-jar")', step)
+        self.assertEqual(step.count("jar.tap()"), 1)
+        ordered = ['let jar = element("elder-jar")', "jar.waitForExistence",
+                   r"jar.wait(for: \.isEnabled", r"jar.wait(for: \.isHittable", "jar.tap()",
+                   'element("elder-jar-days").waitForExistence', 'element("elder-close").waitForExistence',
+                   'XCTAssertFalse(element("elder-week-deed-give").exists']
+        for token in ordered:
+            self.assertIn(token, step)
+        self.assertEqual([step.index(t) for t in ordered], sorted(step.index(t) for t in ordered))
+
     def test_weekly_deeds_are_photographed_after_reporting_the_deed(self):
         after = SWIFT.split('tap("elder-deed-confirm")', 1)[1].split('tap("elder-close")', 1)[0]
         self.assertIn('shot("08-jar", settledOn:', after)
@@ -55,6 +86,55 @@ class OfflineScreens(unittest.TestCase):
         self.assertIn('v13-crisis-line', SWIFT)
         self.assertIn('v13-crisis-directory', SWIFT)
         self.assertNotIn('tap("v13-crisis-', SWIFT)
+
+    def test_forgetting_keeps_the_learned_screen_open(self):
+        learned = SWIFT.split('tap("v13-menu-learned")', 1)[1].split('tap("v13-menu-close")', 1)[0]
+        self.assertNotIn("tapElement(forget)", learned)
+        self.assertNotIn("coordinate(", learned)
+        self.assertEqual(learned.count("forget.tap()"), 1)
+        steps = [
+            'app.buttons.matching(identifier: "elder-forget-hard")', 'list.swipeUp()',
+            'detail.waitForExistence', r'forget.wait(for: \.isEnabled', r'forget.wait(for: \.isHittable',
+            'let before = forgetIDs()', 'targets.count == 1', 'before.count > 1',
+            'Self.learnedRowVisible(', 'shot("14-learned", settledOn: forget)',
+            'position(detail) == card', 'position(forget) == button', 'position(close) == footer',
+            'forget.isHittable', 'forget.tap()', 'forget.waitForNonExistence', 'detail.waitForNonExistence',
+            'close.exists', 'close.isHittable', 'forgetIDs() == before.filter', 'tap("elder-close")',
+        ]
+        self.assertIn('"es": "Mañana:"', learned)
+        for step in steps:
+            self.assertIn(step, learned)
+            learned = learned.split(step, 1)[1]
+
+    @unittest.skipUnless(shutil.which("swift"), "requires Swift")
+    def test_learned_row_must_be_visible_beside_its_button(self):
+        method = SWIFT.split("private static func learnedRowVisible", 1)[1].split("\n    }", 1)[0]
+        swift = """
+import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+func learnedRowVisible""" + method + """
+}
+let viewport = CGRect(x: 20, y: 60, width: 390, height: 750)
+let footer = CGRect(x: 20, y: 828, width: 390, height: 55)
+let card = CGRect(x: 20, y: 690, width: 338, height: 90)
+let button = CGRect(x: 366, y: 713, width: 44, height: 44)
+func visible(_ row: CGRect, _ control: CGRect, _ back: CGRect) -> Bool {
+    learnedRowVisible(card: row, button: control, viewport: viewport, footer: back)
+}
+precondition(visible(card, button, footer))
+precondition(!visible(card.offsetBy(dx: 0, dy: 100), button, footer))
+precondition(!visible(card.offsetBy(dx: 0, dy: -120), button, footer))
+precondition(!visible(card, button.offsetBy(dx: 0, dy: 110), footer))
+precondition(!visible(card, button, footer.offsetBy(dx: 0, dy: -100)))
+"""
+        subprocess.run(["swift", "-"], input=swift, text=True, check=True)
+
+    def test_capture_waits_for_the_teaching_source(self):
+        told = SWIFT.split('if scene == "told" {', 1)[1].split('let ends =', 1)[0]
+        self.assertIn("source.waitForExistence", told)
+        self.assertIn('shot("76-told-source", settledOn: source)', told)
 
     def test_capture_waits_for_the_new_state_only_on_static_screens(self):
         self.assertIn('shot("05-home", settledOn: element("elder-main"))', SWIFT)
