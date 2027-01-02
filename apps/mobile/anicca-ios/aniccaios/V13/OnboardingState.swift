@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import UIKit
 import UserNotifications
 
 final class OnboardingState: ObservableObject {
@@ -365,7 +366,7 @@ enum ReminderPlanner {
     }
 
     /// 開かない日が続いた人への声かけ。離れるほど間をあけ、月に一度を、一年つづける。開けば予約は作り直される。
-    /// 時刻を自分で決めた人には、どの日も、その人の一つ目の時刻で届ける。
+    /// 時刻を自分で決めた人には、その人の一つ目の時刻で、修行した人には、その時刻で届ける。
     static func awayRequests(after now: Date, minute: Int, own: Bool, calendar: Calendar) -> [(Date, UNNotificationRequest)] {
         ElderPath.away.compactMap { away in
             let minute = own ? minute : away.minute ?? minute
@@ -468,8 +469,8 @@ enum ReminderPlanner {
         guard action == .noticed else { return }
         if ElderRecord.practice({ $0.aware = min(999, ($0.aware ?? 0) + 1) }) { ElderRecord.rememberMoment(own: false) }
         V13Analytics.practiced(.aware, by: "bell")
-        // 開かずに答える人の鐘が、二日で止まらないように作り直す。
-        scheduleNextDays()
+        // 開かずに答える人の鐘が、止まらないように作り直す。答え終わるとアプリはすぐ眠るので、入れ終わるまで待つ。
+        await replace(days: windowDays)
     }
 
     struct DeliveredWord: Equatable {
@@ -516,12 +517,25 @@ enum ReminderPlanner {
         }
     }
 
+    // 予約は、消してから入れ直す。その途中でアプリが眠ると、鐘が一つも残らない。入れ終わるまで、iPhoneに待ってもらう。
+    @MainActor private static var awake = UIBackgroundTaskIdentifier.invalid
+
+    @MainActor private static func letSleep() {
+        guard awake != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(awake)
+        awake = .invalid
+    }
+
     /// 複数の呼び出しが重なっても、最後の予約処理で旧版を含む自分の予約だけを置き換える。
     @MainActor private static func replace(days: Int) async {
         requestedBatch = (days, DecisionRecorder.shared.surveyPermission)
         guard !replacing else { return }
         replacing = true
-        defer { replacing = false }
+        awake = UIApplication.shared.beginBackgroundTask(withName: "elder-bells") { MainActor.assumeIsolated { letSleep() } }
+        defer {
+            replacing = false
+            letSleep()
+        }
         let center = UNUserNotificationCenter.current()
         while let (count, permission) = requestedBatch {
             requestedBatch = nil
@@ -579,9 +593,11 @@ enum ReminderPlanner {
                                  minutes: memory.plan.map { ElderPath.planMinutes($0, usual: DailyWordPlan.usual) } ?? [], days: min(2, bellDays)).filter { planned($0) != nil }).sorted()
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
+            // 来ない日も、前に修行した時刻の30分前（23時間半ごと）。まだ修行していない人だけ、みんなと同じ時刻。
+            let personal = saved?.own == nil ? memory.practised.map { ElderPath.practiceBell($0.minute) } : nil
             // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
             let calls: [(Date, UNNotificationRequest)] = authorized && !plan.paused && count > 0
-                ? awayRequests(after: now, minute: words.minutes.first ?? 480, own: saved?.own != nil, calendar: calendar)
+                ? awayRequests(after: now, minute: personal ?? words.minutes.first ?? 480, own: saved?.own != nil || personal != nil, calendar: calendar)
                     + (hardRequest(after: now, memory: memory, calendar: calendar).map { [$0] } ?? []) : []
             let practice = ElderRecord.current.practice
             var held: [ElderMemory.Rung] = [], initial: [ElderMemory.Rung] = [], fresh: Set<String> = []
@@ -682,7 +698,9 @@ enum ReminderPlanner {
                 return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0, title: ElderScript.ui("call.last"))) }
             }
             // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
-            let planned = bells.prefix(max(0, 59 - calls.count)) + calls + (last.map { [$0] } ?? [])
+            let kept = bells.prefix(max(0, 59 - calls.count)) + calls + (last.map { [$0] } ?? [])
+            // 近い鐘から入れる。途中で止まっても、今日の鐘は残る。
+            let planned = kept.sorted { $0.0 < $1.0 }
             let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)
