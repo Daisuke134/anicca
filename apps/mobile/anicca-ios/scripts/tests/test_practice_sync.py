@@ -83,6 +83,21 @@ precondition(mayPost("events", body: batch, state: s))
         count = sit.split("private func count(", 1)[1].split("\n}", 1)[0]
         self.assertLess(count.index("guard let start = ElderRecord.endSitting"), count.index("keepNotices()"))
 
+    def test_together_sitting_keeps_its_original_account(self):
+        view = self.read("V13/Elder/SanghaView.swift")
+        session = view.split("private struct SitTogetherSessionView", 1)[1]
+        self.assertNotIn("keepNotices()", session.split("private func tapNotice()", 1)[0])
+        record = session.split("private func recordSession(", 1)[1]
+        self.assertLess(record.index("ElderRecord.endSitting("), record.index("keepNotices()"))
+        self.assertIn("if completed, session.isCurrent", view)
+        self.assertIn("owner == ChatClient.currentOwner()", view)
+        self.assertIn("generation == AppState.shared.chatGeneration", view)
+        self.assertIn("guard session.isCurrent", view.split("store.recordTogetherSit()", 1)[1].split("await realtime.publishDailyCheckin", 1)[0])
+        self.assertIn("guard isCurrent()", session.split("Button(rejoiced", 1)[1].split("realtime.sendRejoice", 1)[0])
+        refresh = view.split("let completedCodes = await", 1)[1].split("store.recordFriendPractice", 1)[0]
+        self.assertIn("generation == AppState.shared.chatGeneration", refresh)
+        self.assertIn("owner == ChatClient.currentOwner()", refresh)
+
     def test_disclosure(self):
         log = self.read("V13/MainTabsView.swift")
         self.assertNotIn("Skip any item. Entries stay on this device.", log)

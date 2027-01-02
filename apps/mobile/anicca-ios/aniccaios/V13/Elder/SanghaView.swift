@@ -17,6 +17,18 @@ struct SanghaView: View {
     private struct ActiveSit: Identifiable {
         let id = UUID()
         let plan: ElderPath.Sit
+        let owner: ChatClient.Owner?
+        let generation: UUID
+
+        @MainActor init(plan: ElderPath.Sit) {
+            self.plan = plan
+            owner = ChatClient.currentOwner()
+            generation = AppState.shared.chatGeneration
+        }
+
+        @MainActor var isCurrent: Bool {
+            owner != nil && owner == ChatClient.currentOwner() && generation == AppState.shared.chatGeneration
+        }
     }
 
     @State private var selectedMinutes = SitTogetherSchedule.defaultDuration
@@ -63,7 +75,10 @@ struct SanghaView: View {
             realtime.leaveRoom()
         }
         .onChange(of: account.chatGeneration) { _ in
+            activeSit = nil
+            realtime.leaveRoom()
             store.reload()
+            if let code = store.board?.myCode { realtime.joinRoom(myCode: code) }
             record.reload()
         }
         .onChange(of: phase) { next in
@@ -79,11 +94,17 @@ struct SanghaView: View {
                 record: record,
                 realtime: realtime,
                 myCode: store.board?.myCode ?? "",
+                isCurrent: { session.isCurrent },
                 onFinished: { completed in
-                    if completed {
+                    guard activeSit?.id == session.id else { return }
+                    if completed, session.isCurrent {
                         store.recordTogetherSit()
                         if let code = store.board?.myCode {
-                            Task { await realtime.publishDailyCheckin(myCode: code, day: ElderRecord.dayKey()) }
+                            let day = ElderRecord.dayKey()
+                            Task { @MainActor in
+                                guard session.isCurrent, store.board?.myCode == code else { return }
+                                await realtime.publishDailyCheckin(myCode: code, day: day)
+                            }
                         }
                     }
                     activeSit = nil
@@ -406,7 +427,10 @@ struct SanghaView: View {
     private func refreshRemoteFriendCheckins() async {
         guard let friends = store.board?.friends, !friends.isEmpty else { return }
         let today = ElderRecord.dayKey()
+        guard let owner = ChatClient.currentOwner() else { return }
+        let generation = AppState.shared.chatGeneration
         let completedCodes = await realtime.fetchFriendCheckins(codes: friends.map(\.id), day: today)
+        guard owner == ChatClient.currentOwner(), generation == AppState.shared.chatGeneration else { return }
         for code in completedCodes {
             store.recordFriendPractice(code: code, day: today)
         }
@@ -420,20 +444,23 @@ private struct SitTogetherSessionView: View {
     @ObservedObject var record: ElderRecord
     @ObservedObject var realtime: SanghaRealtimeClient
     let myCode: String
+    let isCurrent: @MainActor () -> Bool
     let onFinished: (_ completed: Bool) -> Void
 
     @StateObject private var sitting: ElderSitting
     @State private var notices = ElderNotices()
     @State private var early = false
     @State private var counted = false
-    @State private var kept = false
+    @State private var recorded = false
     @State private var rejoiced = false
 
-    init(plan: ElderPath.Sit, record: ElderRecord, realtime: SanghaRealtimeClient, myCode: String, onFinished: @escaping (Bool) -> Void) {
+    init(plan: ElderPath.Sit, record: ElderRecord, realtime: SanghaRealtimeClient, myCode: String,
+         isCurrent: @escaping @MainActor () -> Bool, onFinished: @escaping (Bool) -> Void) {
         self.plan = plan
         self.record = record
         self.realtime = realtime
         self.myCode = myCode
+        self.isCurrent = isCurrent
         self.onFinished = onFinished
         _sitting = StateObject(wrappedValue: ElderSitting(plan))
     }
@@ -455,6 +482,7 @@ private struct SitTogetherSessionView: View {
                     }
                 } footer: {
                     Button(rejoiced ? SanghaWords.rejoicedDone : SanghaWords.sendRejoice) {
+                        guard isCurrent(), recorded else { return }
                         rejoiced = true
                         realtime.sendRejoice(myCode: myCode)
                         ElderVoice.shared.bell()
@@ -464,7 +492,7 @@ private struct SitTogetherSessionView: View {
                     .accessibilityIdentifier("sangha-sit-rejoice")
 
                     Button(ui("next")) {
-                        onFinished(!early)
+                        onFinished(!early && recorded && isCurrent())
                     }
                     .buttonStyle(ElderButtonStyle())
                     .accessibilityIdentifier("sangha-sit-done")
@@ -511,7 +539,10 @@ private struct SitTogetherSessionView: View {
                 }
             }
         }
-        .task { await sitting.begin() }
+        .task {
+            guard isCurrent() else { return }
+            await sitting.begin()
+        }
         .onChange(of: sitting.phase) { phase in
             if phase == .finished, !early { recordSession(Int(sitting.elapsed), interrupted: false) }
         }
@@ -522,7 +553,6 @@ private struct SitTogetherSessionView: View {
                 recordSession(Int(sitting.elapsed), interrupted: false)
             }
             ElderVoice.shared.hush()
-            keepNotices()
         }
     }
 
@@ -549,15 +579,16 @@ private struct SitTogetherSessionView: View {
     }
 
     private func keepNotices() {
-        guard !kept, notices.own + notices.called > 0 else { return }
-        kept = true
+        guard notices.own + notices.called > 0 else { return }
         record.recordWorkNotices(own: notices.own, called: notices.called)
     }
 
     private func recordSession(_ seconds: Int, interrupted: Bool) {
         guard !counted else { return }
         counted = true
-        guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
+        guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds), isCurrent() else { return }
+        recorded = true
+        keepNotices()
         let minutes = record.sat(seconds: seconds, finished: !interrupted)
         if seconds >= 30 {
             ElderRecord.practised(.sit, seconds: seconds, minutes: minutes, as: "breath", start: start, early: interrupted)
