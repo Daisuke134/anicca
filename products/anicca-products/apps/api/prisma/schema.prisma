@@ -734,3 +734,54 @@ model personhood_nullifier {
   @@unique([nullifierHash, action])
   @@map("personhood_nullifier")
 }
+
+model PracticeEvent {
+  seq              BigInt   @id @default(autoincrement())
+  eventId          String   @map("event_id") @db.Uuid
+  userId           String   @map("user_id")
+  type             String
+  localDay         String   @map("local_day")
+  startedAt        DateTime @map("started_at") @db.Timestamptz(6)
+  timeSource       String   @map("time_source")
+  durationS        Int?     @map("duration_s")
+  dayDurationS     Int?     @map("day_duration_s")
+  dayDeeds         Int?     @map("day_deeds")
+  dayAware         Int?     @map("day_aware")
+  preceptHarm      Boolean? @map("precept_harm")
+  preceptTake      Boolean? @map("precept_take")
+  preceptBody      Boolean? @map("precept_body")
+  preceptLie       Boolean? @map("precept_lie")
+  preceptCloud     Boolean? @map("precept_cloud")
+  locale           String
+  appVersion       String   @map("app_version")
+  build            String
+  distribution     String
+  isBackfill       Boolean  @default(false) @map("is_backfill")
+  isTest           Boolean  @default(false) @map("is_test")
+  trainingConsent  Boolean  @default(false) @map("training_consent")
+  receivedAt       DateTime @default(now()) @map("received_at") @db.Timestamptz(6)
+
+  @@unique([userId, eventId])
+  @@index([userId, localDay, seq])
+  @@map("practice_events")
+}
+
+model PracticeSyncConsent {
+  userId          String   @id @map("user_id")
+  consentId       String   @map("consent_id") @db.Uuid
+  syncEnabled     Boolean  @map("sync_enabled")
+  trainingEnabled Boolean  @default(false) @map("training_enabled")
+  policyVersion   String   @map("policy_version")
+  updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("practice_sync_consents")
+}
+
+model PracticeRevokedConsent {
+  userId    String   @map("user_id")
+  consentId String   @map("consent_id") @db.Uuid
+  revokedAt DateTime @default(now()) @map("revoked_at") @db.Timestamptz(6)
+
+  @@id([userId, consentId])
+  @@map("practice_revoked_consents")
+}

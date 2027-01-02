@@ -79,6 +79,9 @@ export default function PrivacyEN() {
         <li>Support communications (e.g., emails you send to our support address)</li>
       </ul>
 
+      <h3 className="mt-6 text-lg font-semibold text-foreground">Practice sync and model training</h3>
+      <p className="mt-3 text-muted-foreground">Practice records on our server: the app stores your existing practice history and each new record of meditation, the five precepts (including your answer for each precept), good deeds, awareness, and nightly reviews in our Railway PostgreSQL database. Each event is linked to your Anicca account or guest ID and includes the time, duration, locale, app version, and build. This sync does not send chats or free-text entries. Offline records remain queued on your device and are sent when a connection returns. We use synced records for model training only if you separately turn on 'Allow use for model training', which is off by default, and only records uploaded while that consent is on. Turning training off excludes your records from future training. Turning off 'Save practice records to server' in the app menu, or deleting your account, deletes these practice records from the server; if you are offline, the deletion is sent when the connection returns.</p>
+
       <h2 className="mt-10 text-xl font-semibold text-foreground">4. Main Collection Methods</h2>
       <ul className="mt-3 list-disc pl-6 text-foreground space-y-2">
         <li>Information you enter in the app</li>
