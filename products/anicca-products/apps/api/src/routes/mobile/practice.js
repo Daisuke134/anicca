@@ -5,6 +5,9 @@ import { prisma } from '../../lib/prisma.js';
 
 const router = express.Router();
 const uuid = z.string().uuid();
+const consentId = uuid.toLowerCase();
+const maxRevision = 2147483647;
+const revision = z.number().int().min(0).max(maxRevision).optional();
 
 function verify(token, secret) {
   if (!secret || typeof token !== 'string') return null;
@@ -122,13 +125,14 @@ router.use(authenticate);
 
 router.post('/consent', handle(async (req, res) => {
   const input = parse(z.object({
-    consent_id: uuid,
+    consent_id: consentId,
     sync: z.literal(true),
-    training: z.boolean(),
+    training: z.boolean().default(false),
+    training_revision: revision,
     policy_version: z.literal('practice-sync-v1')
   }).strict(), req.body);
   const userId = req.practiceUser;
-  await locked(userId, async (tx) => {
+  const result = await locked(userId, async (tx) => {
     const current = await tx.practiceSyncConsent.findUnique({ where: { userId } });
     if (current && current.consentId === input.consent_id && !current.syncEnabled) {
       throw new PracticeError(409, 'consent_revoked');
@@ -137,27 +141,49 @@ router.post('/consent', handle(async (req, res) => {
       where: { userId_consentId: { userId, consentId: input.consent_id } }
     });
     if (revoked) throw new PracticeError(409, 'consent_revoked');
-    if (current && current.syncEnabled && current.consentId !== input.consent_id) {
-      await tx.practiceRevokedConsent.create({ data: { userId, consentId: current.consentId } });
+    const same = current?.consentId === input.consent_id;
+    const previous = same ? current.trainingRevision : 0;
+    const enabled = same && current.trainingEnabled;
+    const requested = input.training_revision;
+    if (requested !== undefined && (requested < previous ||
+        (requested === previous && input.training && !enabled))) {
+      return { error: 'stale_training_consent', training_revision: previous };
+    }
+    // Legacy clients may withdraw, but cannot authorize a new training epoch.
+    const training = input.training && (requested !== undefined || enabled);
+    let next = requested ?? previous;
+    if (!training && enabled && next === previous) next = Math.min(maxRevision, previous + 1);
+    if (same && training === enabled && next === previous) {
+      return { sync: true, training, training_revision: next };
+    }
+    // Account deletion disables the current ID without recording its tombstone.
+    if (current && !same) {
+      await tx.practiceRevokedConsent.createMany({
+        data: [{ userId, consentId: current.consentId }], skipDuplicates: true
+      });
     }
     const data = {
       consentId: input.consent_id,
       syncEnabled: true,
-      trainingEnabled: input.training,
+      trainingEnabled: training,
+      trainingRevision: next,
       policyVersion: input.policy_version,
       updatedAt: new Date()
     };
     await tx.practiceSyncConsent.upsert({ where: { userId }, create: { userId, ...data }, update: data });
-    if (!input.training) {
+    // An intervening OFF may never have reached the server.
+    if (!training || !same || next > previous) {
       await tx.practiceEvent.updateMany({ where: { userId, trainingConsent: true }, data: { trainingConsent: false } });
     }
+    return { sync: true, training, training_revision: next };
   });
-  res.json({ sync: true, training: input.training });
+  res.status(result.error ? 409 : 200).json(result);
 }));
 
 router.post('/events', handle(async (req, res) => {
   const input = parse(z.object({
-    consent_id: uuid,
+    consent_id: consentId,
+    training_revision: revision,
     events: z.array(eventSchema).min(1).max(100)
   }).strict(), req.body);
   const userId = req.practiceUser;
@@ -166,6 +192,8 @@ router.post('/events', handle(async (req, res) => {
     if (!consent || !consent.syncEnabled || consent.consentId !== input.consent_id) {
       throw new PracticeError(403, 'practice_consent_required');
     }
+    const mayTrain = consent.trainingEnabled && consent.trainingRevision > 0 &&
+      input.training_revision === consent.trainingRevision;
     const data = input.events.map((e) => ({
       eventId: e.event_id,
       userId,
@@ -188,7 +216,7 @@ router.post('/events', handle(async (req, res) => {
       distribution: e.distribution,
       isBackfill: e.is_backfill,
       isTest: e.is_test,
-      trainingConsent: consent.trainingEnabled && !e.is_test && e.training_allowed
+      trainingConsent: mayTrain && !e.is_test && e.training_allowed
     }));
     // Insert sequentially to preserve the order of daily snapshots.
     for (const row of data) {
@@ -228,14 +256,14 @@ router.get('/', handle(async (req, res) => {
 }));
 
 router.delete('/', handle(async (req, res) => {
-  const input = parse(z.object({ consent_id: uuid }).strict(), req.body);
+  const input = parse(z.object({ consent_id: consentId }).strict(), req.body);
   const userId = req.practiceUser;
   const deleted = await locked(userId, async (tx) => {
     const current = await tx.practiceSyncConsent.findUnique({ where: { userId } });
     await tx.practiceRevokedConsent.createMany({
       data: [{ userId, consentId: input.consent_id }], skipDuplicates: true
     });
-    if (current && current.syncEnabled && current.consentId !== input.consent_id) return 0;
+    if (current && current.consentId !== input.consent_id) return 0;
     const removed = await tx.practiceEvent.deleteMany({ where: { userId } });
     const data = {
       consentId: input.consent_id, syncEnabled: false, trainingEnabled: false,
