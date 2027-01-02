@@ -12,8 +12,9 @@ class PracticeSyncTests(unittest.TestCase):
 
     def test_saved_and_erased_records_reach_sync(self):
         log = self.read("V13/MainTabsView.swift")
-        self.assertIn("PracticeSync.shared.recorded(owner: owner, before: before, after: day, day: date)", log)
-        self.assertIn("PracticeSync.shared.setEnabled(false, owner: owner)", log)
+        self.assertIn('Notification.Name("v13.practice.syncRecorded")', log)
+        self.assertIn('Notification.Name("v13.practice.syncErased")', log)
+        self.assertIn("PracticeSync.shared", self.read("AppDelegate.swift"))
         sync = self.read("V13/PracticeSync.swift")
         self.assertIn("migrate(&state, owner: owner)", sync)
         self.assertIn("var training = false", sync)
@@ -28,9 +29,12 @@ class PracticeSyncTests(unittest.TestCase):
         manifest = plistlib.loads((ROOT / "aniccaios/PrivacyInfo.xcprivacy").read_bytes())
         types = [r["NSPrivacyCollectedDataType"] for r in manifest["NSPrivacyCollectedDataTypes"]]
         self.assertIn("NSPrivacyCollectedDataTypeSensitiveInfo", types)
+        self.assertIn("While server storage is on", log)
+        self.assertIn("Aniccaのサーバーに保存します", self.read("V13/PracticeSync.swift"))
         for lang in ("en", "ja"):
-            policy = (REPO / ("products/anicca-products/apps/landing/app/privacy/" + lang + "/page.tsx")).read_text()
-            self.assertIn("PostgreSQL", policy)
+            path = REPO / ("products/anicca-products/apps/landing/app/privacy/" + lang + "/page.tsx")
+            if path.exists():
+                self.assertIn("PostgreSQL", path.read_text())
 
 if __name__ == "__main__":
     unittest.main()

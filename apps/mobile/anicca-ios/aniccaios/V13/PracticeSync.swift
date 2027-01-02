@@ -4,7 +4,7 @@ import Network
 import SwiftUI
 
 @MainActor
-final class PracticeSync: ObservableObject {
+final class PracticeSync: NSObject, ObservableObject {
     static let shared = PracticeSync()
 
     struct Event: Codable, Equatable {
@@ -125,6 +125,29 @@ final class PracticeSync: ObservableObject {
         var state = load(owner)
         state.prompted = false
         store(state, owner)
+    }
+
+    private init() {
+        super.init()
+        // Synchronous delivery keeps the offline queue durable before save returns.
+        NotificationCenter.default.addObserver(self, selector: #selector(didRecord(_:)),
+                                               name: Notification.Name("v13.practice.syncRecorded"), object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(didErase(_:)),
+                                               name: Notification.Name("v13.practice.syncErased"), object: nil)
+    }
+
+    @objc private func didRecord(_ notification: Notification) {
+        guard let info = notification.userInfo,
+              let owner = info["owner"] as? ChatClient.Owner,
+              let before = info["before"] as? PracticeLog.Day,
+              let after = info["after"] as? PracticeLog.Day,
+              let day = info["day"] as? String else { return }
+        recorded(owner: owner, before: before, after: after, day: day)
+    }
+
+    @objc private func didErase(_ notification: Notification) {
+        guard let owner = notification.userInfo?["owner"] as? ChatClient.Owner else { return }
+        setEnabled(false, owner: owner)
     }
 
     func start() {
@@ -422,12 +445,12 @@ struct PracticeSyncSettings: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AstryxTokens.space.s3) {
             Toggle(Self.syncTitle, isOn: Binding(get: { sync.enabled }, set: { sync.setEnabled($0) }))
                 .accessibilityIdentifier("v13-practice-sync")
             Text(Self.disclosure)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AstryxTokens.color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Toggle(Self.trainingTitle, isOn: Binding(get: { sync.training }, set: { sync.setTraining($0) }))
                 .disabled(!sync.enabled)
@@ -444,7 +467,7 @@ struct PracticeSyncSettings: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, AstryxTokens.space.s2)
     }
 }
 

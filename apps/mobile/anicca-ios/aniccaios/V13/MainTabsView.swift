@@ -170,7 +170,7 @@ struct PracticeLog {
 
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
         if defaults === UserDefaults.standard, let owner {
-            PracticeSync.shared.setEnabled(false, owner: owner)
+            NotificationCenter.default.post(name: Notification.Name("v13.practice.syncErased"), object: nil, userInfo: ["owner": owner])
         }
         if let key = storageKey(for: owner) {
             defaults.removeObject(forKey: key)
@@ -221,7 +221,7 @@ struct PracticeLog {
                 persisted = nil
             }
             if persisted == day {
-                PracticeSync.shared.recorded(owner: owner, before: before, after: day, day: date)
+                NotificationCenter.default.post(name: Notification.Name("v13.practice.syncRecorded"), object: nil, userInfo: ["owner": owner, "before": before, "after": day, "day": date])
             }
         }
         // 保存の途中で読み直さないよう、次の実行に回す。
