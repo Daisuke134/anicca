@@ -283,6 +283,11 @@ final class PracticeSync: NSObject, ObservableObject {
         }
         store(state, owner)
         flushSoon()
+        // The earlier Manager integration also uses these records for training.
+        if state.training, ChatClient.currentOwner() == owner,
+           let log = PracticeLog(owner: owner, generation: AppState.shared.chatGeneration) {
+            ManagerPracticeSync.queue(log.days)
+        }
     }
 
     func flushSoon() {
