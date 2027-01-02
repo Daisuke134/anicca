@@ -581,6 +581,7 @@ struct ElderJarView: View {
                 .font(ElderFont.label)
                 .foregroundStyle(ElderInk.words)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("elder-week-deed-" + kind)
             }
         }
     }

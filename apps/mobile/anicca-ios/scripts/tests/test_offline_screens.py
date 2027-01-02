@@ -2,6 +2,7 @@
 import json
 import re
 import runpy
+import shutil
 import struct
 import subprocess
 import sys
@@ -18,6 +19,35 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("swift"), "requires Swift")
+    def test_first_drop_has_its_own_picture_without_waiting_for_rive(self):
+        v13 = APP / "aniccaios/V13"
+        lines = json.loads((v13 / "Elder/elder-script.json").read_text())
+        face = next(line["face"] for line in lines if line["id"] == "first.drop")
+        picture = (v13 / f"Assets.xcassets/v13-{face}.imageset/v13-{face}.png").read_bytes()
+        self.assertEqual(face, "excited")
+        self.assertTrue(picture and picture in (v13 / "anicca_mascot.riv").read_bytes(),
+                        "The instant picture must match the elder in Rive.")
+        art = (v13 / "Elder/ElderArt.swift").read_text().split("struct ElderFace:", 1)[1]
+        state = art[art.index("var state:"):art.index("var body:")]
+        swift = f'''
+        struct Face {{
+            let face: String
+            let lineID: String?
+            {state}
+        }}
+        for line in ["first.drop", "jar.seven", nil] {{
+            print(Face(face: "{face}", lineID: line).state ?? -1)
+        }}
+        '''
+        result = subprocess.run(["swift", "-"], input=swift, text=True, check=True, capture_output=True)
+        self.assertEqual(result.stdout.splitlines(), ["-1", "4", "4"])
+
+    def test_weekly_deeds_are_photographed_after_reporting_the_deed(self):
+        after = SWIFT.split('tap("elder-deed-confirm")', 1)[1].split('tap("elder-close")', 1)[0]
+        self.assertIn('shot("08-jar", settledOn:', after)
+        self.assertIn('["give", "keep", "grow"]', after)
+
     def test_help_reachable_from_the_menu_and_relief_without_calling(self):
         self.assertIn('checkHelp(capture: "13-help")', SWIFT)
         self.assertIn('checkHelp(capture: nil)', SWIFT.split('tap("elder-relief-next")', 1)[1])
