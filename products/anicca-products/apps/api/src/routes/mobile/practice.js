@@ -3,8 +3,13 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { prisma } from '../../lib/prisma.js';
 
+import { ownerSummary, sittingKinds } from './practiceSummary.js';
+
 const router = express.Router();
 const uuid = z.string().uuid();
+const consentId = uuid.toLowerCase();
+const maxRevision = 2147483647;
+const revision = z.number().int().min(0).max(maxRevision).optional();
 
 function verify(token, secret) {
   if (!secret || typeof token !== 'string') return null;
@@ -79,7 +84,7 @@ function validDay(value) {
 
 const count = z.number().int().min(0).max(86400).nullable();
 const flag = z.boolean().nullable();
-const eventSchema = z.object({
+const journal = z.object({
   event_id: uuid,
   type: z.enum(['meditation', 'precepts', 'good_deed', 'awareness', 'nightly_review', 'day_cleared']),
   local_day: z.string().refine(validDay),
@@ -98,6 +103,18 @@ const eventSchema = z.object({
   is_test: z.boolean().default(false),
   training_allowed: z.boolean().default(false)
 }).strict();
+
+const session = journal.extend({
+  type: z.literal('work_session'),
+  work_kind: z.enum([...sittingKinds, 'walk', 'stand', 'beat', 'gong', 'fit', 'notice', 'stroll']),
+  time_source: z.literal('recorded'),
+  is_backfill: z.literal(false),
+  duration_s: z.number().int().min(0).max(43200),
+  completed: z.boolean(),
+  reaction_ms: z.array(z.number().int().min(-5000).max(86400000).nullable()).max(200),
+  response_opportunities: z.number().int().max(100000).optional()
+}).strict().refine(e => e.response_opportunities === undefined || e.response_opportunities >= e.reaction_ms.length);
+const eventSchema = z.union([journal, session]);
 
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -122,13 +139,14 @@ router.use(authenticate);
 
 router.post('/consent', handle(async (req, res) => {
   const input = parse(z.object({
-    consent_id: uuid,
+    consent_id: consentId,
     sync: z.literal(true),
-    training: z.boolean(),
+    training: z.boolean().default(false),
+    training_revision: revision,
     policy_version: z.literal('practice-sync-v1')
   }).strict(), req.body);
   const userId = req.practiceUser;
-  await locked(userId, async (tx) => {
+  const result = await locked(userId, async (tx) => {
     const current = await tx.practiceSyncConsent.findUnique({ where: { userId } });
     if (current && current.consentId === input.consent_id && !current.syncEnabled) {
       throw new PracticeError(409, 'consent_revoked');
@@ -137,27 +155,49 @@ router.post('/consent', handle(async (req, res) => {
       where: { userId_consentId: { userId, consentId: input.consent_id } }
     });
     if (revoked) throw new PracticeError(409, 'consent_revoked');
-    if (current && current.syncEnabled && current.consentId !== input.consent_id) {
-      await tx.practiceRevokedConsent.create({ data: { userId, consentId: current.consentId } });
+    const same = current?.consentId === input.consent_id;
+    const previous = same ? current.trainingRevision : 0;
+    const enabled = same && current.trainingEnabled;
+    const requested = input.training_revision;
+    if (requested !== undefined && (requested < previous ||
+        (requested === previous && input.training && !enabled))) {
+      return { error: 'stale_training_consent', training_revision: previous };
+    }
+    // Legacy clients may withdraw, but cannot authorize a new training epoch.
+    const training = input.training && (requested !== undefined || enabled);
+    let next = requested ?? previous;
+    if (!training && enabled && next === previous) next = Math.min(maxRevision, previous + 1);
+    if (same && training === enabled && next === previous) {
+      return { sync: true, training, training_revision: next };
+    }
+    // Account deletion disables the current ID without recording its tombstone.
+    if (current && !same) {
+      await tx.practiceRevokedConsent.createMany({
+        data: [{ userId, consentId: current.consentId }], skipDuplicates: true
+      });
     }
     const data = {
       consentId: input.consent_id,
       syncEnabled: true,
-      trainingEnabled: input.training,
+      trainingEnabled: training,
+      trainingRevision: next,
       policyVersion: input.policy_version,
       updatedAt: new Date()
     };
     await tx.practiceSyncConsent.upsert({ where: { userId }, create: { userId, ...data }, update: data });
-    if (!input.training) {
+    // An intervening OFF may never have reached the server.
+    if (!training || !same || next > previous) {
       await tx.practiceEvent.updateMany({ where: { userId, trainingConsent: true }, data: { trainingConsent: false } });
     }
+    return { sync: true, training, training_revision: next };
   });
-  res.json({ sync: true, training: input.training });
+  res.status(result.error ? 409 : 200).json(result);
 }));
 
 router.post('/events', handle(async (req, res) => {
   const input = parse(z.object({
-    consent_id: uuid,
+    consent_id: consentId,
+    training_revision: revision,
     events: z.array(eventSchema).min(1).max(100)
   }).strict(), req.body);
   const userId = req.practiceUser;
@@ -166,6 +206,8 @@ router.post('/events', handle(async (req, res) => {
     if (!consent || !consent.syncEnabled || consent.consentId !== input.consent_id) {
       throw new PracticeError(403, 'practice_consent_required');
     }
+    const mayTrain = consent.trainingEnabled && consent.trainingRevision > 0 &&
+      input.training_revision === consent.trainingRevision;
     const data = input.events.map((e) => ({
       eventId: e.event_id,
       userId,
@@ -174,21 +216,26 @@ router.post('/events', handle(async (req, res) => {
       startedAt: new Date(e.started_at),
       timeSource: e.time_source,
       durationS: e.duration_s,
-      dayDurationS: e.day_duration_s,
-      dayDeeds: e.day_deeds,
-      dayAware: e.day_aware,
-      preceptHarm: e.precepts.harm,
-      preceptTake: e.precepts.take,
-      preceptBody: e.precepts.body,
-      preceptLie: e.precepts.lie,
-      preceptCloud: e.precepts.cloud,
+      ...(e.type === 'work_session' ? {
+        workKind: e.work_kind, completed: e.completed,
+        reactionMs: e.reaction_ms, responseOpportunities: e.response_opportunities
+      } : {
+        dayDurationS: e.day_duration_s,
+        dayDeeds: e.day_deeds,
+        dayAware: e.day_aware,
+        preceptHarm: e.precepts.harm,
+        preceptTake: e.precepts.take,
+        preceptBody: e.precepts.body,
+        preceptLie: e.precepts.lie,
+        preceptCloud: e.precepts.cloud,
+      }),
       locale: e.locale,
       appVersion: e.app_version,
       build: e.build,
       distribution: e.distribution,
       isBackfill: e.is_backfill,
       isTest: e.is_test,
-      trainingConsent: consent.trainingEnabled && !e.is_test && e.training_allowed
+      trainingConsent: mayTrain && !e.is_test && e.training_allowed
     }));
     // Insert sequentially to preserve the order of daily snapshots.
     for (const row of data) {
@@ -204,38 +251,18 @@ router.get('/', handle(async (req, res) => {
   if (day !== undefined && (typeof day !== 'string' || !validDay(day))) {
     throw new PracticeError(400, 'invalid_day');
   }
-  const rows = await prisma.$queryRawUnsafe(
-    'SELECT DISTINCT ON (local_day) local_day, day_duration_s, day_deeds, day_aware, ' +
-    'precept_harm, precept_take, precept_body, precept_lie, precept_cloud ' +
-    'FROM practice_events WHERE user_id = $1 ORDER BY local_day, seq DESC', userId);
-  const total = await prisma.practiceEvent.count({ where: { userId } });
-  const sum = (key) => {
-    const values = rows.map((r) => r[key]).filter((v) => v !== null);
-    return values.length ? values.reduce((a, b) => a + b, 0) : null;
-  };
-  res.json({
-    row_count: total,
-    day: day ? (rows.find((r) => r.local_day === day) || null) : null,
-    days_recorded: rows.length,
-    lifetime: {
-      meditation_seconds: sum('day_duration_s'),
-      good_deeds: sum('day_deeds'),
-      awareness: sum('day_aware'),
-      precept_review_days: rows.filter((r) =>
-        [r.precept_harm, r.precept_take, r.precept_body, r.precept_lie, r.precept_cloud].some((v) => v !== null)).length
-    }
-  });
+  res.json(await locked(userId, tx => ownerSummary(tx, userId, day)));
 }));
 
 router.delete('/', handle(async (req, res) => {
-  const input = parse(z.object({ consent_id: uuid }).strict(), req.body);
+  const input = parse(z.object({ consent_id: consentId }).strict(), req.body);
   const userId = req.practiceUser;
   const deleted = await locked(userId, async (tx) => {
     const current = await tx.practiceSyncConsent.findUnique({ where: { userId } });
     await tx.practiceRevokedConsent.createMany({
       data: [{ userId, consentId: input.consent_id }], skipDuplicates: true
     });
-    if (current && current.syncEnabled && current.consentId !== input.consent_id) return 0;
+    if (current && current.consentId !== input.consent_id) return 0;
     const removed = await tx.practiceEvent.deleteMany({ where: { userId } });
     const data = {
       consentId: input.consent_id, syncEnabled: false, trainingEnabled: false,

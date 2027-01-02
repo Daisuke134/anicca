@@ -303,8 +303,14 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-words").waitForExistence(timeout: 60), "The elder did not appear.")
         cancelStoreSignIn()
         XCTAssertTrue(element("elder-start-quiet").exists, "The first screen has no silent start.")
-        shot("00-start")
-        tap("elder-start-voice")
+        let voiceStart = app.buttons["elder-start-voice"]
+        XCTAssertTrue(voiceStart.waitForExistence(timeout: 20), "The voice start button is missing.")
+        shot("00-start", settledOn: voiceStart)
+        guard voiceStart.isEnabled, voiceStart.wait(for: \.isHittable, toEqual: true, timeout: 10), alertsClear() else {
+            return XCTFail("The voice start button cannot be pressed.")
+        }
+        voiceStart.tap()
+        XCTAssertTrue(voiceStart.waitForNonExistence(timeout: 10), "The start screen did not close.")
         XCTAssertTrue(element("elder-tile-aware").waitForExistence(timeout: 10), "The elder did not walk in.")
         shot("01-welcome")
         // The elder breathes, then the first drop is counted, with nothing tapped.
@@ -333,8 +339,14 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-deed-ok")
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
         XCTAssertEqual(element("elder-tile-deed").label, deedsBefore, "An acknowledgement counted as a deed.")
-        tap("elder-jar")
-        XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
+        let jar = element("elder-jar")
+        guard jar.waitForExistence(timeout: 10), jar.wait(for: \.isEnabled, toEqual: true, timeout: 10),
+              jar.wait(for: \.isHittable, toEqual: true, timeout: 10), alertsClear() else {
+            return XCTFail("The jar was not tappable after the good deed.")
+        }
+        jar.tap()
+        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The jar did not show the practice days.")
+        XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not offer a way back.")
         XCTAssertFalse(element("elder-week-deed-give").exists, "An acknowledgement opened the weekly tally.")
         tap("elder-close")
         tap("elder-tile-sit")
@@ -375,13 +387,15 @@ final class OfflineScreensTests: XCTestCase {
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
         tap("v13-menu-daily")
-        XCTAssertTrue(element("v13-daily-ai").waitForExistence(timeout: 10), "Daily words did not open.")
+        XCTAssertTrue(element("v13-daily").waitForExistence(timeout: 10), "Daily words did not open.")
+        XCTAssertTrue(element("v13-daily-bell-0").waitForExistence(timeout: 10), "The first scheduled bell is missing.")
         for id in ["v13-daily-theme-anger", "v13-daily-auto", "v13-daily-count", "v13-daily-time-0"] {
             XCTAssertFalse(element(id).exists, "A new person is asked to choose: \(id)")
         }
         shot("20-daily-words")
         // The two buttons stay at the bottom. Pulling the page down would close it.
-        XCTAssertTrue(element("v13-daily-save").exists, "The save button is missing.")
+        XCTAssertTrue(element("v13-daily-save").waitForExistence(timeout: 10), "The save button is missing.")
+        XCTAssertTrue(element("v13-daily-close").waitForExistence(timeout: 10), "The back button is missing.")
         shot("21-daily-words-preview")
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")
@@ -474,10 +488,43 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         reveal(element("v13-menu-learned"))
         tap("v13-menu-learned")
-        XCTAssertTrue(element("elder-forget-hard").waitForExistence(timeout: 10), "The hard precept was not remembered.")
-        shot("14-learned")
-        tap("elder-forget-hard")
-        XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
+        let targets = app.buttons.matching(identifier: "elder-forget-hard")
+        let forget = targets.firstMatch
+        let close = element("elder-close")
+        let list = app.scrollViews.containing(.button, identifier: "elder-forget-hard").firstMatch
+        let tomorrow = ["ja": "明日の戒：", "en": "Tomorrow:", "es": "Mañana:", "fr": "Demain :",
+                        "de": "Morgen:", "pt-BR": "Amanhã:", "ko": "내일의 계:"]
+        guard let prefix = tomorrow[lang], list.waitForExistence(timeout: 10), alertsClear() else {
+            return XCTFail("The learned list with the hard precept did not open.")
+        }
+        // A delayed row can already have an accessibility frame while still transparent.
+        // Scroll the list itself to its last card, not the sheet with its fixed Back button.
+        list.swipeUp()
+        let detail = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", prefix)).firstMatch
+        guard detail.waitForExistence(timeout: 10), forget.wait(for: \.isEnabled, toEqual: true, timeout: 10),
+              forget.wait(for: \.isHittable, toEqual: true, timeout: 10) else {
+            return XCTFail("The hard precept and its forget button did not appear together.")
+        }
+        let controls = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'elder-forget-'"))
+        func forgetIDs() -> [String] { controls.allElementsBoundByIndex.map(\.identifier).sorted() }
+        let before = forgetIDs()
+        guard targets.count == 1, before.count > 1, Set(before).count == before.count,
+              let card = position(detail), let button = position(forget),
+              let viewport = position(list), let footer = position(close),
+              Self.learnedRowVisible(card: card, button: button, viewport: viewport, footer: footer) else {
+            return XCTFail("The hard precept is clipped, ambiguous or covered by Back.")
+        }
+        shot("14-learned", settledOn: forget)
+        guard position(detail) == card, position(forget) == button, position(close) == footer,
+              position(list) == viewport, targets.count == 1, forget.isEnabled, forget.isHittable, alertsClear() else {
+            return XCTFail("The learned row moved during capture.")
+        }
+        forget.tap()
+        guard forget.waitForNonExistence(timeout: 10), detail.waitForNonExistence(timeout: 10),
+              close.exists, close.isHittable, !element("v13-menu-close").exists,
+              forgetIDs() == before.filter({ $0 != "elder-forget-hard" }) else {
+            return XCTFail("Expected only the hard precept to disappear on the learned screen.")
+        }
         tap("elder-close")
         // It was opened from the menu, so it goes back there.
         tap("v13-menu-close")
@@ -562,8 +609,9 @@ final class OfflineScreensTests: XCTestCase {
             }
             if scene == "told" {
                 // The words made for one person show who wrote them first, and where the story comes from last.
-                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
-                shot("76-told-source")
+                let source = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '36.6'")).firstMatch
+                XCTAssertTrue(source.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
+                shot("76-told-source", settledOn: source)
             }
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
@@ -777,6 +825,12 @@ final class OfflineScreensTests: XCTestCase {
         if let name { shot(name, settledOn: element("v13-crisis-card")) }
         tap("v13-menu-back")
         tap("v13-menu-close")
+    }
+
+    private static func learnedRowVisible(card: CGRect, button: CGRect, viewport: CGRect, footer: CGRect) -> Bool {
+        viewport.contains(card) && viewport.contains(button)
+            && card.minY <= button.midY && button.midY <= card.maxY
+            && card.maxY < footer.minY && button.maxY < footer.minY
     }
 
     // Never ask for isHittable here: while a view moves, XCTest can fail to compute it and
