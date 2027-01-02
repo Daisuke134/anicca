@@ -1795,7 +1795,7 @@ class Session {
     }
     func cancelledWork() {
         let clock = Task {}
-""" + between(work, "let session = sittingID", "if listens {") + between(work, "guard !Task.isCancelled, sittingID", "\n    }") + """
+""" + between(work, "var session = sittingID", "if listens {") + between(work, "guard !Task.isCancelled, sittingID", "\n    }") + """
     }
     func stopWork() {
 """ + work.split('"stophere")) { ', 1)[1].split(" }", 1)[0] + """

@@ -21,6 +21,7 @@ struct ElderWorkView: View {
     @State private var phase = Phase.intro
     @State private var begun = 0.0
     @State private var sittingID: UUID?
+    @State private var startOnFirstBeat: (owner: ChatClient.Owner?, generation: UUID)?
     @State private var elapsed = 0.0
     @State private var said = ""
     /// 音が鳴ったところ。長老が、いっしょに少し大きくなる。
@@ -276,7 +277,11 @@ struct ElderWorkView: View {
         let preparation = listens ? 1.5 : 0.0
         begun = CACurrentMediaTime() + preparation
         workConsent = PracticeSync.shared.workConsent()
-        sittingID = ElderRecord.beginSitting(at: Date().addingTimeInterval(preparation))
+        if listens {
+            startOnFirstBeat = (ChatClient.currentOwner(), AppState.shared.chatGeneration)
+        } else {
+            sittingID = ElderRecord.beginSitting()
+        }
         phase = .running
         if !listens {
             // 画面を消してポケットに入れても続く。イヤホンのボタンが「気づいた」になる。
@@ -293,7 +298,7 @@ struct ElderWorkView: View {
                 try? await Task.sleep(nanoseconds: 250_000_000)
             }
         }
-        let session = sittingID
+        var session = sittingID
         defer {
             clock.cancel()
             if Task.isCancelled, sittingID == session { finish(quiet: true) }
@@ -304,8 +309,17 @@ struct ElderWorkView: View {
                 guard await reach(beats.onset(beat)) else { return }
                 let now = CACurrentMediaTime() - begun
                 guard now < total else { break }
+                guard phase == .running, !Task.isCancelled, sittingID == session else { return }
                 guard beats.shouldPlay(beat, at: now) else { continue }
+                let issued = Date()
                 ElderVoice.shared.drop()
+                // 準備中に閉じた時や、見送った音では実践を開始しない。
+                if rung == 0, let startOnFirstBeat,
+                   startOnFirstBeat.owner == ChatClient.currentOwner(),
+                   startOnFirstBeat.generation == AppState.shared.chatGeneration {
+                    sittingID = ElderRecord.beginSitting(at: issued)
+                    session = sittingID
+                }
                 beatOnce()
                 rung = beat + 1
                 guard gongs != nil else { continue }
