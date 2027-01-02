@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import UIKit
 import UserNotifications
 
 final class OnboardingState: ObservableObject {
@@ -468,8 +469,8 @@ enum ReminderPlanner {
         guard action == .noticed else { return }
         if ElderRecord.practice({ $0.aware = min(999, ($0.aware ?? 0) + 1) }) { ElderRecord.rememberMoment(own: false) }
         V13Analytics.practiced(.aware, by: "bell")
-        // 開かずに答える人の鐘が、二日で止まらないように作り直す。
-        scheduleNextDays()
+        // 開かずに答える人の鐘が、止まらないように作り直す。答え終わるとアプリはすぐ眠るので、入れ終わるまで待つ。
+        await replace(days: windowDays)
     }
 
     struct DeliveredWord: Equatable {
@@ -516,12 +517,25 @@ enum ReminderPlanner {
         }
     }
 
+    // 予約は、消してから入れ直す。その途中でアプリが眠ると、鐘が一つも残らない。入れ終わるまで、iPhoneに待ってもらう。
+    @MainActor private static var awake = UIBackgroundTaskIdentifier.invalid
+
+    @MainActor private static func letSleep() {
+        guard awake != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(awake)
+        awake = .invalid
+    }
+
     /// 複数の呼び出しが重なっても、最後の予約処理で旧版を含む自分の予約だけを置き換える。
     @MainActor private static func replace(days: Int) async {
         requestedBatch = (days, DecisionRecorder.shared.surveyPermission)
         guard !replacing else { return }
         replacing = true
-        defer { replacing = false }
+        awake = UIApplication.shared.beginBackgroundTask(withName: "elder-bells") { MainActor.assumeIsolated { letSleep() } }
+        defer {
+            replacing = false
+            letSleep()
+        }
         let center = UNUserNotificationCenter.current()
         while let (count, permission) = requestedBatch {
             requestedBatch = nil
@@ -682,7 +696,9 @@ enum ReminderPlanner {
                 return line.map { (item.fire, request(for: item.fire, calendar: calendar, word: $0, title: ElderScript.ui("call.last"))) }
             }
             // iPhoneが預かる予約は64まで。あふれると、来ない日の声かけが消える。更新の知らせの分も空けておく。
-            let planned = bells.prefix(max(0, 59 - calls.count)) + calls + (last.map { [$0] } ?? [])
+            let kept = bells.prefix(max(0, 59 - calls.count)) + calls + (last.map { [$0] } ?? [])
+            // 近い鐘から入れる。途中で止まっても、今日の鐘は残る。
+            let planned = kept.sorted { $0.0 < $1.0 }
             let requests = planned.map { $0.1 }
             activeRequests = requests
             let activeIDs = requests.map(\.identifier)
