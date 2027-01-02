@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anicca-managerbench"
+version = "0.1.0"
+description = "Anicca ManagerBench public 20% deterministic multi-turn RL & evaluation environment (Harbor + Prime verifiers compatible, zero LLM judge)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "verifiers>=0.1.0",
+]
+
+[project.urls]
+Homepage = "https://aniccaai.com/open/rl-environments/"
+Repository = "https://github.com/Daisuke134/anicca"
+
+[tool.verifiers]
+environment_id = "anicca/managerbench-public-v0"
+split = "public-20pct"
+deterministic_reward = true
+llm_judge = false
+entrypoint = "evals.harbor.managerbench:load_environment"
