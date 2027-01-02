@@ -26,6 +26,7 @@ struct ElderWorkView: View {
     /// 音が鳴ったところ。長老が、いっしょに少し大きくなる。
     @State private var pulse = false
     @State private var notices = ElderNotices()
+    @State private var workConsent: PracticeSync.WorkConsent?
     @State private var beats = ElderBeats()
     /// 鳴らし終えた音の数。
     @State private var rung = 0
@@ -274,6 +275,7 @@ struct ElderWorkView: View {
         // 音のワークは、最初の音を0秒とする。押す用意のために、1.5秒あける。
         let preparation = listens ? 1.5 : 0.0
         begun = CACurrentMediaTime() + preparation
+        workConsent = PracticeSync.shared.workConsent()
         sittingID = ElderRecord.beginSitting(at: Date().addingTimeInterval(preparation))
         phase = .running
         if !listens {
@@ -440,6 +442,9 @@ struct ElderWorkView: View {
             phase = .done
             return
         }
+        PracticeSync.shared.recordWork(workConsent, id: sittingID, kind: plan.kind, start: start,
+                                       seconds: seconds, completed: reachedEnd,
+                                       reactions: listens ? beats.speeds(rung) : notices.reactionMS)
         phase = notices.returns.isEmpty || walks || group == "none" ? .done : .asking
         let before = record.day.minutes ?? 0
         let minutes = record.sat(seconds: seconds, finished: reachedEnd)

@@ -1763,11 +1763,23 @@ class ElderRecord {
     }
 }
 struct ElderVoice { static let shared = ElderVoice(); func bell() {} }
+""" + between(path, "struct ElderNotices:", "struct ElderPlan:") + """
+class PracticeSync {
+    static let shared = PracticeSync()
+    var recorded = 0
+    func recordWork(_ consent: Bool, id: Int, kind: String, start: Date, seconds: Int, completed: Bool, reactions: [Int?]) {
+        precondition(consent && id == 1 && kind == "sit" && reactions == [nil])
+        recorded += 1
+    }
+}
 class Session {
+    var notices = ElderNotices(), bells = [20.0], workConsent = true
     let record = ElderRecord()
     enum Phase { case running, finished, done }
     var phase = Phase.running, early = false, counted = false, practised = false
-    var open = false, elapsed = 60.0, sittingID = 1, walks = true
+    var open = false, elapsed = 60.0, total = 120.0, sittingID = 1, walks = true
+    var noticesSaved = 0
+    func keepNotices() { noticesSaved += 1 }
     var sitting: Session { self }
     var plan = (kind:"sit", more:false)
     func stop() -> Int { phase = .finished; return Int(elapsed) }
@@ -1805,6 +1817,7 @@ var days = [Int]()
 for action in ["leave", "finished", "open-leave", "open-stop", "stop",
                "work-stop", "work-finished", "work-open-stop", "work-open-leave", "work-timeout", "work-cancel"] {
     let s = Session()
+    PracticeSync.shared.recorded = 0
     s.open = action.contains("open")
     if action == "open-stop" { s.elapsed = 30 }
     switch action {
@@ -1824,6 +1837,8 @@ for action in ["leave", "finished", "open-leave", "open-stop", "stop",
     }
     if action.hasPrefix("work") { s.leaveWork() } else { s.changed(); s.disappear() }
     precondition(s.record.saved == Int(s.elapsed), action)
+    precondition(s.noticesSaved == (action.hasPrefix("work") ? 0 : 1), action)
+    precondition(PracticeSync.shared.recorded == s.noticesSaved, action)
     days.append(s.record.sitDays)
 }
 let brief = Session()

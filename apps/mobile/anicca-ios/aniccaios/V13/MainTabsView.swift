@@ -149,6 +149,15 @@ struct PracticeLog {
         var minutes: Int?
         /// 「いま、気づいた」を押した回数。以前の記録には無いので任意。
         var aware: Int?
+        /// 布施として記録した種類。端末の中だけに置き、サーバーへは送らない。
+        var dana: [String]?
+
+        /// サーバー同期・消去判定に使う項目。布施は端末内専用のため除く。
+        var synced: PracticeLog.Day {
+            var copy = self
+            copy.dana = nil
+            return copy
+        }
     }
 
     /// 保存した直後に知らせる。チャットと振り返りの両方が同じ記録を見せるため。
@@ -287,7 +296,7 @@ struct PracticeView: View {
                     .font(.title2.bold())
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("v13-practice-title")
-                Text(L10n.t6(ko: "쓸 수 있는 곳만 써도 괜찮아요. 서버 저장이 켜져 있으면 기록이 Anicca 서버에도 저장됩니다. 메뉴에서 끌 수 있어요.", ja: "書けるところだけで大丈夫。サーバー保存がオンの間、記録はAniccaのサーバーにも保存されます。メニューからオフにできます。", en: "Skip any item. While server storage is on, entries are also saved to Anicca’s server. You can turn this off in the menu.", es: "Puedes omitir lo que quieras. Si el guardado en el servidor está activado, los registros también se guardan en el servidor de Anicca. Puedes desactivarlo en el menú.", fr: "Tout est facultatif. Lorsque l’enregistrement sur le serveur est activé, vos notes sont aussi enregistrées sur le serveur d’Anicca. Vous pouvez le désactiver dans le menu.", de: "Alles ist freiwillig. Wenn das Speichern auf dem Server aktiviert ist, werden deine Einträge auch auf dem Server von Anicca gespeichert. Du kannst es im Menü deaktivieren.", ptBR: "Tudo é opcional. Quando o salvamento no servidor está ativado, os registros também são salvos no servidor da Anicca. Você pode desativá-lo no menu."))
+                Text(L10n.t6(ko: "쓸 수 있는 곳만 써도 괜찮아요. 서버 저장이 켜져 있으면 기록이 Anicca 서버에도 저장됩니다. 메뉴에서 끌 수 있어요.", ja: "書けるところだけで大丈夫。サーバー保存がオンの間、記録はAniccaのサーバーにも保存されます。メニューからオフにできます。", en: "Skip any item. While server storage is on, entries are also saved to Anicca’s server. You can turn this off in the menu.", es: "Puedes omitir lo que quieras. Si el guardado en el servidor está activado, los registros también se guardan en el servidor de Anicca. Puedes desactivarlo en el menú.", fr: "Tout est facultatif. Lorsque l’enregistrement sur le serveur est activé, vos notes sont aussi enregistrées sur le serveur d’Anicca. Vous pouvez le désactiver dans le menu.", de: "Alles ist freiwillig. Wenn das Speichern auf dem Server aktiviert ist, werden deine Einträge auch auf dem Server von Anicca gespeichert. Du kannst es im Menü deaktivieren.", ptBR: "Tudo é opcional. Quando o salvamento no servidor está ativado, os registros também são salvos no servidor da Anicca. Você pode desativá-lo no menu.") + " " + PracticeSyncSettings.sessionDisclosure)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 dateSelection

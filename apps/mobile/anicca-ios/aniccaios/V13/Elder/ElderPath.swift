@@ -794,6 +794,8 @@ struct ElderNotices: Equatable {
     private(set) var returns: [Return] = []
     /// 合図から押すまでの秒。
     private(set) var replies: [Double] = []
+    private(set) var reactionMS: [Int?] = []
+    private var nextBell = 0
     private var last = 0.0
     private var call: Double?
 
@@ -808,6 +810,7 @@ struct ElderNotices: Equatable {
     private mutating func pass() {
         guard let call else { return }
         passed += 1
+        reactionMS.append(nil)
         log.append("\(Int(call))-")
         self.call = nil
     }
@@ -825,21 +828,37 @@ struct ElderNotices: Equatable {
         if mine {
             pass()
             own += 1
-        } else {
+            log.append("\(Int(second))")
+        } else if let call {
             called += 1
-            replies.append(second - (call ?? second))
+            let delay = second - call
+            replies.append(delay)
+            let ms = Int(delay * 1000)
+            reactionMS.append(ms)
+            log.append("\(Int(second))+\(ms)")
         }
-        log.append(mine ? "\(Int(second))" : "\(Int(second))+\(Int((second - (call ?? second)) * 1000))")
         returns.append(Return(own: mine, after: second - last))
         call = nil
         last = second
         return mine
     }
 
-    /// すわる間の鐘は、始める前に時刻が決まっている。最後の鐘にまだ答えていなければ、その鐘から数える。
+    // タップのない区間も、実際に経過した鐘だけを一度ずつ判定する。
+    private mutating func advance(to second: Double, bells: [Double]) {
+        while nextBell < bells.count, bells[nextBell] <= second {
+            call(at: bells[nextBell])
+            nextBell += 1
+        }
+    }
+
+    mutating func finish(at second: Double, bells: [Double]) {
+        advance(to: second, bells: bells)
+        finish(at: second)
+    }
+
     @discardableResult
     mutating func tap(at second: Double, bells: [Double]) -> Bool {
-        if let bell = bells.last(where: { $0 <= second }), bell > last { call(at: bell) }
+        advance(to: second, bells: bells)
         return tap(at: second)
     }
 
@@ -1394,13 +1413,29 @@ enum ElderPath {
         var result: [Cue] = []
         var at = 4.0
         let gap = minutes <= 1 ? 3.0 : minutes <= 5 ? 9.0 : 18.0
+        let limit = minutes <= 1 ? total - 4 : closing
         var ids = ElderScript.ids(kind == "walk" ? "walk" : "sit." + kind, in: lines)
         // 息を見ていても、考えは来る。来た時の知り方を、三つ目のあとに言う。
         if kind == "breath", lines["sit.mind.2"] != nil { ids.insert("sit.mind.2", at: min(3, ids.count)) }
         if let hint { ids.insert(hint, at: 0) }
+        // 短い修行でも、最後の文（すべての命）は言う。入りきらない時は中の文から省く。
+        func fits(_ list: [String]) -> Bool {
+            var t = 4.0
+            for id in list {
+                let end = t + length(id)
+                if !(end < limit) { return false }
+                t = end + gap
+            }
+            return true
+        }
+        if !fits(ids), ids.count > 2 {
+            var kept = Array(ids.dropLast())
+            while kept.count > 1, !fits(kept + [ids.last!]) { kept.removeLast() }
+            if fits(kept + [ids.last!]) { ids = kept + [ids.last!] }
+        }
         for id in ids {
             let end = at + length(id)
-            guard end < (minutes <= 1 ? total - 4 : closing) else { break }
+            guard end < limit else { break }
             result.append(Cue(second: at, id: id))
             at = end + gap
         }

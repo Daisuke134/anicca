@@ -13,7 +13,7 @@ struct ElderSitView: View {
     @State private var counted = false
     /// 最中に「気づいた」を押した数。自分でか、鐘でか。
     @State private var notices = ElderNotices()
-    @State private var kept = false
+    @State private var workConsent: PracticeSync.WorkConsent?
 
     init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onMore: (() -> Void)?,
          onDone: @escaping (_ early: Bool) -> Void) {
@@ -103,7 +103,10 @@ struct ElderSitView: View {
                 }
             }
         }
-        .task { await sitting.begin() }
+        .task {
+            if sitting.phase == .preparing { workConsent = PracticeSync.shared.workConsent() }
+            await sitting.begin()
+        }
         // ダイナミックアイランドの「おわる」。
         .onReceive(NotificationCenter.default.publisher(for: ElderPracticeAttributes.stopAsked)) { _ in
             if plan.kind == "walk", sitting.phase == .running { halt() }
@@ -115,29 +118,28 @@ struct ElderSitView: View {
             if sitting.phase == .running { count(sitting.stop(), interrupted: true) }
             else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
-            keepNotices()
         }
     }
 
     private func notice() {
         guard sitting.phase == .running, !sitting.paused else { return }
-        notices.tap(at: sitting.elapsed, bells: sitting.bells)
+        notices.tap(at: sitting.responseTime(), bells: sitting.bells)
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         ElderVoice.shared.drop(inSitting: true)
     }
 
     /// 途中で止めても、もどれた数は残す。
     private func keepNotices() {
-        guard !kept, notices.own + notices.called > 0 else { return }
-        kept = true
+        guard notices.own + notices.called > 0 else { return }
         record.recordWorkNotices(own: notices.own, called: notices.called)
     }
 
     private func halt() {
         guard sitting.phase != .finished else { return }
         // 「やめるまで」の人には、やめた時が終わり。
-        early = !open || sitting.elapsed < 30
-        count(sitting.stop(), interrupted: early)
+        let seconds = sitting.stop()
+        early = seconds < (open ? 30 : Int(sitting.total))
+        count(seconds, interrupted: early)
         ElderVoice.shared.bell()
     }
 
@@ -150,6 +152,10 @@ struct ElderSitView: View {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
+        notices.finish(at: sitting.elapsed, bells: sitting.bells)
+        PracticeSync.shared.recordWork(workConsent, id: sitting.sittingID, kind: plan.kind, start: start,
+                                       seconds: seconds, completed: !interrupted, reactions: notices.reactionMS)
+        keepNotices()
         let minutes = record.sat(seconds: seconds, finished: !interrupted)
         if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: interrupted) }
     }
