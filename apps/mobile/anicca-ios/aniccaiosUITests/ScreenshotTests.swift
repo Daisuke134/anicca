@@ -381,13 +381,15 @@ final class OfflineScreensTests: XCTestCase {
         // Daily words, without saving
         reveal(element("v13-menu-daily"))
         tap("v13-menu-daily")
-        XCTAssertTrue(element("v13-daily-ai").waitForExistence(timeout: 10), "Daily words did not open.")
+        XCTAssertTrue(element("v13-daily").waitForExistence(timeout: 10), "Daily words did not open.")
+        XCTAssertTrue(element("v13-daily-bell-0").waitForExistence(timeout: 10), "The first scheduled bell is missing.")
         for id in ["v13-daily-theme-anger", "v13-daily-auto", "v13-daily-count", "v13-daily-time-0"] {
             XCTAssertFalse(element(id).exists, "A new person is asked to choose: \(id)")
         }
         shot("20-daily-words")
         // The two buttons stay at the bottom. Pulling the page down would close it.
-        XCTAssertTrue(element("v13-daily-save").exists, "The save button is missing.")
+        XCTAssertTrue(element("v13-daily-save").waitForExistence(timeout: 10), "The save button is missing.")
+        XCTAssertTrue(element("v13-daily-close").waitForExistence(timeout: 10), "The back button is missing.")
         shot("21-daily-words-preview")
         tap("v13-daily-close")
         XCTAssertTrue(element("v13-daily").waitForNonExistence(timeout: 15), "Daily preview did not close.")

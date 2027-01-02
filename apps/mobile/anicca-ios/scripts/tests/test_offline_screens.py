@@ -19,6 +19,15 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    def test_daily_words_shows_first_bell_and_closes_without_saving(self):
+        daily = SWIFT.split('tap("v13-menu-daily")', 1)[1].split('reveal(element("v13-menu-write-review"))', 1)[0]
+        for name in ("v13-daily", "v13-daily-bell-0", "v13-daily-save", "v13-daily-close"):
+            self.assertIn(f'element("{name}").waitForExistence', daily)
+        self.assertNotIn("v13-daily-ai", daily)
+        self.assertNotIn('tap("v13-daily-save")', daily)
+        self.assertEqual(daily.count('tap("v13-daily-close")'), 1)
+        self.assertIn('element("v13-daily").waitForNonExistence', daily)
+
     @unittest.skipUnless(shutil.which("swift"), "requires Swift")
     def test_first_drop_has_its_own_picture_without_waiting_for_rive(self):
         v13 = APP / "aniccaios/V13"
