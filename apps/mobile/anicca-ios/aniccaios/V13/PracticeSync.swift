@@ -25,6 +25,10 @@ final class PracticeSync: NSObject, ObservableObject {
         var is_backfill: Bool
         var is_test: Bool = PracticeSync.distribution == "simulator"
         var training_allowed: Bool
+        var work_kind: String?
+        var reaction_ms: [Int?]?
+        var response_opportunities: Int?
+        var completed: Bool?
 
         func json() -> [String: Any] {
             var flags: [String: Any] = [:]
@@ -38,7 +42,7 @@ final class PracticeSync: NSObject, ObservableObject {
                 if let value { return value }
                 return NSNull()
             }
-            return [
+            var result: [String: Any] = [
                 "event_id": event_id, "type": type, "local_day": local_day,
                 "started_at": started_at, "time_source": time_source,
                 "duration_s": optional(duration_s), "day_duration_s": optional(day_duration_s),
@@ -47,6 +51,13 @@ final class PracticeSync: NSObject, ObservableObject {
                 "build": build, "distribution": distribution, "is_backfill": is_backfill,
                 "is_test": is_test, "training_allowed": training_allowed
             ]
+            if let work_kind, let reaction_ms, let response_opportunities, let completed {
+                result["work_kind"] = work_kind
+                result["reaction_ms"] = reaction_ms.map(optional)
+                result["response_opportunities"] = response_opportunities
+                result["completed"] = completed
+            }
+            return result
         }
     }
 
@@ -308,6 +319,38 @@ final class PracticeSync: NSObject, ObservableObject {
             }
         }
         state.migrated = true
+    }
+
+    struct WorkConsent {
+        let id: String
+        let trainingRevision: Int?
+    }
+
+    func workConsent() -> WorkConsent? {
+        guard let owner = ChatClient.currentOwner() else { return nil }
+        initializeStorage(owner)
+        let state = load(owner)
+        guard state.enabled, let id = state.consentID else { return nil }
+        return WorkConsent(id: id, trainingRevision: state.training ? state.revision : nil)
+    }
+
+    // endSitting has consumed this UUID and checked the owner and generation.
+    func recordWork(_ consent: WorkConsent?, id: UUID?, kind: String, start: Date,
+                    seconds: Int, completed: Bool, reactions: [Int?]) {
+        guard let consent, let id, let owner = ChatClient.currentOwner() else { return }
+        var state = load(owner)
+        guard state.enabled, state.consentID == consent.id,
+              !state.queue.contains(where: { $0.event_id == id.uuidString }) else { return }
+        let samples = reactions.prefix(200).map { $0.map { min(86_400_000, max(-5000, $0)) } }
+        state.queue.append(Event(
+            event_id: id.uuidString, type: "work_session", local_day: PracticeView.dayFormat.string(from: start),
+            started_at: ISO8601DateFormatter().string(from: start), time_source: "recorded",
+            duration_s: min(43_200, max(0, seconds)), precepts: [], is_backfill: false,
+            training_allowed: state.training && consent.trainingRevision == state.revision,
+            work_kind: kind, reaction_ms: samples,
+            response_opportunities: min(100_000, reactions.count), completed: completed))
+        store(state, owner)
+        flushSoon()
     }
 
     func recorded(owner: ChatClient.Owner, before: PracticeLog.Day, after: PracticeLog.Day, day: String) {

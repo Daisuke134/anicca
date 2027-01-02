@@ -154,7 +154,9 @@ precondition(old.queue.count == 2 && !old.queue.contains { $0.training_allowed }
             self.assertEqual(view.count("PracticeSync.shared.recordWork("), 1, name)
             self.assertLess(view.index("ElderRecord.endSitting("), view.index("PracticeSync.shared.recordWork("))
             self.assertIn('kind: "shared"' if name == "SanghaView" else 'kind: plan.kind', view)
-            self.assertIn("beats.speeds(rung)" if name == "ElderWorks" else "bells: sitting.bells", view)
+            self.assertIn("beats.speeds(rung)" if name == "ElderWorks" else "notices.finish(at: sitting.elapsed, bells: sitting.bells)", view)
+            if name == "SanghaView":
+                self.assertIn("completed: !interrupted && sitting.elapsed >= sitting.total", view)
         code = """
 import Foundation
 enum AppConfig { static let appVersion = "1", appBuild = "1" }
@@ -189,6 +191,13 @@ n.tap(at: 41.25, bells: bells)
 n.tap(at: 42, bells: bells)
 n.finish(at: 82, bells: bells)
 precondition(n.reactionMS == [nil, 1250, nil])
+var called = ElderNotices()
+called.call(at: 5)
+called.tap(at: 5)
+called.call(at: 15)
+called.tap(at: 22)
+called.tap(at: 23)
+precondition(called.reactionMS == [0, nil] && called.own == 2)
 var b = ElderBeats()
 _ = b.shouldPlay(0, at: 0)
 _ = b.tap(at: 4.75)
@@ -224,6 +233,9 @@ sync.state.enabled = true
 sync.state.consentID = "new"
 save(UUID())
 precondition(sync.state.queue.count == 2)
+sync.recordWork(sync.workConsent(), id: UUID(), kind: "rest", start: start, seconds: 0, completed: true, reactions: [])
+let rest = sync.state.queue.last!.json()
+precondition((rest["reaction_ms"] as? [Any])?.isEmpty == true && rest["response_opportunities"] as? Int == 0)
 """
         with tempfile.TemporaryDirectory() as directory:
             test = Path(directory) / "main.swift"

@@ -449,6 +449,7 @@ private struct SitTogetherSessionView: View {
 
     @StateObject private var sitting: ElderSitting
     @State private var notices = ElderNotices()
+    @State private var workConsent: PracticeSync.WorkConsent?
     @State private var early = false
     @State private var counted = false
     @State private var recorded = false
@@ -541,6 +542,7 @@ private struct SitTogetherSessionView: View {
         }
         .task {
             guard isCurrent() else { return }
+            if sitting.phase == .preparing { workConsent = PracticeSync.shared.workConsent() }
             await sitting.begin()
         }
         .onChange(of: sitting.phase) { phase in
@@ -588,6 +590,10 @@ private struct SitTogetherSessionView: View {
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds), isCurrent() else { return }
         recorded = true
+        notices.finish(at: sitting.elapsed, bells: sitting.bells)
+        PracticeSync.shared.recordWork(workConsent, id: sitting.sittingID, kind: "shared", start: start,
+                                       seconds: seconds, completed: !interrupted && sitting.elapsed >= sitting.total,
+                                       reactions: notices.reactionMS)
         keepNotices()
         let minutes = record.sat(seconds: seconds, finished: !interrupted)
         if seconds >= 30 {

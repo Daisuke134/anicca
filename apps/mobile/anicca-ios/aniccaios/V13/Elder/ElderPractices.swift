@@ -13,6 +13,7 @@ struct ElderSitView: View {
     @State private var counted = false
     /// 最中に「気づいた」を押した数。自分でか、鐘でか。
     @State private var notices = ElderNotices()
+    @State private var workConsent: PracticeSync.WorkConsent?
 
     init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onMore: (() -> Void)?,
          onDone: @escaping (_ early: Bool) -> Void) {
@@ -102,7 +103,10 @@ struct ElderSitView: View {
                 }
             }
         }
-        .task { await sitting.begin() }
+        .task {
+            if sitting.phase == .preparing { workConsent = PracticeSync.shared.workConsent() }
+            await sitting.begin()
+        }
         // ダイナミックアイランドの「おわる」。
         .onReceive(NotificationCenter.default.publisher(for: ElderPracticeAttributes.stopAsked)) { _ in
             if plan.kind == "walk", sitting.phase == .running { halt() }
@@ -147,6 +151,9 @@ struct ElderSitView: View {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
+        notices.finish(at: sitting.elapsed, bells: sitting.bells)
+        PracticeSync.shared.recordWork(workConsent, id: sitting.sittingID, kind: plan.kind, start: start,
+                                       seconds: seconds, completed: !interrupted, reactions: notices.reactionMS)
         keepNotices()
         let minutes = record.sat(seconds: seconds, finished: !interrupted)
         if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: interrupted) }
