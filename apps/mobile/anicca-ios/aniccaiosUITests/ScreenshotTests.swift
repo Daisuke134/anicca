@@ -480,18 +480,43 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         reveal(element("v13-menu-learned"))
         tap("v13-menu-learned")
-        let forget = element("elder-forget-hard")
-        XCTAssertTrue(forget.waitForExistence(timeout: 10), "The hard precept was not remembered.")
-        // The last row can exist behind the fixed footer when translated text wraps.
-        reveal(forget)
-        shot("14-learned", settledOn: forget)
-        guard let button = position(forget), let footer = position(element("elder-close")),
-              button.maxY < footer.minY else {
-            return XCTFail("The forget button is covered by the footer.")
+        let targets = app.buttons.matching(identifier: "elder-forget-hard")
+        let forget = targets.firstMatch
+        let close = element("elder-close")
+        let list = app.scrollViews.containing(.button, identifier: "elder-forget-hard").firstMatch
+        let tomorrow = ["ja": "明日の戒：", "en": "Tomorrow:", "es": "Mañana:", "fr": "Demain :",
+                        "de": "Morgen:", "pt-BR": "Amanhã:", "ko": "내일의 계:"]
+        guard let prefix = tomorrow[lang], list.waitForExistence(timeout: 10), alertsClear() else {
+            return XCTFail("The learned list with the hard precept did not open.")
         }
-        tapElement(forget)
-        XCTAssertTrue(forget.waitForNonExistence(timeout: 10), "Forgetting did not work.")
-        XCTAssertTrue(element("elder-close").exists, "The panel closed instead of forgetting the precept.")
+        // A delayed row can already have an accessibility frame while still transparent.
+        // Scroll the list itself to its last card, not the sheet with its fixed Back button.
+        list.swipeUp()
+        let detail = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", prefix)).firstMatch
+        guard detail.waitForExistence(timeout: 10), forget.wait(for: \.isEnabled, toEqual: true, timeout: 10),
+              forget.wait(for: \.isHittable, toEqual: true, timeout: 10) else {
+            return XCTFail("The hard precept and its forget button did not appear together.")
+        }
+        let controls = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'elder-forget-'"))
+        func forgetIDs() -> [String] { controls.allElementsBoundByIndex.map(\.identifier).sorted() }
+        let before = forgetIDs()
+        guard targets.count == 1, before.count > 1, Set(before).count == before.count,
+              let card = position(detail), let button = position(forget),
+              let viewport = position(list), let footer = position(close),
+              Self.learnedRowVisible(card: card, button: button, viewport: viewport, footer: footer) else {
+            return XCTFail("The hard precept is clipped, ambiguous or covered by Back.")
+        }
+        shot("14-learned", settledOn: forget)
+        guard position(detail) == card, position(forget) == button, position(close) == footer,
+              position(list) == viewport, targets.count == 1, forget.isEnabled, forget.isHittable, alertsClear() else {
+            return XCTFail("The learned row moved during capture.")
+        }
+        forget.tap()
+        guard forget.waitForNonExistence(timeout: 10), detail.waitForNonExistence(timeout: 10),
+              close.exists, close.isHittable, !element("v13-menu-close").exists,
+              forgetIDs() == before.filter({ $0 != "elder-forget-hard" }) else {
+            return XCTFail("Expected only the hard precept to disappear on the learned screen.")
+        }
         tap("elder-close")
         // It was opened from the menu, so it goes back there.
         tap("v13-menu-close")
@@ -792,6 +817,12 @@ final class OfflineScreensTests: XCTestCase {
         if let name { shot(name, settledOn: element("v13-crisis-card")) }
         tap("v13-menu-back")
         tap("v13-menu-close")
+    }
+
+    private static func learnedRowVisible(card: CGRect, button: CGRect, viewport: CGRect, footer: CGRect) -> Bool {
+        viewport.contains(card) && viewport.contains(button)
+            && card.minY <= button.midY && button.midY <= card.maxY
+            && card.maxY < footer.minY && button.maxY < footer.minY
     }
 
     // Never ask for isHittable here: while a view moves, XCTest can fail to compute it and

@@ -70,15 +70,47 @@ class OfflineScreens(unittest.TestCase):
 
     def test_forgetting_keeps_the_learned_screen_open(self):
         learned = SWIFT.split('tap("v13-menu-learned")', 1)[1].split('tap("v13-menu-close")', 1)[0]
+        self.assertNotIn("tapElement(forget)", learned)
+        self.assertNotIn("coordinate(", learned)
+        self.assertEqual(learned.count("forget.tap()"), 1)
         steps = [
-            'let forget = element("elder-forget-hard")', 'reveal(forget)',
-            'shot("14-learned", settledOn: forget)', 'button.maxY < footer.minY',
-            'tapElement(forget)', 'forget.waitForNonExistence', 'element("elder-close").exists',
-            'tap("elder-close")',
+            'app.buttons.matching(identifier: "elder-forget-hard")', 'list.swipeUp()',
+            'detail.waitForExistence', r'forget.wait(for: \.isEnabled', r'forget.wait(for: \.isHittable',
+            'let before = forgetIDs()', 'targets.count == 1', 'before.count > 1',
+            'Self.learnedRowVisible(', 'shot("14-learned", settledOn: forget)',
+            'position(detail) == card', 'position(forget) == button', 'position(close) == footer',
+            'forget.isHittable', 'forget.tap()', 'forget.waitForNonExistence', 'detail.waitForNonExistence',
+            'close.exists', 'close.isHittable', 'forgetIDs() == before.filter', 'tap("elder-close")',
         ]
+        self.assertIn('"es": "Mañana:"', learned)
         for step in steps:
             self.assertIn(step, learned)
             learned = learned.split(step, 1)[1]
+
+    @unittest.skipUnless(shutil.which("swift"), "requires Swift")
+    def test_learned_row_must_be_visible_beside_its_button(self):
+        method = SWIFT.split("private static func learnedRowVisible", 1)[1].split("\n    }", 1)[0]
+        swift = """
+import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+func learnedRowVisible""" + method + """
+}
+let viewport = CGRect(x: 20, y: 60, width: 390, height: 750)
+let footer = CGRect(x: 20, y: 828, width: 390, height: 55)
+let card = CGRect(x: 20, y: 690, width: 338, height: 90)
+let button = CGRect(x: 366, y: 713, width: 44, height: 44)
+func visible(_ row: CGRect, _ control: CGRect, _ back: CGRect) -> Bool {
+    learnedRowVisible(card: row, button: control, viewport: viewport, footer: back)
+}
+precondition(visible(card, button, footer))
+precondition(!visible(card.offsetBy(dx: 0, dy: 100), button, footer))
+precondition(!visible(card.offsetBy(dx: 0, dy: -120), button, footer))
+precondition(!visible(card, button.offsetBy(dx: 0, dy: 110), footer))
+precondition(!visible(card, button, footer.offsetBy(dx: 0, dy: -100)))
+"""
+        subprocess.run(["swift", "-"], input=swift, text=True, check=True)
 
     def test_capture_waits_for_the_teaching_source(self):
         told = SWIFT.split('if scene == "told" {', 1)[1].split('let ends =', 1)[0]
