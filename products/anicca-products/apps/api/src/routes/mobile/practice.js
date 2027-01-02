@@ -3,6 +3,8 @@ import crypto from 'crypto';
 import { z } from 'zod';
 import { prisma } from '../../lib/prisma.js';
 
+import { ownerSummary, sittingKinds } from './practiceSummary.js';
+
 const router = express.Router();
 const uuid = z.string().uuid();
 const consentId = uuid.toLowerCase();
@@ -82,7 +84,7 @@ function validDay(value) {
 
 const count = z.number().int().min(0).max(86400).nullable();
 const flag = z.boolean().nullable();
-const eventSchema = z.object({
+const journal = z.object({
   event_id: uuid,
   type: z.enum(['meditation', 'precepts', 'good_deed', 'awareness', 'nightly_review', 'day_cleared']),
   local_day: z.string().refine(validDay),
@@ -101,6 +103,18 @@ const eventSchema = z.object({
   is_test: z.boolean().default(false),
   training_allowed: z.boolean().default(false)
 }).strict();
+
+const session = journal.extend({
+  type: z.literal('work_session'),
+  work_kind: z.enum([...sittingKinds, 'walk', 'stand', 'beat', 'gong', 'fit', 'notice', 'stroll']),
+  time_source: z.literal('recorded'),
+  is_backfill: z.literal(false),
+  duration_s: z.number().int().min(0).max(43200),
+  completed: z.boolean(),
+  reaction_ms: z.array(z.number().int().min(-5000).max(86400000).nullable()).max(200),
+  response_opportunities: z.number().int().max(100000).optional()
+}).strict().refine(e => e.response_opportunities === undefined || e.response_opportunities >= e.reaction_ms.length);
+const eventSchema = z.union([journal, session]);
 
 router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
@@ -202,14 +216,19 @@ router.post('/events', handle(async (req, res) => {
       startedAt: new Date(e.started_at),
       timeSource: e.time_source,
       durationS: e.duration_s,
-      dayDurationS: e.day_duration_s,
-      dayDeeds: e.day_deeds,
-      dayAware: e.day_aware,
-      preceptHarm: e.precepts.harm,
-      preceptTake: e.precepts.take,
-      preceptBody: e.precepts.body,
-      preceptLie: e.precepts.lie,
-      preceptCloud: e.precepts.cloud,
+      ...(e.type === 'work_session' ? {
+        workKind: e.work_kind, completed: e.completed,
+        reactionMs: e.reaction_ms, responseOpportunities: e.response_opportunities
+      } : {
+        dayDurationS: e.day_duration_s,
+        dayDeeds: e.day_deeds,
+        dayAware: e.day_aware,
+        preceptHarm: e.precepts.harm,
+        preceptTake: e.precepts.take,
+        preceptBody: e.precepts.body,
+        preceptLie: e.precepts.lie,
+        preceptCloud: e.precepts.cloud,
+      }),
       locale: e.locale,
       appVersion: e.app_version,
       build: e.build,
@@ -232,27 +251,7 @@ router.get('/', handle(async (req, res) => {
   if (day !== undefined && (typeof day !== 'string' || !validDay(day))) {
     throw new PracticeError(400, 'invalid_day');
   }
-  const rows = await prisma.$queryRawUnsafe(
-    'SELECT DISTINCT ON (local_day) local_day, day_duration_s, day_deeds, day_aware, ' +
-    'precept_harm, precept_take, precept_body, precept_lie, precept_cloud ' +
-    'FROM practice_events WHERE user_id = $1 ORDER BY local_day, seq DESC', userId);
-  const total = await prisma.practiceEvent.count({ where: { userId } });
-  const sum = (key) => {
-    const values = rows.map((r) => r[key]).filter((v) => v !== null);
-    return values.length ? values.reduce((a, b) => a + b, 0) : null;
-  };
-  res.json({
-    row_count: total,
-    day: day ? (rows.find((r) => r.local_day === day) || null) : null,
-    days_recorded: rows.length,
-    lifetime: {
-      meditation_seconds: sum('day_duration_s'),
-      good_deeds: sum('day_deeds'),
-      awareness: sum('day_aware'),
-      precept_review_days: rows.filter((r) =>
-        [r.precept_harm, r.precept_take, r.precept_body, r.precept_lie, r.precept_cloud].some((v) => v !== null)).length
-    }
-  });
+  res.json(await locked(userId, tx => ownerSummary(tx, userId, day)));
 }));
 
 router.delete('/', handle(async (req, res) => {

@@ -747,6 +747,10 @@ model PracticeEvent {
   dayDurationS     Int?     @map("day_duration_s")
   dayDeeds         Int?     @map("day_deeds")
   dayAware         Int?     @map("day_aware")
+  workKind         String?  @map("work_kind")
+  completed        Boolean?
+  reactionMs       Json?    @map("reaction_ms")
+  responseOpportunities Int? @map("response_opportunities")
   preceptHarm      Boolean? @map("precept_harm")
   preceptTake      Boolean? @map("precept_take")
   preceptBody      Boolean? @map("precept_body")

@@ -33,6 +33,8 @@ await prisma.$executeRawUnsafe(
   legacy, legacyId);
 const revision = await fs.readFile(new URL('../prisma/migrations/20270102_practice_training_version/migration.sql', import.meta.url), 'utf8');
 await prisma.$executeRawUnsafe(revision);
+const workSql = await fs.readFile(new URL('../prisma/migrations/20270102_practice_work_session/migration.sql', import.meta.url), 'utf8');
+for (const sql of workSql.split(';').map(s => s.trim()).filter(Boolean)) await prisma.$executeRawUnsafe(sql);
 
 const app = express();
 app.use(express.json());
@@ -139,11 +141,20 @@ try {
 
   const training = await prisma.$queryRawUnsafe('SELECT event_id FROM practice_training_events WHERE user_id = $1', member);
   assert.deepEqual(training.map(r => r.event_id), [review.event_id]);
+  const masks = await prisma.$queryRaw`
+    SELECT precept_harm, precept_take, precept_body, precept_lie, precept_cloud, precepts_kept, precepts_answered
+    FROM practice_training_events WHERE user_id = ${member}`;
+  assert.deepEqual(masks, [{ precept_harm: null, precept_take: null, precept_body: null,
+    precept_lie: null, precept_cloud: null, precepts_kept: 3, precepts_answered: 4 }]);
 
   const summary = await call('GET', '/?day=2027-01-02', token);
   assert.equal(summary.status, 200);
   assert.equal(summary.body.row_count, 3);
   assert.equal(summary.body.day.day_duration_s, 1500);
+  assert.equal(summary.body.day.precept_harm, true);
+  assert.equal(summary.body.personalization.days[0].precepts_kept, 3);
+  assert.equal(summary.body.personalization.days[0].meditation_count, null);
+  assert.equal(JSON.stringify(summary.body.personalization).includes('precept_harm'), false);
   assert.equal(summary.body.lifetime.meditation_seconds, 1500);
   assert.equal(summary.body.lifetime.good_deeds, 2);
   assert.equal(summary.body.lifetime.awareness, null);
@@ -281,6 +292,84 @@ try {
   assert.equal((await call('POST', '/events', token, oldBatch)).status, 403);
   assert.deepEqual(await eligible(), []);
   console.log('practice sync integration: passed');
+  // Keep the work projection independent of the older journal and training permission.
+  const owner = crypto.randomUUID();
+  const enroll = (training, rev) => grant(training, rev, owner);
+  const save = (events, training_revision = 0) => call('POST', '/events', token, {
+    consent_id: owner, training_revision, events
+  });
+  const read = async () => (await call('GET', '/?day=2027-01-02', token)).body;
+  const work = (overrides = {}) => event({
+    type: 'work_session', work_kind: 'sit', duration_s: 121, completed: true,
+    day_duration_s: null, is_backfill: false, started_at: '2027-01-02T12:00:00Z',
+    reaction_ms: [-20, 0, 340, null], response_opportunities: 7, training_allowed: true, ...overrides
+  });
+  assert.equal((await enroll(false, 0)).status, 200);
+  const sitting = work();
+  assert.equal((await save([sitting, sitting])).status, 200);
+  for (const invalid of [{ work_kind: 'trial' }, { duration_s: 43201 }, { reaction_ms: [-5001] },
+    { reaction_ms: [86400001] }, { reaction_ms: Array(201).fill(null) }, { response_opportunities: 3 },
+    { response_opportunities: 100001 }, { completed: null }, { is_backfill: true }, { time_source: 'local_day' }]) {
+    assert.equal((await save([work(), work(invalid)])).status, 400);
+  }
+  assert.equal((await read()).row_count, 1);
+  assert.equal((await save([
+    work({ work_kind: 'walk', completed: false, reaction_ms: [], response_opportunities: undefined }),
+    work({ work_kind: 'sit', completed: false, duration_s: 5, reaction_ms: [], response_opportunities: 0 }),
+    work({ is_test: true }), work({ local_day: '2027-01-01', started_at: '2027-01-01T10:00:00Z' }),
+    work({ local_day: '2026-12-26', started_at: '2026-12-26T10:00:00Z' }),
+    event({ type: 'nightly_review', day_duration_s: 300, day_aware: 3, day_deeds: 1,
+      precepts: { harm: true, take: false, body: null, lie: true, cloud: true },
+      started_at: '2027-01-02T11:00:00Z', is_backfill: false }),
+    event({ day_duration_s: 9900, is_backfill: false }), event({ day_duration_s: 8888 }),
+    event({ type: 'day_cleared', is_test: true, is_backfill: false })
+  ])).status, 200);
+  const profile = (await read()).personalization;
+  assert.equal(profile.meditation_streak_days, 2);
+  assert.equal(profile.current_7d.meditation_count, 2);
+  assert.equal(profile.previous_7d.meditation_count, 1);
+  assert.deepEqual(profile.days.at(-1), {
+    local_day: '2027-01-02', meditation_seconds: 300, timed_meditation_seconds: 121, meditation_count: 1,
+    good_deeds: 1, awareness_count: 3, awareness_seconds: null, precepts_kept: 3, precepts_answered: 4, nightly_review: true
+  });
+  assert.equal(profile.response_times.sit.mean_ms, 170);
+  assert.equal(profile.response_times.sit.completed_seconds, 363);
+  assert.equal(profile.response_times.sit.interrupted_seconds, 5);
+  assert.equal(profile.response_times.sit.sample_count, 12);
+  assert.equal(profile.response_times.sit.measured_count, 6);
+  assert.equal((await call('GET', '/?day=2027-01-01', token)).body.personalization.meditation_streak_days, 1);
+  assert.equal((await call('GET', '/', token)).body.personalization.as_of, '2027-01-02');
+  assert.equal((await call('GET', '/?day=2027-01-02', otherToken)).body.personalization.days[0].meditation_count, null);
+  assert.equal(profile.response_times.sit.interrupted_count, 1);
+  assert.equal(profile.response_times.sit.completed_count, 3);
+  assert.equal(profile.response_times.sit.early_count, 3);
+  assert.equal(profile.response_times.sit.missed_count, 3);
+  assert.equal(profile.response_times.sit.response_opportunities, 21);
+  assert.equal(profile.response_times.walk.mean_ms, null);
+  assert.equal(profile.response_times.walk.response_opportunities, null);
+  assert.equal((await read()).day.day_duration_s, 300);
+  assert.deepEqual(await eligible(), []);
+  assert.equal((await call('GET', '/?day=2027-01-02', guest.body.token)).body.personalization.days[0].meditation_count, null);
+  await enroll(true, 1);
+  const freshWork = work({ work_kind: 'beat' });
+  await save([sitting, freshWork], 1);
+  assert.deepEqual(await eligible(), [{ event_id: freshWork.event_id }]);
+  await enroll(false, 2);
+  await enroll(true, 3);
+  await save([freshWork], 3);
+  assert.deepEqual(await eligible(), []);
+  assert.equal((await read()).personalization.response_times.beat.completed_count, 1);
+  await save([event({ type: 'day_cleared', started_at: '2027-01-02T13:00:00Z', is_backfill: false }),
+    work(), work({ started_at: '2027-01-02T13:00:00Z' }), event()], 3);
+  assert.equal((await read()).day, null);
+  assert.equal((await read()).personalization.meditation_streak_days, 0);
+  assert.equal((await read()).personalization.response_times.beat, undefined);
+  await save([work({ started_at: '2027-01-02T14:00:00Z' })], 3);
+  assert.equal((await read()).personalization.days.at(-1).meditation_count, 1);
+  assert.equal((await read()).personalization.days.at(-1).meditation_seconds, null);
+  await call('DELETE', '/', token, { consent_id: owner });
+  assert.deepEqual((await read()).personalization.days, []);
+  console.log('owner practice summary: passed');
 } finally {
   const users = [member, other, guestId, legacy].filter(Boolean);
   await prisma.practiceEvent.deleteMany({ where: { userId: { in: users } } });
