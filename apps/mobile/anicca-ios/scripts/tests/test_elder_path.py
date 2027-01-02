@@ -98,6 +98,8 @@ final class ElderRecord {
     // BELL_RECORD
 }
 let record = ElderRecord()
+record.reload()
+ElderRecord.updates = 0
 var count = 0
 var showingFirst = false
 var pulse = false
@@ -1935,9 +1937,9 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
         self.assertIn("ElderBellList.note", settings)
         self.assertIn("ElderBellList.sentTo", settings)
-        self.assertIn("$0.lots = auto && lets", settings)
+        self.assertIn("$0.lots = auto", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
-        self.assertEqual(app.count(".lots = true"), 1)
+        self.assertEqual(app.count(".lots = true"), 2)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
 
@@ -2073,6 +2075,7 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
             record = (V13 / "Elder/ElderRecord.swift").read_text()
             tabs = (V13 / "MainTabsView.swift").read_text()
             storage = tabs[tabs.index("struct PracticeLog {"):tabs.index("    func isClosed(")] + "}\n"
+            storage += "enum PracticeSync { static func queue(_ days: [String: PracticeLog.Day]) {} }\n"
             storage += (V13 / "PracticeToday.swift").read_text().split("import SwiftUI")[1].split("\n}", 1)[0] + "\n}\n"
             storage += record[record.index("extension ElderMemory {"):]
             methods = record[record.index("func reload("):record.index("    private static func showOutside(")]

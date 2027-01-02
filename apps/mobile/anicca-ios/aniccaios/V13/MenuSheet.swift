@@ -207,6 +207,12 @@ struct V13MenuSheet: View {
             } else {
                 ElderFriendInviteRow()
             }
+            NavigationLink {
+                SanghaView()
+            } label: {
+                ElderMenuRow(title: SanghaWords.menuTitle)
+            }
+            .accessibilityIdentifier("v13-menu-sangha")
             if let onLearned {
                 destination(ElderScript.ui("learned"), "learned", action: onLearned)
                 NavigationLink {

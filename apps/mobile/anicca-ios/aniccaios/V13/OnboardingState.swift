@@ -8,6 +8,7 @@ final class OnboardingState: ObservableObject {
 
     // 導入中のリンクは部屋に着くまで持つ。次の起動には持ち越さない。
     @Published var sevenDropsRequested = false
+    @Published var pendingSanghaURL: URL?
     @Published var offering = false
     var showingOnboardingPaywall: Bool {
         let steps = OnboardingConfig.steps
