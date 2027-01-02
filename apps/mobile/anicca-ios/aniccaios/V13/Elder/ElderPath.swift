@@ -195,6 +195,7 @@ struct ElderMemory: Codable, Equatable {
     var lots: Bool? {
         didSet {
             guard lots != true || oldValue != true else { return }
+            guard !(oldValue == nil && lots == true) else { return }
             // 同意をはずした時と、入れ直した時に、前の記録が戻らないようにする。
             lastCalls = nil
             // 同じ文を残すが、再同意後は確定済みの文として新しいIDで扱う。
