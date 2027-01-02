@@ -2,6 +2,9 @@ from pathlib import Path
 import json
 import plistlib
 import unittest
+import shutil
+import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = ROOT.parents[2]
@@ -21,6 +24,64 @@ class PracticeSyncTests(unittest.TestCase):
         self.assertIn("pendingDeletions", sync)
         self.assertIn("PracticeSync.shared.start()", self.read("V13/V13Root.swift"))
         self.assertIn("PracticeSyncSettings()", self.read("V13/MenuSheet.swift"))
+
+    def test_single_owner_queue_and_final_consent_check(self):
+        sync = self.read("V13/PracticeSync.swift")
+        self.assertFalse("ManagerPracticeSync" in sync)
+        self.assertFalse("manager/practice" in self.read("V13/ChatClient.swift"))
+        send = sync.split("private func send(", 1)[1].split("private func hasWork", 1)[0]
+        auth = send.index("try await token(")
+        check = send.index("Self.mayPost(")
+        self.assertLess(auth, send.index("ChatClient.currentOwner() == owner", auth))
+        self.assertLess(auth, check)
+        self.assertLess(check, send.index("URLSession.shared.data("))
+        self.assertIn("catch Failure.changed", sync)
+
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_consent_changes_while_waiting_for_authentication(self):
+        sync = self.read("V13/PracticeSync.swift")
+        policy = sync.split("private static func mayPost", 1)[1].split("private func send(", 1)[0]
+        code = """
+struct State {
+    var enabled = true, training = true, consentDirty = false
+    var consentID: String? = "a"
+    var pendingDeletions: [String] = []
+}
+func mayPost""" + policy + """
+let batch: [String: Any] = ["consent_id": "a"]
+let consent: [String: Any] = ["consent_id": "a", "training": true]
+var s = State()
+precondition(mayPost("events", body: batch, state: s))
+s.consentDirty = true
+precondition(mayPost("consent", body: consent, state: s))
+s.training = false
+precondition(!mayPost("consent", body: consent, state: s))
+precondition(!mayPost("events", body: batch, state: s))
+s.training = true
+precondition(!mayPost("events", body: batch, state: s))
+s.consentDirty = false
+s.enabled = false
+precondition(!mayPost("events", body: batch, state: s))
+s.enabled = true
+s.consentID = "new"
+precondition(!mayPost("events", body: batch, state: s))
+s.consentID = "a"
+s.pendingDeletions = ["old"]
+precondition(!mayPost("events", body: batch, state: s))
+s.pendingDeletions = []
+s.training = false
+precondition(mayPost("events", body: batch, state: s))
+"""
+        with tempfile.TemporaryDirectory() as td:
+            test = Path(td) / "main.swift"
+            test.write_text(code)
+            subprocess.run(["swift", str(test)], check=True, timeout=90)
+
+    def test_notices_follow_the_validated_sitting(self):
+        sit = self.read("V13/Elder/ElderPractices.swift").split("struct ElderSitView", 1)[1]
+        self.assertNotIn("keepNotices()", sit.split("private func notice()", 1)[0])
+        count = sit.split("private func count(", 1)[1].split("\n}", 1)[0]
+        self.assertLess(count.index("guard let start = ElderRecord.endSitting"), count.index("keepNotices()"))
 
     def test_disclosure(self):
         log = self.read("V13/MainTabsView.swift")

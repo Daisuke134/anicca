@@ -10,6 +10,10 @@ Each row also contains the resulting daily snapshot. The newest row for a local 
 ## Client
 On first launch, the app queues existing local history once. Every later saved change is queued persistently and sent to /api/mobile/practice/events. Network restoration, foregrounding, and exponential backoff retry delivery. The unique (user_id, event_id) index prevents duplicates.
 
+Each owner has one delivery path. Only the event queue sends practice records. No second snapshot of old days goes to the legacy Manager endpoint when training is enabled. After each token lookup, including a 401 refresh, the app rechecks the current owner and saved consent before sending. If the user changes the storage or training choice, the queue discards the prepared request and reads the new state. A pending deletion takes precedence. Training can only apply to events recorded with permission. A withdrawal clears that flag on queued events, even if training is turned on again.
+
+Sitting time and noticing counts use the same session owner and generation check at the end of a practice. An account switch cannot move either record to the new account.
+
 Users can turn off server storage in the menu, which deletes their server records. Model training is a separate setting and is off by default. Only consented, non-test rows appear in practice_training_events.
 
 ## API

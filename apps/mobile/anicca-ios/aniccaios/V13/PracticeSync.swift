@@ -283,18 +283,13 @@ final class PracticeSync: NSObject, ObservableObject {
         }
         store(state, owner)
         flushSoon()
-        // The earlier Manager integration also uses these records for training.
-        if state.training, ChatClient.currentOwner() == owner,
-           let log = PracticeLog(owner: owner, generation: AppState.shared.chatGeneration) {
-            ManagerPracticeSync.queue(log.days)
-        }
     }
 
     func flushSoon() {
         Task { @MainActor in await self.flush() }
     }
 
-    private enum Failure: Error { case retry, unauthorized, consent, rejected }
+    private enum Failure: Error { case retry, unauthorized, consent, rejected, changed }
 
     private func token(owner: ChatClient.Owner, refresh: Bool) async throws -> String {
         switch owner {
@@ -321,10 +316,24 @@ final class PracticeSync: NSObject, ObservableObject {
         }
     }
 
+    // Authorization may suspend long enough for a withdrawal or a new storage session.
+    private static func mayPost(_ suffix: String, body: [String: Any], state: State) -> Bool {
+        guard state.enabled, state.pendingDeletions.isEmpty,
+              let id = body["consent_id"] as? String, id == state.consentID else { return false }
+        switch suffix {
+        case "consent": return state.consentDirty && (body["training"] as? Bool) == state.training
+        case "events": return !state.consentDirty
+        default: return false
+        }
+    }
+
     private func send(_ method: String, _ suffix: String, body: [String: Any],
                       owner: ChatClient.Owner, refresh: Bool = false) async throws -> [String: Any] {
         let auth = try await token(owner: owner, refresh: refresh)
         guard ChatClient.currentOwner() == owner else { throw Failure.retry }
+        if method == "POST", !Self.mayPost(suffix, body: body, state: load(owner)) {
+            throw Failure.changed
+        }
         var url = AppConfig.proxyBaseURL.appendingPathComponent("mobile/practice")
         if !suffix.isEmpty { url = url.appendingPathComponent(suffix) }
         var request = URLRequest(url: url)
@@ -391,6 +400,8 @@ final class PracticeSync: NSObject, ObservableObject {
                         latest.queue.removeAll { ids.contains($0.event_id) }
                         store(latest, owner)
                     }
+                } catch Failure.changed {
+                    continue // Rebuild the request from current state, including pending deletion.
                 } catch Failure.consent {
                     var latest = load(owner)
                     if latest.consentID == consent {

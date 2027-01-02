@@ -1768,6 +1768,8 @@ class Session {
     enum Phase { case running, finished, done }
     var phase = Phase.running, early = false, counted = false, practised = false
     var open = false, elapsed = 60.0, sittingID = 1, walks = true
+    var noticesSaved = 0
+    func keepNotices() { noticesSaved += 1 }
     var sitting: Session { self }
     var plan = (kind:"sit", more:false)
     func stop() -> Int { phase = .finished; return Int(elapsed) }
@@ -1824,6 +1826,7 @@ for action in ["leave", "finished", "open-leave", "open-stop", "stop",
     }
     if action.hasPrefix("work") { s.leaveWork() } else { s.changed(); s.disappear() }
     precondition(s.record.saved == Int(s.elapsed), action)
+    precondition(s.noticesSaved == (action.hasPrefix("work") ? 0 : 1), action)
     days.append(s.record.sitDays)
 }
 let brief = Session()
