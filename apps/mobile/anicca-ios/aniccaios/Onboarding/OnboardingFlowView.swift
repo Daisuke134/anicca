@@ -183,6 +183,10 @@ struct OnboardingFlowView: View {
             if !["-uiTesting", "UITESTING", "-UITESTING"].contains(where: arguments.contains) {
                 appState.markReviewRequested()
                 AnalyticsManager.shared.track(.ratingStoreReviewRequested)
+                // The company funnel reads rating_prompt_shown for this step;
+                // fire it at the same request moment so the funnel measures
+                // the real prompt instead of the retired Bible-view event.
+                AnalyticsManager.shared.track(.ratingPromptShown)
                 requestReview()
             }
         }
