@@ -340,6 +340,7 @@ struct V13MenuSheet: View {
         section(ElderScript.ui("menu.life")) {
             destination(ElderScript.ui("menu.daily"), "everyday") { onWork("everyday") }
             destination(ElderScript.ui("menu.deed"), "deed") { onWork("deed") }
+            destination(ElderScript.ui("dana.title"), "dana") { onWork("dana") }
             destination(ElderScript.ui("menu.mirror"), "mirror") { onWork("mirror") }
             destination(ElderScript.ui("hardnow"), "hard") { onWork("hard") }
             helpRow

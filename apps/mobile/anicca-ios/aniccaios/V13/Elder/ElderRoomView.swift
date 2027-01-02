@@ -8,7 +8,7 @@ struct ElderRoomView: View {
         case first, back, backBreath, hundred, vessels, place, ten, stay, joined, path, month, times
         case renew(trial: Bool)
         case relief(ElderReliefView.Visit)
-        case sermon(String), told(ElderPlan), sit(ElderPath.Sit), deed, mirror, jar(dropping: Bool), hard, learned
+        case sermon(String), told(ElderPlan), sit(ElderPath.Sit), deed, dana, mirror, jar(dropping: Bool), hard, learned
         case taste, tasteSit(ElderPath.Sit), tasteAfter
         case stones(Int?), passes, week, bedtime, dark
         /// 夜の終わりの息。一日の気づきのまとめ。聞いた話のならび。全14本の長老の説法一覧。
@@ -103,6 +103,7 @@ struct ElderRoomView: View {
                 guard kind != "sit" else { start(plan()); return }
                 guard kind != "today" else { act = record.memory.sermonDay == ElderRecord.dayKey() ? lastSermon : sermon; return }
                 guard kind != "deed" else { act = .deed; return }
+                guard kind != "dana" else { act = .dana; return }
                 guard kind != "mirror" else { act = .mirror; return }
                 guard kind != "hard" else {
                     // 振り返りや通知からも同じ画面を開く。時刻を覚えるのは本人がここで選んだ時だけ。
@@ -426,6 +427,7 @@ struct ElderRoomView: View {
         case .renew: return "room.renew"
         // 端末内の振り返りや、回答から進む支えの画面は通常の利用計測に出さない。
         case .relief, .hard: return nil
+        case .dana: return nil
         case .sermon, .told: return "room.sermon"
         case .sit(let plan), .tasteSit(let plan): return "room.sit." + plan.kind
         case .length: return "room.length"
@@ -564,6 +566,8 @@ struct ElderRoomView: View {
                     if walks { start(walk) }
                 }
             }
+        case .dana:
+            ElderDanaView(record: record) { finish() }
         case .mirror:
             ElderMirrorView(record: record) { if closesDay { self.act = .day } else { afterPractice() } }
         case .jar(let dropping):
