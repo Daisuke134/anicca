@@ -88,9 +88,14 @@ class SanghaSitTogetherTests(unittest.TestCase):
         self.assertIn("SanghaLink.parse(url)", root)
         self.assertIn("pendingSanghaURL", root)
         self.assertIn("pendingSanghaURL", room)
+        self.assertIn("openPendingSangha()", room)
+        self.assertIn("guard act == nil, !showMenu, !showPlans, !plansAfterMenu", room)
         self.assertIn("SanghaView(initialURL:", room)
         self.assertIn('sanghaSuffix = ".sangha"', tabs)
         self.assertIn("defaults.removeObject(forKey: key + sanghaSuffix)", tabs)
+        seven_drops = (ROOT / "scripts/tests/test_seven_drops.py").read_text(encoding="utf-8")
+        self.assertIn("enum SanghaLink", seven_drops)
+        self.assertIn("pendingSanghaURL", seven_drops)
 
     def test_realtime_client_has_no_hardcoded_secrets_and_degrades_honestly(self):
         client = (ELDER / "SanghaRealtimeClient.swift").read_text(encoding="utf-8")
@@ -110,6 +115,7 @@ class SanghaSitTogetherTests(unittest.TestCase):
         self.assertIn("ElderRecord.endSitting(", view)
         self.assertIn("ElderRecord.practised(.sit", view)
         self.assertIn("store.recordTogetherSit()", view)
+        self.assertIn("if early {\n            onFinished(false)\n        }", view)
         self.assertIn("FriendStreakBoard.maxFriends", view)
         self.assertIn("AstryxButtonStyle(variant: .primary)", view)
         self.assertIn("AstryxSelectableStyle(", view)

@@ -74,11 +74,8 @@ struct ElderRoomView: View {
         .onChange(of: onboarding.sevenDropsRequested) { requested in
             if requested { openSevenDrops() }
         }
-        .task(id: onboarding.pendingSanghaURL) {
-            guard let url = onboarding.pendingSanghaURL else { return }
-            onboarding.pendingSanghaURL = nil
-            sanghaLaunch = SanghaLaunch(url: url)
-        }
+        .task(id: onboarding.pendingSanghaURL) { openPendingSangha() }
+        .onChange(of: act) { _ in openPendingSangha() }
         .onChange(of: scenePhase) { phase in
             if phase == .active { arrive(phase) } else if phase == .background, !speaksOn { ElderVoice.shared.hush() }
         }
@@ -618,6 +615,13 @@ struct ElderRoomView: View {
                 if learnedFromMenu { learnedFromMenu = false; showMenu = true }
             }
         }
+    }
+
+    private func openPendingSangha() {
+        guard let url = onboarding.pendingSanghaURL, act != .first else { return }
+        guard act == nil, !showMenu, !showPlans, !plansAfterMenu else { return }
+        onboarding.pendingSanghaURL = nil
+        sanghaLaunch = SanghaLaunch(url: url)
     }
 
     private func openSevenDrops() {

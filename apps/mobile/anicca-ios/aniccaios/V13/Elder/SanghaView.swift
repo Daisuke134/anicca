@@ -543,6 +543,9 @@ private struct SitTogetherSessionView: View {
         early = sitting.elapsed < 30
         recordSession(sitting.stop(), interrupted: early)
         ElderVoice.shared.bell()
+        if early {
+            onFinished(false)
+        }
     }
 
     private func keepNotices() {
