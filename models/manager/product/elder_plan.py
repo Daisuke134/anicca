@@ -83,7 +83,7 @@ def clean_known(body):
             raise ValueError(name)
         return value
 
-    if not isinstance(body, dict) or set(body) - {'language', 'worry', 'level', 'place', 'day', 'practised', 'bells', 'told', 'precepts', 'hard', 'utc_offset'}:
+    if not isinstance(body, dict) or set(body) - {'language', 'worry', 'level', 'place', 'day', 'practised', 'bells', 'told', 'precepts', 'hard', 'utc_offset', 'progress'}:
         raise ValueError('unknown field')
     if body.get('language') not in LANGUAGES or any(body.get(k) not in v for k, v in CODES.items()):
         raise ValueError('code')
@@ -97,6 +97,14 @@ def clean_known(body):
                           for r in rows('practised', 14, {'minute', 'kind', 'minutes'}) if r['kind'] in PRACTICES]
     known['bells'] = [dict(minute=whole(r['minute'], 0, 1439), rung=whole(r['rung'], 0, 100), answered=whole(r['answered'], 0, r['rung']))
                       for r in rows('bells', 24, {'minute', 'rung', 'answered'})]
+    # Four-practice progress (notice/sit/good/precepts), last 7 days totals
+    # plus streaks. Numbers only; absent on older app versions.
+    progress = body.get('progress') or {}
+    if not isinstance(progress, dict) or set(progress) - {
+            'aware_7d', 'deeds_7d', 'minutes_7d', 'precepts_kept_7d',
+            'aware_streak', 'sit_streak', 'deeds_streak', 'precepts_streak'}:
+        raise ValueError('progress')
+    known['progress'] = {k: whole(progress.get(k), 0, 100000) for k in sorted(progress)}
     return known
 
 
@@ -125,6 +133,7 @@ Rules
 - Each bell is one short line of at most {length} characters. Do not say what you know about them. They must not feel watched or labelled.
 - teaching: choose the one card that helps this person most now. sermon: tell that card in 4 to 6 distinct short sentences, as a picture they can see. Never add a threat or personal experience to their record. Use the meaning of the card. Paraphrase it in your own words. Never invent or quote dialogue. End with one small thing they can do today.
 - sit: kind is one of {', '.join(sorted(SITS))}. choose the kind and minutes from their experience and practice history. Use an integer from 1 to 45 minutes.
+- progress (when present) is their last-7-days notice/sit/good/precepts totals and streaks. Let it shape the teaching, bells and sit: strengthen what is already alive, gently reopen what has gone quiet, never scold a zero.
 - No medical words, no diagnosis, no scolding, no "must" or "should", no blame for days away.
 Return JSON only. Use these fields: teaching (card ID), bells (array of objects with time in H:MM and text), sermon (array of sentences), sit (object with kind and minutes).
 
