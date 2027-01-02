@@ -13,6 +13,10 @@ on:
       - '.github/workflows/anicca-elder-walk.yml'
   workflow_dispatch:
     inputs:
+      daily_bells:
+        description: "Only verify two local notifications per language on fresh ja,en simulators"
+        type: boolean
+        default: false
       langs:
         description: 'JSON list, one Mac each. Languages joined by a comma share one build, e.g. ["ja,en","es,fr"]'
         default: '["ja,en"]'
@@ -66,12 +70,15 @@ jobs:
       - name: Walk through the whole app
         env:
           LANGS: ${{ matrix.langs }}
+          DAILY_BELLS: ${{ github.event_name == 'workflow_dispatch' && inputs.daily_bells }}
         run: |
           set -o pipefail
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           for c in Production Staging; do cp Configs/$c.xcconfig.example Configs/$c.xcconfig; done
           code=0
-          scripts/capture-offline-screens.sh "$LANGS" 2>&1 | tee capture.log || code=$?
+          capture=(scripts/capture-offline-screens.sh)
+          if [[ "$DAILY_BELLS" == true ]]; then capture=(python3 scripts/experience/check-daily-bell.py run); fi
+          "${capture[@]}" "$LANGS" 2>&1 | tee capture.log || code=$?
           for f in "${RUNNER_TEMP:-/tmp}"/offline-screens.*/*.log; do
             [ -f "$f" ] || continue
             echo "=== $f" >> capture.log
@@ -83,7 +90,7 @@ jobs:
           grep -a -E "error:" capture.log | head -20 || true
           exit "$code"
       - name: Put the approved experience and the app side by side
-        if: always()
+        if: always() && !inputs.daily_bells
         env:
           LANGS: ${{ matrix.langs }}
         run: |
@@ -93,7 +100,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: elder-walk-${{ matrix.langs }}
+          name: ${{ inputs.daily_bells && 'daily-bell' || 'elder-walk' }}-${{ matrix.langs }}
           path: |
             apps/mobile/anicca-ios/capture.log
             apps/mobile/anicca-ios/listing-offline/
