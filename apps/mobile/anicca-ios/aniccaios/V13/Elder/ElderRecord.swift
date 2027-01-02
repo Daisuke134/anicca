@@ -292,7 +292,7 @@ final class ElderRecord: ObservableObject {
 
     /// 布施としてした種類を、その日の端末の記録に足す。布施先や金額は保存も送信もしない。
     @discardableResult
-    func recordDana(_ kind: String, on day: String = Self.dayKey()) -> Bool {
+    func recordDana(_ kind: String, on day: String = ElderRecord.dayKey()) -> Bool {
         guard Self.dayKey() == day else { return false }
         let recorded = Self.practice(on: day) { today in
             var types = today.dana ?? []
