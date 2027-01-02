@@ -87,5 +87,41 @@ class PrivacyDisclosureTests(unittest.TestCase):
             self.assertEqual(usage["dataProtections"], ["DATA_LINKED_TO_YOU"], name)
 
 
+    def test_store_declaration_json_matches_privacy_manifest(self):
+        manifest = plistlib.loads((APP / "PrivacyInfo.xcprivacy").read_bytes())
+        prefix = "NSPrivacyCollectedDataType"
+        category_map = {
+            "EmailAddress": "EMAIL_ADDRESS",
+            "Name": "NAME",
+            "UserID": "USER_ID",
+            "DeviceID": "DEVICE_ID",
+            "AudioData": "AUDIO",
+            "OtherUserContent": "OTHER_USER_CONTENT",
+            "Health": "HEALTH",
+            "PurchaseHistory": "PURCHASE_HISTORY",
+            "ProductInteraction": "PRODUCT_INTERACTION",
+            "AdvertisingData": "ADVERTISING_DATA",
+            "CoarseLocation": "COARSE_LOCATION",
+        }
+        purpose_map = {
+            "Analytics": "ANALYTICS",
+            "ProductPersonalization": "PRODUCT_PERSONALIZATION",
+            "AppFunctionality": "APP_FUNCTIONALITY",
+            "DeveloperAdvertising": "DEVELOPERS_ADVERTISING",
+        }
+        manifest_rows = {
+            category_map[row[prefix].removeprefix(prefix)]: (
+                {purpose_map[p.removeprefix(prefix + "Purpose")] for p in row[prefix + "Purposes"]},
+                {"DATA_LINKED_TO_YOU"} if row[prefix + "Linked"] else {"DATA_NOT_LINKED_TO_YOU"},
+            )
+            for row in manifest["NSPrivacyCollectedDataTypes"]
+        }
+        decl = json.loads((ROOT.parents[2] / "docs/app-store/1.12.9-privacy.json").read_text(encoding="utf-8"))
+        decl_rows = {
+            row["category"]: (set(row["purposes"]), set(row["dataProtections"]))
+            for row in decl["dataUsages"]
+        }
+        self.assertEqual(decl_rows, manifest_rows)
+
 if __name__ == "__main__":
     unittest.main()
