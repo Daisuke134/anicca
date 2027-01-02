@@ -210,6 +210,9 @@ struct PracticeLog {
         days[date] = day == Day() ? nil : day
         if days.isEmpty { defaults.removeObject(forKey: key) }
         else if let data = try? JSONEncoder().encode(days) { defaults.set(data, forKey: key) }
+        // サーバーDBへも記録する（パーソナライズとManager学習のため）。
+        let snapshot = days
+        DispatchQueue.main.async { PracticeSync.queue(snapshot) }
         // 保存の途中で読み直さないよう、次の実行に回す。
         DispatchQueue.main.async { NotificationCenter.default.post(name: Self.changed, object: nil) }
     }

@@ -323,7 +323,7 @@ struct SanghaView: View {
                         Text(SanghaWords.codeFieldLabel)
                             .font(AstryxTokens.font.label)
                             .foregroundStyle(AstryxTokens.color.textPrimary)
-                        TextField(verbatim: "ANICCA-XXXXXX", text: $codeInput)
+                        TextField("ANICCA-XXXXXX", text: $codeInput)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
                             .astryxField()

@@ -35,12 +35,14 @@ final class SanghaStore: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func reload(owner: ChatClient.Owner? = ChatClient.currentOwner(),
+    func reload(owner: ChatClient.Owner? = nil,
                 currentGeneration: UUID? = nil,
-                today: String = ElderRecord.dayKey()) {
+                today: String? = nil) {
+        let activeOwner = owner ?? ChatClient.currentOwner()
         let activeGeneration = currentGeneration ?? AppState.shared.chatGeneration
+        let activeToday = today ?? ElderRecord.dayKey()
         generation = activeGeneration
-        key = Self.storageKey(for: owner)
+        key = Self.storageKey(for: activeOwner)
         guard let key else {
             board = nil
             myDoneToday = false
@@ -56,11 +58,11 @@ final class SanghaStore: ObservableObject {
             persist(loaded, forKey: key, notify: false)
         }
 
-        let doneToday = Self.readDoneToday(owner: owner, generation: activeGeneration, defaults: defaults, today: today)
+        let doneToday = Self.readDoneToday(owner: activeOwner, generation: activeGeneration, defaults: defaults, today: activeToday)
         myDoneToday = doneToday
         if doneToday {
             let before = loaded
-            loaded.recordMyPractice(day: today)
+            loaded.recordMyPractice(day: activeToday)
             if loaded != before {
                 persist(loaded, forKey: key, notify: false)
             }
@@ -68,16 +70,17 @@ final class SanghaStore: ObservableObject {
         board = loaded
     }
 
-    func syncFromPracticeLog(today: String = ElderRecord.dayKey()) {
+    func syncFromPracticeLog(today: String? = nil) {
+        let activeToday = today ?? ElderRecord.dayKey()
         guard let key, var current = board, generation == AppState.shared.chatGeneration else {
-            reload(today: today)
+            reload(today: activeToday)
             return
         }
-        let doneToday = Self.readDoneToday(owner: ChatClient.currentOwner(), generation: generation, defaults: defaults, today: today)
+        let doneToday = Self.readDoneToday(owner: ChatClient.currentOwner(), generation: generation, defaults: defaults, today: activeToday)
         myDoneToday = doneToday
         guard doneToday else { return }
         let before = current
-        current.recordMyPractice(day: today)
+        current.recordMyPractice(day: activeToday)
         if current != before {
             board = current
             persist(current, forKey: key, notify: false)
@@ -85,13 +88,14 @@ final class SanghaStore: ObservableObject {
     }
 
     @discardableResult
-    func addOrUpdateFriend(rawCode: String, name: String = "", friendDoneDay: String? = nil, today: String = ElderRecord.dayKey()) -> FriendStreakBoard.AddResult {
+    func addOrUpdateFriend(rawCode: String, name: String = "", friendDoneDay: String? = nil, today: String? = nil) -> FriendStreakBoard.AddResult {
+        let activeToday = today ?? ElderRecord.dayKey()
         guard let key, var current = board else { return .invalidCode }
         let result = current.addOrUpdateFriend(
             rawCode: rawCode,
             name: name,
             friendDoneDay: friendDoneDay,
-            myDoneDay: myDoneToday ? today : nil
+            myDoneDay: myDoneToday ? activeToday : nil
         )
         switch result {
         case .added, .updated:
@@ -104,30 +108,33 @@ final class SanghaStore: ObservableObject {
     }
 
     @discardableResult
-    func importLink(_ link: SanghaLink, today: String = ElderRecord.dayKey()) -> FriendStreakBoard.AddResult? {
+    func importLink(_ link: SanghaLink, today: String? = nil) -> FriendStreakBoard.AddResult? {
         guard case let .friendInvite(code, name, day, done) = link else { return nil }
-        return addOrUpdateFriend(rawCode: code, name: name, friendDoneDay: done ? day : nil, today: today)
+        return addOrUpdateFriend(rawCode: code, name: name, friendDoneDay: done ? day : nil, today: today ?? ElderRecord.dayKey())
     }
 
-    func recordFriendPractice(code: String, day: String = ElderRecord.dayKey()) {
+    func recordFriendPractice(code: String, day: String? = nil) {
+        let activeDay = day ?? ElderRecord.dayKey()
         guard let key, var current = board else { return }
-        if current.recordFriendPractice(code: code, day: day) {
+        if current.recordFriendPractice(code: code, day: activeDay) {
             board = current
             persist(current, forKey: key, notify: true)
         }
     }
 
-    func markRejoiced(code: String, day: String = ElderRecord.dayKey()) {
+    func markRejoiced(code: String, day: String? = nil) {
+        let activeDay = day ?? ElderRecord.dayKey()
         guard let key, var current = board else { return }
-        if current.markRejoiced(code: code, day: day) {
+        if current.markRejoiced(code: code, day: activeDay) {
             board = current
             persist(current, forKey: key, notify: true)
         }
     }
 
-    func markNudged(code: String, day: String = ElderRecord.dayKey()) {
+    func markNudged(code: String, day: String? = nil) {
+        let activeDay = day ?? ElderRecord.dayKey()
         guard let key, var current = board else { return }
-        if current.markNudged(code: code, day: day) {
+        if current.markNudged(code: code, day: activeDay) {
             board = current
             persist(current, forKey: key, notify: true)
         }
@@ -141,9 +148,10 @@ final class SanghaStore: ObservableObject {
         }
     }
 
-    func recordTogetherSit(day: String = ElderRecord.dayKey()) {
+    func recordTogetherSit(day: String? = nil) {
+        let activeDay = day ?? ElderRecord.dayKey()
         guard let key, var current = board else { return }
-        current.recordTogetherSit(day: day)
+        current.recordTogetherSit(day: activeDay)
         myDoneToday = true
         board = current
         persist(current, forKey: key, notify: true)

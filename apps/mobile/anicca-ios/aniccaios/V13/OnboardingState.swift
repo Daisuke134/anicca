@@ -492,9 +492,10 @@ enum ReminderPlanner {
     @MainActor private static var requestedBatch: (Int, DecisionRecorder.SurveyPermission?)?
     @MainActor private static var replacing = false
 
-    // アカウント変更だけでは新しい本人の予約を作らず、チャット表示を待つ。
+    // アカウントが変わっても、いまの本人の鐘を作り直す。前は0日で予約を消すだけだったので、
+    // 起動後に認証状態が変わると、次にホームへ来るまで鐘が一つも残らなかった。
     @MainActor private static let observer = AppState.shared.$authStatus.removeDuplicates().dropFirst()
-        .map { _ in 0 }
+        .map { _ in windowDays }
         .merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).map { _ in windowDays })
         .sink { scheduleNextDays(days: $0) }
 
@@ -528,6 +529,8 @@ enum ReminderPlanner {
             let revision = ConsentStore.revision()
             let pending = await center.pendingNotificationRequests()
             let ours = pendingIDs(in: pending.map(\.identifier))
+            // 本人がまだ決まらない間（サインイン中など）は、前の予約を消さずに残す。
+            guard expectedOwner != nil else { continue }
             if !ours.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ours) }
             if let owner = expectedOwner, !ours.isEmpty || !activeRequests.isEmpty {
                 let remaining = ours.isEmpty ? pending : await center.pendingNotificationRequests()
@@ -564,7 +567,7 @@ enum ReminderPlanner {
             let words = DailyWordPlan.effective(saved: saved, memory: memory)
             let elder = saved?.own == nil ? ElderPath.bells(memory, usual: DailyWordPlan.usual).filter { !$0.why.silent } : []
             var rung: [String: ElderMemory.Rung] = [:]
-            let authorized = settings.authorizationStatus == .authorized
+            let authorized = [.authorized, .provisional, .ephemeral].contains(settings.authorizationStatus)
             let bellDays = saved?.own == nil ? min(count, ElderPath.bellDays) : count
             // AIの長老が考えた日は、その時刻と文で鳴らす。ほかの日は、いつもの決まり。
             func planned(_ date: Date) -> ElderPlan? {
