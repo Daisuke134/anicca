@@ -206,6 +206,7 @@ final class ElderRecord: ObservableObject {
         // 四つの実践の直近7日と連続日数を、明日の計画のパーソナライズに渡す。
         let week = ElderPath.week(ending: today)
         let progress = PracticeProgress(days: days, today: today)
+        known["hard"] = memory.hardDay == today // つらい日こそ個別化する（安全配慮はサーバー側の文面規則で維持）
         known["progress"] = [
             "aware_7d": week.reduce(0) { $0 + (days[$1]?.aware ?? 0) },
             "deeds_7d": week.reduce(0) { $0 + (days[$1]?.deeds ?? 0) },
@@ -369,7 +370,9 @@ extension ElderMemory {
     }
 
     static func load(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory {
-        read(for: owner, defaults: defaults) ?? ElderMemory()
+        var memory = read(for: owner, defaults: defaults) ?? ElderMemory()
+        if memory.lots == nil { memory.lots = true } // デフォルトON（本人2027-01-02）。設定しなくても最初から有効。
+        return memory
     }
 
     fileprivate static func read(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory? {
