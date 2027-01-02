@@ -1044,7 +1044,7 @@ check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).isEmpty, "reported o
 // The elder's plan: only for someone who said yes, for the day it was made and the next, never on a hard day.
 var asked = ElderMemory()
 asked.worry = "words"
-check(!asked.asksPlan(on: "2026-12-28"), "nobody is asked for before a yes")
+check(asked.asksPlan(on: "2026-12-28"), "default ON: asked without a yes")
 asked.lots = true
 check(asked.asksPlan(on: "2026-12-28"), "asked once a day after a yes")
 var made = ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 420, text: "Morning."), .init(minute: 1200, text: "Evening.")],
@@ -1079,7 +1079,7 @@ for first in pickableTimes {
     }
 }
 asked.hardDay = "2026-12-29"
-check(ElderPath.planned(asked, on: "2026-12-29", lang: "ja") == nil && !asked.asksPlan(on: "2026-12-29"), "a hard day keeps the elder's fixed words")
+check(ElderPath.planned(asked, on: "2026-12-29", lang: "ja") == nil && asked.asksPlan(on: "2026-12-29"), "a hard day still asks for a gentler plan")
 asked.hardDay = nil
 let usualSit = ElderPath.Sit(kind: "breath", minutes: 10, full: 20)
 check(ElderPath.sit(usualSit, planned: made.sit, hour: 9) == .init(kind: "rest", minutes: min(made.sit.minutes, 15), full: 20), "the elder may lengthen it, up to the free fifteen minutes")
