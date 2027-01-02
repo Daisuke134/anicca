@@ -314,6 +314,7 @@ struct V13MenuSheet: View {
         section(ElderScript.ui("menu.listen")) {
             destination(ElderScript.ui("menu.today"), "today") { onWork("today") }
             if !ElderLongTalk.all.isEmpty { destination(ElderLongTalk.title, "long") { onWork("long") } }
+            if ElderLiturgy.shared.hasBundledAudio() { destination(ElderLiturgy.title, "liturgy") { onWork("liturgy") } }
             destination(ElderScript.ui("bedtime"), "bedtime") { onWork("bedtime") }
         }
         section(ElderScript.ui("menu.move")) {

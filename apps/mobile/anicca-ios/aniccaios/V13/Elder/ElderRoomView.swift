@@ -48,6 +48,8 @@ struct ElderRoomView: View {
     @State private var learnedFromMenu = false
     @State private var showBell = false
     @State private var bellAfterMenu = false
+    @State private var showLiturgy = false
+    @State private var liturgyAfterMenu = false
     @State private var showPlans = false
     @State private var plansAfterMenu = false
     @State private var plansFlowID = "v13-elder"
@@ -83,6 +85,10 @@ struct ElderRoomView: View {
                 bellAfterMenu = false
                 showBell = true
             }
+            if liturgyAfterMenu {
+                liturgyAfterMenu = false
+                showLiturgy = true
+            }
             guard plansAfterMenu else { return }
             plansAfterMenu = false
             plansFlowID = "v13-elder"
@@ -117,6 +123,7 @@ struct ElderRoomView: View {
                 guard kind != "heard" else { act = .heard; return }
                 guard kind != "sermons" else { act = .sermons; return }
                 guard kind != "long" else { act = .longTalks; return }
+                guard kind != "liturgy" else { liturgyAfterMenu = true; return }
                 guard kind != "stand" else { act = .length(.init(kind: "stand", minutes: 5, full: 5, chosen: true)); return }
                 guard kind != "kind" else { act = .length(kindness); return }
                 let minutes = kind == "beat" || kind == "gong" ? 5 : kind == "stroll" ? 2 : 0
@@ -125,6 +132,10 @@ struct ElderRoomView: View {
         }
         .sheet(isPresented: $showBell) {
             OneTapBellView(record: record)
+        }
+        .fullScreenCover(isPresented: $showLiturgy) {
+            ElderLiturgyView(onDone: { showLiturgy = false })
+                .environmentObject(record)
         }
         .fullScreenCover(isPresented: $showPlans) {
             // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
@@ -813,6 +824,7 @@ struct ElderRoomView: View {
             case "open": act = .sit(ElderPath.Sit(kind: "breath", minutes: 3, full: 3).untilStop)
             case "times": act = .times
             case "bell": showBell = true
+            case "liturgy": showLiturgy = true
             case "stand", "notice", "stroll": act = .sit(.init(kind: scene, minutes: 2, full: 2))
             case "fit": act = .sit(.init(kind: scene, minutes: 0, full: 0, chosen: true))
             case "beat", "gong": act = .sit(.init(kind: scene, minutes: 5, full: 5))
