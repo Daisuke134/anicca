@@ -158,6 +158,17 @@ for lang in ["ja", "en", "es", "fr", "de", "pt-BR", "ko"] {
 """, text=True, capture_output=True)
         self.assertEqual(run.returncode, 0, run.stderr[:1600])
 
+    def test_every_language_has_its_recordings(self):
+        # One recording switches a language from the short calls to the daily words, and only recorded words ring.
+        # Four takes did not pass the listening check, so those four words stay silent until they are made again.
+        left_out = {"de": {"clinging-2"}, "ja": {"common-8"}, "ko": {"common-3"}, "pt-BR": {"lonely-6"}}
+        ids = {word["id"] for word in self.words}
+        for locale in LOCALES:
+            start = f"elder_{locale}_word_"
+            made = {f.stem.removeprefix(start) for f in (V13 / "Elder/Voice").glob(start + "*.m4a")}
+            self.assertEqual(ids - made, left_out.get(locale, set()), locale)
+            self.assertFalse(made - ids, locale)
+
     def test_every_word_is_complete_and_short_in_each_language(self):
         for locale in LOCALES:
             texts = [word[locale] for word in self.words]
