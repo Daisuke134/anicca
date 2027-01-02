@@ -137,8 +137,9 @@ struct ElderSitView: View {
     private func halt() {
         guard sitting.phase != .finished else { return }
         // 「やめるまで」の人には、やめた時が終わり。
-        early = !open || sitting.elapsed < 30
-        count(sitting.stop(), interrupted: early)
+        let seconds = sitting.stop()
+        early = seconds < (open ? 30 : Int(sitting.total))
+        count(seconds, interrupted: early)
         ElderVoice.shared.bell()
     }
 

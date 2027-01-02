@@ -572,8 +572,9 @@ private struct SitTogetherSessionView: View {
 
     private func stopEarly() {
         guard sitting.phase != .finished else { return }
-        early = sitting.elapsed < 30
-        recordSession(sitting.stop(), interrupted: early)
+        let seconds = sitting.stop()
+        early = seconds < 30
+        recordSession(seconds, interrupted: early)
         ElderVoice.shared.bell()
         if early {
             onFinished(false)

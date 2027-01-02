@@ -271,17 +271,44 @@ precondition((rest["reaction_ms"] as? [Any])?.isEmpty == true && rest["response_
         clock = self.read("V13/Elder/ElderVoice.swift").split("final class ElderSitting:", 1)[1]
         self.assertIn("CMTime(value: 1, timescale: 4)", clock)
         self.assertIn("elapsed = responseTime()", clock.split("func stop()", 1)[1])
-        source = clock[clock.index("    private var lastResponseTime"):clock.index("    func stop()")]
+        solo = self.read("V13/Elder/ElderPractices.swift")
+        shared = self.read("V13/Elder/SanghaView.swift")
+        callbacks = (solo[solo.index("private func halt()"):solo.index("private var remaining:")] +
+                     shared[shared.index("private func stopEarly()"):shared.index("private func keepNotices()")])
+        source = clock[clock.index("    private var lastResponseTime"):clock.index("    private func finish()")]
         code = """
 import Foundation
+struct ElderVoice { static let shared = ElderVoice(); func bell() {} }
 class Player {
-    var seconds = 20.09375
-    func currentTime() -> Player { self }
+    var seconds = 20.09375, reads = 0
+    func currentTime() -> Player { reads += 1; return self }
 }
 class Sitting {
     var player: Player? = Player()
     var elapsed = 20.0, total = 60.0
-""" + source + """
+    enum Phase { case running, finished }
+    var phase = Phase.running, early = false, open = false
+    var sitting: Sitting { self }
+    func release(silence: Bool) {}
+    func onFinished(_ value: Bool) {}
+    func count(_ seconds: Int, interrupted: Bool) { print(seconds, interrupted, player!.reads) }
+    func recordSession(_ seconds: Int, interrupted: Bool) { count(seconds, interrupted: interrupted) }
+""" + source + callbacks.replace("private func ", "func ") + """
+}
+for (displayed, actual) in [(29.75, 30.03125), (29.75, 29.99), (59.75, 60.05), (59.75, 59.99)] {
+    let s = Sitting()
+    s.open = displayed < 30
+    s.elapsed = displayed
+    s.player?.seconds = actual
+    s.halt()
+    s.halt()
+    if s.open {
+        let shared = Sitting()
+        shared.elapsed = displayed
+        shared.player?.seconds = actual
+        shared.stopEarly()
+        shared.stopEarly()
+    }
 }
 let s = Sitting()
 precondition(s.responseTime() == 20.09375 && s.elapsed == 20)
@@ -298,7 +325,10 @@ precondition(s.responseTime() == 60)
         with tempfile.TemporaryDirectory() as directory:
             test = Path(directory) / "main.swift"
             test.write_text(code)
-            subprocess.run(["swift", str(test)], check=True, timeout=90)
+            result = subprocess.run(["swift", str(test)], check=True, timeout=90, text=True, stdout=subprocess.PIPE)
+            self.assertEqual(result.stdout.splitlines(), [
+                "30 false 1", "30 false 1", "29 true 1", "29 true 1", "60 false 1", "59 true 1",
+            ])
 
     def test_session_disclosure(self):
         sync = self.read("V13/PracticeSync.swift")

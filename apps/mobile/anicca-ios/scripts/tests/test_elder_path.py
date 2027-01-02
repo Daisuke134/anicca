@@ -1777,7 +1777,7 @@ class Session {
     let record = ElderRecord()
     enum Phase { case running, finished, done }
     var phase = Phase.running, early = false, counted = false, practised = false
-    var open = false, elapsed = 60.0, sittingID = 1, walks = true
+    var open = false, elapsed = 60.0, total = 120.0, sittingID = 1, walks = true
     var noticesSaved = 0
     func keepNotices() { noticesSaved += 1 }
     var sitting: Session { self }
