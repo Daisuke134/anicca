@@ -53,12 +53,56 @@ final class PracticeSync: NSObject, ObservableObject {
     private struct State: Codable {
         var enabled = false
         var training = false
+        var trainingRevision: Int?
+        var revision: Int { trainingRevision ?? 0 }
         var prompted = false
         var migrated = false
         var consentID: String?
         var consentDirty = false
         var pendingDeletions: [String] = []
         var queue: [Event] = []
+
+        private mutating func withdraw() {
+            training = false
+            consentDirty = true
+            for index in queue.indices { queue[index].training_allowed = false }
+        }
+
+        mutating func normalizeLegacy() {
+            guard trainingRevision == nil else { return }
+            trainingRevision = 0
+            if enabled && training { withdraw() }
+        }
+
+        mutating func changeTraining(_ allow: Bool) {
+            guard enabled, training != allow else { return }
+            let maximum = Int(Int32.max)
+            guard !allow || revision < maximum else { return }
+            trainingRevision = min(maximum, revision + 1)
+            if allow {
+                training = true
+                consentDirty = true
+            } else {
+                withdraw()
+            }
+        }
+
+        private func matches(_ sent: State) -> Bool {
+            enabled && consentID == sent.consentID && revision == sent.revision && training == sent.training
+        }
+
+        mutating func acknowledge(_ sent: State, revision accepted: Int, training allowed: Bool) {
+            guard matches(sent), allowed == training, accepted >= revision,
+                  !allowed || (revision > 0 && accepted == revision) else { return }
+            trainingRevision = accepted
+            consentDirty = false
+        }
+
+        mutating func conflict(_ sent: State, revision current: Int) {
+            guard matches(sent), current >= revision else { return }
+            trainingRevision = current
+            withdraw()
+        }
     }
 
     nonisolated static var distribution: String {
@@ -86,7 +130,8 @@ final class PracticeSync: NSObject, ObservableObject {
 
     private func load(_ owner: ChatClient.Owner) -> State {
         guard let data = defaults.data(forKey: storage(owner)),
-              let state = try? JSONDecoder().decode(State.self, from: data) else { return State() }
+              var state = try? JSONDecoder().decode(State.self, from: data) else { return State() }
+        state.normalizeLegacy()
         return state
     }
 
@@ -187,6 +232,7 @@ final class PracticeSync: NSObject, ObservableObject {
         if enabled {
             state.enabled = true
             state.training = false
+            state.trainingRevision = 0
             state.consentID = UUID().uuidString
             state.consentDirty = true
             state.migrated = false
@@ -195,6 +241,7 @@ final class PracticeSync: NSObject, ObservableObject {
             if let id = state.consentID { state.pendingDeletions.append(id) }
             state.enabled = false
             state.training = false
+            state.trainingRevision = nil
             state.consentID = nil
             state.consentDirty = false
             state.migrated = false
@@ -207,18 +254,15 @@ final class PracticeSync: NSObject, ObservableObject {
     func setTraining(_ training: Bool) {
         guard let owner = ChatClient.currentOwner() else { return }
         var state = load(owner)
-        guard state.enabled else { return }
-        state.training = training
-        state.consentDirty = true
-        if !training {
-            for index in state.queue.indices { state.queue[index].training_allowed = false }
-        }
+        guard state.enabled, state.training != training else { return }
+        state.changeTraining(training)
         store(state, owner)
         flushSoon()
     }
 
     private func events(before: PracticeLog.Day, after: PracticeLog.Day, day: String,
                         backfill: Bool, training: Bool) -> [Event] {
+        let before = before.synced, after = after.synced
         var types: [String] = []
         if after == PracticeLog.Day() {
             if before != after { types.append("day_cleared") }
@@ -260,7 +304,7 @@ final class PracticeSync: NSObject, ObservableObject {
     private func migrate(_ state: inout State, owner: ChatClient.Owner) {
         guard let log = PracticeLog(owner: owner, generation: AppState.shared.chatGeneration) else { return }
         for day in log.days.keys.sorted() {
-            if let value = log.days[day] {
+            if let value = log.days[day], value.synced != PracticeLog.Day() {
                 state.queue += events(before: .init(), after: value, day: day, backfill: true, training: state.training)
             }
         }
@@ -268,7 +312,7 @@ final class PracticeSync: NSObject, ObservableObject {
     }
 
     func recorded(owner: ChatClient.Owner, before: PracticeLog.Day, after: PracticeLog.Day, day: String) {
-        guard before != after else { return }
+        guard before.synced != after.synced else { return }
         if defaults.object(forKey: storage(owner)) == nil {
             // The current record is already saved locally, so the initial upload includes it.
             initializeStorage(owner)
@@ -283,18 +327,13 @@ final class PracticeSync: NSObject, ObservableObject {
         }
         store(state, owner)
         flushSoon()
-        // The earlier Manager integration also uses these records for training.
-        if state.training, ChatClient.currentOwner() == owner,
-           let log = PracticeLog(owner: owner, generation: AppState.shared.chatGeneration) {
-            ManagerPracticeSync.queue(log.days)
-        }
     }
 
     func flushSoon() {
         Task { @MainActor in await self.flush() }
     }
 
-    private enum Failure: Error { case retry, unauthorized, consent, rejected }
+    private enum Failure: Error { case retry, unauthorized, consent, rejected, changed, staleTraining(Int) }
 
     private func token(owner: ChatClient.Owner, refresh: Bool) async throws -> String {
         switch owner {
@@ -321,10 +360,25 @@ final class PracticeSync: NSObject, ObservableObject {
         }
     }
 
+    // Authorization may suspend long enough for a withdrawal or a new storage session.
+    private static func mayPost(_ suffix: String, body: [String: Any], state: State) -> Bool {
+        guard state.enabled, state.pendingDeletions.isEmpty,
+              (body["training_revision"] as? Int) == state.revision,
+              let id = body["consent_id"] as? String, id == state.consentID else { return false }
+        switch suffix {
+        case "consent": return state.consentDirty && (body["training"] as? Bool) == state.training
+        case "events": return !state.consentDirty
+        default: return false
+        }
+    }
+
     private func send(_ method: String, _ suffix: String, body: [String: Any],
                       owner: ChatClient.Owner, refresh: Bool = false) async throws -> [String: Any] {
         let auth = try await token(owner: owner, refresh: refresh)
         guard ChatClient.currentOwner() == owner else { throw Failure.retry }
+        if method == "POST", !Self.mayPost(suffix, body: body, state: load(owner)) {
+            throw Failure.changed
+        }
         var url = AppConfig.proxyBaseURL.appendingPathComponent("mobile/practice")
         if !suffix.isEmpty { url = url.appendingPathComponent(suffix) }
         var request = URLRequest(url: url)
@@ -338,6 +392,13 @@ final class PracticeSync: NSObject, ObservableObject {
         if status == 401 {
             if refresh { throw Failure.retry }
             return try await send(method, suffix, body: body, owner: owner, refresh: true)
+        }
+        if status == 409, suffix == "consent",
+           let result = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           result["error"] as? String == "stale_training_consent" {
+            guard let current = result["training_revision"] as? Int,
+                  (0...Int(Int32.max)).contains(current) else { throw Failure.retry }
+            throw Failure.staleTraining(current)
         }
         if status == 403 || status == 409 { throw Failure.consent }
         if status == 400 { throw Failure.rejected }
@@ -353,6 +414,7 @@ final class PracticeSync: NSObject, ObservableObject {
         guard !flushing else { return }
         flushing = true
         defer { flushing = false }
+        var resolvingConflict = false
         do {
             while let owner = ChatClient.currentOwner() {
                 let state = load(owner)
@@ -367,21 +429,28 @@ final class PracticeSync: NSObject, ObservableObject {
                 guard let consent = state.consentID else { break }
                 do {
                     if state.consentDirty {
-                        _ = try await send("POST", "consent", body: [
+                        let result = try await send("POST", "consent", body: [
                             "consent_id": consent, "sync": true, "training": state.training,
+                            "training_revision": state.revision,
                             "policy_version": "practice-sync-v1"
                         ], owner: owner)
+                        guard result["sync"] as? Bool == true,
+                              let accepted = result["training_revision"] as? Int,
+                              (state.revision...Int(Int32.max)).contains(accepted),
+                              let allowed = result["training"] as? Bool, allowed == state.training,
+                              !allowed || (state.revision > 0 && accepted == state.revision)
+                        else { throw Failure.retry }
                         var latest = load(owner)
-                        if latest.consentID == consent {
-                            latest.consentDirty = latest.training != state.training
-                        }
+                        latest.acknowledge(state, revision: accepted, training: allowed)
                         store(latest, owner)
+                        resolvingConflict = false
                         continue
                     }
                     let batch = Array(state.queue.prefix(25))
                     guard !batch.isEmpty else { break }
                     let response = try await send("POST", "events", body: [
-                        "consent_id": consent, "events": batch.map { $0.json() }
+                        "consent_id": consent, "training_revision": state.revision,
+                        "events": batch.map { $0.json() }
                     ], owner: owner)
                     guard let accepted = response["accepted"] as? [String] else { throw Failure.retry }
                     let ids = Set(batch.map { $0.event_id }).intersection(Set(accepted))
@@ -391,11 +460,21 @@ final class PracticeSync: NSObject, ObservableObject {
                         latest.queue.removeAll { ids.contains($0.event_id) }
                         store(latest, owner)
                     }
+                } catch Failure.changed {
+                    continue // Rebuild the request from current state, including pending deletion.
+                } catch Failure.staleTraining(let current) {
+                    var latest = load(owner)
+                    latest.conflict(state, revision: current)
+                    store(latest, owner)
+                    // Retry OFF once. A repeated conflict uses normal backoff.
+                    guard !resolvingConflict, current >= state.revision else { throw Failure.retry }
+                    resolvingConflict = true
                 } catch Failure.consent {
                     var latest = load(owner)
                     if latest.consentID == consent {
                         latest.enabled = false
                         latest.training = false
+                        latest.trainingRevision = nil
                         latest.queue = []
                         latest.consentDirty = false
                         latest.consentID = nil

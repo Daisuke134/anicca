@@ -13,7 +13,6 @@ struct ElderSitView: View {
     @State private var counted = false
     /// 最中に「気づいた」を押した数。自分でか、鐘でか。
     @State private var notices = ElderNotices()
-    @State private var kept = false
 
     init(plan: ElderPath.Sit, record: ElderRecord, onDeep: @escaping () -> Void, onMore: (() -> Void)?,
          onDone: @escaping (_ early: Bool) -> Void) {
@@ -115,7 +114,6 @@ struct ElderSitView: View {
             if sitting.phase == .running { count(sitting.stop(), interrupted: true) }
             else if sitting.phase == .finished, !early { count(Int(sitting.elapsed)) }
             ElderVoice.shared.hush()
-            keepNotices()
         }
     }
 
@@ -128,8 +126,7 @@ struct ElderSitView: View {
 
     /// 途中で止めても、もどれた数は残す。
     private func keepNotices() {
-        guard !kept, notices.own + notices.called > 0 else { return }
-        kept = true
+        guard notices.own + notices.called > 0 else { return }
         record.recordWorkNotices(own: notices.own, called: notices.called)
     }
 
@@ -150,6 +147,7 @@ struct ElderSitView: View {
         guard !counted else { return }
         counted = true
         guard let start = ElderRecord.endSitting(sitting.sittingID, seconds: seconds) else { return }
+        keepNotices()
         let minutes = record.sat(seconds: seconds, finished: !interrupted)
         if seconds >= 30 { ElderRecord.practised(plan.kind == "walk" ? .walk : .sit, seconds: seconds, minutes: minutes, as: plan.kind, start: start, early: interrupted) }
     }
