@@ -263,6 +263,54 @@ precondition((rest["reaction_ms"] as? [Any])?.isEmpty == true && rest["response_
         self.assertIn("generation == AppState.shared.chatGeneration", refresh)
         self.assertIn("owner == ChatClient.currentOwner()", refresh)
 
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_solo_and_shared_taps_use_the_bell_timeline(self):
+        for name in ("ElderPractices", "SanghaView"):
+            view = self.read("V13/Elder/" + name + ".swift")
+            self.assertIn("notices.tap(at: sitting.responseTime(), bells: sitting.bells)", view, name)
+        clock = self.read("V13/Elder/ElderVoice.swift").split("final class ElderSitting:", 1)[1]
+        self.assertIn("CMTime(value: 1, timescale: 4)", clock)
+        self.assertIn("elapsed = responseTime()", clock.split("func stop()", 1)[1])
+        source = clock[clock.index("    private var lastResponseTime"):clock.index("    func stop()")]
+        code = """
+import Foundation
+class Player {
+    var seconds = 20.09375
+    func currentTime() -> Player { self }
+}
+class Sitting {
+    var player: Player? = Player()
+    var elapsed = 20.0, total = 60.0
+""" + source + """
+}
+let s = Sitting()
+precondition(s.responseTime() == 20.09375 && s.elapsed == 20)
+s.player?.seconds = 19
+precondition(s.responseTime() == 20.09375)
+s.player?.seconds = .nan
+s.elapsed = 20.25
+precondition(s.responseTime() == 20.25)
+s.player?.seconds = 20.375
+precondition(s.responseTime() == 20.375)
+s.player?.seconds = 62
+precondition(s.responseTime() == 60)
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            test = Path(directory) / "main.swift"
+            test.write_text(code)
+            subprocess.run(["swift", str(test)], check=True, timeout=90)
+
+    def test_session_disclosure(self):
+        sync = self.read("V13/PracticeSync.swift")
+        self.assertIn("PracticeSyncSettings.sessionDisclosure", self.read("V13/MainTabsView.swift"))
+        self.assertIn("Self.sessionDisclosure", sync)
+        copy = sync.split("static var sessionDisclosure: String", 1)[1].split("\n    }", 1)[0]
+        for term in ("시작 시각", "開始時刻", "start time", "hora de inicio", "heure de début", "Startzeit", "horário de início",
+                     "미응답", "未反応", "missed cues", "sin respuesta", "sans réponse", "ohne Reaktion", "sem resposta"):
+            self.assertIn(term, copy)
+        for term in ("初期設定はオン", "反応時間", "製品分析", "研究利用", "on by default", "reaction times", "product analytics", "research consent"):
+            self.assertIn(term, sync)
+
     def test_disclosure(self):
         log = self.read("V13/MainTabsView.swift")
         self.assertNotIn("Skip any item. Entries stay on this device.", log)
