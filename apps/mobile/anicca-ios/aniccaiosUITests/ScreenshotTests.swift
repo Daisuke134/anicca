@@ -303,8 +303,14 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertTrue(element("elder-words").waitForExistence(timeout: 60), "The elder did not appear.")
         cancelStoreSignIn()
         XCTAssertTrue(element("elder-start-quiet").exists, "The first screen has no silent start.")
-        shot("00-start")
-        tap("elder-start-voice")
+        let voiceStart = app.buttons["elder-start-voice"]
+        XCTAssertTrue(voiceStart.waitForExistence(timeout: 20), "The voice start button is missing.")
+        shot("00-start", settledOn: voiceStart)
+        guard voiceStart.isEnabled, voiceStart.wait(for: \.isHittable, toEqual: true, timeout: 10), alertsClear() else {
+            return XCTFail("The voice start button cannot be pressed.")
+        }
+        voiceStart.tap()
+        XCTAssertTrue(voiceStart.waitForNonExistence(timeout: 10), "The start screen did not close.")
         XCTAssertTrue(element("elder-tile-aware").waitForExistence(timeout: 10), "The elder did not walk in.")
         shot("01-welcome")
         // The elder breathes, then the first drop is counted, with nothing tapped.

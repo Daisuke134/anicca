@@ -19,6 +19,16 @@ HEADER = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 1290, 2796)
 
 
 class OfflineScreens(unittest.TestCase):
+    def test_voice_start_is_pressed_once_and_leaves_the_start_screen(self):
+        start = SWIFT.split('cancelStoreSignIn()', 1)[1].split('shot("01-welcome")', 1)[0]
+        self.assertIn('let voiceStart = app.buttons["elder-start-voice"]', start)
+        self.assertIn('shot("00-start", settledOn: voiceStart)', start)
+        self.assertIn(r'voiceStart.wait(for: \.isHittable', start)
+        self.assertNotIn('tap("elder-start-voice")', start)
+        self.assertEqual(start.count("voiceStart.tap()"), 1)
+        self.assertLess(start.index("voiceStart.tap()"), start.index("voiceStart.waitForNonExistence"))
+        self.assertIn('element("elder-tile-aware").waitForExistence', start)
+
     def test_daily_words_shows_first_bell_and_closes_without_saving(self):
         daily = SWIFT.split('tap("v13-menu-daily")', 1)[1].split('reveal(element("v13-menu-write-review"))', 1)[0]
         for name in ("v13-daily", "v13-daily-bell-0", "v13-daily-save", "v13-daily-close"):
