@@ -92,7 +92,7 @@ def clean_known(body):
     if not isinstance(told, list) or not set(told) <= set(TEACHINGS) or not isinstance(precepts, list) or len(precepts) > 7:
         raise ValueError('told or precepts')
     known = dict(language=body['language'], **{k: body.get(k) for k in CODES}, day=whole(body.get('day'), 1, 100000), told=told,
-                 precepts=[whole(n, 0, 5) for n in precepts], hard=body.get('hard') is not False)
+                 precepts=[whole(n, 0, 5) for n in precepts], hard=body.get('hard') is True)
     known['practised'] = [dict(minute=whole(r['minute'], 0, 1439), kind=r['kind'], minutes=whole(r['minutes'], 0, 600))
                           for r in rows('practised', 14, {'minute', 'kind', 'minutes'}) if r['kind'] in PRACTICES]
     known['bells'] = [dict(minute=whole(r['minute'], 0, 1439), rung=whole(r['rung'], 0, 100), answered=whole(r['answered'], 0, r['rung']))
@@ -134,6 +134,7 @@ Rules
 - teaching: choose the one card that helps this person most now. sermon: tell that card in 4 to 6 distinct short sentences, as a picture they can see. Never add a threat or personal experience to their record. Use the meaning of the card. Paraphrase it in your own words. Never invent or quote dialogue. End with one small thing they can do today.
 - sit: kind is one of {', '.join(sorted(SITS))}. choose the kind and minutes from their experience and practice history. Use an integer from 1 to 45 minutes.
 - progress (when present) is their last-7-days notice/sit/good/precepts totals and streaks. Let it shape the teaching, bells and sit: strengthen what is already alive, gently reopen what has gone quiet, never scold a zero.
+- If hard is true, today is a hard day for this person: fewer bells (0 or 1), a shorter sit (1 to 5 minutes), and the gentlest teaching. Never name the hard day.
 - No medical words, no diagnosis, no scolding, no "must" or "should", no blame for days away.
 Return JSON only. Use these fields: teaching (card ID), bells (array of objects with time in H:MM and text), sermon (array of sentences), sit (object with kind and minutes).
 
@@ -192,8 +193,6 @@ class ElderPlanner:
 
     def __call__(self, body):
         known = clean_known(body)
-        if known['hard']:
-            raise ValueError('a hard day is kept on the phone')
         text = asked = prompt(known)
         for _ in range(2):
             answer = self.ask(text)
@@ -340,8 +339,6 @@ class ElderDays:
                     question = week_prompt(body)
                 else:
                     known = clean_known(body)
-                    if known['hard']:
-                        raise ValueError('a hard day is kept on the phone')
             now = self.clock()
             offset = body.get('utc_offset', 0)
             day = int((now + offset * 60) // 86400)
