@@ -51,6 +51,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         AnalyticsManager.shared.resumeCurrentScreenVisit()
+        // 鐘は端末が作る。ホームの表示を待たず、前に出るたびに予約を作り直す。
+        Task { @MainActor in ReminderPlanner.scheduleNextDays() }
         // Distinct open days for post-value App Store review prompts.
         Task { @MainActor in
             ReviewPromptCoordinator.shared.recordAppOpen()
