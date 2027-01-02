@@ -553,8 +553,7 @@ struct DailyWordsView: View {
                     }
                     if auto {
                         ElderBellList(memory: memory)
-                        Text(ElderBellList.note + "
-" + ElderBellList.sentTo).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
+                        Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
                     } else {
                         Picker(L10n.t6(ko: "하루 알림 횟수", ja: "1日の回数", en: "Times a day", es: "Veces al día",
                                        fr: "Fois par jour", de: "Mal am Tag", ptBR: "Vezes por dia"),

@@ -98,6 +98,8 @@ final class ElderRecord {
     // BELL_RECORD
 }
 let record = ElderRecord()
+record.reload()
+ElderRecord.updates = 0
 var count = 0
 var showingFirst = false
 var pulse = false
