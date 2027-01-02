@@ -333,8 +333,14 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-deed-ok")
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
         XCTAssertEqual(element("elder-tile-deed").label, deedsBefore, "An acknowledgement counted as a deed.")
-        tap("elder-jar")
-        XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
+        let jar = element("elder-jar")
+        guard jar.waitForExistence(timeout: 10), jar.wait(for: \.isEnabled, toEqual: true, timeout: 10),
+              jar.wait(for: \.isHittable, toEqual: true, timeout: 10), alertsClear() else {
+            return XCTFail("The jar was not tappable after the good deed.")
+        }
+        jar.tap()
+        XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10), "The jar did not show the practice days.")
+        XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not offer a way back.")
         XCTAssertFalse(element("elder-week-deed-give").exists, "An acknowledgement opened the weekly tally.")
         tap("elder-close")
         tap("elder-tile-sit")

@@ -43,6 +43,18 @@ class OfflineScreens(unittest.TestCase):
         result = subprocess.run(["swift", "-"], input=swift, text=True, check=True, capture_output=True)
         self.assertEqual(result.stdout.splitlines(), ["-1", "4", "4"])
 
+    def test_acknowledgement_opens_the_jar_once_when_tappable(self):
+        step = SWIFT.split('tap("elder-deed-ok")', 1)[1].split('tap("elder-close")', 1)[0]
+        self.assertNotIn('tap("elder-jar")', step)
+        self.assertEqual(step.count("jar.tap()"), 1)
+        ordered = ['let jar = element("elder-jar")', "jar.waitForExistence",
+                   r"jar.wait(for: \.isEnabled", r"jar.wait(for: \.isHittable", "jar.tap()",
+                   'element("elder-jar-days").waitForExistence', 'element("elder-close").waitForExistence',
+                   'XCTAssertFalse(element("elder-week-deed-give").exists']
+        for token in ordered:
+            self.assertIn(token, step)
+        self.assertEqual([step.index(t) for t in ordered], sorted(step.index(t) for t in ordered))
+
     def test_weekly_deeds_are_photographed_after_reporting_the_deed(self):
         after = SWIFT.split('tap("elder-deed-confirm")', 1)[1].split('tap("elder-close")', 1)[0]
         self.assertIn('shot("08-jar", settledOn:', after)
