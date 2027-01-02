@@ -23,6 +23,8 @@ struct V13Root: View {
             guard url.scheme == "anicca" else { return }
             if url.absoluteString == "anicca://elder/seven-drops", !state.showingOnboardingPaywall {
                 state.sevenDropsRequested = true
+            } else if SanghaLink.parse(url) != nil, !state.showingOnboardingPaywall {
+                state.pendingSanghaURL = url
             } else if url.host == "elder", url.pathComponents.dropFirst().first == "widget", !state.showingOnboardingPaywall,
                       ["morning", "day", "night", "done", "aware"].contains(url.lastPathComponent) {
                 // ウィジェットの一言を、開いた部屋の長老も言う。文はリンクから読まない。

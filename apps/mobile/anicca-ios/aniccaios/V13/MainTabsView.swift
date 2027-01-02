@@ -118,6 +118,8 @@ struct PracticeLog {
     static let minuteTotals = [0, 15, 30, 60]
     static let onePracticeSuffix = ".onePractice"
     static let onePracticeChanged = Notification.Name("v13.practice.oneChanged")
+    static let sanghaSuffix = ".sangha"
+    static let sanghaChanged = Notification.Name("v13.practice.sanghaChanged")
     /// 端末の保存欄と停止印の両方を書けない間も、本人のデータ消去から片づけられる。
     final class StopMemory: @unchecked Sendable {
         private let lock = NSLock()
@@ -181,7 +183,11 @@ struct PracticeLog {
                 unsavedStops[practiceKey] = nil
                 defaults.removeObject(forKey: practiceKey + ".stopping")
             }
-            DispatchQueue.main.async { NotificationCenter.default.post(name: onePracticeChanged, object: nil) }
+            defaults.removeObject(forKey: key + sanghaSuffix)
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: onePracticeChanged, object: nil)
+                NotificationCenter.default.post(name: sanghaChanged, object: nil)
+            }
             ElderMemory.erase(for: owner, defaults: defaults)
         }
     }

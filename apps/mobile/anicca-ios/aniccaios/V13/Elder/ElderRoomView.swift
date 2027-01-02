@@ -46,8 +46,14 @@ struct ElderRoomView: View {
     @State private var showMenu = false
     /// メニューから開いた時は、閉じたらメニューへもどる。
     @State private var learnedFromMenu = false
+    private struct SanghaLaunch: Identifiable {
+        let id = UUID()
+        let url: URL
+    }
+
     @State private var showBell = false
     @State private var bellAfterMenu = false
+    @State private var sanghaLaunch: SanghaLaunch?
     @State private var showPlans = false
     @State private var plansAfterMenu = false
     @State private var plansFlowID = "v13-elder"
@@ -67,6 +73,11 @@ struct ElderRoomView: View {
         .onChange(of: act) { _ in countScene() }
         .onChange(of: onboarding.sevenDropsRequested) { requested in
             if requested { openSevenDrops() }
+        }
+        .task(id: onboarding.pendingSanghaURL) {
+            guard let url = onboarding.pendingSanghaURL else { return }
+            onboarding.pendingSanghaURL = nil
+            sanghaLaunch = SanghaLaunch(url: url)
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active { arrive(phase) } else if phase == .background, !speaksOn { ElderVoice.shared.hush() }
@@ -125,6 +136,11 @@ struct ElderRoomView: View {
         }
         .sheet(isPresented: $showBell) {
             OneTapBellView(record: record)
+        }
+        .sheet(item: $sanghaLaunch) { launch in
+            NavigationStack {
+                SanghaView(initialURL: launch.url) { sanghaLaunch = nil }
+            }
         }
         .fullScreenCover(isPresented: $showPlans) {
             // 選ぶ、比べる、知らせる日、値段。どこから開いても同じ順（2026-12-25 成田さん）
