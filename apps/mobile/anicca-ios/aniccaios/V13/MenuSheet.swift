@@ -335,11 +335,15 @@ struct V13MenuSheet: View {
             destination(ElderScript.ui("menu.deed"), "deed") { onWork("deed") }
             destination(ElderScript.ui("menu.mirror"), "mirror") { onWork("mirror") }
             destination(ElderScript.ui("hardnow"), "hard") { onWork("hard") }
-            Button { page = .help } label: {
-                ElderMenuRow(title: Self.helpTitle).fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityIdentifier("v13-menu-help")
+            helpRow
         }
+    }
+
+    private var helpRow: some View {
+        Button { page = .help } label: {
+            ElderMenuRow(title: Self.helpTitle).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityIdentifier("v13-menu-help")
     }
 
     // MARK: 画面
@@ -347,6 +351,7 @@ struct V13MenuSheet: View {
     private var menu: some View {
         ElderPanel(title: L10n.t6(ko: "메뉴", ja: "メニュー", en: "Menu", es: "Menú", fr: "Menu", de: "Menü", ptBR: "Menu"), face: "happy") {
             if let onWork { works(onWork) }
+            else { ElderMenuGroup { helpRow } }
             calls
             walked
             pro

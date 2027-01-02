@@ -1649,6 +1649,24 @@ class ElderPathTests(unittest.TestCase):
             self.assertIn(condition, gate)
 
     @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_vessels_title_uses_singular_for_one_day(self):
+        room = (V13 / "Elder/ElderRoomView.swift").read_text()
+        code = (V13 / "OnboardingConfig.swift").read_text().split("enum StepKind", 1)[0]
+        code += "\nfunc dayCount" + room.split("func dayCount", 1)[1].split("\n}", 1)[0] + "\n}\n"
+        title = room.split("private struct VesselsView", 1)[1].split("private var title: String {", 1)[1].split("\n    }", 1)[0]
+        code += "func title(_ days: Int) -> String {" + title + "\n}\n"
+        code += 'for lang in ["en", "es", "fr", "de", "pt-BR", "ja", "ko"] { L10n.lang = lang; print(title(1)); print(title(2)) }'
+        result = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), [
+            "1 day of practice in all", "2 days of practice in all",
+            "1 día de práctica en total", "2 días de práctica en total",
+            "1 jour de pratique en tout", "2 jours de pratique en tout",
+            "Insgesamt 1 Tag geübt", "Insgesamt 2 Tage geübt",
+            "1 dia de prática no total", "2 dias de prática no total",
+            "修行した日、合計1日", "修行した日、合計2日", "수행한 날, 모두 1일", "수행한 날, 모두 2일",
+        ])
+
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
     def test_manual_bell_korean(self):
         bell = (V13 / "Elder/OneTapBellView.swift").read_text()
         menu = (V13 / "MenuSheet.swift").read_text()

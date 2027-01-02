@@ -181,7 +181,9 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         self.assertNotIn("crisis", hard_section.lower())
         menu = (ELDER.parent / "MenuSheet.swift").read_text(encoding="utf-8")
         rows = menu.split('"hard") { onWork("hard") }')[1]
-        self.assertLess(rows.index("page = .help"), rows.index("MARK"), "help sits right under the hard moment")
+        self.assertTrue(rows.lstrip().startswith("helpRow"), "help sits right under the hard moment")
+        self.assertIn("else { ElderMenuGroup { helpRow } }", menu)
+        self.assertIn('accessibilityIdentifier("v13-menu-help")', menu)
         self.assertIn("CrisisSupportCard()", menu.split("private var help: some View")[1].split("private var contract")[0])
         self.assertIn("CrisisSupportCard()", (ELDER.parent / "ChatView.swift").read_text(encoding="utf-8"))
         # Visiting support (including from a negative check-in) is not practice.

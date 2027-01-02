@@ -34,6 +34,11 @@ def stub_bootstrap_health_for_governor_unit_tests(monkeypatch) -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def enable_worktree_cleanup_for_governor_unit_tests(monkeypatch) -> None:
+    monkeypatch.setenv("LIFE_MANAGER_DISK_WORKTREE_MODE", "enabled")
+
+
 def test_tier_boundaries_use_bytes() -> None:
     assert classify_tier(20 * GiB) == "NORMAL"
     assert classify_tier(20 * GiB - 1) == "PREVENTIVE"
@@ -415,28 +420,30 @@ def test_sweep_retires_only_registered_clean_merged_unleased_worktree(
     worktrees = repo / ".worktrees"
     worktrees.mkdir()
 
-    def add_detached(name: str) -> Path:
+    def add_tracked(name: str) -> Path:
         path = worktrees / name
-        git(repo, "worktree", "add", "--detach", str(path), main_head)
+        git(repo, "worktree", "add", "-b", name, str(path), main_head)
+        git(repo, "update-ref", f"refs/remotes/origin/{name}", main_head)
+        git(path, "branch", f"--set-upstream-to=origin/{name}")
         return path
 
-    safe = add_detached("zombie-safe")
-    dirty = add_detached("dirty")
+    safe = add_tracked("zombie-safe")
+    dirty = add_tracked("dirty")
     (dirty / "README.md").write_text("uncommitted\n")
-    untracked = add_detached("untracked")
+    untracked = add_tracked("untracked")
     (untracked / "progress.txt").write_text("uncommitted\n")
-    ignored = add_detached("ignored")
+    ignored = add_tracked("ignored")
     (ignored / "ignored.bin").write_text("ignored progress\n")
-    locked = add_detached("locked")
+    locked = add_tracked("locked")
     git(repo, "worktree", "lock", "--reason", "active owner", str(locked))
-    kept = add_detached("kept")
+    kept = add_tracked("kept")
     (kept / ".anicca-keep").write_text("keep\n")
     unmerged = worktrees / "unmerged"
     git(repo, "worktree", "add", "-b", "unmerged", str(unmerged), main_head)
     (unmerged / "new-work.txt").write_text("unmerged work\n")
     git(unmerged, "add", "new-work.txt")
     git(unmerged, "commit", "-m", "unmerged work")
-    leased = add_detached("leased")
+    leased = add_tracked("leased")
     common = Path(git(repo, "rev-parse", "--git-common-dir"))
     if not common.is_absolute():
         common = (repo / common).resolve()
@@ -453,6 +460,8 @@ def test_sweep_retires_only_registered_clean_merged_unleased_worktree(
     git(protected_store, "add", "memory/fact")
     git(protected_store, "commit", "-m", "protected store")
     protected_head = git(protected_store, "rev-parse", "HEAD")
+    git(repo, "update-ref", "refs/remotes/origin/protected-store", protected_head)
+    git(protected_store, "branch", "--set-upstream-to=origin/protected-store")
     git(repo, "update-ref", "refs/remotes/origin/main", protected_head)
     git(repo, "update-ref", "refs/heads/main", protected_head)
     credentials = worktrees / "credentials"
@@ -461,6 +470,8 @@ def test_sweep_retires_only_registered_clean_merged_unleased_worktree(
     git(credentials, "add", protected_filename)
     git(credentials, "commit", "-m", "fixture credentials")
     credential_head = git(credentials, "rev-parse", "HEAD")
+    git(repo, "update-ref", "refs/remotes/origin/credentials", credential_head)
+    git(credentials, "branch", "--set-upstream-to=origin/credentials")
     git(repo, "reset", "--hard", protected_head)
     git(repo, "merge", "--no-edit", "credentials")
     # Merge the two fixture branches as the authoritative local origin main.
@@ -566,7 +577,9 @@ def dependency_worktree(tmp_path: Path):
     git(repo, "update-ref", "refs/remotes/origin/main", head)
     git(repo, "remote", "add", "origin", str(repo))
     worktree = repo / ".worktrees/closed"
-    git(repo, "worktree", "add", "--detach", str(worktree), head)
+    git(repo, "worktree", "add", "-b", "closed", str(worktree), head)
+    git(repo, "update-ref", "refs/remotes/origin/closed", head)
+    git(worktree, "branch", "--set-upstream-to=origin/closed")
     cache = worktree / "apps/life-manager/node_modules"
     source = cache / "google-auth-library/index.js"
     source.parent.mkdir(parents=True)
@@ -4577,7 +4590,9 @@ def test_sweep_retires_expired_lease_worktree_with_regenerable_ignored_files(tmp
 
     def leased(name: str, expires: str, *, lock: bool = True) -> tuple[Path, Path]:
         path = repo / ".worktrees" / name
-        git(repo, "worktree", "add", "--detach", str(path), head)
+        git(repo, "worktree", "add", "-b", name, str(path), head)
+        git(repo, "update-ref", f"refs/remotes/origin/{name}", head)
+        git(path, "branch", f"--set-upstream-to=origin/{name}")
         lease = common / "worktree-leases" / (
             hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest() + ".json")
         lease.write_text(json.dumps({"expires_at": expires, "worktree": str(path)}))
@@ -4593,7 +4608,9 @@ def test_sweep_retires_expired_lease_worktree_with_regenerable_ignored_files(tmp
     mystery, _ = leased("mystery", "2026-01-01T00:00:00Z")
     (mystery / "mystery.bin").write_text("unknown ignored work")
     other_lock = repo / ".worktrees" / "other-lock"
-    git(repo, "worktree", "add", "--detach", str(other_lock), head)
+    git(repo, "worktree", "add", "-b", "other-lock", str(other_lock), head)
+    git(repo, "update-ref", "refs/remotes/origin/other-lock", head)
+    git(other_lock, "branch", "--set-upstream-to=origin/other-lock")
     git(repo, "worktree", "lock", "--reason", "active owner", str(other_lock))
 
     governor = HostDiskGovernor(home=home, state_dir=home / "state",
@@ -4632,7 +4649,9 @@ def test_sweep_retires_merged_worktree_whose_tracked_sources_have_protected_word
     git(repo, "update-ref", "refs/remotes/origin/main", head)
     git(repo, "remote", "add", "origin", str(repo))
     worktree = repo / ".worktrees" / "merged"
-    git(repo, "worktree", "add", "--detach", str(worktree), head)
+    git(repo, "worktree", "add", "-b", "merged", str(worktree), head)
+    git(repo, "update-ref", "refs/remotes/origin/merged", head)
+    git(worktree, "branch", "--set-upstream-to=origin/merged")
     (worktree / "node_modules" / "cookie").mkdir(parents=True)
     (worktree / "node_modules" / "cookie" / "index.js").write_text("x")
 
@@ -4684,6 +4703,8 @@ def test_sweep_retires_squash_merged_worktree_and_keeps_unmerged(tmp_path: Path)
     git(repo, "commit", "-m", "later")
     git(repo, "update-ref", "refs/remotes/origin/main", git(repo, "rev-parse", "HEAD"))
     git(repo, "remote", "add", "origin", str(repo))
+    git(repo, "update-ref", "refs/remotes/origin/squashed", git(squashed, "rev-parse", "HEAD"))
+    git(squashed, "branch", "--set-upstream-to=origin/squashed")
 
     governor = HostDiskGovernor(home=home, state_dir=home / "state",
                                 lsof=lambda _path: "confirmed-closed", usage=lambda: (0, 1))
@@ -4753,7 +4774,9 @@ def test_sweep_retires_anicca_products_sibling_root_worktree(tmp_path: Path) -> 
 
     def add(name: str) -> Path:
         path = root / name
-        git(repo, "worktree", "add", "--detach", str(path), head)
+        git(repo, "worktree", "add", "-b", name, str(path), head)
+        git(repo, "update-ref", f"refs/remotes/origin/{name}", head)
+        git(path, "branch", f"--set-upstream-to=origin/{name}")
         return path
 
     safe = add("safe")
