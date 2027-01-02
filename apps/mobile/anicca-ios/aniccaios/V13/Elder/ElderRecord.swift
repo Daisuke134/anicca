@@ -150,7 +150,7 @@ final class ElderRecord: ObservableObject {
         return true
     }
 
-    /// 休止や画面復帰があっても、終了時刻から開始を推定しない。識別子と開始時刻は保存・送信しない。
+    /// 休止や画面復帰があっても、終了時刻から開始を推定しない。本人用保存が有効なら、終了時にこのUUIDと開始時刻を実践記録へ渡す。
     private struct Sitting {
         let at: Date
         let owner: ChatClient.Owner
