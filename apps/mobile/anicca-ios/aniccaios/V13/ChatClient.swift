@@ -449,7 +449,7 @@ struct ChatClient {
 /// 本人指示 2027-01-02: 進捗は端末の中だけに置かず、DBに記録して
 /// パーソナライズとManagerの学習に使う。送るのは数だけ（自由文なし）。
 /// 失敗しても端末の記録が正本として残り、次の保存で全期間を再送する。
-enum PracticeSync {
+enum ManagerPracticeSync {
     private static var pending: [String: PracticeLog.Day]?
     private static var sending = false
 
@@ -468,7 +468,7 @@ enum PracticeSync {
 
     @MainActor private static func send(_ days: [String: PracticeLog.Day]) async {
         guard let owner = ChatClient.currentOwner(), let base = ManagerConfig.baseURL,
-              !days.isEmpty else { return }
+              !days.isEmpty, PracticeSync.shared.enabled, PracticeSync.shared.training else { return }
         let recent = Dictionary(uniqueKeysWithValues: days.sorted { $0.key > $1.key }.prefix(400))
         let payload: [String: Any] = ["source": "ios", "days": recent.mapValues { day in
             var entry: [String: Any] = [:]
@@ -483,7 +483,7 @@ enum PracticeSync {
         guard let body = try? JSONSerialization.data(withJSONObject: payload) else { return }
         let client = ChatClient(baseURL: base)
         for attempt in 0..<2 {
-            guard ChatClient.currentOwner() == owner,
+            guard ChatClient.currentOwner() == owner, PracticeSync.shared.enabled, PracticeSync.shared.training,
                   let token = await client.token(refresh: attempt > 0),
                   !token.isEmpty else { return }
             var req = URLRequest(url: base.appendingPathComponent("manager/practice"))

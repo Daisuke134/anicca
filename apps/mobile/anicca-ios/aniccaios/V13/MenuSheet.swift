@@ -281,6 +281,7 @@ struct V13MenuSheet: View {
                     de: "Über die App", ptBR: "Sobre o app"))
             }
             .accessibilityIdentifier("v13-menu-about")
+            PracticeSyncSettings()
             Button { paper = .privacy } label: {
                 ElderMenuRow(title: L10n.t6(
                     ko: "개인정보 처리방침", ja: "プライバシーポリシー", en: "Privacy Policy",

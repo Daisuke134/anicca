@@ -155,6 +155,7 @@ struct PracticeLog {
     private let generation: UUID
     private let defaults: UserDefaults
     private let key: String
+    private let owner: ChatClient.Owner?
     private(set) var days: [String: Day]
 
     static func storageKey(for owner: ChatClient.Owner?) -> String? {
@@ -168,6 +169,9 @@ struct PracticeLog {
     }
 
     static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) {
+        if defaults === UserDefaults.standard, let owner {
+            NotificationCenter.default.post(name: Notification.Name("v13.practice.syncErased"), object: nil, userInfo: ["owner": owner])
+        }
         if let key = storageKey(for: owner) {
             defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: key + ".closed")
@@ -191,6 +195,7 @@ struct PracticeLog {
         self.generation = generation
         self.defaults = defaults
         self.key = key
+        self.owner = owner
         if let data = defaults.data(forKey: key) {
             guard let saved = try? JSONDecoder().decode([String: Day].self, from: data) else { return nil }
             days = saved
@@ -201,12 +206,24 @@ struct PracticeLog {
 
     mutating func save(_ day: Day, for date: String, current: UUID) {
         guard current == generation else { return }
+        let before = days[date] ?? Day()
         days[date] = day == Day() ? nil : day
         if days.isEmpty { defaults.removeObject(forKey: key) }
         else if let data = try? JSONEncoder().encode(days) { defaults.set(data, forKey: key) }
-        // サーバーDBへも記録する（パーソナライズとManager学習のため）。
-        let snapshot = days
-        DispatchQueue.main.async { PracticeSync.queue(snapshot) }
+        if defaults === UserDefaults.standard, let owner {
+            let saved = defaults.data(forKey: key)
+            let persisted: PracticeLog.Day?
+            if let saved, let decoded = try? JSONDecoder().decode([String: Day].self, from: saved) {
+                persisted = decoded[date] ?? Day()
+            } else if defaults.object(forKey: key) == nil {
+                persisted = Day()
+            } else {
+                persisted = nil
+            }
+            if persisted == day {
+                NotificationCenter.default.post(name: Notification.Name("v13.practice.syncRecorded"), object: nil, userInfo: ["owner": owner, "before": before, "after": day, "day": date])
+            }
+        }
         // 保存の途中で読み直さないよう、次の実行に回す。
         DispatchQueue.main.async { NotificationCenter.default.post(name: Self.changed, object: nil) }
     }
@@ -264,7 +281,7 @@ struct PracticeView: View {
                     .font(.title2.bold())
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("v13-practice-title")
-                Text(L10n.t6(ko: "쓸 수 있는 곳만 써도 괜찮아요. 기록은 이 기기에만 남습니다.", ja: "書けるところだけで大丈夫。記録はこの端末にだけ残ります。", en: "Skip any item. Entries stay on this device.", es: "Puedes omitir lo que quieras. Todo se guarda en este dispositivo.", fr: "Tout est facultatif. Vos notes restent sur cet appareil.", de: "Alles ist freiwillig. Deine Einträge bleiben auf diesem Gerät.", ptBR: "Tudo é opcional. Os registros ficam neste dispositivo."))
+                Text(L10n.t6(ko: "쓸 수 있는 곳만 써도 괜찮아요. 서버 저장이 켜져 있으면 기록이 Anicca 서버에도 저장됩니다. 메뉴에서 끌 수 있어요.", ja: "書けるところだけで大丈夫。サーバー保存がオンの間、記録はAniccaのサーバーにも保存されます。メニューからオフにできます。", en: "Skip any item. While server storage is on, entries are also saved to Anicca’s server. You can turn this off in the menu.", es: "Puedes omitir lo que quieras. Si el guardado en el servidor está activado, los registros también se guardan en el servidor de Anicca. Puedes desactivarlo en el menú.", fr: "Tout est facultatif. Lorsque l’enregistrement sur le serveur est activé, vos notes sont aussi enregistrées sur le serveur d’Anicca. Vous pouvez le désactiver dans le menu.", de: "Alles ist freiwillig. Wenn das Speichern auf dem Server aktiviert ist, werden deine Einträge auch auf dem Server von Anicca gespeichert. Du kannst es im Menü deaktivieren.", ptBR: "Tudo é opcional. Quando o salvamento no servidor está ativado, os registros também são salvos no servidor da Anicca. Você pode desativá-lo no menu."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 dateSelection

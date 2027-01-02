@@ -4,6 +4,7 @@ import SwiftUI
 struct V13Root: View {
     @StateObject private var state = OnboardingState()
     @ObservedObject private var account = AppState.shared
+    @Environment(\.scenePhase) private var scenePhase
     var body: some View {
         ZStack {
             // 部屋では、画面が入れかわる一瞬にこの地が見える。白く光らないよう、部屋の色にする。
@@ -39,6 +40,13 @@ struct V13Root: View {
         .animation(.easeInOut(duration: 0.25), value: state.step)
         // ZStack直付けだと子要素のidが隠れる(Maestroが v13-s00-continue を見失う)ため、背景の透明ビューに付ける
         .background(Color.clear.accessibilityIdentifier("v13-root-step-\(state.step)"))
-        .onAppear { state.jumpToPaywallForScreenshotIfNeeded() }
+        .onAppear {
+            state.jumpToPaywallForScreenshotIfNeeded()
+            PracticeSync.shared.start()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { PracticeSync.shared.start() }
+        }
+        .modifier(PracticeSyncPrompt())
     }
 }
