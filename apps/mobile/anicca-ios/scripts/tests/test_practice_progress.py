@@ -177,7 +177,8 @@ enum ChatClient {
 }
 enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
 struct AppState { static let shared = AppState(); let chatGeneration = UUID() }
-struct ElderMemory: Codable {}
+struct ElderMemory: Codable { var lots: Bool? }
+enum PracticeSync { static func queue(_ days: [String: PracticeLog.Day]) {} }
 enum V13Analytics {
     static var sevens = 0
     static func milestone(_ m: PracticeProgress.Milestone) { if m == .firstSeven { sevens += 1 } }
