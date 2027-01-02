@@ -1,0 +1,209 @@
+{
+  "sections": [
+    {
+      "id": "refuge",
+      "ref": "Khp 1",
+      "source_url": "https://suttacentral.net/khp1",
+      "title": {
+        "ja": "三帰依（さんきえ）",
+        "en": "Three Refuges",
+        "es": "Los tres refugios",
+        "fr": "Les trois refuges",
+        "de": "Die drei Zufluchten",
+        "pt-BR": "Os três refúgios",
+        "ko": "삼귀의"
+      },
+      "source_label": {
+        "ja": "小誦経 1「三帰依」（Khp 1 / Saraṇattaya）",
+        "en": "Khuddakapāṭha 1 (Saraṇattaya · Three Refuges)",
+        "es": "Khuddakapāṭha 1 (Saraṇattaya · Tres refugios)",
+        "fr": "Khuddakapāṭha 1 (Saraṇattaya · Trois refuges)",
+        "de": "Khuddakapāṭha 1 (Saraṇattaya · Drei Zufluchten)",
+        "pt-BR": "Khuddakapāṭha 1 (Saraṇattaya · Três refúgios)",
+        "ko": "소송경 1 삼귀의 (Khp 1 · Saraṇattaya)"
+      },
+      "lines": [
+        {
+          "id": "liturgy.refuge.1",
+          "ref": "Khp 1",
+          "face": "blink",
+          "pali": "Namo tassa bhagavato arahato sammāsambuddhassa.",
+          "ja": "煩悩を離れた、正しく目覚めた世尊に、礼拝します。",
+          "en": "Homage to the Blessed One, the Perfected One, the Fully Awakened One.",
+          "es": "Homenaje al Bendito, al Digno, al Completamente Despierto.",
+          "fr": "Hommage au Bienheureux, au Digne, au Parfaitement Éveillé.",
+          "de": "Verehrung dem Erhabenen, dem Würdigen, dem vollkommen Erwachten.",
+          "pt-BR": "Homenagem ao Abençoado, ao Digno, ao Plenamente Desperto.",
+          "ko": "번뇌를 여의고 바르게 깨달으신 세존께 귀의하며 예배합니다."
+        },
+        {
+          "id": "liturgy.refuge.2",
+          "ref": "Khp 1",
+          "face": "blink",
+          "pali": "Buddhaṁ saraṇaṁ gacchāmi. Dhammaṁ saraṇaṁ gacchāmi. Saṅghaṁ saraṇaṁ gacchāmi.",
+          "ja": "わたしはブッダに帰依します。法に帰依します。サンガに帰依します。",
+          "en": "I go to the Buddha for refuge. I go to the Dhamma for refuge. I go to the Sangha for refuge.",
+          "es": "Voy al Buda en busca de refugio. Voy al Dhamma en busca de refugio. Voy a la Sangha en busca de refugio.",
+          "fr": "Je prends refuge dans le Bouddha. Je prends refuge dans le Dhamma. Je prends refuge dans la Sangha.",
+          "de": "Ich nehme Zuflucht zum Buddha. Ich nehme Zuflucht zum Dhamma. Ich nehme Zuflucht zur Sangha.",
+          "pt-BR": "Eu busco refúgio no Buda. Eu busco refúgio no Dhamma. Eu busco refúgio na Sangha.",
+          "ko": "저는 부처님께 귀의합니다. 가르침에 귀의합니다. 승가에 귀의합니다."
+        },
+        {
+          "id": "liturgy.refuge.3",
+          "ref": "Khp 1",
+          "face": "happy",
+          "pali": "Dutiyampi, tatiyampi buddhaṁ, dhammaṁ, saṅghaṁ saraṇaṁ gacchāmi.",
+          "ja": "ふたたび、そして三たび、ブッダと法とサンガに帰依します。",
+          "en": "For the second time, and for the third time, I go to the Buddha, the Dhamma, and the Sangha for refuge.",
+          "es": "Por segunda vez, y por tercera vez, voy al Buda, al Dhamma y a la Sangha en busca de refugio.",
+          "fr": "Pour la deuxième fois, et pour la troisième fois, je prends refuge dans le Bouddha, le Dhamma et la Sangha.",
+          "de": "Zum zweiten Mal, und zum dritten Mal, nehme ich Zuflucht zum Buddha, zum Dhamma und zur Sangha.",
+          "pt-BR": "Pela segunda vez, e pela terceira vez, busco refúgio no Buda, no Dhamma e na Sangha.",
+          "ko": "두 번째로, 그리고 세 번째로, 부처님과 가르침과 승가에 귀의합니다."
+        }
+      ]
+    },
+    {
+      "id": "paritta",
+      "ref": "Snp 1.8 / Khp 9",
+      "source_url": "https://suttacentral.net/snp1.8",
+      "title": {
+        "ja": "短い読経・慈経（パリッタ）",
+        "en": "Short Chanting (Mettā Paritta)",
+        "es": "Recitación breve (Mettā Paritta)",
+        "fr": "Récitation brève (Mettā Paritta)",
+        "de": "Kurze Rezitation (Mettā Paritta)",
+        "pt-BR": "Recitação breve (Mettā Paritta)",
+        "ko": "짧은 독경·자애경 (파릿따)"
+      },
+      "source_label": {
+        "ja": "スッタニパータ 1.8 / 小誦経 9「慈経」（Karaṇīya Mettā Sutta）",
+        "en": "Sutta Nipāta 1.8 / Khp 9 (Karaṇīya Mettā Sutta)",
+        "es": "Sutta Nipāta 1.8 / Khp 9 (Karaṇīya Mettā Sutta)",
+        "fr": "Sutta Nipāta 1.8 / Khp 9 (Karaṇīya Mettā Sutta)",
+        "de": "Sutta Nipāta 1.8 / Khp 9 (Karaṇīya Mettā Sutta)",
+        "pt-BR": "Sutta Nipāta 1.8 / Khp 9 (Karaṇīya Mettā Sutta)",
+        "ko": "숫타니파타 1.8 / 소송경 9 자애경 (Karaṇīya Mettā Sutta)"
+      },
+      "lines": [
+        {
+          "id": "liturgy.paritta.1",
+          "ref": "Snp 1.8 / Khp 9 (v. 3)",
+          "face": "blink",
+          "pali": "Sukhino vā khemino hontu, sabbasattā bhavantu sukhitattā.",
+          "ja": "すべての生きものが、安らかで、安全で、幸せでありますように。",
+          "en": "May all beings be happy and secure. May their hearts be at ease.",
+          "es": "Que todos los seres sean felices y vivan seguros. Que su corazón esté en paz.",
+          "fr": "Que tous les êtres soient heureux et en sécurité. Que leur cœur soit en paix.",
+          "de": "Mögen alle Wesen glücklich und sicher sein. Möge ihr Herz in Frieden ruhen.",
+          "pt-BR": "Que todos os seres sejam felizes e seguros. Que seus corações estejam em paz.",
+          "ko": "모든 살아 있는 존재가 평안하고 안전하며 행복하기를 바랍니다."
+        },
+        {
+          "id": "liturgy.paritta.2",
+          "ref": "Snp 1.8 / Khp 9 (v. 4-5)",
+          "face": "blink",
+          "pali": "Ye keci pāṇabhūtatthi, tasā vā thāvarā vanavasesā, sabbasattā bhavantu sukhitattā.",
+          "ja": "弱いものも強いものも、見えるものも見えないものも、すべての命が幸せでありますように。",
+          "en": "Whatever living beings there may be, weak or strong, seen or unseen, may all beings be happy.",
+          "es": "Cualesquiera seres vivos que existan, débiles o fuertes, visibles o invisibles, que todos los seres sean felices.",
+          "fr": "Quels que soient les êtres vivants, faibles ou forts, visibles ou invisibles, que tous les êtres soient heureux.",
+          "de": "Welche Lebewesen es auch gibt, schwach oder stark, sichtbar oder unsichtbar, mögen alle Wesen glücklich sein.",
+          "pt-BR": "Quaisquer seres vivos que existam, fracos ou fortes, visíveis ou invisíveis, que todos os seres sejam felizes.",
+          "ko": "약하든 강하든, 보이든 보이지 않든, 살아 있는 모든 존재가 행복하기를 바랍니다."
+        },
+        {
+          "id": "liturgy.paritta.3",
+          "ref": "Snp 1.8 / Khp 9 (v. 6)",
+          "face": "blink",
+          "pali": "Na paro paraṁ nikubbetha, nātimaññetha katthaci na kañci.",
+          "ja": "だれも、ほかの命をだまさず、見下さず、怒りで苦しみを望みませんように。",
+          "en": "Let no one deceive or despise another anywhere, nor wish suffering upon another out of anger.",
+          "es": "Que nadie engañe ni desprecie a otro en ningún lugar, ni desee sufrimiento a otro por ira.",
+          "fr": "Que personne ne trompe ni ne méprise autrui où que ce soit, ni ne souhaite la souffrance d’autrui par colère.",
+          "de": "Niemand soll einen anderen irgendwo täuschen oder verachten, noch aus Zorn einem anderen Leid wünschen.",
+          "pt-BR": "Que ninguém engane nem despreze outro em lugar algum, nem deseje sofrimento a outro por raiva.",
+          "ko": "어디서도 서로를 속이거나 업신여기지 말고, 화로 남의 고통을 바라지 않기를 바랍니다."
+        },
+        {
+          "id": "liturgy.paritta.4",
+          "ref": "Snp 1.8 / Khp 9 (v. 7-8)",
+          "face": "happy",
+          "pali": "Mātā yathā niyaṁ puttamāyusā ekaputtamanurakkhe, evampi sabbabhūtesu mānasaṁ bhāvaye aparimāṇaṁ.",
+          "ja": "母が命をかけてひとり子を守るように、すべての命へ限りない慈しみを育てます。",
+          "en": "As a mother protects her only child with her life, let us cultivate a boundless heart of goodwill toward all beings.",
+          "es": "Como una madre protege con su vida a su único hijo, cultivemos un corazón sin límites de bondad hacia todos los seres.",
+          "fr": "Comme une mère protège de sa vie son enfant unique, cultivons un cœur sans limite de bienveillance envers tous les êtres.",
+          "de": "Wie eine Mutter ihr einziges Kind mit ihrem Leben schützt, lasst uns ein grenzenloses Herz voller Güte für alle Wesen entfalten.",
+          "pt-BR": "Como uma mãe protege com a própria vida o seu único filho, cultivemos um coração sem limites de bondade por todos os seres.",
+          "ko": "어머니가 목숨을 걸고 외아들을 지키듯, 모든 생명을 향해 끝없는 자애의 마음을 기릅니다."
+        }
+      ]
+    },
+    {
+      "id": "merit",
+      "ref": "Khp 7 · Pattidāna",
+      "source_url": "https://suttacentral.net/khp7",
+      "title": {
+        "ja": "功徳の回向（えこう）",
+        "en": "Dedication of Merit",
+        "es": "Dedicación de méritos",
+        "fr": "Partage des mérites",
+        "de": "Widmung der Verdienste",
+        "pt-BR": "Dedicação de méritos",
+        "ko": "공덕 회향"
+      },
+      "source_label": {
+        "ja": "小誦経 7「戸外経」（Khp 7）・テーラワーダ伝統回向偈（Pattidāna）",
+        "en": "Khuddakapāṭha 7 (Tirokuḍḍasutta) & Theravada Pattidāna verses",
+        "es": "Khuddakapāṭha 7 (Tirokuḍḍasutta) y versos Pattidāna Theravāda",
+        "fr": "Khuddakapāṭha 7 (Tirokuḍḍasutta) et stances Pattidāna Theravāda",
+        "de": "Khuddakapāṭha 7 (Tirokuḍḍasutta) & Theravāda Pattidāna-Verse",
+        "pt-BR": "Khuddakapāṭha 7 (Tirokuḍḍasutta) e versos Pattidāna Theravāda",
+        "ko": "소송경 7 호외경 (Khp 7) · 테라와다 전통 회향게 (Pattidāna)"
+      },
+      "lines": [
+        {
+          "id": "liturgy.merit.1",
+          "ref": "Khp 7 (v. 2)",
+          "face": "blink",
+          "pali": "Idaṁ me ñātīnaṁ hotu, sukhitā hontu ñātayo.",
+          "ja": "今日ここで積んだ善い行いの功徳を、親族や大切な人たちと分かち合います。",
+          "en": "May the merit of the wholesome practice done here today be shared with relatives and loved ones.",
+          "es": "Que el mérito de la práctica sana de hoy se comparta con los familiares y seres queridos.",
+          "fr": "Que le mérite de la pratique bienfaisante d’aujourd’hui soit partagé avec nos proches et ceux que nous aimons.",
+          "de": "Möge das Verdienst der heilsamen Praxis von heute mit Verwandten und geliebten Menschen geteilt werden.",
+          "pt-BR": "Que o mérito da prática benéfica de hoje seja compartilhado com familiares e pessoas queridas.",
+          "ko": "오늘 이곳에서 쌓은 선한 수행의 공덕을 가족과 소중한 이들과 나눕니다."
+        },
+        {
+          "id": "liturgy.merit.2",
+          "ref": "Pattidāna-gāthā (Khp 7)",
+          "face": "blink",
+          "pali": "Puññassidāni katassa, yānaññāni katāni me, tesañca bhāgino hontu, sattānantāppamāṇakā.",
+          "ja": "親しい人も、先祖も、見知らぬ命も、この功徳をともに喜び、安らかでありますように。",
+          "en": "May ancestors, teachers, and countless beings seen and unseen rejoice in this merit and live in peace.",
+          "es": "Que los antepasados, los maestros y los innumerables seres visibles e invisibles se alegren con este mérito y vivan en paz.",
+          "fr": "Que les ancêtres, les maîtres et les êtres innombrables visibles et invisibles se réjouissent de ce mérite et vivent en paix.",
+          "de": "Mögen Vorfahren, Lehrer und zahllose sichtbare und unsichtbare Wesen sich an diesem Verdienst erfreuen und in Frieden leben.",
+          "pt-BR": "Que ancestrais, mestres e incontáveis seres visíveis e invisíveis se alegrem com este mérito e vivam em paz.",
+          "ko": "조상과 스승, 그리고 보이고 보이지 않는 수많은 존재가 이 공덕을 함께 기뻐하며 평안하기를 바랍니다."
+        },
+        {
+          "id": "liturgy.merit.3",
+          "ref": "Pattidāna-gāthā (Khp 7)",
+          "face": "happy",
+          "pali": "Sabbe sattā sadā hontu, averā sukhajīvino.",
+          "ja": "生きとし生けるものが、恨みから離れ、幸せに生きられますように。",
+          "en": "May all beings live free from enmity and ill will, and walk in peace.",
+          "es": "Que todos los seres vivan libres de enemistad y rencor, y caminen en paz.",
+          "fr": "Que tous les êtres vivent libres d’inimitié et de rancœur, et avancent en paix.",
+          "de": "Mögen alle Wesen frei von Feindseligkeit und Groll leben und in Frieden gehen.",
+          "pt-BR": "Que todos os seres vivam livres de inimizade e rancor, e caminhem em paz.",
+          "ko": "모든 살아 있는 존재가 원한에서 벗어나 평화롭게 살아가기를 바랍니다."
+        }
+      ]
+    }
+  ]
+}
