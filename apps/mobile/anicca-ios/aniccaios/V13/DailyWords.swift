@@ -400,7 +400,7 @@ struct DailyWordsView: View {
         let plan = DailyWordPlan.effective(saved: saved, memory: memory)
         byHand = saved?.own != nil
         _auto = State(initialValue: saved?.own == nil)
-        _lets = State(initialValue: memory.lots == true)
+        _lets = State(initialValue: memory.lots != false)
         theme = plan.theme
         _minutes = State(initialValue: plan.minutes)
     }
@@ -473,7 +473,7 @@ struct DailyWordsView: View {
         defer { saving = false }
         plan.save(for: owner)
         ElderRecord.remember {
-            $0.lots = auto && lets
+            $0.lots = auto // デフォルトON。AI個別化のトグルは撤去（本人2027-01-02）
             if $0.lots != true { $0.plan = nil }
         }
         // 動いている鐘を再開し直さない。再開は「いま話した」と数え、選んだ直後の一時間の鐘を控えてしまう。
@@ -553,14 +553,8 @@ struct DailyWordsView: View {
                     }
                     if auto {
                         ElderBellList(memory: memory)
-                        Toggle(isOn: $lets) {
-                            VStack(alignment: .leading, spacing: AstryxTokens.space.s1) {
-                                Text(L10n.t6(ko: "AI로 매일 나에게 맞는 알림 시간 정하기", ja: "AIで、毎日あなたに合わせる", en: "Fit each day to you with AI", es: "Adaptar cada día a ti con IA",
-                                             fr: "Adapter chaque jour à toi avec l’IA", de: "Jeden Tag mit KI auf dich abstimmen", ptBR: "Adaptar cada dia a você com IA"))
-                                Text(ElderBellList.note + "\n" + ElderBellList.sentTo).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .accessibilityIdentifier("v13-daily-ai")
+                        Text(ElderBellList.note + "
+" + ElderBellList.sentTo).font(ElderFont.small).foregroundStyle(ElderInk.soft).fixedSize(horizontal: false, vertical: true)
                     } else {
                         Picker(L10n.t6(ko: "하루 알림 횟수", ja: "1日の回数", en: "Times a day", es: "Veces al día",
                                        fr: "Fois par jour", de: "Mal am Tag", ptBR: "Vezes por dia"),
