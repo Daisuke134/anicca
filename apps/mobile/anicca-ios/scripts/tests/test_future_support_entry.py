@@ -44,6 +44,7 @@ class FutureSupportEntryTests(unittest.TestCase):
 import Foundation
 enum ChatClient { enum Owner { case guest(String), member(String) } }
 enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
+enum PracticeSync { static func queue(_ days: [String: PracticeLog.Day]) {} }
 enum ElderMemory { static func erase(for owner: ChatClient.Owner?, defaults: UserDefaults) {} }
 """ + store + """
 let suite = UUID().uuidString
