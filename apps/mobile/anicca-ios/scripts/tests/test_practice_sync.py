@@ -145,6 +145,91 @@ precondition(old.queue.count == 2 && !old.queue.contains { $0.training_allowed }
             test.write_text(code)
             subprocess.run(["swift", str(test)], check=True, timeout=90)
 
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_work_sessions(self):
+        sync = self.read("V13/PracticeSync.swift")
+        path = self.read("V13/Elder/ElderPath.swift")
+        for name in ("ElderWorks", "ElderPractices", "SanghaView"):
+            view = self.read("V13/Elder/" + name + ".swift")
+            self.assertEqual(view.count("PracticeSync.shared.recordWork("), 1, name)
+            self.assertLess(view.index("ElderRecord.endSitting("), view.index("PracticeSync.shared.recordWork("))
+            self.assertIn('kind: "shared"' if name == "SanghaView" else 'kind: plan.kind', view)
+            self.assertIn("beats.speeds(rung)" if name == "ElderWorks" else "bells: sitting.bells", view)
+        code = """
+import Foundation
+enum AppConfig { static let appVersion = "1", appBuild = "1" }
+enum ChatClient { typealias Owner = String; static func currentOwner() -> String? { "a" } }
+enum PracticeView { static let dayFormat: DateFormatter = {
+    let f = DateFormatter()
+    f.timeZone = TimeZone(secondsFromGMT: 32400)
+    f.dateFormat = "yyyy-MM-dd"
+    return f
+}() }
+""" + path[path.index("struct ElderBeats:"):path.index("struct ElderPlan:")] + """
+final class PracticeSync {
+    static let distribution = "simulator"
+    var state = State()
+    func load(_ owner: String) -> State { state }
+    func store(_ value: State, _ owner: String) { state = value }
+    func initializeStorage(_ owner: String) {}
+    func flushSoon() {}
+""" + sync[sync.index("    struct Event:"):sync.index("    nonisolated static var distribution")].replace("private struct State", "struct State") + sync[sync.index("    struct WorkConsent"):sync.index("    func recorded(")] + """
+}
+let sync = PracticeSync()
+let start = Date(timeIntervalSince1970: 16 * 3600)
+let id = UUID()
+sync.state.enabled = true
+sync.state.consentID = "first"
+sync.state.changeTraining(true)
+let consent = sync.workConsent()
+var n = ElderNotices()
+let bells: [Double] = [20, 40, 60, 80, 100]
+n.tap(at: 5, bells: bells)
+n.tap(at: 41.25, bells: bells)
+n.tap(at: 42, bells: bells)
+n.finish(at: 82, bells: bells)
+precondition(n.reactionMS == [nil, 1250, nil])
+var b = ElderBeats()
+_ = b.shouldPlay(0, at: 0)
+_ = b.tap(at: 4.75)
+_ = b.shouldPlay(1, at: 5)
+let played = b.finish(played: 2, at: 6)
+let reactions = b.speeds(played) + Array<Int?>(repeating: 400, count: 205)
+func save(_ uuid: UUID) {
+    sync.recordWork(consent, id: uuid, kind: "beat", start: start, seconds: 6, completed: false, reactions: reactions)
+}
+save(id)
+save(id)
+let saved = try JSONEncoder().encode(sync.state)
+sync.state = try JSONDecoder().decode(PracticeSync.State.self, from: saved)
+precondition(sync.state.queue.count == 1)
+let event = sync.state.queue[0]
+let json = event.json()
+_ = try JSONSerialization.data(withJSONObject: json)
+precondition(event.type == "work_session" && event.event_id == id.uuidString && event.training_allowed)
+precondition(event.local_day == "1970-01-02" && event.duration_s == 6 && !event.is_backfill && event.time_source == "recorded")
+precondition(json["work_kind"] as? String == "beat" && json["completed"] as? Bool == false)
+let series = json["reaction_ms"] as! [Any]
+precondition(series.count == 200 && series[0] is NSNull && series[1] as? Int == -250)
+precondition(json["response_opportunities"] as? Int == 207)
+precondition(["day_duration_s", "day_deeds", "day_aware"].allSatisfy { json[$0] is NSNull })
+precondition((json["precepts"] as! [String: Any]).values.allSatisfy { $0 is NSNull })
+sync.state.changeTraining(false)
+sync.state.changeTraining(true)
+save(UUID())
+precondition(sync.state.queue.count == 2 && sync.state.queue.allSatisfy { !$0.training_allowed })
+sync.state.enabled = false
+save(UUID())
+sync.state.enabled = true
+sync.state.consentID = "new"
+save(UUID())
+precondition(sync.state.queue.count == 2)
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            test = Path(directory) / "main.swift"
+            test.write_text(code)
+            subprocess.run(["swift", str(test)], check=True, timeout=90)
+
     def test_notices_follow_the_validated_sitting(self):
         sit = self.read("V13/Elder/ElderPractices.swift").split("struct ElderSitView", 1)[1]
         self.assertNotIn("keepNotices()", sit.split("private func notice()", 1)[0])
