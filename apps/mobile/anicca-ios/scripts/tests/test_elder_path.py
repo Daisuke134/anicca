@@ -1060,7 +1060,24 @@ check(!asked.asksPlan(on: "2026-12-28"), "one answer a day")
 for (day, lang, fits) in [("2026-12-28", "ja", true), ("2026-12-29", "ja", true), ("2026-12-30", "ja", false), ("2026-12-29", "en", false)] {
     check((ElderPath.planned(asked, on: day, lang: lang) != nil) == fits, "the plan's days " + day + lang)
 }
-check(ElderPath.bells(asked, usual: [480, 750, 1200], plan: made).map(\.minute) == [420, 1200], "its own bells")
+check(ElderPath.bells(asked, usual: fourBells, plan: made).map(\.minute) == [420, 720, 1020, 1200], "its own bells, and the usual ones where five hours would pass")
+check(ElderPath.bells(asked, usual: fourBells, plan: made).map(\.why) == [.plan, .watching, .watching, .plan], "only its own are called its own")
+check(ElderPath.bells(asked, usual: [], plan: made).map(\.minute) == [420, 1200], "its own alone")
+func planDay(_ times: [Int]) -> [Int] {
+    ElderPath.planMinutes(.init(teaching: "raft", source: "MN 22", bells: times.map { .init(minute: $0, text: "x") }, sermon: ["a", "b", "c", "d"], sit: made.sit, model: "m"), usual: fourBells)
+}
+check(planDay([]) == [], "a day without bells stays one")
+let pickableTimes = Array(stride(from: ElderPath.earliestBell, through: ElderPath.latestBell, by: 15))
+for first in pickableTimes {
+    for second in pickableTimes where second == first || second - first >= 60 {
+        for third in pickableTimes where third == second || third - second >= 60 {
+            let own = Array(Set([first, second, third])).sorted(), times = planDay(own)
+            check(own.allSatisfy(times.contains) && times == times.sorted(), "the elder's own times stay \(own)")
+            check(zip(times, times.dropFirst()).allSatisfy { (60...300).contains($1 - $0) }, "an hour to five hours apart \(own) \(times)")
+            check(times[0] <= 780 && times[times.count - 1] >= 900, "no long silence at either end \(own) \(times)")
+        }
+    }
+}
 asked.hardDay = "2026-12-29"
 check(ElderPath.planned(asked, on: "2026-12-29", lang: "ja") == nil && !asked.asksPlan(on: "2026-12-29"), "a hard day keeps the elder's fixed words")
 asked.hardDay = nil

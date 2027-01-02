@@ -1654,7 +1654,10 @@ enum ElderPath {
     /// 長老が決める鐘。修行の時刻にいちばん近い鐘を置きかえ、残りは返事を見てずらすか休む。
     /// ずらした鐘が修行の鐘に60分より近づく時は、いつもの時刻のままにする。
     static func bells(_ memory: ElderMemory, usual: [Int], plan: ElderPlan? = nil) -> [Bell] {
-        if let plan { return plan.bells.enumerated().map { Bell(slot: $0.offset, minute: $0.element.minute, why: .plan) } }
+        if let plan {
+            let chosen = Set(plan.bells.map(\.minute))
+            return planMinutes(plan, usual: usual).enumerated().map { Bell(slot: $0.offset, minute: $0.element, why: chosen.contains($0.element) ? .plan : .watching) }
+        }
         let moved = shifted(usual, outcomes: memory.bells)
         let practice = memory.practised.map { practiceBell($0.minute) }
         let nearest = practice.flatMap { bell in usual.indices.min { abs(usual[$0] - bell) < abs(usual[$1] - bell) } }
@@ -1699,6 +1702,24 @@ enum ElderPath {
         let before = minutes.filter { $0 < minute }.max() ?? min(minute, bellDay.lowerBound)
         let after = minutes.filter { $0 > minute }.min() ?? max(minute, bellDay.upperBound)
         return after - before > longestGap
+    }
+
+    /// AIの長老が考えた日に鳴る時刻。考えた時刻はそのままにし、五時間より長くあく所だけ、いつもの鐘で埋める。鐘を一つも置かなかった日は、休みの日としてそのままにする。
+    static func planMinutes(_ plan: ElderPlan, usual: [Int]) -> [Int] {
+        var times = plan.bells.map(\.minute).sorted()
+        guard let first = times.first, let last = times.last, let morning = usual.first, let evening = usual.last else { return times }
+        if first - bellDay.lowerBound > longestGap { times.insert(morning, at: 0) }
+        if bellDay.upperBound - last > longestGap { times.append(evening) }
+        var index = 1
+        while index < times.count {
+            let before = times[index - 1], after = times[index]
+            if after - before > longestGap {
+                let room = (before + 120)...min(before + longestGap, after - 60)
+                times.insert(usual.last { room.contains($0) } ?? room.upperBound, at: index)
+            }
+            index += 1
+        }
+        return times
     }
 
     /// 実際に鳴る時刻。本人が選んだ時刻は動かさない。

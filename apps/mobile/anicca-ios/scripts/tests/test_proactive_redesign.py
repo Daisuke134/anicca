@@ -169,8 +169,9 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
         for wrong in ("record.practice", ".practised(.deed)", ".deeds[", "deed.done", "deed.given"):
             self.assertNotIn(wrong, deed_section)
         self.assertIn("!today.deedAcknowledged", (ELDER / "ElderPath.swift").read_text())
+        # A notice about the good deed always opens the good deed, also after OK. It never stops at home (成田さん 2027-01-01).
         pending = (ELDER / "ElderRoomView.swift").read_text().split('if key?.hasPrefix("nudge.")', 1)[1].split("act = .deed", 1)[0]
-        self.assertIn("guard !record.today.deedAcknowledged else { return }", pending)
+        self.assertNotIn("return", pending)
 
     def test_hard_now_is_buddhist_first_and_help_is_in_the_menu(self):
         """Two arrows, a breath, a talk, with no phone line on the path (成田さん, 2027-01-01 12:24). Help stays one row in the menu and in the chat."""
