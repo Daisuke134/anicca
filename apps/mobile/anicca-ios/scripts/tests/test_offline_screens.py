@@ -56,6 +56,23 @@ class OfflineScreens(unittest.TestCase):
         self.assertIn('v13-crisis-directory', SWIFT)
         self.assertNotIn('tap("v13-crisis-', SWIFT)
 
+    def test_forgetting_keeps_the_learned_screen_open(self):
+        learned = SWIFT.split('tap("v13-menu-learned")', 1)[1].split('tap("v13-menu-close")', 1)[0]
+        steps = [
+            'let forget = element("elder-forget-hard")', 'reveal(forget)',
+            'shot("14-learned", settledOn: forget)', 'button.maxY < footer.minY',
+            'tapElement(forget)', 'forget.waitForNonExistence', 'element("elder-close").exists',
+            'tap("elder-close")',
+        ]
+        for step in steps:
+            self.assertIn(step, learned)
+            learned = learned.split(step, 1)[1]
+
+    def test_capture_waits_for_the_teaching_source(self):
+        told = SWIFT.split('if scene == "told" {', 1)[1].split('let ends =', 1)[0]
+        self.assertIn("source.waitForExistence", told)
+        self.assertIn('shot("76-told-source", settledOn: source)', told)
+
     def test_capture_waits_for_the_new_state_only_on_static_screens(self):
         self.assertIn('shot("05-home", settledOn: element("elder-main"))', SWIFT)
         noticed = SWIFT.split('tap("elder-tile-aware")', 1)[1].split('shot("06-noticed"', 1)[0]

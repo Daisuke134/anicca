@@ -474,10 +474,18 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-menu")
         reveal(element("v13-menu-learned"))
         tap("v13-menu-learned")
-        XCTAssertTrue(element("elder-forget-hard").waitForExistence(timeout: 10), "The hard precept was not remembered.")
-        shot("14-learned")
-        tap("elder-forget-hard")
-        XCTAssertTrue(element("elder-forget-hard").waitForNonExistence(timeout: 10), "Forgetting did not work.")
+        let forget = element("elder-forget-hard")
+        XCTAssertTrue(forget.waitForExistence(timeout: 10), "The hard precept was not remembered.")
+        // The last row can exist behind the fixed footer when translated text wraps.
+        reveal(forget)
+        shot("14-learned", settledOn: forget)
+        guard let button = position(forget), let footer = position(element("elder-close")),
+              button.maxY < footer.minY else {
+            return XCTFail("The forget button is covered by the footer.")
+        }
+        tapElement(forget)
+        XCTAssertTrue(forget.waitForNonExistence(timeout: 10), "Forgetting did not work.")
+        XCTAssertTrue(element("elder-close").exists, "The panel closed instead of forgetting the precept.")
         tap("elder-close")
         // It was opened from the menu, so it goes back there.
         tap("v13-menu-close")
@@ -562,8 +570,9 @@ final class OfflineScreensTests: XCTestCase {
             }
             if scene == "told" {
                 // The words made for one person show who wrote them first, and where the story comes from last.
-                XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '36.6'")).firstMatch.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
-                shot("76-told-source")
+                let source = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '36.6'")).firstMatch
+                XCTAssertTrue(source.waitForExistence(timeout: 60), "The source of the teaching is not shown.")
+                shot("76-told-source", settledOn: source)
             }
             let ends = ["notice": "79-notice-end", "beat": "81-beat-end", "fit": "83-fit-end", "gong": "85-gong-end"]
             if let end = ends[scene] {
