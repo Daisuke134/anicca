@@ -335,7 +335,7 @@ final class OfflineScreensTests: XCTestCase {
         XCTAssertEqual(element("elder-tile-deed").label, deedsBefore, "An acknowledgement counted as a deed.")
         tap("elder-jar")
         XCTAssertTrue(element("elder-close").waitForExistence(timeout: 10), "The jar did not open.")
-        shot("08-jar")
+        XCTAssertFalse(element("elder-week-deed-give").exists, "An acknowledgement opened the weekly tally.")
         tap("elder-close")
         tap("elder-tile-sit")
         // Every practice asks the same question first: this long, or until I stop. The menu is the way out.
@@ -427,6 +427,13 @@ final class OfflineScreensTests: XCTestCase {
         tap("elder-deed-confirm")
         XCTAssertTrue(element("elder-jar-days").waitForExistence(timeout: 10))
         XCTAssertTrue(element("elder-jar-days").label.hasSuffix(" 1"), "A second practice added a second drop.")
+        for kind in ["give", "keep", "grow"] {
+            let row = element("elder-week-deed-" + kind)
+            guard row.waitForExistence(timeout: 10), let frame = position(row), app.frame.contains(frame) else {
+                return XCTFail("Weekly deed row missing or off screen: \(kind)")
+            }
+        }
+        shot("08-jar", settledOn: element("elder-week-deed-grow"))
         tap("elder-close")
         XCTAssertTrue(element("elder-main").waitForExistence(timeout: 10))
         XCTAssertTrue(element("elder-tile-deed").label.hasSuffix(" 1"))

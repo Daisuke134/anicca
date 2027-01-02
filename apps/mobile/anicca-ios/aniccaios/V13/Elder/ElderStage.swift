@@ -7,6 +7,7 @@ struct ElderStage<Center: View, Footer: View>: View {
     var scene: ElderScene = .now
     let face: String
     let text: String
+    var lineID: String?
     var note: String?
     /// 言葉の上に出す、白い小さな札。
     var tag: String?
@@ -67,7 +68,7 @@ struct ElderStage<Center: View, Footer: View>: View {
                         HStack(alignment: .bottom, spacing: AstryxTokens.space.s2) {
                             ZStack {
                                 if let ring { ElderRing(progress: ring).padding(-AstryxTokens.space.s6) }
-                                ElderFace(face: face, deep: deep).opacity(max(0.25, 1 - dim))
+                                ElderFace(face: face, deep: deep, lineID: lineID).opacity(max(0.25, 1 - dim))
                             }
                             .frame(width: space.size.width * (glass > 0 ? 0.42 : 0.46))
                             .scaleEffect(x: lands ? 1.04 : 1, y: lands ? 0.88 : 1, anchor: .bottom)
@@ -117,9 +118,9 @@ struct ElderCount: View {
 }
 
 extension ElderStage where Center == ElderCount {
-    init(scene: ElderScene = .now, face: String, text: String, note: String? = nil, tag: String? = nil, steps: Int? = nil, deep: Bool = false,
+    init(scene: ElderScene = .now, face: String, text: String, lineID: String? = nil, note: String? = nil, tag: String? = nil, steps: Int? = nil, deep: Bool = false,
          glass: Int = 0, ring: Double? = nil, speaker: Bool = true, joy: ElderJoy? = nil, hopsIn: Bool = false, pulse: Bool = false, plain: Bool = false, dim: Double = 0, @ViewBuilder footer: () -> Footer) {
-        self.init(scene: scene, face: face, text: text, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn, pulse: pulse, plain: plain, dim: dim,
+        self.init(scene: scene, face: face, text: text, lineID: lineID, note: note, tag: tag, steps: steps, deep: deep, glass: glass, ring: ring, speaker: speaker, joy: joy, hopsIn: hopsIn, pulse: pulse, plain: plain, dim: dim,
                   center: { ElderCount() }, footer: footer)
     }
 }
@@ -439,7 +440,7 @@ struct ElderTalk: View {
 
     var body: some View {
         ElderStage(scene: scene, face: ElderScript.lines[id]?.face ?? (index % 2 == 0 ? "happy" : "blink"), text: text,
-                   note: note, steps: steps,
+                   lineID: id, note: note, steps: steps,
                    glass: glasses.indices.contains(index) ? glasses[index] : 0, joy: joy, hopsIn: hopsIn,
                    dim: darkens ? Double(index) / Double(ids.count) : 0) {
             if goesOn, isLast {
