@@ -151,6 +151,13 @@ struct PracticeLog {
         var aware: Int?
         /// 布施として記録した種類。端末の中だけに置き、サーバーへは送らない。
         var dana: [String]?
+
+        /// サーバー同期・消去判定に使う項目。布施は端末内専用のため除く。
+        var synced: PracticeLog.Day {
+            var copy = self
+            copy.dana = nil
+            return copy
+        }
     }
 
     /// 保存した直後に知らせる。チャットと振り返りの両方が同じ記録を見せるため。

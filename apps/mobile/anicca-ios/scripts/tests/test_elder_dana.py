@@ -69,8 +69,10 @@ let lines = Dictionary(uniqueKeysWithValues: ids.map { ($0, ElderLine(id: $0)) }
 let length: (String) -> Double = { _ in 13.0 }
 let one = ElderPath.cues(kind: "kind", minutes: 1, lines: lines, length: length)
 let three = ElderPath.cues(kind: "kind", minutes: 3, lines: lines, length: length)
+let five = ElderPath.cues(kind: "kind", minutes: 5, lines: lines, length: length)
 if one.last?.id != "sit.kind.4" { print("FAIL one-minute last: " + (one.last?.id ?? "none")); exit(1) }
 if three.map(\\.id) != ids { print("FAIL three-minute: " + three.map(\\.id).joined(separator: ",")); exit(1) }
+if five.map(\\.id) != ids { print("FAIL five-minute: " + five.map(\\.id).joined(separator: ",")); exit(1) }
 print("ok")
 """
         result = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True)
@@ -93,10 +95,46 @@ class DanaTests(unittest.TestCase):
     def test_dana_is_recorded_on_device_and_never_synced(self):
         day = (V13 / "MainTabsView.swift").read_text(encoding="utf-8")
         self.assertIn("var dana: [String]?", day)
+        self.assertIn("var synced: PracticeLog.Day", day)
         sync = (V13 / "PracticeSync.swift").read_text(encoding="utf-8")
         self.assertNotIn("dana", sync)
+        self.assertIn("guard before.synced != after.synced else { return }", sync)
+        self.assertIn("let before = before.synced, after = after.synced", sync)
+        self.assertIn("value.synced != PracticeLog.Day()", sync)
+        chat = (V13 / "ChatClient.swift").read_text(encoding="utf-8")
+        self.assertIn("if !entry.isEmpty { serializedDays[key] = entry }", chat)
+        self.assertIn("guard !serializedDays.isEmpty else { return }", chat)
         record = (ELDER / "ElderRecord.swift").read_text(encoding="utf-8")
         self.assertIn("func recordDana(", record)
+
+    @unittest.skipUnless(shutil.which("swift"), "needs Swift")
+    def test_dana_only_changes_do_not_trigger_sync_and_preserve_day_cleared(self):
+        tabs = (V13 / "MainTabsView.swift").read_text(encoding="utf-8")
+        start = tabs.index("    struct Day: Codable, Equatable {")
+        end = tabs.index("\n    }\n", start) + 7
+        day_struct = tabs[start:end]
+        code = """
+import Foundation
+struct PracticeLog {
+""" + day_struct + """
+}
+let empty = PracticeLog.Day()
+var onlyDana = PracticeLog.Day()
+onlyDana.dana = ["share"]
+precondition(onlyDana != empty, "local UI reload must see dana change")
+precondition(onlyDana.synced == empty, "dana-only write must not trigger sync")
+var medAndDana = PracticeLog.Day()
+medAndDana.minutes = 5
+medAndDana.dana = ["share"]
+var clearedMed = medAndDana
+clearedMed.minutes = nil
+precondition(clearedMed != empty, "dana remains stored locally")
+precondition(clearedMed.synced == empty, "clearing synced fields must still match Day() for day_cleared")
+print("ok")
+"""
+        result = subprocess.run(["swift", "-"], input=code, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+        self.assertEqual(result.stdout.strip(), "ok")
 
     def test_dana_never_reaches_payment_and_only_links_out(self):
         view = (ELDER / "ElderDana.swift").read_text(encoding="utf-8")
