@@ -469,7 +469,11 @@ enum ManagerPracticeSync {
     @MainActor private static func send(_ days: [String: PracticeLog.Day]) async {
         guard let owner = ChatClient.currentOwner(), let base = ManagerConfig.baseURL,
               !days.isEmpty, PracticeSync.shared.enabled, PracticeSync.shared.training else { return }
-        let recent = Dictionary(uniqueKeysWithValues: days.sorted { $0.key > $1.key }.prefix(400))
+        let sorted = days.sorted { $0.key > $1.key }
+        var recent: [String: PracticeLog.Day] = [:]
+        for index in 0..<min(400, sorted.count) {
+            recent[sorted[index].key] = sorted[index].value
+        }
         let payload: [String: Any] = ["source": "ios", "days": recent.mapValues { day in
             var entry: [String: Any] = [:]
             if let aware = day.aware { entry["aware"] = aware }

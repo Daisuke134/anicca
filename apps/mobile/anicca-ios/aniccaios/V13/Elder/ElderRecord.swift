@@ -207,16 +207,21 @@ final class ElderRecord: ObservableObject {
         let week = ElderPath.week(ending: today)
         let progress = PracticeProgress(days: days, today: today)
         known["hard"] = memory.hardDay == today // つらい日こそ個別化する（安全配慮はサーバー側の文面規則で維持）
-        known["progress"] = [
-            "aware_7d": week.reduce(0) { $0 + (days[$1]?.aware ?? 0) },
-            "deeds_7d": week.reduce(0) { $0 + (days[$1]?.deeds ?? 0) },
-            "minutes_7d": week.reduce(0) { $0 + (days[$1]?.minutes ?? 0) },
-            "precepts_kept_7d": kept.reduce(0, +),
+        let aware7d = week.reduce(0) { $0 + (days[$1]?.aware ?? 0) }
+        let deeds7d = week.reduce(0) { $0 + (days[$1]?.deeds ?? 0) }
+        let minutes7d = week.reduce(0) { $0 + (days[$1]?.minutes ?? 0) }
+        let kept7d = kept.reduce(0, +)
+        var progressKnown: [String: Int] = [
+            "aware_7d": aware7d,
+            "deeds_7d": deeds7d,
+            "minutes_7d": minutes7d,
+            "precepts_kept_7d": kept7d,
             "aware_streak": progress.streaks[.aware]?.current ?? 0,
             "sit_streak": progress.streaks[.meditation]?.current ?? 0,
             "deeds_streak": progress.streaks[.deeds]?.current ?? 0,
             "precepts_streak": progress.streaks[.precepts]?.current ?? 0,
         ]
+        known["progress"] = progressKnown
         // 認証待ちの間に一度取り消して再びまかせた場合も、古い依頼は送らない。
         let generation = AppState.shared.chatGeneration, revision = memory.lotRevision
         let permitted: @MainActor () -> Bool = {
