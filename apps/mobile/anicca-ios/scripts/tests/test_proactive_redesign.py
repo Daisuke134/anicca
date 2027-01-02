@@ -223,10 +223,10 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
     def test_night_metta_uses_traditional_fixed_phrases(self):
         """Night metta script (sit.kind.*) includes traditional Buddhist metta phrases in JA and EN."""
         items = {x["id"]: x for x in json.loads((ELDER / "elder-script.json").read_text(encoding="utf-8"))}
-        ja_all = " ".join(items[f"sit.kind.{i}"]["ja"] for i in (1, 2, 3))
-        en_all = " ".join(items[f"sit.kind.{i}"]["en"] for i in (1, 2, 3))
+        ja_all = " ".join(items[f"sit.kind.{i}"]["ja"] for i in (1, 2, 3, 4))
+        en_all = " ".join(items[f"sit.kind.{i}"]["en"] for i in (1, 2, 3, 4))
         self.assertIn("生きとし生けるものが幸せでありますように", ja_all)
-        self.assertIn("May all beings be happy", en_all)
+        self.assertIn("May all living beings be happy", en_all)
         # The words of 2026-12-31 are recorded, so nothing is held back any more.
         self.assertNotIn("\"sit.kind.1\"", (ELDER / "ElderVoice.swift").read_text())
 
@@ -247,7 +247,7 @@ class ProactiveWorkRedesignTests(unittest.TestCase):
                 self.assertIn(f'say("ui.{name}")', code, f"{path.name}: ui.{name} is shown and never said")
                 ids.add("ui." + name)
         ids |= {"ui.today.stroll", "ui.kindline", "ui.sitline", "ui.howlong", "ui.gongwork", "ui.drift.feel", "ui.drift.think"}
-        ids |= {"sit.kind.1", "sit.kind.2", "sit.kind.3"}
+        ids |= {"sit.kind.1", "sit.kind.2", "sit.kind.3", "sit.kind.4"}
         for lang in ("ja", "en", "es", "fr", "de", "pt-BR", "ko"):
             for name in sorted(ids):
                 with self.subTest(lang=lang, line=name):

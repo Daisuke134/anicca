@@ -262,6 +262,7 @@ final class PracticeSync: NSObject, ObservableObject {
 
     private func events(before: PracticeLog.Day, after: PracticeLog.Day, day: String,
                         backfill: Bool, training: Bool) -> [Event] {
+        let before = before.synced, after = after.synced
         var types: [String] = []
         if after == PracticeLog.Day() {
             if before != after { types.append("day_cleared") }
@@ -303,7 +304,7 @@ final class PracticeSync: NSObject, ObservableObject {
     private func migrate(_ state: inout State, owner: ChatClient.Owner) {
         guard let log = PracticeLog(owner: owner, generation: AppState.shared.chatGeneration) else { return }
         for day in log.days.keys.sorted() {
-            if let value = log.days[day] {
+            if let value = log.days[day], value.synced != PracticeLog.Day() {
                 state.queue += events(before: .init(), after: value, day: day, backfill: true, training: state.training)
             }
         }
@@ -311,7 +312,7 @@ final class PracticeSync: NSObject, ObservableObject {
     }
 
     func recorded(owner: ChatClient.Owner, before: PracticeLog.Day, after: PracticeLog.Day, day: String) {
-        guard before != after else { return }
+        guard before.synced != after.synced else { return }
         if defaults.object(forKey: storage(owner)) == nil {
             // The current record is already saved locally, so the initial upload includes it.
             initializeStorage(owner)
