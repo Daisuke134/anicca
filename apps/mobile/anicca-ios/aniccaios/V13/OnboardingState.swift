@@ -572,7 +572,7 @@ enum ReminderPlanner {
             let dates = (plan.fireDates(now: now, calendar: calendar, authorized: authorized,
                                         minutes: words.minutes, days: bellDays).filter { planned($0) == nil }
                 + plan.fireDates(now: now, calendar: calendar, authorized: authorized,
-                                 minutes: memory.plan?.bells.map(\.minute) ?? [], days: min(2, bellDays)).filter { planned($0) != nil }).sorted()
+                                 minutes: memory.plan.map { ElderPath.planMinutes($0, usual: DailyWordPlan.usual) } ?? [], days: min(2, bellDays)).filter { planned($0) != nil }).sorted()
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
             // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
@@ -588,21 +588,22 @@ enum ReminderPlanner {
                 let minute = calendar.component(.hour, from: fire) * 60 + calendar.component(.minute, from: fire)
                 let middle = saved?.own == nil && minute != words.minutes.first && minute != words.minutes.last
                 let noon = middle && minute < DailyWordPlan.eveningStart
+                // AIの長老が考えた日も、長くあく所には、いつもの鐘が入る。その鐘には、いつもの言葉を使う。
+                let made = planned(fire)
+                let plannedWord: DailyWord? = made?.bells.first(where: { $0.minute == minute }).map { DailyWord.planned($0.text) }
                 // 夕方は、すわって一日をおろす。今日の修行がすんだ人には、気づきの言葉だけ。
-                let dusk = middle && !noon && planned(fire) == nil
+                let dusk = middle && !noon && plannedWord == nil
                 let rested = dusk && practice.doneToday && calendar.isDate(fire, inSameDayAs: now)
                 let day = Int((calendar.startOfDay(for: fire).timeIntervalSinceReferenceDate / 86_400).rounded())
                 // 火曜の昼は、ひと口目。ほかの日の昼は、気づきの問いと、その日の話につながる文を、一日おきに。
                 let bites = ElderPath.bites(weekday: calendar.component(.weekday, from: fire))
                 let bellID: String? = noon ? (bites ? "bell.taste" : ElderPath.noonBell(day: day, place: memory.place)) : nil
                 let bell: ElderLine? = bellID.flatMap { ElderScript.notice($0) }
-                let made = planned(fire)
                 let near = (calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: fire).day ?? 0) < ElderPath.lotDays
                 // 説法の続きは、今日と明日だけ。先の日まで同じ一行をくり返さない。
-                let today = saved?.own == nil && !dusk && near ? menu(on: fire, memory: memory, last: words.minutes.last) : nil
+                let today = saved?.own == nil && made == nil && !dusk && near ? menu(on: fire, memory: memory, last: words.minutes.last) : nil
                 let hook = today?.id.contains("sermon.") == true ? today : nil
                 let placed = (made.map { ElderPath.bells(memory, usual: [], plan: $0) } ?? elder).first { $0.minute == minute }
-                let plannedWord: DailyWord? = made?.bells.first(where: { $0.minute == minute }).map { DailyWord.planned($0.text) }
                 let recall: DailyWord? = hook?.id.hasPrefix("recall.") == true ? hook : nil
                 let preferred: DailyWord? = plannedWord ?? recall ?? seat(for: placed, on: fire, memory: memory)
                 let evening: DailyWord? = dusk && !rested ? ElderScript.notice("home.dusk").map { word($0, theme: "bell") } : nil
@@ -614,7 +615,7 @@ enum ReminderPlanner {
                                            work: work)
                 let date = ElderRecord.dayKey(fire)
                 let drawn = placed == nil || !near ? nil : memory.draw(on: date)
-                let kept = ElderPath.opensGap(minute, in: made?.bells.map(\.minute) ?? words.minutes)
+                let kept = ElderPath.opensGap(minute, in: made.map { ElderPath.planMinutes($0, usual: DailyWordPlan.usual) } ?? words.minutes)
                 let lot = placed.flatMap { drawn?.draw.lot($0.slot, hard: memory.hardDay == date, kept: kept) }
                 // 自分で選んだ時刻とテーマは、サーバーへ送らない約束。時刻を選んだ人の鐘は測らず、選んだテーマの文は番号を伏せる。
                 if let placed, memory.hardDay != date || lot != nil {
