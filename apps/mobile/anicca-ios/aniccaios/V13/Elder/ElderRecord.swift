@@ -202,7 +202,21 @@ final class ElderRecord: ObservableObject {
         let kept = ElderPath.week(ending: today).compactMap { day in
             ElderPath.keptIfComplete(days[day]?.precepts ?? [:])
         }
-        let known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
+        var known = memory.known(language: lang, day: dayNumber(memory), precepts: kept, utcOffset: TimeZone.current.secondsFromGMT() / 60)
+        // 四つの実践の直近7日と連続日数を、明日の計画のパーソナライズに渡す。
+        let week = ElderPath.week(ending: today)
+        let progress = PracticeProgress(days: days, today: today)
+        known["hard"] = memory.hardDay == today // つらい日こそ個別化する（安全配慮はサーバー側の文面規則で維持）
+        known["progress"] = [
+            "aware_7d": week.reduce(0) { $0 + (days[$1]?.aware ?? 0) },
+            "deeds_7d": week.reduce(0) { $0 + (days[$1]?.deeds ?? 0) },
+            "minutes_7d": week.reduce(0) { $0 + (days[$1]?.minutes ?? 0) },
+            "precepts_kept_7d": kept.reduce(0, +),
+            "aware_streak": progress.streaks[.aware]?.current ?? 0,
+            "sit_streak": progress.streaks[.meditation]?.current ?? 0,
+            "deeds_streak": progress.streaks[.deeds]?.current ?? 0,
+            "precepts_streak": progress.streaks[.precepts]?.current ?? 0,
+        ]
         // 認証待ちの間に一度取り消して再びまかせた場合も、古い依頼は送らない。
         let generation = AppState.shared.chatGeneration, revision = memory.lotRevision
         let permitted: @MainActor () -> Bool = {
@@ -356,7 +370,9 @@ extension ElderMemory {
     }
 
     static func load(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory {
-        read(for: owner, defaults: defaults) ?? ElderMemory()
+        var memory = read(for: owner, defaults: defaults) ?? ElderMemory()
+        if memory.lots == nil { memory.lots = true } // デフォルトON（本人2027-01-02）。設定しなくても最初から有効。
+        return memory
     }
 
     fileprivate static func read(for owner: ChatClient.Owner?, defaults: UserDefaults = .standard) -> ElderMemory? {

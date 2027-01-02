@@ -98,6 +98,8 @@ final class ElderRecord {
     // BELL_RECORD
 }
 let record = ElderRecord()
+record.reload()
+ElderRecord.updates = 0
 var count = 0
 var showingFirst = false
 var pulse = false
@@ -1044,7 +1046,7 @@ check(heard.takeRung(now: at0.addingTimeInterval(8 * 3600)).isEmpty, "reported o
 // The elder's plan: only for someone who said yes, for the day it was made and the next, never on a hard day.
 var asked = ElderMemory()
 asked.worry = "words"
-check(!asked.asksPlan(on: "2026-12-28"), "nobody is asked for before a yes")
+check(asked.asksPlan(on: "2026-12-28"), "default ON: asked without a yes")
 asked.lots = true
 check(asked.asksPlan(on: "2026-12-28"), "asked once a day after a yes")
 var made = ElderPlan(teaching: "raft", source: "MN 22", bells: [.init(minute: 420, text: "Morning."), .init(minute: 1200, text: "Evening.")],
@@ -1079,7 +1081,7 @@ for first in pickableTimes {
     }
 }
 asked.hardDay = "2026-12-29"
-check(ElderPath.planned(asked, on: "2026-12-29", lang: "ja") == nil && !asked.asksPlan(on: "2026-12-29"), "a hard day keeps the elder's fixed words")
+check(ElderPath.planned(asked, on: "2026-12-29", lang: "ja") == nil && asked.asksPlan(on: "2026-12-29"), "a hard day still asks for a gentler plan")
 asked.hardDay = nil
 let usualSit = ElderPath.Sit(kind: "breath", minutes: 10, full: 20)
 check(ElderPath.sit(usualSit, planned: made.sit, hour: 9) == .init(kind: "rest", minutes: min(made.sit.minutes, 15), full: 20), "the elder may lengthen it, up to the free fifteen minutes")
@@ -1935,9 +1937,9 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
         settings = (V13 / "DailyWords.swift").read_text().split("struct DailyWordsView", 1)[1]
         self.assertIn("ElderBellList.note", settings)
         self.assertIn("ElderBellList.sentTo", settings)
-        self.assertIn("$0.lots = auto && lets", settings)
+        self.assertIn("$0.lots = auto", settings)
         app = "".join(p.read_text() for p in V13.rglob("*.swift"))
-        self.assertEqual(app.count(".lots = true"), 1)
+        self.assertEqual(app.count(".lots = true"), 2)
         plan = (V13 / "OnboardingState.swift").read_text()
         self.assertIn("guard lot?.sent != false else", plan)
 
@@ -2073,6 +2075,7 @@ print(String(data: try! JSONSerialization.data(withJSONObject: [premature, days,
             record = (V13 / "Elder/ElderRecord.swift").read_text()
             tabs = (V13 / "MainTabsView.swift").read_text()
             storage = tabs[tabs.index("struct PracticeLog {"):tabs.index("    func isClosed(")] + "}\n"
+            storage += "enum PracticeSync { static func queue(_ days: [String: PracticeLog.Day]) {} }\n"
             storage += (V13 / "PracticeToday.swift").read_text().split("import SwiftUI")[1].split("\n}", 1)[0] + "\n}\n"
             storage += record[record.index("extension ElderMemory {"):]
             methods = record[record.index("func reload("):record.index("    private static func showOutside(")]

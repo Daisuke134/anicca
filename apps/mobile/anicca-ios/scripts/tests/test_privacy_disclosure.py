@@ -40,7 +40,7 @@ class PrivacyDisclosureTests(unittest.TestCase):
         self.assertEqual(len(rows), len(manifest["NSPrivacyCollectedDataTypes"]))
         self.assertEqual(set(rows), {
             "EmailAddress", "Name", "UserID", "DeviceID", "AudioData", "OtherUserContent", "Health",
-            "PurchaseHistory", "ProductInteraction", "AdvertisingData", "CoarseLocation"})
+            "PurchaseHistory", "ProductInteraction", "AdvertisingData", "CoarseLocation", "SensitiveInfo"})
         for name, row in rows.items():
             self.assertIs(row[prefix + "Linked"], True, name)
             self.assertIs(row[prefix + "Tracking"], False, name)
@@ -63,13 +63,13 @@ class PrivacyDisclosureTests(unittest.TestCase):
 
     def test_store_declaration_json_matches_privacy_manifest(self):
         manifest = plistlib.loads((APP / "PrivacyInfo.xcprivacy").read_bytes())
-        store = json.loads((ROOT.parents[2] / "docs/app-store/1.13.0-privacy.json").read_text(encoding="utf-8"))
+        store = json.loads((ROOT.parents[2] / "docs/app-store/1.15.31-privacy.json").read_text(encoding="utf-8"))
         prefix = "NSPrivacyCollectedDataType"
         categories = {
             "EmailAddress": "EMAIL_ADDRESS", "Name": "NAME", "UserID": "USER_ID", "DeviceID": "DEVICE_ID",
             "AudioData": "AUDIO", "OtherUserContent": "OTHER_USER_CONTENT", "Health": "HEALTH",
             "PurchaseHistory": "PURCHASE_HISTORY", "ProductInteraction": "PRODUCT_INTERACTION",
-            "AdvertisingData": "ADVERTISING_DATA", "CoarseLocation": "COARSE_LOCATION",
+            "AdvertisingData": "ADVERTISING_DATA", "CoarseLocation": "COARSE_LOCATION", "SensitiveInfo": "SENSITIVE_INFO",
         }
         purposes = {
             "Analytics": "ANALYTICS", "ProductPersonalization": "PRODUCT_PERSONALIZATION",

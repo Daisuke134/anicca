@@ -207,6 +207,12 @@ struct V13MenuSheet: View {
             } else {
                 ElderFriendInviteRow()
             }
+            NavigationLink {
+                SanghaView()
+            } label: {
+                ElderMenuRow(title: SanghaWords.menuTitle)
+            }
+            .accessibilityIdentifier("v13-menu-sangha")
             if let onLearned {
                 destination(ElderScript.ui("learned"), "learned", action: onLearned)
                 NavigationLink {
@@ -281,6 +287,7 @@ struct V13MenuSheet: View {
                     de: "Über die App", ptBR: "Sobre o app"))
             }
             .accessibilityIdentifier("v13-menu-about")
+            PracticeSyncSettings()
             Button { paper = .privacy } label: {
                 ElderMenuRow(title: L10n.t6(
                     ko: "개인정보 처리방침", ja: "プライバシーポリシー", en: "Privacy Policy",

@@ -38,11 +38,19 @@ enum ElderScript {
     static func ui(_ id: String) -> String { "ui." + id }
     static func text(_ id: String) -> String { id }
 }
+enum SanghaLink {
+    static func parse(_ url: URL) -> Bool? {
+        guard url.scheme?.lowercased() == "anicca", url.host?.lowercased() == "elder" else { return nil }
+        let route = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+        return ["sangha", "sit-together", "friend-streak"].contains(route) ? true : nil
+    }
+}
 enum Kind { case welcome, paywall(index: Int) }
 struct Step { let kind: Kind }
 enum OnboardingConfig { static var steps = [Step(kind: .welcome)] }
 class State {
     var sevenDropsRequested = false
+    var pendingSanghaURL: URL?
     var step = 0
     var offering = false
     var showingOnboardingPaywall: Bool {
@@ -59,7 +67,13 @@ for link in ["https://elder/seven-drops", "anicca://other/seven-drops",
     open(URL(string: link)!)
     print(state.sevenDropsRequested)
 }
+assert(state.pendingSanghaURL == nil)
+open(URL(string: "anicca://elder/sangha?code=K9P3X2")!)
+assert(state.pendingSanghaURL?.absoluteString == "anicca://elder/sangha?code=K9P3X2")
+state.pendingSanghaURL = nil
 state.offering = true
+open(URL(string: "anicca://elder/sit-together?min=5")!)
+assert(state.pendingSanghaURL == nil)
 for previous in [false, true] {
     state.sevenDropsRequested = previous
     open(URL(string: "anicca://elder/seven-drops")!)

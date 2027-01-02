@@ -62,6 +62,9 @@ export default function PrivacyJA() {
         <li>サポート対応（問い合わせメール等）</li>
       </ul>
 
+      <h3 className="mt-6 text-lg font-semibold text-foreground">実践記録の同期とモデルの学習</h3>
+      <p className="mt-3 text-muted-foreground">サーバーへの実践記録の保存：アプリは、端末にあるこれまでの実践記録と、新しい瞑想・五戒（戒ごとの回答を含む）・善行・気づき・夜の振り返りをRailwayのPostgreSQLデータベースに保存します。各記録はAniccaのアカウントまたはゲストIDに紐づき、時刻、長さ、ロケール、アプリのバージョン、ビルドを含みます。この同期では会話や自由記述を送りません。オフライン中の記録は端末に保存して待ち、接続が戻ると送信します。モデルの学習には、初期設定でオフになっている「モデルの学習にも使う」を別途オンにしている間に送信された記録だけを使います。学習への同意を取り消すと、以後の学習から除外します。アプリのメニューで「実践の記録をサーバーに保存」をオフにするか、アカウントを削除すると、サーバー上の実践記録を削除します。オフラインの場合は接続が戻った時に削除を依頼します。</p>
+
       <h2 className="mt-10 text-xl font-semibold text-foreground">4. 主な取得方法</h2>
       <ul className="mt-3 list-disc pl-6 text-foreground space-y-2">
         <li>ユーザーがアプリに入力した情報</li>

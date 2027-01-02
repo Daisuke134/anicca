@@ -1,0 +1,46 @@
+name: Practice sync
+on:
+  pull_request:
+    paths:
+      - 'products/anicca-products/apps/api/src/routes/mobile/practice.js'
+      - 'products/anicca-products/apps/api/scripts/test-practice-sync.mjs'
+      - 'products/anicca-products/apps/api/prisma/**'
+      - 'apps/mobile/anicca-ios/aniccaios/V13/PracticeSync.swift'
+      - 'apps/mobile/anicca-ios/scripts/tests/test_practice_sync.py'
+      - '.github/workflows/practice-sync.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.19.0'
+      - name: Test practice storage through Prisma and PostgreSQL
+        working-directory: products/anicca-products/apps/api
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund --package-lock=false express@4.21.2 zod@3.25.76 prisma@5.22.0 @prisma/client@5.22.0
+          export PRACTICE_TEST_DATABASE_URL=postgresql://test:test@127.0.0.1:5432/test
+          export DATABASE_URL="$PRACTICE_TEST_DATABASE_URL"
+          ./node_modules/.bin/prisma validate
+          ./node_modules/.bin/prisma generate
+          node scripts/test-practice-sync.mjs
+      - name: Test iOS integration and privacy disclosure
+        run: python3 apps/mobile/anicca-ios/scripts/tests/test_practice_sync.py

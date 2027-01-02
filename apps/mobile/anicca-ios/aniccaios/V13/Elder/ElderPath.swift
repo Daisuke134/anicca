@@ -195,6 +195,7 @@ struct ElderMemory: Codable, Equatable {
     var lots: Bool? {
         didSet {
             guard lots != true || oldValue != true else { return }
+            guard !(oldValue == nil && lots == true) else { return }
             // 同意をはずした時と、入れ直した時に、前の記録が戻らないようにする。
             lastCalls = nil
             // 同じ文を残すが、再同意後は確定済みの文として新しいIDで扱う。
@@ -944,7 +945,7 @@ extension ElderMemory {
     }
 
     /// まかせると言った人に、一日一度。つらいと言った日は、たずねない。
-    func asksPlan(on day: String) -> Bool { lots == true && planAsked != day && hardDay != day && worry != nil }
+    func asksPlan(on day: String) -> Bool { lots != false && planAsked != day } // デフォルトON（本人2027-01-02）。未設定でも全員に届く。つらい日こそ個別化する。明示的に止めた人だけ止まる。
 
     /// 説法を聞き終えた。どちらの長老の話でも、聞いた話として覚える。
     mutating func heard(_ name: String?, _ made: ElderPlan?, on day: String) {

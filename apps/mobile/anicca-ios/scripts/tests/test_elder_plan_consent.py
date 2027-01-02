@@ -116,9 +116,10 @@ class ElderPlanConsent(unittest.TestCase):
         source = (V13 / "Elder/ElderRecord.swift").read_text()
         request = source[source.index("    static func askPlan()"):source.index("    static func remember(")]
         # Stub only the precept/history calculation, covered by test_elder_precepts.py.
-        request = (request[:request.index("let practice = current")] +
-                   "let practice = (practiceDays: 3, other: 0)\nlet known: [String: Any] = [:]\n" +
-                   request[request.index("\n", request.index("let known = memory.known")):])
+        start = request.index("let practice = current")
+        request = (request[:start] +
+                   "let practice = (practiceDays: 3, other: 0)\nlet known: [String: Any] = [:]\n        " +
+                   request[request.index("// 認証待ちの間", start):])
         program = FAKES.replace("// INSERT_CLIENT", client).replace("// INSERT_RECORD", request)
         with tempfile.TemporaryDirectory() as temp:
             code = Path(temp) / "consent.swift"

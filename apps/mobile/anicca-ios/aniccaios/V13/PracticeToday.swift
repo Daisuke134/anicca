@@ -9,7 +9,7 @@ extension PracticeProgress {
 }
 
 /// 長老からの声かけ。昼は「いま、気づいていますか」、夜は五戒・善行・瞑想の振り返り。
-/// 答えはこの端末の PracticeLog にだけ残し、会話としてサーバーへ送らない。
+/// 答えは端末の PracticeLog に残し、数だけをサーバーDBへも記録する（PracticeSync）。会話としては送らない。
 enum PracticeCheckIn {
     enum Kind: String { case aware, review }
 

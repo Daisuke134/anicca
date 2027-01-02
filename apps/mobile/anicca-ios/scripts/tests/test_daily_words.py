@@ -73,11 +73,11 @@ class DailyWords(unittest.TestCase):
         empty = self.swift.split("if plan?.bells.isEmpty == true {", 1)[1].split("ForEach(", 1)[0]
         self.assertRegex(empty, r'ko: "[^"]*정기[^"]*밤 10시[^"]*따로[^"]*"')
         self.assertIn('ko: text', state.split("if action == .later {", 1)[1].split("let again", 1)[0])
-        ai_toggle = self.swift.split("Toggle(isOn: $lets)", 1)[1].split('accessibilityIdentifier("v13-daily-ai")', 1)
-        self.assertEqual(len(ai_toggle), 2)
-        self.assertIn('ko: "AI로 매일 나에게 맞는 알림 시간 정하기"', ai_toggle[0])
-        self.assertIn("ElderBellList.note", ai_toggle[0])
-        self.assertIn("ElderBellList.sentTo", ai_toggle[0])
+        ai_section = self.swift.split("if auto {", 1)[1].split("} else {", 1)[0]
+        self.assertIn("ElderBellList(memory: memory)", ai_section)
+        self.assertIn("ElderBellList.note", ai_section)
+        self.assertIn("ElderBellList.sentTo", ai_section)
+        self.assertNotIn("v13-daily-ai", self.swift)
         locale = (V13 / "OnboardingConfig.swift").read_text().split("enum L10n {", 1)[1].split("\n}", 1)[0]
         line = (V13 / "Elder/ElderPath.swift").read_text().split("enum ElderScript", 1)[0]
         models = self.swift[self.swift.index("struct DailyWord:"):self.swift.index("struct DailyWordPlan:")]

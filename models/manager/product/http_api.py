@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from .interventions import PUSH_LOCAL_SECONDS, PUSH_REPLY_SECONDS
 from .interventions import CHAT_REPLY_SECONDS, ChatBudget, ChatCompanion, InterventionStore, comedy_context, duet_context
 from .learning_store import LearningStore
+from .practice_store import PracticeStore
 
 log = logging.getLogger(__name__)
 CHAT_PERSONALIZATION_SECONDS = 0.95
@@ -379,6 +380,27 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
             return Response(status_code=202)
         raise HTTPException(404, 'voice unavailable')
 
+    @api.post('/practice')
+    async def practice_record(request: Request):
+        # notice / sit / good / precepts daily numbers from the app.
+        # Stored server-side so personalisation and Manager learning can
+        # use them (owner directive 2027-01-02); numbers only, no free text.
+        owner = await subject(request)
+        try:
+            body = await request.json()
+            store_practice = PracticeStore(str(store.path) + '.practice.sqlite')
+            return await run_in_threadpool(store_practice.upsert, owner, body)
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(422, 'invalid practice record')
+        except (OSError, sqlite3.Error):
+            raise HTTPException(503, 'practice store unavailable')
+
+    @api.get('/practice')
+    async def practice_summary(request: Request):
+        owner = await subject(request)
+        store_practice = PracticeStore(str(store.path) + '.practice.sqlite')
+        return await run_in_threadpool(store_practice.summary, owner)
+
     @api.post('/observations')
     async def observe(request: Request):
         owner = await subject(request)
@@ -429,6 +451,8 @@ def router(store: InterventionStore, authenticate, pseudonym_key: bytes, authent
         from .elder_plan import erase_plan
         await run_in_threadpool(store.delete, owner)
         await run_in_threadpool(erase_plan, elder, store.path, owner)
+        await run_in_threadpool(
+            PracticeStore(str(store.path) + '.practice.sqlite').delete, owner)
         return {'deleted': True}
 
     return api

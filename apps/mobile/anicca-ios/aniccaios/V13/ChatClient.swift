@@ -445,6 +445,61 @@ struct ChatClient {
     }
 }
 
+/// 四つの実践（気づき・座禅・善行・五戒）の日次記録をサーバーへ送る。
+/// 本人指示 2027-01-02: 進捗は端末の中だけに置かず、DBに記録して
+/// パーソナライズとManagerの学習に使う。送るのは数だけ（自由文なし）。
+/// 失敗しても端末の記録が正本として残り、次の保存で全期間を再送する。
+enum ManagerPracticeSync {
+    private static var pending: [String: PracticeLog.Day]?
+    private static var sending = false
+
+    @MainActor static func queue(_ days: [String: PracticeLog.Day]) {
+        pending = days
+        guard !sending else { return }
+        sending = true
+        Task { @MainActor in
+            defer { sending = false }
+            while let snapshot = pending {
+                pending = nil
+                await send(snapshot)
+            }
+        }
+    }
+
+    @MainActor private static func send(_ days: [String: PracticeLog.Day]) async {
+        guard let owner = ChatClient.currentOwner(), let base = ManagerConfig.baseURL,
+              !days.isEmpty, PracticeSync.shared.enabled, PracticeSync.shared.training else { return }
+        let recent = Dictionary(uniqueKeysWithValues: days.sorted { $0.key > $1.key }.prefix(400))
+        let payload: [String: Any] = ["source": "ios", "days": recent.mapValues { day in
+            var entry: [String: Any] = [:]
+            if let aware = day.aware { entry["aware"] = aware }
+            if let deeds = day.deeds { entry["deeds"] = deeds }
+            if let minutes = day.minutes { entry["minutes"] = minutes }
+            if !day.precepts.isEmpty {
+                entry["precepts"] = Dictionary(uniqueKeysWithValues: day.precepts.map { (String($0.key), $0.value) })
+            }
+            return entry
+        }]
+        guard let body = try? JSONSerialization.data(withJSONObject: payload) else { return }
+        let client = ChatClient(baseURL: base)
+        for attempt in 0..<2 {
+            guard ChatClient.currentOwner() == owner, PracticeSync.shared.enabled, PracticeSync.shared.training,
+                  let token = await client.token(refresh: attempt > 0),
+                  !token.isEmpty else { return }
+            var req = URLRequest(url: base.appendingPathComponent("manager/practice"))
+            req.httpMethod = "POST"
+            req.timeoutInterval = 20
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+            req.httpBody = body
+            guard let (_, resp) = try? await client.session.data(for: req),
+                  let code = (resp as? HTTPURLResponse)?.statusCode else { return }
+            if code == 401 && attempt == 0 { continue }
+            return
+        }
+    }
+}
+
 /// 返答の結果。成功は返信本文と実測レイテンシ(ms)、失敗は理由と実測レイテンシ。
 enum ChatReplyOutcome: Sendable, Equatable {
     case silence(ChatDecisionReceipt?)

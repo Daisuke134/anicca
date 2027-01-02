@@ -20,6 +20,7 @@ import Foundation
     var chatGeneration = UUID()
 }
 enum DecisionRecordBuilder { static func sha256Hex(_ s: String) -> String { s } }
+enum PracticeSync { static func queue(_ days: [String: PracticeLog.Day]) {} }
 struct ElderMemory {
     var hardPrecept: String?
     static var hint: String?

@@ -56,6 +56,11 @@ router.delete('/', async (req, res, next) => {
         const { rows } = await client.query('SELECT to_regclass($1) as reg', [`public.${name}`]);
         return Boolean(rows?.[0]?.reg);
       };
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['practice:' + userId]);
+      if (await tableExists('practice_events')) {
+        await client.query('DELETE FROM practice_events WHERE user_id = $1', [userId]);
+        await client.query('UPDATE practice_sync_consents SET sync_enabled = false, training_enabled = false, updated_at = CURRENT_TIMESTAMP WHERE user_id = $1', [userId]);
+      }
       if (await tableExists('tokens')) {
         await client.query('DELETE FROM tokens WHERE user_id = $1', [userId]);
       }
