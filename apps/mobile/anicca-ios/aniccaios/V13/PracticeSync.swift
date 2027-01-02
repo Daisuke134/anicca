@@ -127,7 +127,7 @@ final class PracticeSync: NSObject, ObservableObject {
         store(state, owner)
     }
 
-    private init() {
+    private override init() {
         super.init()
         // Synchronous delivery keeps the offline queue durable before save returns.
         NotificationCenter.default.addObserver(self, selector: #selector(didRecord(_:)),
