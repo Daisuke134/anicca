@@ -1,6 +1,7 @@
 """Daily Theravada liturgy (Three Refuges, Short Paritta Chanting, Dedication of Merit):
-every verse has canonical Pali scripture citations, bundled Elder voice audio in all 7 languages,
-optional menu access, and immediate pause/stop controls without non-Elder TTS."""
+every verse has canonical Pali scripture citations, bundled Elder voice audio (ja/en,
+gated per language by hasBundledAudio()), optional menu access, and immediate
+pause/stop controls without non-Elder TTS."""
 import json
 import re
 import unittest
@@ -48,6 +49,9 @@ class ElderLiturgyContractTests(unittest.TestCase):
                     missing.append(fname)
                 elif p.stat().st_size < 10_000:
                     too_small.append((fname, p.stat().st_size))
+                else:
+                    header = p.read_bytes()[:16]
+                    self.assertIn(b"ftyp", header, f"Invalid M4A header in {fname}")
         self.assertEqual(missing, [], f"Missing Elder voice files: {missing[:10]}")
         self.assertEqual(too_small, [], f"Suspiciously small Elder voice files: {too_small[:10]}")
 
