@@ -45,11 +45,12 @@ class PracticeSyncTests(unittest.TestCase):
 struct State {
     var enabled = true, training = true, consentDirty = false
     var consentID: String? = "a"
+    var revision = 1
     var pendingDeletions: [String] = []
 }
 func mayPost""" + policy + """
-let batch: [String: Any] = ["consent_id": "a"]
-let consent: [String: Any] = ["consent_id": "a", "training": true]
+let batch: [String: Any] = ["consent_id": "a", "training_revision": 1]
+let consent: [String: Any] = ["consent_id": "a", "training": true, "training_revision": 1]
 var s = State()
 precondition(mayPost("events", body: batch, state: s))
 s.consentDirty = true
@@ -59,6 +60,13 @@ precondition(!mayPost("consent", body: consent, state: s))
 precondition(!mayPost("events", body: batch, state: s))
 s.training = true
 precondition(!mayPost("events", body: batch, state: s))
+s.consentDirty = false
+s.revision = 3
+precondition(!mayPost("events", body: batch, state: s))
+precondition(!mayPost("events", body: ["consent_id": "a"], state: s))
+s.consentDirty = true
+precondition(!mayPost("consent", body: consent, state: s))
+s.revision = 1
 s.consentDirty = false
 s.enabled = false
 precondition(!mayPost("events", body: batch, state: s))
@@ -71,6 +79,66 @@ precondition(!mayPost("events", body: batch, state: s))
 s.pendingDeletions = []
 s.training = false
 precondition(mayPost("events", body: batch, state: s))
+"""
+        with tempfile.TemporaryDirectory() as td:
+            test = Path(td) / "main.swift"
+            test.write_text(code)
+            subprocess.run(["swift", str(test)], check=True, timeout=90)
+
+    @unittest.skipUnless(shutil.which("swift"), "Swift required")
+    def test_durable_revision_and_training_conflicts(self):
+        sync = self.read("V13/PracticeSync.swift")
+        self.assertEqual(sync.count('"training_revision": state.revision'), 2)
+        self.assertLess(sync.index('"stale_training_consent"'), sync.index("throw Failure.consent"))
+        self.assertIn("catch Failure.staleTraining", sync)
+        state = sync.split("private struct State:", 1)[1].split("nonisolated static var distribution", 1)[0]
+        code = """
+import Foundation
+struct Event: Codable { var training_allowed: Bool }
+struct State:""" + state + """
+var s = State()
+s.enabled = true
+s.consentID = "a"
+precondition(s.revision == 0 && !s.training)
+s.changeTraining(true)
+s.changeTraining(true)
+precondition(s.revision == 1 && s.training && s.consentDirty)
+s.queue = [Event(training_allowed: true)]
+let sent = s
+s.changeTraining(false)
+precondition(s.revision == 2 && !s.training && !s.queue[0].training_allowed)
+s.changeTraining(true)
+s.acknowledge(sent, revision: 1, training: true)
+precondition(s.revision == 3 && s.consentDirty && !s.queue[0].training_allowed)
+s.acknowledge(s, revision: 3, training: true)
+precondition(!s.consentDirty && s.training)
+s.queue.append(Event(training_allowed: true))
+let data = try JSONEncoder().encode(s)
+s = try JSONDecoder().decode(State.self, from: data)
+precondition(s.training && s.revision == 3 && s.queue[1].training_allowed)
+s.conflict(sent, revision: 6)
+precondition(s.training && s.revision == 3)
+s.conflict(s, revision: 6)
+precondition(s.enabled && s.consentDirty && !s.training && s.revision == 6)
+precondition(s.queue.count == 2 && !s.queue.contains { $0.training_allowed })
+s.acknowledge(s, revision: 7, training: false)
+precondition(!s.consentDirty && s.revision == 7)
+s.changeTraining(true)
+precondition(s.training && s.revision == 8 && !s.queue[1].training_allowed)
+let switched = s
+s.consentID = "b"
+s.conflict(switched, revision: 9)
+precondition(s.training && s.revision == 8)
+s.trainingRevision = 2147483647
+s.changeTraining(false)
+s.changeTraining(true)
+precondition(!s.training && s.revision == 2147483647)
+var legacy = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+legacy.removeValue(forKey: "trainingRevision")
+var old = try JSONDecoder().decode(State.self, from: JSONSerialization.data(withJSONObject: legacy))
+old.normalizeLegacy()
+precondition(old.enabled && !old.training && old.consentDirty && old.revision == 0)
+precondition(old.queue.count == 2 && !old.queue.contains { $0.training_allowed })
 """
         with tempfile.TemporaryDirectory() as td:
             test = Path(td) / "main.swift"

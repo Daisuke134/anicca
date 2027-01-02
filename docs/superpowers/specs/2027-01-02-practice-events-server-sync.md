@@ -24,6 +24,24 @@ Base: /api/mobile/practice
 - GET /?day=YYYY-MM-DD: daily and lifetime totals for the authenticated user
 - DELETE /: delete records and revoke storage
 
+### Training consent ordering
+
+Keep the training revision with the owner and consent ID in the stored queue.
+Initial storage is OFF at revision zero. Increment on each deliberate toggle
+and send training_revision with both consent and event batches. Never grant
+from a legacy unversioned value. On withdrawal make all queued records
+permanently ineligible for training, even if the user later opts back in.
+A delayed token refresh or acknowledgement only applies to the same version,
+owner and storage session. A grant revision cannot exceed 2147483647.
+Withdrawal remains possible at that limit.
+
+A stale_training_consent conflict fences training, preserves personal sync
+and its queue, and sends OFF at the reported revision before sending events.
+A new grant requires a deliberate opt-in. Do not retry conflicts in a tight
+loop. A revoked storage consent still disables that storage session. Deploy the
+version-aware API first. Verify persistence, withdrawal across retries, old
+acknowledgements, legacy queues and stale conflicts with isolated test data.
+
 ## Verification
 With a disposable local PostgreSQL database and the API dependencies installed:
 ~~~sh
