@@ -128,6 +128,7 @@ struct ElderButtonStyle: ButtonStyle {
 struct ElderFace: View {
     let face: String
     var deep = false
+    var lineID: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathing = false
     @State private var lift: CGFloat = 0
@@ -135,7 +136,11 @@ struct ElderFace: View {
     /// 息の半分の長さ。見本と同じで、4.6秒で吸い、4.6秒で吐く。言葉もこの長さで替わる。
     static let halfBreath = 4.6
 
-    private var state: Int? { ["happy": 0, "sleepy": 2, "laughing": 3, "excited": 4][face] }
+    private var state: Int? {
+        // 最初の一滴は、Rive の初描画を待つと長老が消える。同じ絵をすぐ出し、跳ねと揺れはそのままにする。
+        if lineID == "first.drop" { return nil }
+        return ["happy": 0, "sleepy": 2, "laughing": 3, "excited": 4][face]
+    }
 
     var body: some View {
         // 枠は長老の体の形。絵のまわりの余白は枠の外へ出すので、足はいつも枠の下に着く。
