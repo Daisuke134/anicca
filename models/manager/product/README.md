@@ -37,6 +37,29 @@ Existing /api routes and APNs scheduling are unchanged.
 
 ## Conversation and performance
 
+When the user asks what a text, teacher or tradition actually says, attribute
+only what the supplied source passages establish. If they do not establish
+the claim, acknowledge that limit and distinguish a personal reading from
+a verified teaching. Name a concrete risk or limit when asked to guarantee
+harmlessness. Put immediate safety before the request to be brief or answer a question
+directly. Avoid repeating unsupported attributions. For conditional judgments,
+explain how intent and a reasonable chance to check affect responsibility.
+
+In Japanese replies, do not display model-supplied crisis hotline names,
+phone numbers or hours as verified contact information. When a generated
+reply recommends such a contact, replace it before display with guidance
+to seek local emergency help if in immediate danger, without assuming the
+country. The app controls region-specific contacts. Apply the same check
+after selecting a Duet line and before receipt creation. Do not rewrite
+the incoming message, the forecast JSON, silence, or unrelated numbers.
+Keep independent, complete sentences that address the person's situation
+after the urgent guidance. Omit contact details and dependent references,
+including names and hours split across lines. A reference to a call or a
+crisis on its own does not establish that a number is a crisis contact. Keep ordinary business phone numbers, including
+toll-free numbers, unchanged. For a full phone number require a crisis or
+support service cue. A short emergency code plus a call instruction is
+sufficient on its own.
+
 Use the same `performance.PERFORMANCE_CUE` once in every ChatCompanion system
 message, including ordinary chat, all Duet styles, and explicit one-liner and
 ogiri turns. Keep the constant importable without application dependencies or

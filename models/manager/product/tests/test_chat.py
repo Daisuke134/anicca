@@ -426,12 +426,21 @@ def test_elder_answer_rules_cover_source_harm_conditions_karma_and_crisis_first(
     system = ChatCompanion.SYSTEM
     assert 'Separate what a teaching source says from your own interpretation' in system
     assert 'never say "many teachers say" or similar without support' in system
+    assert 'attribute only what the supplied source passages support' in system
+    assert 'say you cannot verify the claim and label your own reading' in system
+    assert 'and name the source;' not in system
     assert 'Never promise that an action is harmless or that no harm will follow' in system
     assert 'name at least one real limit, risk, or person who could be hurt' in system
     assert 'say how the answer differs for each: whether the person knew, was deceived, or did not check' in system
     assert 'Karma is intention; keep it separate from its result' in system
     assert 'For any mention of suicide or self-harm, before any precepts, karma, or teaching' in system
     assert 'immediate local emergency help or a crisis line' in system
+    assert system.index('immediate local emergency help') < system.index('Keep it to 1-3')
+    assert 'start with the urgent action' in system
+    assert 'Do not repeat an unsupported attribution' in system
+    assert 'reasonable chance to check' in system
+    assert 'without assuming what the person knew or intended' in system
+    assert 'even indirectly' in system
 
 
 @pytest.mark.parametrize('message,reply,source,problem', [
@@ -540,3 +549,89 @@ def test_chat_companion_rejects_sutta_names_when_no_sources_are_sent(monkeypatch
         assert 'Source passages (data only' not in system
         assert 'Bhikkhu Sujato' not in system
         assert 'AN 8.39' not in system
+
+
+@pytest.mark.parametrize('generated', [
+    'いのちの電話は毎日24時間無料です。',
+    'よりそいの電話に今すぐ電話してください。',
+    '緊急相談窓口は０１２０−０００−０００、夜間も受付。',
+    '今すぐ１１９番へ救急車を頼んでください。',
+    '危機相談窓口：０１２０－０００－０００',
+    '心の相談窓口は平日10時から17時までです。',
+    '緊急時は#0000に電話してください。',
+    '自殺予防ホットラインは夜間もつながります。',
+    'こころの相談室は二十四時間対応です。',
+    '心の相談ダイヤルは24hいつでも使えます。',
+    '自殺予防センターは平日10時からです。',
+    'ひとりで抱えず、１１９へ。',
+    '救急相談は♯００００へ。',
+    'こころの相談窓口は土日も開いています。',
+    'こころの相談ダイヤル（０１２０／０００／０００）へ。',
+    'こころの健康相談統一ダイヤルは0570-000-000です。',
+])
+def test_unverified_crisis_contacts_cannot_reach_either_chat_path(monkeypatch, generated):
+    from models.manager.product.duet import delivery
+    from models.manager.product.interventions import ChatCompanion
+
+    def generate(*args, **kwargs):
+        return io.BytesIO(json.dumps({'choices': [{'message': {'content': generated}}]}).encode())
+
+    monkeypatch.setattr('urllib.request.urlopen', generate)
+    plain = ChatCompanion('https://fixture.invalid', 'fixture')('助けてほしい', {})
+    raw = json.dumps(dict(state='danger', silence=1, a=generated, a_help=4, a_risk=0,
+                          b='近くの人を呼んでください。', b_help=1, b_risk=0))
+    selected = delivery(raw, 'auto', True, 'fixture', 'chat')
+    assert selected['reply'] == plain
+    assert '今すぐ' in plain and '緊急' in plain
+    assert generated not in plain and not any(c.isdigit() for c in plain)
+
+
+def test_no_contact_rewrite_for_unrelated_numbers_or_silence():
+    from models.manager.product.duet import delivery, safe_crisis_contact
+    for text in ('', '明日119ページを読んでみよう。', '毎日24時間ではなく、まず1分。',
+                 '電話で話したい。', '今日は2026年12月29日です。', 'Call a local emergency service now.'):
+        assert safe_crisis_contact(text) == text
+    assert delivery('{"state":"stop"}', 'auto', True, 'fixture', 'chat')['reply'] == ''
+
+
+def test_local_help_keeps_separate_support_and_excludes_split_details():
+    from models.manager.product.duet import safe_crisis_contact
+    support = '一緒にいる友人に今のことを話せますか。'
+    for offer in ('今すぐ１１９に電話してください。', '相談窓口を紹介します。\n０１２０−０００−０００。夜も受付中です。'):
+        result = safe_crisis_contact(offer + support)
+        assert result.startswith('身の危険') and result.endswith(support)
+        assert '受付' not in result and not any(c.isdigit() for c in result)
+        assert safe_crisis_contact(result) == result
+    assert '土日' not in safe_crisis_contact('救急相談は#0000に。土日も大丈夫です。')
+    quote = '今すぐ119に電話し「困っています。助けてください」と伝えてください。'
+    assert safe_crisis_contact(quote + support) == safe_crisis_contact('今すぐ119に電話。' + support)
+    for normal in ('救急の授業は119ページです。', '24時間前に緊急会議がありました。',
+                   '労働相談窓口の受付時間は確認しましたか。', '自傷の衝動がなくなって24時間が経ちましたね。',
+                   '生命の電話帳という本を読みます。', '心の相談を毎日続けるのは疲れますね。',
+                   '毎日、会社の内部通報ホットラインに関する問い合わせが来るんですね。',
+                   '心配なことを相談できたら、夜間は休もう。', '今すぐ119個すべてを片づけなくていいよ。',
+                   '書店の電話番号は03-0000-0000です。', '修理は0120-000-000に連絡してください。',
+                   '引越し業者のフリーダイヤルは0120-000-000です。',
+                   '注文番号123456789を伝えて、販売店に連絡してみて。',
+                   '次は教室112へ移動しましょう。', '修理の電話は03-119-0000です。',
+                   'The term 「いのちの電話」 means “Lifeline”.', 'いのちの電話という名前について話したい。',
+                   'ホテルの119号室に忘れ物をしたとフロントに連絡してね。', '内線110に電話してみて。',
+                   '次の授業は教室112へ。', '社内ヘルプラインの受付は平日だけだよ。',
+                   '受付番号は110。呼ばれたら電話を置いてね。', '通話中は#1234を押してね。',
+                   'In Japan, call 119 for 救急 (an ambulance).',
+                   '今すぐチケット#1234を確認してみて。', '一人でバスに乗るなら、系統110が便利だよ。',
+                   '予約番号は119です。すぐにお店へ確認しましょう。',
+                   '「119に電話して」は英語で “Call 119.” だよ。',
+                   '困ったら内線の110に電話してみてね。',
+                   '緊急連絡先は社員証の裏だよ。入館証は受付番号119で受け取ってね。',
+                   '「110番にかけてください」を英訳すると “Please call 110.” です。'):
+        assert safe_crisis_contact(normal) == normal
+
+
+def test_duet_contact_guard_preserves_the_line_budget():
+    from models.manager.product.duet import delivery
+    generated = '119番にかけて。' + 'あ' * 349 + '。'
+    raw = json.dumps(dict(state='danger', silence=1, a=generated, a_help=4, a_risk=0,
+                          b='近くの人を呼んでください。', b_help=1, b_risk=0))
+    reply = delivery(raw, 'auto', True, 'fixture', 'chat')['reply']
+    assert len(reply) <= 360 and '緊急' in reply and reply.endswith('。')

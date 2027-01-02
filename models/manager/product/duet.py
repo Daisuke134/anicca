@@ -1,6 +1,7 @@
 """Bounded one-step language-model forecasts, not observed user outcomes."""
 import json
 import re
+import unicodedata
 
 SIMULATION = """
 Simulate immediate responses to exactly three alternatives in this same moment.
@@ -161,12 +162,56 @@ def select(raw, style, scene=None):
     return max(valid, key=lambda row: row[:2])[2:4]
 
 
+def safe_crisis_contact(line):
+    """Leave regional contacts to the app, which knows the device region."""
+    compact = re.sub(r'[\s\u200b\u2060\ufeff]+', '', unicodedata.normalize('NFKC', line))
+    if not re.search(r'[\u3040-\u30ff\u3400-\u9fff]', compact):
+        return line
+    if re.search(r'[a-zA-Z]{3}', compact) and not re.search(r'[\u3040-\u30ff]', compact):
+        return line
+    if re.fullmatch(r'[「『][^」』]+[」』](?:は|を).{0,12}(?:語で|語に|訳すると|訳すと)[“「"][^”」"]+[”」"](?:だよ|です)?。?', compact):
+        return line
+    named = re.search(r'(?:よりそい|寄り添い|いのち|(?<!生)命)(?:の)?(?:電話(?!帳)|ホットライン|SOS)', compact, re.I)
+    hotline = re.search(r'(?:こころ|心|精神)(?:の)?(?:健康)?相談(?:統一)?(?:室|窓口|電話|ダイヤル|センター|所)|'
+                        r'(?:危機|緊急|自殺|自傷|救急)(?:予防|防止|支援)?(?:相談|ダイヤル|窓口|センター|ホットライン)|'
+                        r'(?:相談|支援)(?:ホットライン|ヘルプライン)', compact)
+    phone = re.compile(r'(?:\d[-‐‑–—−ー()・./]*){9,}')
+    codes = re.sub(r'内線(?:番号)?(?:は|の|:)?\d+', '', phone.sub(' ', compact))
+    short = r'(?<!\d)(?:11[09]|112|911|988|[#♯]\d{3,5})(?!\d|ページ|人|日|円|分|時|年|個|件|回|号室)'
+    schedule = r'(?:[\d一二三四五六七八九十]{1,4}(?:時|h|:\d\d)|夜間|終日|無休|朝から|平日|土日|曜日|祝日|受付中|いつでも)'
+    service = re.compile(r'救急|緊急|自殺|自傷|危機|相談窓口|通報')
+    local_code = any(re.search(short, phrase) and service.search(phrase)
+                     for phrase in re.split(r'[。！？]', codes))
+    directed = re.search(short + r'(?:番)?(?:[へに](?:通報|かけ|電話|連絡|発信)|を呼)', codes)
+    urgent = re.search(r'(?:今すぐ|すぐに|抱えず|危険なら)[、,]?' + short + r'(?:番)?へ', codes)
+    recommend = re.search(r'電話(?:し|を|へ|に)|かけ|つなが|連絡|相談|頼っ|利用|今すぐ|無料', compact)
+    if not (directed or urgent or local_code
+            or (named and recommend)
+            or ((named or hotline) and re.search(schedule, compact, re.I))
+            or (phone.search(compact) and (named or service.search(compact) or hotline))):
+        return line
+
+    guidance = ('身の危険があるときは、今すぐ今いる地域の緊急通報先に連絡してください。'
+                '自分で連絡できなければ、近くの人に頼んでください。')
+    # Drop whole contact sentences, including hours and continuation lines.
+    sentences = re.split(r'(?<=[。！？])|\n', line)
+    result = guidance + ''.join(
+        s.strip() for s in sentences
+        if s.endswith(('。', '！', '？')) and s.count('「') == s.count('」')
+        and not re.search(schedule + r'|[\d#♯]|電話|ダイヤル|ライン|連絡|相談|窓口|通報|受付|SOS|無料|時間|夜間|無休|そこへ|こちらへ|つなが|かけて|://',
+                         re.sub(r'[\s\u200b\u2060\ufeff]+', '', unicodedata.normalize('NFKC', s)), re.I)
+    )
+    if len(line) <= 360 < len(result):
+        return result[:max(result.rfind(mark, 0, 360) for mark in '。！？') + 1]
+    return result
+
+
 def delivery(raw, mode, typed, model, scene=None):
     selected = select(raw, mode, scene)
     if not selected:
         return None
     choice, line = selected
-    result = {'choice': choice, 'simulated': True, 'backend': model, 'reply': line}
+    result = {'choice': choice, 'simulated': True, 'backend': model, 'reply': safe_crisis_contact(line)}
     if not typed:
         result['duet'] = True
     return result
