@@ -58,6 +58,8 @@ jobs:
         run: npm ci --legacy-peer-deps
       - name: Run Jest suite
         run: npx jest --ci
+      - name: Test the release version and IPA checks
+        run: python3 scripts/test_release_version.py
       - name: Verify widget Swift strings, metadata, and verses
         run: node scripts/verify-widget-and-metadata.mjs
       - name: Verify App Store screenshot compositor
@@ -238,14 +240,17 @@ jobs:
           openssl pkey -in "$KEY" -noout && echo "ASC key parses OK"
       - name: Install JS deps and prebuild iOS project
         run: |
+          set -euo pipefail
           npm ci --legacy-peer-deps
+          BUILD_NUMBER="${INPUT_BUILD_NUMBER:-$(TZ=Asia/Tokyo date +%Y%m%d%H%M)}"
+          export BUILD_NUMBER
+          python3 scripts/release-version.py prepare
+          echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
           npx expo prebuild --platform ios --clean --non-interactive
           cd ios && pod install --repo-update
       - name: Archive Release IPA
         run: |
           set -euo pipefail
-          BUILD_NUMBER="${INPUT_BUILD_NUMBER:-$(TZ=Asia/Tokyo date +%Y%m%d%H%M)}"
-          echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
           echo "Archiving Daily Dhamma ${MARKETING_VERSION} (${BUILD_NUMBER})"
           WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WORKSPACE" .xcworkspace)
@@ -277,6 +282,9 @@ jobs:
       - name: Upload to TestFlight
         run: |
           set -euo pipefail
-          IPA=$(ls build/ipa/*.ipa | head -1)
+          set -- build/ipa/*.ipa
+          [[ "$#" -eq 1 && -f "$1" ]] || { echo "Expected one exported IPA"; exit 1; }
+          IPA="$1"
+          python3 scripts/release-version.py verify "$IPA"
           xcrun altool --upload-app -f "$IPA" -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
