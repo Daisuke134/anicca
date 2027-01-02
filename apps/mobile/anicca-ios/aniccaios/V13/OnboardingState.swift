@@ -366,7 +366,7 @@ enum ReminderPlanner {
     }
 
     /// 開かない日が続いた人への声かけ。離れるほど間をあけ、月に一度を、一年つづける。開けば予約は作り直される。
-    /// 時刻を自分で決めた人には、どの日も、その人の一つ目の時刻で届ける。
+    /// 時刻を自分で決めた人には、その人の一つ目の時刻で、修行した人には、その時刻で届ける。
     static func awayRequests(after now: Date, minute: Int, own: Bool, calendar: Calendar) -> [(Date, UNNotificationRequest)] {
         ElderPath.away.compactMap { away in
             let minute = own ? minute : away.minute ?? minute
@@ -593,9 +593,11 @@ enum ReminderPlanner {
                                  minutes: memory.plan.map { ElderPath.planMinutes($0, usual: DailyWordPlan.usual) } ?? [], days: min(2, bellDays)).filter { planned($0) != nil }).sorted()
             plan.save(for: owner)
             let seed = DailyWordPlan.seed(for: owner)
+            // 来ない日も、前に修行した時刻の30分前（23時間半ごと）。まだ修行していない人だけ、みんなと同じ時刻。
+            let personal = saved?.own == nil ? memory.practised.map { ElderPath.practiceBell($0.minute) } : nil
             // 時刻を自分で決めた人にも、来ない日の声かけは届ける。同じ時刻の鐘は、声かけに替える。
             let calls: [(Date, UNNotificationRequest)] = authorized && !plan.paused && count > 0
-                ? awayRequests(after: now, minute: words.minutes.first ?? 480, own: saved?.own != nil, calendar: calendar)
+                ? awayRequests(after: now, minute: personal ?? words.minutes.first ?? 480, own: saved?.own != nil || personal != nil, calendar: calendar)
                     + (hardRequest(after: now, memory: memory, calendar: calendar).map { [$0] } ?? []) : []
             let practice = ElderRecord.current.practice
             var held: [ElderMemory.Rung] = [], initial: [ElderMemory.Rung] = [], fresh: Set<String> = []

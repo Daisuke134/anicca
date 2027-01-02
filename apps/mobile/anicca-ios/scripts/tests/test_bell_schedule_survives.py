@@ -78,6 +78,13 @@ await run()
 """
         self.swift(source)
 
+    def test_days_away_call_at_the_time_the_person_last_practised(self):
+        """A time set by hand wins, then the person's own practice time; only someone who never practised gets the shared time."""
+        line = next(l for l in self.planner.splitlines() if "let personal = " in l)
+        self.assertIn("saved?.own == nil", line)
+        self.assertIn("memory.practised.map { ElderPath.practiceBell($0.minute) }", line)
+        self.assertIn("minute: personal ?? words.minutes.first ?? 480, own: saved?.own != nil || personal != nil", self.planner)
+
     def answer(self):
         """The button code without its one-hour-later branch, which test_reminder_chat_return.py runs."""
         code = self.body("    @MainActor static func answerBell(", "    struct DeliveredWord")
